@@ -1,0 +1,56 @@
+
+---
+description: Testing, verification, and software quality assurance
+alwaysApply: true
+---
+
+# Quality Assurance
+
+## Code Quality
+
+- Follow the existing ESLint and Prettier configurations.
+- Follow TypeScript strict mode.
+- Do not use explicit any.
+- Do not suppress compiler or linter errors to bypass quality checks.
+- Do not weaken quality configurations to make checks pass.
+
+## Testing
+
+- Add or update tests when introducing or modifying behavior.
+- Test normal inputs, boundary values, and invalid inputs where applicable.
+- Write regression tests for reproducible defects.
+- Prefer deterministic and independent tests.
+- Avoid tests that depend on execution order.
+- Verify observable behavior rather than unnecessary implementation details.
+- Do not delete or weaken valid tests merely to make them pass.
+
+## Verification Commands
+
+After implementation, execute the following commands
+from the repository root when applicable:
+
+1. pnpm format
+2. pnpm verify
+
+For changes affecting test coverage:
+
+3. pnpm test:coverage
+
+For changes affecting rendering or user interaction:
+
+4. Verify the affected behavior in the browser.
+
+## Coverage
+
+- Use coverage results to identify untested code.
+- Do not treat 100% coverage as proof of correctness.
+- Follow approved coverage thresholds when defined.
+
+## Completion Criteria
+
+- Requested functionality is implemented.
+- Relevant requirements and acceptance criteria are satisfied.
+- Relevant tests pass.
+- Static analysis and type checking pass.
+- Production build succeeds.
+- Remaining warnings and unverified behavior are reported.

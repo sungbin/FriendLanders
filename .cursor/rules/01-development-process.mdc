@@ -1,0 +1,42 @@
+
+---
+description: FriendLanders development process and change management
+alwaysApply: true
+---
+
+# Development Process
+
+## Before Implementation
+
+- Understand the user's request before modifying files.
+- Review relevant requirements, design documents, and existing code.
+- Identify the scope, affected modules, and potential side effects.
+- For significant changes, propose an implementation plan and obtain approval.
+- Do not invent missing requirements or make major design decisions without approval.
+
+## During Implementation
+
+- Implement only the requested scope.
+- Prefer small, incremental, and reviewable changes.
+- Preserve existing functionality unless explicitly requested otherwise.
+- Do not perform unrelated refactoring.
+- Do not introduce unnecessary dependencies.
+
+## After Implementation
+
+- Review the changes using git diff.
+- Execute the required verification commands.
+- Report modified files, verification results, and unresolved issues.
+- Clearly distinguish completed work from proposed work.
+
+## Change Control
+
+- Do not commit or push without user authorization.
+- Do not modify project rules, quality gates, or core architecture without approval.
+- Never claim that verification passed unless it was actually executed.
+
+## Communication
+
+- Communicate with the user in Korean.
+- Use English for source code identifiers and code comments.
+- Explain important technical decisions and their rationale.

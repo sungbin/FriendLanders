@@ -1,0 +1,40 @@
+
+---
+description: Requirements engineering and traceability
+alwaysApply: true
+---
+
+# Requirements Engineering
+
+## Requirements First
+
+- Treat approved requirements as the source of expected system behavior.
+- Review relevant specifications before implementing features.
+- Distinguish requirements from design and implementation decisions.
+- Keep requirements solution-independent unless a technical constraint is explicitly required.
+- Identify ambiguous, missing, or conflicting requirements.
+- Do not silently resolve requirement conflicts.
+
+## Traceability
+
+- Preserve existing requirement identifiers.
+- Associate feature implementations with relevant requirement IDs.
+- Associate test cases with the requirements they verify.
+- Maintain traceability in relevant documentation.
+
+## Requirement Changes
+
+- Do not silently modify approved requirements.
+- When implementation conflicts with a requirement, report the conflict.
+- Identify affected requirements, design elements, code, and tests before changing system behavior.
+
+## Acceptance Criteria
+
+- Define measurable and verifiable acceptance criteria.
+- Do not consider a feature complete solely because its code compiles.
+- Verify the implemented behavior against the approved requirements.
+
+## Exceptions
+
+- Infrastructure setup and maintenance tasks do not require fabricated feature requirement IDs.
+- If specifications do not exist yet, report their absence and do not invent approved requirements.

@@ -1,0 +1,40 @@
+
+---
+description: Monorepo architecture and module boundaries
+alwaysApply: true
+---
+
+# Architecture
+
+## Project Structure
+
+- Use pnpm Workspace as the monorepo package manager.
+- Place executable applications under apps/.
+- Place reusable modules under packages/.
+- Place requirements and design specifications under specifications/.
+- Place general project documentation under docs/.
+
+## Separation of Concerns
+
+- Separate game rules from rendering and presentation.
+- Keep core simulation logic independent of Babylon.js and browser APIs.
+- Isolate platform-specific behavior behind appropriate interfaces.
+- Avoid circular dependencies.
+- Do not expose internal module implementation unnecessarily.
+
+## Technology Constraints
+
+- Use TypeScript with strict type checking.
+- Use Vite for the web application.
+- Use Babylon.js for 3D rendering.
+- Use Vitest for unit testing.
+- Use pnpm for dependency management.
+- Preserve the approved technology stack and compatible versions.
+
+## Architecture Evolution
+
+- Follow approved architecture documents when available.
+- Do not introduce new architectural layers or packages without justification.
+- Do not change module boundaries without approval.
+- Prefer simple solutions over premature abstraction.
+- Record significant architectural decisions in project documentation.
