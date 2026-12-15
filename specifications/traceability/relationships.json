@@ -225,8 +225,8 @@
     "target": "F-17-07",
     "type": "constrained_by",
     "scope": "DEFERRED",
-    "evidence": ["UR-18-007", "UR-17-027"],
-    "reason": "신규 도시 운영에 최소 한 명의 영웅이 필요하다. 최초 확보 방식은 미결.",
+    "evidence": ["UR-18-007"],
+    "reason": "신규 도시는 영웅 0명으로 운영을 시작할 수 있으며, 영웅 획득은 해당 도시의 조건을 충족한 뒤 가능하다.",
     "status": "derived"
   },
   {

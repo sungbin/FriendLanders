@@ -4,6 +4,8 @@ import { fileURLToPath } from 'node:url';
 import { cells, run } from './traceability.mjs';
 
 const catalogPath = '01-domain-analysis/feature-catalog.md';
+const mvpBaselinePath = 'reviews/p0.2.9-mvp-baseline.md';
+const mvpScopes = new Set(['MVP-IN', 'MVP-OUT', 'MVP-REVIEW']);
 export function readCatalog(text) {
   const categories = [],
     groups = [],
@@ -58,6 +60,66 @@ export function readCatalog(text) {
       throw Error(`${c.id}: declared FG count differs from catalog rows.`);
   return { categories, groups };
 }
+
+export function readMvpClassification(text, activeIds) {
+  const lines = text.replace(/^\uFEFF/, '').split(/\r?\n/);
+  const map = new Map(),
+    issues = [];
+  let inTable = false,
+    foundHeader = false;
+  for (let i = 0; i < lines.length; i++) {
+    const row = cells(lines[i]);
+    if (!row) {
+      if (inTable) inTable = false;
+      continue;
+    }
+    if (
+      JSON.stringify(row) ===
+      JSON.stringify(['UR', '기존 Priority', 'MVP 범위', '원본 문구 및 검토 참고'])
+    ) {
+      inTable = true;
+      foundHeader = true;
+      continue;
+    }
+    if (!inTable || !/^UR-/.test(row[0] || '')) continue;
+    if (row.length !== 4) {
+      issues.push(`line ${i + 1}: expected 4 columns`);
+      continue;
+    }
+    const [id, priority, scope] = row;
+    if (!/^UR-\d{2}-\d{3}$/.test(id)) {
+      issues.push(`line ${i + 1}: invalid UR ID ${id}`);
+      continue;
+    }
+    if (!['CORE', 'DEFERRED', 'TBD'].includes(priority)) {
+      issues.push(`line ${i + 1}: invalid Priority ${priority}`);
+      continue;
+    }
+    if (!mvpScopes.has(scope)) {
+      issues.push(`line ${i + 1}: invalid MVP scope ${scope}`);
+      continue;
+    }
+    if (map.has(id)) {
+      issues.push(`line ${i + 1}: duplicate classification ${id}`);
+      continue;
+    }
+    map.set(id, scope);
+  }
+  if (!foundHeader) issues.push('MVP classification table header not found');
+  const active = new Set(activeIds);
+  for (const id of active) if (!map.has(id)) issues.push(`missing classification ${id}`);
+  for (const id of map.keys())
+    if (!active.has(id)) issues.push(`classification references non-active UR ${id}`);
+  if (issues.length) throw new Error(`Invalid MVP classification:\n${issues.join('\n')}`);
+  const stats = Object.fromEntries(
+    [...mvpScopes].map((scope) => [
+      scope,
+      [...map.values()].filter((value) => value === scope).length,
+    ]),
+  );
+  return { map, stats };
+}
+
 export function enrich(model, catalog) {
   const known = new Set(catalog.groups.map((g) => g.id));
   for (const n of model.nodes)
@@ -75,11 +137,20 @@ export function enrich(model, catalog) {
 }
 // Diagnostics are linked by exact source location, never by guessing an ID from a message.
 // Invalid or ambiguous nodes are excluded from the diagnostic map, not from the raw JSON.
-export function diagnosticMap(model, catalog) {
+export function diagnosticMap(model, catalog, mvpClassification = null) {
   const known = new Set(catalog.groups.map((g) => g.id));
   const counts = new Map();
   for (const n of model.nodes) counts.set(n.id, (counts.get(n.id) || 0) + 1);
-  const nodes = model.nodes.filter((n) => known.has(n.group) && counts.get(n.id) === 1);
+  const nodes = model.nodes
+    .filter((n) => known.has(n.group) && counts.get(n.id) === 1)
+    .map((n) =>
+      n.type === 'UR' && mvpClassification
+        ? {
+            ...n,
+            mvpScope: n.withdrawn ? 'WITHDRAWN' : mvpClassification.get(n.id) || 'UNCLASSIFIED',
+          }
+        : n,
+    );
   const ids = new Set(nodes.map((n) => n.id));
   const locations = new Map();
   for (const n of model.nodes) {
@@ -135,8 +206,22 @@ function render(template, model) {
 export function generate(root, output) {
   const catalog = readCatalog(readFileSync(resolve(root, catalogPath), 'utf8'));
   const folder = dirname(output);
-  const model = run(root, resolve(folder, 'traceability.json'));
-  const data = diagnosticMap(model, catalog);
+  const jsonPath = resolve(folder, 'traceability.json');
+  const model = run(root, jsonPath);
+  const mvp = readMvpClassification(
+    readFileSync(resolve(root, mvpBaselinePath), 'utf8'),
+    model.nodes.filter((n) => n.type === 'UR' && !n.withdrawn).map((n) => n.id),
+  );
+  const classifiedModel = {
+    ...model,
+    nodes: model.nodes.map((n) =>
+      n.type === 'UR' ? { ...n, mvpScope: mvp.map.get(n.id) || 'WITHDRAWN' } : n,
+    ),
+    mvpStats: mvp.stats,
+  };
+  writeFileSync(jsonPath, JSON.stringify(classifiedModel, null, 2) + '\n', 'utf8');
+  const data = diagnosticMap(classifiedModel, catalog, mvp.map);
+  data.mvpStats = mvp.stats;
   const map = render(
     readFileSync(new URL('./requirements-map.html', import.meta.url), 'utf8'),
     data,

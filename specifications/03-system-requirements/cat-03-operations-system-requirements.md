@@ -1,6 +1,6 @@
 # CAT-03 — 핵심 도시 운영 시스템 요구사항
 
-- Phase: P0.2.5~P0.2.7 / 근무·휴식 시간표 및 영웅 노동 연계 정합성 갱신
+- Phase: P0.2.9 근무·휴식·영웅 노동 연계 정합성 확인
 - Status: Draft; FG-03/04/06/07/08/09 초안 작성; SR 문구 및 추적 관계 검토 전
 - Source: [CAT-03 A 사용자 요구사항](../02-user-requirements/cat-03-a-user-requirements.md), [CAT-03 B 사용자 요구사항](../02-user-requirements/cat-03-b-user-requirements.md), [CAT-03 C 사용자 요구사항](../02-user-requirements/cat-03-c-user-requirements.md), [CAT-02 시스템 요구사항](cat-02-system-requirements.md), [CAT-03 분석](../01-domain-analysis/cat-03-gameplay-simulation.md)
 

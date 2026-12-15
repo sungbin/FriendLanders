@@ -1,6 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readCatalog, enrich, diagnosticMap, generate } from './requirements-map.mjs';
+import {
+  readCatalog,
+  readMvpClassification,
+  enrich,
+  diagnosticMap,
+  generate,
+} from './requirements-map.mjs';
 const sample = `| ID | 상위 범주 | 분류 기준 | FG 수 |
 | --- | --- | --- | --- |
 | CAT-01 | 게임 진행 | 진행 | 2 |
@@ -38,6 +44,42 @@ test('rejects undefined FG on parsed nodes', () =>
     () => enrich({ nodes: [{ id: 'F-99-01', type: 'F', group: 'FG-99' }] }, readCatalog(sample)),
     /unknown FG/,
   ));
+const mvpSample = `| UR | 기존 Priority | MVP 범위 | 원본 문구 및 검토 참고 |
+| --- | --- | --- | --- |
+| UR-13-001 | CORE | MVP-IN | 단일 스테이지 시작 |
+| UR-13-002 | DEFERRED | MVP-OUT | 향후 기능 |
+| UR-13-003 | CORE | MVP-REVIEW | 검토 필요 |
+`;
+test('reads complete MVP classification and computes counts', () => {
+  const r = readMvpClassification(mvpSample, ['UR-13-001', 'UR-13-002', 'UR-13-003']);
+  assert.equal(r.map.get('UR-13-001'), 'MVP-IN');
+  assert.deepEqual(r.stats, { 'MVP-IN': 1, 'MVP-OUT': 1, 'MVP-REVIEW': 1 });
+});
+test('MVP classification rejects missing, unknown, duplicate, and invalid scope rows', () => {
+  assert.throws(
+    () => readMvpClassification(mvpSample, ['UR-13-001', 'UR-13-002', 'UR-13-003', 'UR-13-004']),
+    /missing classification UR-13-004/,
+  );
+  assert.throws(() => readMvpClassification(mvpSample, ['UR-13-001']), /non-active UR UR-13-002/);
+  assert.throws(
+    () =>
+      readMvpClassification(mvpSample.replace('MVP-IN |', 'MVP-YES |'), [
+        'UR-13-001',
+        'UR-13-002',
+        'UR-13-003',
+      ]),
+    /invalid MVP scope/,
+  );
+  assert.throws(
+    () =>
+      readMvpClassification(mvpSample.replace('| UR-13-002 |', '| UR-13-001 |'), [
+        'UR-13-001',
+        'UR-13-002',
+        'UR-13-003',
+      ]),
+    /duplicate classification/,
+  );
+});
 
 import { mkdtempSync, cpSync, readFileSync, writeFileSync, rmSync, existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -71,6 +113,12 @@ test('diagnostics resolve exact source locations, not IDs in messages', () => {
   );
   assert.equal(m.issues[0].targetId, undefined);
 });
+test('diagnostic map attaches MVP scope to UR nodes without mutating source', () => {
+  const m = fixture([feature, ur], []);
+  const d = diagnosticMap(m, cat, new Map([['UR-13-001', 'MVP-IN']]));
+  assert.equal(d.nodes.find((n) => n.type === 'UR').mvpScope, 'MVP-IN');
+  assert.equal(m.nodes[1].mvpScope, undefined);
+});
 test('ambiguous duplicate IDs cannot navigate; invalid nodes and edges excluded', () => {
   const duplicate = { ...feature, line: 7 };
   const invalid = { ...ur, id: 'UR-99-001', group: 'FG-99' };
@@ -98,6 +146,9 @@ test('valid generation and validation-error generation both write a fresh map', 
     const first = generate(root, out);
     assert.equal(first.stats.errors, 0);
     assert.ok(first.issues.every((i) => i.targetId));
+    assert.deepEqual(first.mvpStats, { 'MVP-IN': 223, 'MVP-OUT': 49, 'MVP-REVIEW': 3 });
+    assert.ok(readFileSync(out, 'utf8').includes('id="mvpfilter"'));
+    assert.equal(first.nodes.find((n) => n.id === 'UR-17-045').mvpScope, 'MVP-IN');
     const explorer = join(temp, 'generated', 'traceability.html'),
       previous = readFileSync(explorer, 'utf8');
     const path = join(root, '02-user-requirements', 'cat-01-user-requirements.md');

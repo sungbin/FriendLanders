@@ -1318,7 +1318,9 @@
         <option value="all">우선순위 전체</option>
         <option value="CORE">CORE</option>
         <option value="DEFERRED">DEFERRED</option>
-        <option value="TBD">TBD</option>
+        <option value="TBD">TBD</option></select
+      ><select id="mvpfilter" aria-label="MVP 범위 필터">
+        <option value="all">MVP 범위 전체</option>
       </select>
       <div class="statusline" id="stats"></div>
     </div>
@@ -1379,6 +1381,19 @@
         stage = $('stage'),
         canvas = $('canvas'),
         panel = $('inspector');
+      const mvpStats = model.mvpStats || {};
+      $('mvpfilter').innerHTML =
+        '<option value="all">MVP 범위 전체</option>' +
+        [
+          ['MVP-IN', 'MVP-IN'],
+          ['MVP-OUT', 'MVP-OUT'],
+          ['MVP-REVIEW', 'MVP-REVIEW'],
+        ]
+          .map(
+            ([value, label]) =>
+              `<option value="${value}">${label} · ${mvpStats[value] ?? 0}</option>`,
+          )
+          .join('');
       const esc = (x) =>
         String(x ?? '').replace(
           /[&<>"']/g,
@@ -1409,16 +1424,31 @@
             .filter((e) => e.source === id)
             .map((e) => index.get(e.target))
             .filter(Boolean);
-      const directFor = (id) => (model.srDirect || []).find((d) => d.id === id),
-        priorityOK = (n) =>
-          !['UR', 'SR'].includes(n.type) ||
+      const directFor = (id) => (model.srDirect || []).find((d) => d.id === id);
+      const mvpMatches = (n) => {
+        const value = $('mvpfilter')?.value || 'all';
+        if (value === 'all' || n.id === selected?.id || n.id === scope?.id) return true;
+        if (n.type === 'UR') return n.mvpScope === value;
+        if (n.type === 'SR') return uForSR(n.id).some((u) => u.mvpScope === value);
+        if (n.type === 'F') return uFor(n.id).some((u) => u.mvpScope === value);
+        if (n.type === 'FG') return active.some((u) => u.group === n.id && u.mvpScope === value);
+        if (n.type === 'CAT')
+          return groups.some(
+            (g) =>
+              g.category === n.id && active.some((u) => u.group === g.id && u.mvpScope === value),
+          );
+        return true;
+      };
+      const priorityOK = (n) =>
+        (!['UR', 'SR'].includes(n.type) ||
           $('priorityfilter').value === 'all' ||
           n.priority === $('priorityfilter').value ||
           n.id === selected?.id ||
-          n.id === scope?.id;
-      const fIn = (id) => fs.filter((f) => f.group === id),
-        uIn = (id) => active.filter((u) => u.group === id),
-        gIn = (id) => groups.filter((g) => g.category === id);
+          n.id === scope?.id) &&
+        mvpMatches(n);
+      const fIn = (id) => fs.filter((f) => f.group === id && priorityOK(f)),
+        uIn = (id) => active.filter((u) => u.group === id && priorityOK(u)),
+        gIn = (id) => groups.filter((g) => g.category === id && priorityOK(g));
       const uniq = (a) =>
         [...new Map(a.map((n) => [n.id, n])).values()].sort((a, b) => a.id.localeCompare(b.id));
       let scope = null,
@@ -1467,23 +1497,20 @@
         return !!n && n.id !== scope?.id && !(n.type === 'FG' && !n.imported);
       }
       function node(n, extra = '', sub = '') {
-        return `<button class="node ${n.type === 'F' ? 'feature' : n.type === 'UR' ? 'ur' : n.type === 'SR' ? 'sr' : `fg ${n.imported ? 'live' : 'pending'}`} ${n.withdrawn ? 'withdrawn' : ''} ${extra} ${selected?.id === n.id ? 'selected' : ''}" data-node="${esc(n.id)}" aria-pressed="${selected?.id === n.id}">${n.type === 'FG' ? '<i class="indicator"></i>' : ''}<span class="id">${esc(n.id)}${n.withdrawn ? ' · 철회' : ''}</span><strong>${esc(title(n))}</strong>${sub ? `<small>${esc(sub)}</small>` : ''}${n.type === 'UR' && !n.withdrawn ? `<small class="srmark">${sFor(n.id).length} SR 연결${directFor(n.id) ? ' · DIRECT' : ''} · ${esc(n.priority)}</small>` : n.type === 'SR' && !n.withdrawn ? `<small>${esc(n.priority)} · ${esc(n.status.split(';')[0])}</small>` : ''}</button>`;
+        return `<button class="node ${n.type === 'F' ? 'feature' : n.type === 'UR' ? 'ur' : n.type === 'SR' ? 'sr' : `fg ${n.imported ? 'live' : 'pending'}`} ${n.withdrawn ? 'withdrawn' : ''} ${extra} ${selected?.id === n.id ? 'selected' : ''}" data-node="${esc(n.id)}" aria-pressed="${selected?.id === n.id}">${n.type === 'FG' ? '<i class="indicator"></i>' : ''}<span class="id">${esc(n.id)}${n.withdrawn ? ' · 철회' : ''}</span><strong>${esc(title(n))}</strong>${sub ? `<small>${esc(sub)}</small>` : ''}${n.type === 'UR' && !n.withdrawn ? `<small class="srmark">${sFor(n.id).length} SR 연결${directFor(n.id) ? ' · DIRECT' : ''} · ${esc(n.priority)} · ${esc(n.mvpScope || '미분류')}</small>` : n.type === 'SR' && !n.withdrawn ? `<small>${esc(n.priority)} · ${esc(n.status.split(';')[0])}</small>` : ''}</button>`;
       }
       function fgNode(g) {
         return node(
           g,
           '',
           g.imported
-            ? `${fIn(g.id).length} F · ${uIn(g.id).length} UR · ${srActive.filter((s) => s.group === g.id).length} SR`
+            ? `${fIn(g.id).length} F · ${uIn(g.id).length} UR · ${srActive.filter((s) => s.group === g.id && priorityOK(s)).length} SR`
             : '세부 명세 미연결',
         );
       }
       function fNode(f, desc = false) {
-        return node(
-          f,
-          '',
-          desc ? `${f.description} · ${uFor(f.id).length} UR` : `${uFor(f.id).length} UR 연결`,
-        );
+        const count = uFor(f.id).filter(priorityOK).length;
+        return node(f, '', desc ? `${f.description} · ${count} UR` : `${count} UR 연결`);
       }
       function head(k, t, d, legend = '') {
         return `<div class="stage-head"><div><div class="eyebrow">${esc(k)}</div><h1>${esc(t)}</h1><p>${esc(d)}</p></div>${legend}</div>`;
@@ -1497,6 +1524,7 @@
             '<div class="legend"><span><i class="dot live"></i>세부 명세 연결</span><span><i class="dot pending"></i>미연결</span></div>',
           ) +
           `<div class="overview">${cats
+            .filter((c) => gIn(c.id).length)
             .map((c) => {
               const gs = gIn(c.id),
                 sections = [...new Set(gs.map((g) => g.section))];
@@ -1542,8 +1570,9 @@
                 .map(
                   (f) =>
                     `<section class="featurebox">${fNode(f, true)}${
-                      uFor(f.id).length
+                      uFor(f.id).filter(priorityOK).length
                         ? uFor(f.id)
+                            .filter(priorityOK)
                             .map((u) => node(u, 'miniur'))
                             .join('')
                         : '<div class="empty">연결된 유효 UR 없음<br>검토 후보</div>'
@@ -1573,6 +1602,7 @@
           requirements = uniq([...requirements, ...systems.flatMap((s) => uForSR(s.id))]);
           features = uniq([...features, ...requirements.flatMap((u) => fFor(u.id))]);
         }
+        features = features.filter(priorityOK);
         requirements = requirements.filter(priorityOK);
         systems = systems.filter(priorityOK);
         const col = (cls, label, items, fn, empty) =>
@@ -1670,7 +1700,7 @@
                   : n.type === 'SR'
                     ? uForSR(n.id)
                     : fFor(n.id);
-        panel.innerHTML = `<div class="inspector-head">SELECTED · ${n.type}<button class="close" id="closePanel" aria-label="상세 정보 닫기">×</button></div><div class="eyebrow" style="margin-top:15px">${esc(n.id)}</div><h2>${esc(n.type === 'UR' ? '사용자 요구사항' : n.type === 'SR' ? '시스템 요구사항' : title(n))}</h2><p>${esc(n.text || n.description || '')}</p>${['UR', 'SR'].includes(n.type) ? `<p><b>Priority:</b> ${esc(n.priority || '—')}<br><b>상태:</b> ${esc(n.status || '—')}</p>` : ''}${n.type === 'FG' && !n.imported ? '<p>세부 F/UR 데이터가 아직 연결되지 않은 영역입니다. 요구사항이 없다는 뜻은 아닙니다.</p>' : ''}<div class="meta">원본 위치<br><b>${esc(n.path)}:${n.line}</b><br><button class="btn" id="copyId">ID 복사</button></div>${canEnter(n) ? '<button id="enterSelected" class="btn primary">이 항목 확대 ↗</button>' : ''}${
+        panel.innerHTML = `<div class="inspector-head">SELECTED · ${n.type}<button class="close" id="closePanel" aria-label="상세 정보 닫기">×</button></div><div class="eyebrow" style="margin-top:15px">${esc(n.id)}</div><h2>${esc(n.type === 'UR' ? '사용자 요구사항' : n.type === 'SR' ? '시스템 요구사항' : title(n))}</h2><p>${esc(n.text || n.description || '')}</p>${n.type === 'UR' ? `<p><b>Priority:</b> ${esc(n.priority || '—')}<br><b>MVP 범위:</b> ${esc(n.mvpScope || '—')}<br><b>상태:</b> ${esc(n.status || '—')}</p>` : n.type === 'SR' ? `<p><b>Priority:</b> ${esc(n.priority || '—')}<br><b>상태:</b> ${esc(n.status || '—')}</p>` : ''}${n.type === 'FG' && !n.imported ? '<p>세부 F/UR 데이터가 아직 연결되지 않은 영역입니다. 요구사항이 없다는 뜻은 아닙니다.</p>' : ''}<div class="meta">원본 위치<br><b>${esc(n.path)}:${n.line}</b><br><button class="btn" id="copyId">ID 복사</button></div>${canEnter(n) ? '<button id="enterSelected" class="btn primary">이 항목 확대 ↗</button>' : ''}${
           n.type === 'UR' && !n.withdrawn
             ? `<h3>연결된 SR · ${sFor(n.id).length}</h3>${
                 sFor(n.id)
@@ -1985,6 +2015,10 @@
         render();
       };
       $('priorityfilter').onchange = () => {
+        render(false);
+        search();
+      };
+      $('mvpfilter').onchange = () => {
         render(false);
         search();
       };

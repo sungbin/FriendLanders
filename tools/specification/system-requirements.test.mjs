@@ -73,7 +73,7 @@ test('duplicated references and unsupported status detected', () => {
   );
   assert.ok(
     has(
-      run((s) => s.replace('Draft; RV-011에서 도출', 'Unknown')),
+      run((s) => s.replace('Draft; 1배속 기준 하루 60초', 'Unknown')),
       'INVALID_SR_STATUS',
     ),
   );
@@ -81,7 +81,7 @@ test('duplicated references and unsupported status detected', () => {
 test('priority conflict warns without altering existing F–UR counts', () => {
   const m = run((s) => s.replace('| UR-01-001 | CORE', '| UR-01-001 | DEFERRED'));
   assert.ok(has(m, 'SR_PRIORITY_CONFLICT'));
-  assert.equal(m.stats.edges, 293);
+  assert.equal(m.stats.edges, 292);
 });
 test('unlinked CORE UR warning only for explicitly reviewed FG', () => {
   const strip = (s) => s.replace(/^\| SR-01-006 .*\n/m, '');
@@ -97,8 +97,20 @@ test('DIRECT decision with reason prevents warning, linked DIRECT is rejected', 
   const table =
     '\n| UR | SR 처리 | 근거 |\n| --- | --- | --- |\n| UR-01-006 | DIRECT | 기존 UR 직접 사용 |\n';
   const insert = (s) => s.replace('\n## FG-02', table + '\n## FG-02');
-  const m = run((s) =>
-    insert(s.replace(/^\| SR-01-006 .*\n/m, '').replace('SR review: draft', 'SR review: reviewed')),
+  const m = attachSR(
+    base,
+    sources.map((s) =>
+      s.path.endsWith('cat-02-system-requirements.md')
+        ? {
+            ...s,
+            text: insert(
+              s.text
+                .replace(/^\| SR-01-006 .*\n/m, '')
+                .replace('SR review: draft', 'SR review: reviewed'),
+            ),
+          }
+        : s,
+    ),
   );
   assert.equal(m.srStats.directUR, 1);
   assert.ok(!has(m, 'UNLINKED_CORE_UR'));
@@ -167,6 +179,7 @@ test('cross-FG foundation references are explicit and retain existing source dat
     ['SR-14-002', 'UR-03-010'],
     ['SR-14-004', 'UR-12-017'],
     ['SR-16-001', 'UR-01-003'],
+    ['SR-10-004', 'UR-17-040'],
   ])
     assert.ok(m.srEdges.some((e) => e.source === source && e.target === target));
   assert.deepEqual(
@@ -202,7 +215,7 @@ test('CAT-03 resident simulation: 22 SRs cover all 43 CORE URs across FG-05/10/1
   const linked = new Set(m.srEdges.map((e) => e.target));
   assert.equal(core.length, 43);
   assert.equal(m.srStats.activeSR, 22);
-  assert.equal(m.srStats.edges, 62);
+  assert.equal(m.srStats.edges, 63);
   for (const u of core) assert.ok(linked.has(u.id), `${u.id} is not linked`);
   for (const id of ['UR-10-016', 'UR-11-007']) assert.ok(!linked.has(id), `${id} is DEFERRED`);
   assert.ok(m.srEdges.some((e) => e.source === 'SR-05-003' && e.target === 'UR-17-037'));
@@ -247,10 +260,10 @@ test('CAT-03 governance: 10 SRs cover 14 CORE FG-12 URs and the hero food-exempt
   assert.equal(m.stats.errors, 0);
 });
 
-test('CAT-03 heroes: 10 SRs cover 16 CORE hero URs without including deferred features', () => {
+test('CAT-03 heroes: 11 SRs cover 18 CORE hero URs without including deferred features', () => {
   const m = attachSR(base, heroSources);
-  assert.equal(m.srStats.activeSR, 10);
-  assert.equal(m.srStats.edges, 16);
+  assert.equal(m.srStats.activeSR, 11);
+  assert.equal(m.srStats.edges, 18);
   for (const id of [
     'UR-17-001',
     'UR-17-002',
@@ -262,28 +275,20 @@ test('CAT-03 heroes: 10 SRs cover 16 CORE hero URs without including deferred fe
     'UR-17-013',
     'UR-17-021',
     'UR-17-022',
+    'UR-17-023',
     'UR-17-024',
     'UR-17-025',
     'UR-17-026',
-    'UR-17-027',
     'UR-17-028',
     'UR-17-035',
+    'UR-17-036',
+    'UR-17-045',
   ])
     assert.ok(
       m.srEdges.some((e) => e.target === id),
       `${id} is not linked`,
     );
-  for (const id of [
-    'UR-17-008',
-    'UR-17-011',
-    'UR-17-023',
-    'UR-17-029',
-    'UR-17-030',
-    'UR-17-031',
-    'UR-17-032',
-    'UR-17-036',
-    'UR-17-044',
-  ])
+  for (const id of ['UR-17-008', 'UR-17-011', 'UR-17-029', 'UR-17-031', 'UR-17-032', 'UR-17-044'])
     assert.ok(!m.srEdges.some((e) => e.target === id), `${id} is DEFERRED`);
   assert.equal(m.stats.errors, 0);
 });
@@ -295,18 +300,15 @@ test('FG-12 and FG-17 CORE UR coverage is complete across new and existing SR fi
       (n) => n.type === 'UR' && !n.withdrawn && groups.has(n.group) && n.priority === 'CORE',
     ),
     linked = new Set(m.srEdges.map((e) => e.target));
-  assert.equal(core.length, 46);
+  assert.equal(core.length, 48);
   for (const u of core) assert.ok(linked.has(u.id), `${u.id} is not linked`);
   for (const id of [
     'UR-12-014',
     'UR-17-008',
     'UR-17-011',
-    'UR-17-023',
     'UR-17-029',
-    'UR-17-030',
     'UR-17-031',
     'UR-17-032',
-    'UR-17-036',
     'UR-17-044',
   ])
     assert.ok(!linked.has(id), `${id} is DEFERRED`);
@@ -314,10 +316,10 @@ test('FG-12 and FG-17 CORE UR coverage is complete across new and existing SR fi
 
 test('all SR sources combine without changing the original F–UR graph', () => {
   const m = attachSR(base, sources);
-  assert.equal(m.srStats.activeSR, 92);
-  assert.equal(m.srStats.edges, 247);
-  assert.equal(m.srStats.linkedUR, 205);
-  assert.equal(m.srStats.linkedCoreUR, 205);
+  assert.equal(m.srStats.activeSR, 106);
+  assert.equal(m.srStats.edges, 285);
+  assert.equal(m.srStats.linkedUR, 229);
+  assert.equal(m.srStats.linkedCoreUR, 229);
   assert.deepEqual(
     m.nodes.filter((n) => n.type !== 'SR'),
     base.nodes,
@@ -361,4 +363,20 @@ test('CAT-03 operational cross-FG responsibilities remain explicit', () => {
     m.nodes.filter((n) => n.type !== 'SR'),
     base.nodes,
   );
+});
+
+test('CAT-01 MVP draft links all in-scope URs and no excluded URs', () => {
+  const m = attachSR(base, sources);
+  const excluded = new Set(['UR-13-001', 'UR-13-008', 'UR-13-009', 'UR-13-014', 'UR-13-015']);
+  const linked = new Set(m.srEdges.map((e) => e.target));
+  const cat01 = base.nodes.filter(
+    (n) => n.type === 'UR' && !n.withdrawn && ['FG-13', 'FG-15'].includes(n.group),
+  );
+  assert.equal(cat01.length, 29);
+  for (const u of cat01) assert.equal(linked.has(u.id), !excluded.has(u.id), u.id);
+  assert.equal(
+    m.nodes.filter((n) => n.type === 'SR' && ['FG-13', 'FG-15'].includes(n.group)).length,
+    13,
+  );
+  assert.equal(m.stats.errors, 0);
 });

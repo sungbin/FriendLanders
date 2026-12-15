@@ -1,4 +1,4 @@
-# Specification tools — full FG v0.5
+# Specification tools — P0.2.9 synchronized specifications
 
 Project root, Node.js (no external dependencies):
 
@@ -13,7 +13,7 @@ Markdown is the source of truth. `generated/` is derived and can be ignored by G
 The explicit manifest in `traceability.mjs` requires all current 19 FG definition groups.
 Add or update manifest entries when splitting or adding specification files.
 `build` supports a smaller source set for unit tests; `run` uses `buildFull`.
-The regression snapshot test records the v0.5 baseline counts and must be updated deliberately after approved specification changes.
+The regression snapshot test records the P0.2.9 baseline: 100 F, 275 active UR, 12 withdrawn UR, 292 F–UR edges, 106 active SR, 285 UR–SR edges. MVP classifications are parsed from `specifications/reviews/p0.2.9-mvp-baseline.md`; every active UR must have exactly one MVP scope.
 Errors prevent HTML regeneration; prior generated HTML may be stale. Warnings require review, not necessarily correction.
-All 256 active UR priorities are TBD; semantic mappings are proposed, not approved.
+The requirements map exposes separate Priority and MVP-scope filters. MVP-IN, MVP-OUT, and MVP-REVIEW are independent of CORE/DEFERRED Priority.
 See `REQUIREMENTS-MAP.md` and `VIEWER.md` for navigation details.

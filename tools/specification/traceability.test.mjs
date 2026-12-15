@@ -69,13 +69,13 @@ test('invalid column count', () =>
   ));
 
 const full = loadSources(fileURLToPath(new URL('../../specifications/', import.meta.url)));
-test('full snapshot: 100 F, 276 active, 10 withdrawn, 293 edges, 1 warning', () => {
+test('full snapshot: 100 F, 275 active, 12 withdrawn, 292 edges, 1 warning', () => {
   const m = buildFull(full);
   assert.deepEqual(m.stats, {
     features: 100,
-    activeUR: 276,
-    withdrawnUR: 10,
-    edges: 293,
+    activeUR: 275,
+    withdrawnUR: 12,
+    edges: 292,
     coveredFeatures: 99,
     unclassified: 0,
     errors: 0,
@@ -115,13 +115,19 @@ test('hero and expansion preserve historical and active references', () => {
   assert.equal(m.nodes.find((n) => n.id === 'UR-17-017').withdrawn, true);
   assert.match(m.nodes.find((n) => n.id === 'UR-17-017').status, /F-17-09/);
   assert.deepEqual(m.nodes.find((n) => n.id === 'UR-18-003').features, ['F-18-01', 'F-18-02']);
+  assert.equal(m.nodes.find((n) => n.id === 'UR-17-027').withdrawn, true);
+  assert.equal(m.nodes.find((n) => n.id === 'UR-17-030').withdrawn, true);
+  assert.equal(m.nodes.find((n) => n.id === 'UR-17-023').priority, 'CORE');
+  assert.equal(m.nodes.find((n) => n.id === 'UR-17-036').priority, 'CORE');
+  assert.equal(m.nodes.find((n) => n.id === 'UR-17-045').withdrawn, false);
+  assert.deepEqual(m.nodes.find((n) => n.id === 'UR-17-045').features, ['F-17-07']);
 });
 
 test('review 05 priority draft: all active UR classified, deferred scope remains separate', () => {
   const m = buildFull(full);
   const active = m.nodes.filter((n) => n.type === 'UR' && !n.withdrawn);
-  assert.equal(active.filter((n) => n.priority === 'CORE').length, 230);
-  assert.equal(active.filter((n) => n.priority === 'DEFERRED').length, 46);
+  assert.equal(active.filter((n) => n.priority === 'CORE').length, 232);
+  assert.equal(active.filter((n) => n.priority === 'DEFERRED').length, 43);
   assert.ok(
     active
       .filter((n) => n.group === 'FG-18' || n.group === 'FG-19')
