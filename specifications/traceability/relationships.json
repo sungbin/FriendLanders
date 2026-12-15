@@ -1,0 +1,584 @@
+[
+  {
+    "id": "REL-001",
+    "source": "F-04-03",
+    "target": "F-06-01",
+    "type": "depends_on",
+    "scope": "CORE",
+    "evidence": [
+      "UR-04-006",
+      "UR-06-011"
+    ],
+    "reason": "건설 진행은 건축소 작업자 배정에 의존한다.",
+    "status": "derived"
+  },
+  {
+    "id": "REL-002",
+    "source": "F-04-03",
+    "target": "F-09-01",
+    "type": "depends_on",
+    "scope": "CORE",
+    "evidence": [
+      "UR-04-007",
+      "UR-09-009"
+    ],
+    "reason": "건설 자재는 작업자의 실제 운반으로 공급한다.",
+    "status": "derived"
+  },
+  {
+    "id": "REL-003",
+    "source": "F-04-06",
+    "target": "F-03-04",
+    "type": "depends_on",
+    "scope": "CORE",
+    "evidence": [
+      "UR-04-019",
+      "UR-03-010"
+    ],
+    "reason": "건설 배정 가능 여부는 작업별 사용 가능 재고를 기준으로 판단한다.",
+    "status": "derived"
+  },
+  {
+    "id": "REL-004",
+    "source": "F-04-04",
+    "target": "F-04-03",
+    "type": "constrained_by",
+    "scope": "CORE",
+    "evidence": [
+      "UR-04-023",
+      "UR-04-024"
+    ],
+    "reason": "마지막 완성 건축소 철거 제한으로 건설 가능 상태를 보장한다.",
+    "status": "derived"
+  },
+  {
+    "id": "REL-005",
+    "source": "F-07-03",
+    "target": "F-07-05",
+    "type": "depends_on",
+    "scope": "CORE",
+    "evidence": [
+      "UR-07-010",
+      "UR-07-011"
+    ],
+    "reason": "내부 보관 공간이 없으면 생산을 중단하고 공간 확보 후 재개한다.",
+    "status": "derived"
+  },
+  {
+    "id": "REL-006",
+    "source": "F-07-02",
+    "target": "F-09-01",
+    "type": "depends_on",
+    "scope": "CORE",
+    "evidence": [
+      "UR-07-002",
+      "UR-09-011",
+      "UR-09-012"
+    ],
+    "reason": "원료와 완성품의 운반 책임이 생산 작업자에게 있다.",
+    "status": "derived"
+  },
+  {
+    "id": "REL-007",
+    "source": "F-09-01",
+    "target": "F-06-04",
+    "type": "depends_on",
+    "scope": "CORE",
+    "evidence": [
+      "UR-06-007",
+      "UR-06-008",
+      "UR-09-018",
+      "UR-09-019"
+    ],
+    "reason": "운반은 작업 중단과 재개·종료 규칙을 적용한다.",
+    "status": "derived"
+  },
+  {
+    "id": "REL-008",
+    "source": "F-09-04",
+    "target": "F-04-05",
+    "type": "depends_on",
+    "scope": "CORE",
+    "evidence": [
+      "UR-09-005",
+      "UR-04-015",
+      "UR-04-016"
+    ],
+    "reason": "운반 이동에 도로 이용 및 이동 가능 조건을 적용한다.",
+    "status": "derived"
+  },
+  {
+    "id": "REL-009",
+    "source": "F-10-01",
+    "target": "F-09-05",
+    "type": "depends_on",
+    "scope": "CORE",
+    "evidence": [
+      "UR-10-003",
+      "UR-10-004",
+      "UR-09-017"
+    ],
+    "reason": "생산 시설 식량에 대한 직접 방문·소비가 식량 충족 경로에 포함된다.",
+    "status": "derived"
+  },
+  {
+    "id": "REL-010",
+    "source": "F-06-01",
+    "target": "F-05-04",
+    "type": "depends_on",
+    "scope": "CORE",
+    "evidence": [
+      "UR-05-008",
+      "UR-06-016"
+    ],
+    "reason": "사망 시 생긴 공석은 미배정 가용 주민으로 충원한다.",
+    "status": "derived"
+  },
+  {
+    "id": "REL-011",
+    "source": "F-06-01",
+    "target": "F-05-02",
+    "type": "depends_on",
+    "scope": "CORE",
+    "evidence": [
+      "UR-05-003",
+      "UR-06-004",
+      "UR-06-016"
+    ],
+    "reason": "생애 단계가 노동 자격과 공석 충원 가능성에 영향을 준다.",
+    "status": "derived"
+  },
+  {
+    "id": "REL-012",
+    "source": "F-06-04",
+    "target": "F-10-01",
+    "type": "depends_on",
+    "scope": "CORE",
+    "evidence": [
+      "UR-06-007",
+      "UR-06-008",
+      "UR-10-002"
+    ],
+    "reason": "식량 욕구는 작업 중단 및 재개 판단에 영향을 준다.",
+    "status": "derived"
+  },
+  {
+    "id": "REL-013",
+    "source": "F-06-04",
+    "target": "F-12-02",
+    "type": "depends_on",
+    "scope": "CORE",
+    "evidence": [
+      "UR-06-015",
+      "UR-12-015",
+      "UR-12-018"
+    ],
+    "reason": "포고에 따라 근무 중 행동 및 실제 작업 시간이 달라진다.",
+    "status": "derived"
+  },
+  {
+    "id": "REL-014",
+    "source": "F-12-03",
+    "target": "F-10-01",
+    "type": "constrained_by",
+    "scope": "CORE",
+    "evidence": [
+      "UR-12-016",
+      "UR-05-013"
+    ],
+    "reason": "생존에 필요한 식사 행동을 포고가 막아서는 안 된다.",
+    "status": "derived"
+  },
+  {
+    "id": "REL-015",
+    "source": "F-10-05",
+    "target": "F-10-03",
+    "type": "depends_on",
+    "scope": "CORE",
+    "evidence": [
+      "UR-10-011"
+    ],
+    "reason": "낮은 행복도에 따른 피로 불이익을 적용한다.",
+    "status": "derived"
+  },
+  {
+    "id": "REL-016",
+    "source": "F-10-03",
+    "target": "F-10-02",
+    "type": "depends_on",
+    "scope": "CORE",
+    "evidence": [
+      "UR-10-010",
+      "UR-10-013"
+    ],
+    "reason": "주거 부족은 행복도를 낮춘다.",
+    "status": "derived"
+  },
+  {
+    "id": "REL-017",
+    "source": "F-10-03",
+    "target": "F-11-01",
+    "type": "depends_on",
+    "scope": "CORE",
+    "evidence": [
+      "UR-11-006",
+      "UR-11-008",
+      "UR-10-010"
+    ],
+    "reason": "실제 이동 경로로 평가한 미관을 행복도에 반영한다.",
+    "status": "derived"
+  },
+  {
+    "id": "REL-018",
+    "source": "F-05-04",
+    "target": "F-10-03",
+    "type": "depends_on",
+    "scope": "CORE",
+    "evidence": [
+      "UR-05-009",
+      "UR-11-014"
+    ],
+    "reason": "행복도에 따른 수명 불이익을 일반 주민에게 적용한다.",
+    "status": "derived"
+  },
+  {
+    "id": "REL-019",
+    "source": "F-05-01",
+    "target": "F-10-03",
+    "type": "depends_on",
+    "scope": "CORE",
+    "evidence": [
+      "UR-05-011"
+    ],
+    "reason": "행복도는 출산율에 영향을 준다.",
+    "status": "derived"
+  },
+  {
+    "id": "REL-020",
+    "source": "F-12-01",
+    "target": "F-17-06",
+    "type": "depends_on",
+    "scope": "CORE",
+    "evidence": [
+      "UR-12-002",
+      "UR-12-011",
+      "UR-17-043"
+    ],
+    "reason": "포고 시행에는 영웅 권한이 필요하며 영웅 배고픔 제한은 없다.",
+    "status": "derived"
+  },
+  {
+    "id": "REL-021",
+    "source": "F-15-01",
+    "target": "F-01-01",
+    "type": "depends_on",
+    "scope": "CORE",
+    "evidence": [
+      "UR-15-001",
+      "UR-01-001"
+    ],
+    "reason": "게임 내 시간의 자정에 자동 저장한다.",
+    "status": "derived"
+  },
+  {
+    "id": "REL-022",
+    "source": "F-15-04",
+    "target": "F-15-06",
+    "type": "constrained_by",
+    "scope": "CORE",
+    "evidence": [
+      "UR-15-014",
+      "UR-15-011",
+      "UR-15-012",
+      "UR-15-013"
+    ],
+    "reason": "새 플레이 재도전은 이전 영웅 상태를 승계하지 않는다.",
+    "status": "derived"
+  },
+  {
+    "id": "REL-023",
+    "source": "F-18-03",
+    "target": "F-17-07",
+    "type": "constrained_by",
+    "scope": "DEFERRED",
+    "evidence": [
+      "UR-18-007",
+      "UR-17-027"
+    ],
+    "reason": "신규 도시 운영에 최소 한 명의 영웅이 필요하다. 최초 확보 방식은 미결.",
+    "status": "derived"
+  },
+  {
+    "id": "REL-024",
+    "source": "F-18-03",
+    "target": "F-04-03",
+    "type": "constrained_by",
+    "scope": "DEFERRED",
+    "evidence": [
+      "UR-18-006",
+      "UR-04-023"
+    ],
+    "reason": "건설 기능을 이용하는 신규 도시에는 초기 완성 건축소가 필요하다.",
+    "status": "derived"
+  },
+  {
+    "id": "REL-025",
+    "source": "F-18-02",
+    "target": "F-13-03",
+    "type": "depends_on",
+    "scope": "DEFERRED",
+    "evidence": [
+      "UR-18-003",
+      "UR-13-005"
+    ],
+    "reason": "도시 미션 달성 결과를 영역 해금에 이용한다.",
+    "status": "derived"
+  },
+  {
+    "id": "REL-026",
+    "source": "F-17-08",
+    "target": "F-17-07",
+    "type": "constrained_by",
+    "scope": "DEFERRED",
+    "evidence": [
+      "UR-17-044",
+      "UR-17-009"
+    ],
+    "reason": "정원 초과 획득 보류는 기존 영웅의 실제 다른 도시 도착 이후 해제한다.",
+    "status": "derived"
+  },
+  {
+    "id": "REL-027",
+    "source": "F-17-07",
+    "target": "F-19-03",
+    "type": "depends_on",
+    "scope": "DEFERRED",
+    "evidence": [
+      "UR-17-029",
+      "UR-19-004"
+    ],
+    "reason": "영웅 이동은 실제 여객 운송을 사용한다.",
+    "status": "derived"
+  },
+  {
+    "id": "REL-028",
+    "source": "F-19-03",
+    "target": "F-17-06",
+    "type": "constrained_by",
+    "scope": "DEFERRED",
+    "evidence": [
+      "UR-17-032",
+      "UR-19-012"
+    ],
+    "reason": "출발 도시의 활성 포고가 있는 경우 영웅 이동을 제한한다.",
+    "status": "derived"
+  },
+  {
+    "id": "REL-029",
+    "source": "F-19-04",
+    "target": "F-09-02",
+    "type": "constrained_by",
+    "scope": "DEFERRED",
+    "evidence": [
+      "UR-09-008",
+      "UR-09-016"
+    ],
+    "reason": "도착지 용량을 초과하여 하역할 수 없다.",
+    "status": "derived"
+  },
+  {
+    "id": "REL-030",
+    "source": "F-19-04",
+    "target": "F-09-03",
+    "type": "depends_on",
+    "scope": "DEFERRED",
+    "evidence": [
+      "UR-09-008",
+      "UR-19-005"
+    ],
+    "reason": "도착지 사용 가능 재고는 실제 하역분만 반영한다.",
+    "status": "derived"
+  },
+  {
+    "id": "REL-031",
+    "source": "F-19-03",
+    "target": "F-10-05",
+    "type": "constrained_by",
+    "scope": "DEFERRED",
+    "evidence": [
+      "UR-19-013",
+      "UR-10-018"
+    ],
+    "reason": "여객 운송은 당일 도착과 자정 수면을 보장해야 한다.",
+    "status": "derived"
+  },
+  {
+    "id": "REL-032",
+    "source": "UR-04-019",
+    "target": "UR-03-010",
+    "type": "depends_on",
+    "scope": "CORE",
+    "evidence": [
+      "UR-04-019",
+      "UR-03-010"
+    ],
+    "reason": "건설 자재 부족 판정은 총보유량이 아니라 작업별 사용 가능량에 따른다.",
+    "status": "derived"
+  },
+  {
+    "id": "REL-033",
+    "source": "UR-04-024",
+    "target": "UR-04-023",
+    "type": "constrained_by",
+    "scope": "CORE",
+    "evidence": [
+      "UR-04-024",
+      "UR-04-023"
+    ],
+    "reason": "초기 건설 가능 상태를 마지막 건축소 철거로 잃지 않아야 한다.",
+    "status": "derived"
+  },
+  {
+    "id": "REL-034",
+    "source": "UR-06-017",
+    "target": "UR-06-016",
+    "type": "depends_on",
+    "scope": "CORE",
+    "evidence": [
+      "UR-06-017",
+      "UR-06-016"
+    ],
+    "reason": "FIFO 충원은 시설 목표 인원과 대기 상태를 전제로 한다.",
+    "status": "derived"
+  },
+  {
+    "id": "REL-035",
+    "source": "UR-06-007",
+    "target": "UR-12-016",
+    "type": "constrained_by",
+    "scope": "CORE",
+    "evidence": [
+      "UR-06-007",
+      "UR-12-016"
+    ],
+    "reason": "욕구 충족 제한에도 생존 행동을 우선한다.",
+    "status": "derived"
+  },
+  {
+    "id": "REL-036",
+    "source": "UR-12-018",
+    "target": "UR-06-018",
+    "type": "depends_on",
+    "scope": "CORE",
+    "evidence": [
+      "UR-12-018",
+      "UR-06-018"
+    ],
+    "reason": "근무 집중 포고의 효과는 자율 비작업 행동 감소로 나타난다.",
+    "status": "derived"
+  },
+  {
+    "id": "REL-037",
+    "source": "UR-09-018",
+    "target": "UR-06-008",
+    "type": "depends_on",
+    "scope": "CORE",
+    "evidence": [
+      "UR-09-018",
+      "UR-06-008"
+    ],
+    "reason": "운반 작업 일시 중단 시 자원을 보존하고 조건 충족 시 재개한다.",
+    "status": "derived"
+  },
+  {
+    "id": "REL-038",
+    "source": "UR-09-019",
+    "target": "UR-05-008",
+    "type": "depends_on",
+    "scope": "CORE",
+    "evidence": [
+      "UR-09-019",
+      "UR-05-008"
+    ],
+    "reason": "사망으로 운반이 종료되더라도 자원은 회수 가능해야 한다.",
+    "status": "derived"
+  },
+  {
+    "id": "REL-039",
+    "source": "UR-10-010",
+    "target": "UR-11-008",
+    "type": "depends_on",
+    "scope": "CORE",
+    "evidence": [
+      "UR-10-010",
+      "UR-11-008"
+    ],
+    "reason": "행복도에 반영하는 미관은 일일 실제 이동 경로를 기반으로 한다.",
+    "status": "derived"
+  },
+  {
+    "id": "REL-040",
+    "source": "UR-15-001",
+    "target": "UR-10-018",
+    "type": "coordinated_with",
+    "scope": "CORE",
+    "evidence": [
+      "UR-15-001",
+      "UR-10-018"
+    ],
+    "reason": "자정 저장과 전 주민 수면을 같은 시점의 규칙으로 유지한다.",
+    "status": "derived"
+  },
+  {
+    "id": "REL-041",
+    "source": "UR-15-014",
+    "target": "UR-15-006",
+    "type": "constrained_by",
+    "scope": "CORE",
+    "evidence": [
+      "UR-15-014",
+      "UR-15-006"
+    ],
+    "reason": "재도전은 다른 스테이지 저장을 초기화해서는 안 된다.",
+    "status": "derived"
+  },
+  {
+    "id": "REL-042",
+    "source": "UR-17-044",
+    "target": "UR-17-009",
+    "type": "constrained_by",
+    "scope": "DEFERRED",
+    "evidence": [
+      "UR-17-044",
+      "UR-17-009"
+    ],
+    "reason": "보류 해제 후에도 도시별 최대 정원을 지켜야 한다.",
+    "status": "derived"
+  },
+  {
+    "id": "REL-043",
+    "source": "UR-09-008",
+    "target": "UR-09-016",
+    "type": "constrained_by",
+    "scope": "DEFERRED",
+    "evidence": [
+      "UR-09-008",
+      "UR-09-016"
+    ],
+    "reason": "부분 하역은 저장 용량 제한을 준수한다.",
+    "status": "derived"
+  },
+  {
+    "id": "REL-044",
+    "source": "UR-19-013",
+    "target": "UR-10-018",
+    "type": "constrained_by",
+    "scope": "DEFERRED",
+    "evidence": [
+      "UR-19-013",
+      "UR-10-018"
+    ],
+    "reason": "도시 간 이동은 자정 수면과 충돌하지 않도록 당일 완료한다.",
+    "status": "derived"
+  }
+]

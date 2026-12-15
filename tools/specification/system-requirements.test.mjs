@@ -1,0 +1,23 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { fileURLToPath } from 'node:url';
+import { buildFull, loadSources } from './traceability.mjs';
+import { attachSR, loadSR } from './system-requirements.mjs';
+const root=fileURLToPath(new URL('../../specifications/',import.meta.url)), base=buildFull(loadSources(root)), sources=loadSR(root);
+const run=fn=>attachSR(base,sources.map(s=>({...s,text:fn(s.text)})));
+const has=(m,code)=>m.issues.some(i=>i.code===code);
+test('SR pilot: seven SRs, fourteen links, all seven CORE FG-01 URs; existing F–UR unchanged',()=>{const m=attachSR(base,sources);assert.deepEqual(m.edges,base.edges);assert.deepEqual(m.stats,base.stats);assert.equal(m.srStats.activeSR,7);assert.equal(m.srStats.edges,14);assert.equal(m.srStats.linkedCoreUR,9);assert.equal(new Set(m.srEdges.filter(e=>e.target.startsWith('UR-01-')).map(e=>e.target)).size,7);assert.ok(!m.srEdges.some(e=>e.target==='UR-01-007'));});
+test('SR can be absent while UR remains valid',()=>{const m=attachSR(base,[]);assert.equal(m.srStats.activeSR,0);assert.deepEqual(m.stats,base.stats);});
+test('SR ID duplicate and invalid syntax detected',()=>{assert.ok(has(run(s=>s.replace('| SR-01-002 |','| SR-01-001 |')),'DUPLICATE_SR_ID'));assert.ok(has(run(s=>s.replace('| SR-01-002 |','| SR-01-2 |')),'INVALID_SR_ID'));});
+test('unknown and withdrawn UR references rejected',()=>{for(const id of ['UR-99-999','UR-15-003'])assert.ok(has(run(s=>s.replace('| UR-01-001 | CORE','| '+id+' | CORE')),'INVALID_SR_UR_REFERENCE'));});
+test('duplicated references and unsupported status detected',()=>{assert.ok(has(run(s=>s.replace('| UR-01-001 | CORE','| UR-01-001, UR-01-001 | CORE')),'DUPLICATE_SR_REFERENCE'));assert.ok(has(run(s=>s.replace('Draft; RV-011에서 도출','Unknown')),'INVALID_SR_STATUS'));});
+test('priority conflict warns without altering existing F–UR counts',()=>{const m=run(s=>s.replace('| UR-01-001 | CORE','| UR-01-001 | DEFERRED'));assert.ok(has(m,'SR_PRIORITY_CONFLICT'));assert.equal(m.stats.edges,293);});
+test('unlinked CORE UR warning only for explicitly reviewed FG',()=>{const strip=s=>s.replace(/^\| SR-01-006 .*\n/m,'');assert.ok(!has(run(strip),'UNLINKED_CORE_UR'));assert.ok(has(run(s=>strip(s).replace('SR review: draft','SR review: reviewed')),'UNLINKED_CORE_UR'));});
+test('DIRECT decision with reason prevents warning, linked DIRECT is rejected',()=>{const table='\n| UR | SR 처리 | 근거 |\n| --- | --- | --- |\n| UR-01-006 | DIRECT | 기존 UR 직접 사용 |\n';const m=run(s=>s.replace(/^\| SR-01-006 .*\n/m,'').replace('SR review: draft','SR review: reviewed')+table);assert.equal(m.srStats.directUR,1);assert.ok(!has(m,'UNLINKED_CORE_UR'));assert.ok(has(run(s=>s+table),'INVALID_SR_DIRECT'));});
+test('malformed definition table or missing review status fails',()=>{assert.ok(has(run(s=>s.replace('| 시스템 요구사항 |','| 잘못된 제목 |')),'UNSUPPORTED_SR_TABLE'));assert.ok(has(run(s=>s.replace('- SR review: draft','')),'MISSING_SR_REVIEW'));});
+
+import { mkdtempSync, cpSync, readFileSync, writeFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { generate } from './requirements-map.mjs';
+test('invalid SR reference remains navigable in regenerated diagnostic map',()=>{const temp=mkdtempSync(join(tmpdir(),'fl-sr-'));try{const spec=join(temp,'specifications');cpSync(root,spec,{recursive:true});const file=join(spec,'03-system-requirements','cat-02-system-requirements.md');writeFileSync(file,readFileSync(file,'utf8').replace('| UR-01-001 | CORE','| UR-99-999 | CORE'));const data=generate(spec,join(temp,'generated','requirements-map.html'));assert.equal(data.stats.errors,1);assert.equal(data.diagnostic.partial,true);assert.equal(data.issues.find(i=>i.code==='INVALID_SR_UR_REFERENCE').targetId,'SR-01-001');assert.ok(!data.srEdges.some(e=>e.target==='UR-99-999'));}finally{rmSync(temp,{recursive:true,force:true});}});
