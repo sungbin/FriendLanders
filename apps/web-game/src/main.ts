@@ -38,6 +38,8 @@ const placement = new PlacementController(
     placeFacility: (anchor, rotation) =>
       session.placeFacility({ kind: PLAYER_FACILITY_KIND, anchor, rotation }),
     placeRoad: (cell) => session.placeRoad(cell),
+    queryResidents: () => session.queryResidents(),
+    setDestination: (residentId, cell) => session.setDestination(residentId, cell),
   },
   renderer,
   (view) => {
@@ -83,6 +85,7 @@ document.addEventListener('visibilitychange', () => {
 engine.runRenderLoop(() => {
   session.onFrame(performance.now(), document.visibilityState === 'visible');
   hud.update(session.query());
+  renderer.updateResidents(session.queryResidents(), world.cellSize);
   const current = session.queryWorld();
   clampCameraTarget(camera.target, current.width, current.height, current.cellSize);
   scene.render();

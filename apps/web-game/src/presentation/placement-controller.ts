@@ -3,6 +3,7 @@ import type {
   CommandResult,
   FacilityCheck,
   GridCoord,
+  ResidentView,
   RoadCheck,
   Rotation,
   WorldView,
@@ -21,6 +22,8 @@ export type PlacementActions = {
   previewRoad: (cell: GridCoord) => RoadCheck;
   placeFacility: (anchor: GridCoord, rotation: Rotation) => CommandResult;
   placeRoad: (cell: GridCoord) => CommandResult;
+  queryResidents: () => readonly ResidentView[];
+  setDestination: (residentId: string, cell: GridCoord) => CommandResult;
 };
 
 export class PlacementController {
@@ -28,6 +31,7 @@ export class PlacementController {
   private rotation: Rotation = 0;
   private hovered: GridCoord | null = null;
   private selection: Selection = null;
+  private selectedResident: string | null = null;
   private notice = 'None';
   private readonly scene: Scene;
   private readonly actions: PlacementActions;
@@ -75,11 +79,20 @@ export class PlacementController {
   }
 
   private confirm(): void {
+    if (this.mode === 'move' && this.selectResidentMesh()) {
+      return;
+    }
+
     const cell = this.pickCell();
     this.hovered = cell;
 
     if (cell === null) {
       this.refresh();
+      return;
+    }
+
+    if (this.mode === 'move') {
+      this.commandMove(cell);
       return;
     }
 
@@ -127,6 +140,7 @@ export class PlacementController {
     this.renderer.sync(
       view,
       preview.cells === null ? null : { cells: preview.cells, valid: preview.ok },
+      this.actions.queryResidents(),
     );
     this.updateHud({
       mode: this.mode,
@@ -139,6 +153,14 @@ export class PlacementController {
   }
 
   private preview(): { ok: boolean; label: string; cells: readonly GridCoord[] | null } {
+    if (this.mode === 'move') {
+      return {
+        ok: false,
+        label: this.selectedResident === null ? 'Resident -' : `Resident ${this.selectedResident}`,
+        cells: null,
+      };
+    }
+
     if (this.hovered === null || this.mode === 'select') {
       return { ok: false, label: 'Preview -', cells: null };
     }
@@ -158,6 +180,53 @@ export class PlacementController {
       label: check.ok ? 'Preview ok' : `Preview rejected: ${check.reason}`,
       cells: [check.cell],
     };
+  }
+
+  private commandMove(cell: GridCoord): void {
+    const occupant = this.actions
+      .queryResidents()
+      .find(
+        (resident) =>
+          resident.x === cell.x && resident.y === cell.y && resident.id !== this.selectedResident,
+      );
+
+    if (occupant !== undefined) {
+      this.selectedResident = occupant.id;
+      this.notice = `Resident ${occupant.id}`;
+      this.refresh();
+      return;
+    }
+
+    if (this.selectedResident === null) {
+      this.notice = 'Select a resident';
+      this.refresh();
+      return;
+    }
+
+    const result = this.actions.setDestination(this.selectedResident, cell);
+    this.notice = result.ok ? 'Destination set' : `Rejected: ${result.reason}`;
+    this.refresh();
+  }
+
+  private selectResidentMesh(): boolean {
+    const pick = this.scene.pick(this.scene.pointerX, this.scene.pointerY, (mesh) =>
+      mesh.name.startsWith('resident:'),
+    );
+
+    if (!pick.hit || pick.pickedMesh === null) {
+      return false;
+    }
+
+    const id = pick.pickedMesh.name.slice('resident:'.length);
+
+    if (id === '' || id === this.selectedResident) {
+      return false;
+    }
+
+    this.selectedResident = id;
+    this.notice = `Resident ${id}`;
+    this.refresh();
+    return true;
   }
 }
 

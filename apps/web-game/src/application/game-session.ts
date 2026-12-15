@@ -7,9 +7,11 @@ import {
   pause,
   placeFacility,
   placeRoad,
+  queryResidents,
   queryTime,
   queryWorld,
   resume,
+  setDestination,
   setSpeed,
 } from 'game-core';
 import type {
@@ -18,6 +20,7 @@ import type {
   FacilityPlacementRequest,
   GameState,
   GridCoord,
+  ResidentView,
   RoadCheck,
   TimeView,
   WorldView,
@@ -46,6 +49,10 @@ export class GameSession {
     return queryWorld(this.state);
   }
 
+  queryResidents(): readonly ResidentView[] {
+    return queryResidents(this.state);
+  }
+
   previewFacility(request: FacilityPlacementRequest): FacilityCheck {
     return canBuildFacility(this.state, request);
   }
@@ -62,6 +69,12 @@ export class GameSession {
 
   placeRoad(cell: GridCoord): CommandResult {
     const result = placeRoad(this.state, cell);
+    this.state = result.state;
+    return result;
+  }
+
+  setDestination(residentId: string, cell: GridCoord): CommandResult {
+    const result = setDestination(this.state, residentId, cell);
     this.state = result.state;
     return result;
   }

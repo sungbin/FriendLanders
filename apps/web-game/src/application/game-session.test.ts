@@ -130,6 +130,29 @@ describe('GameSession clock control (SR-01-001, SR-01-002, SR-01-003, SIM-V02, S
     expect(session.query().label).toBe('Day 1 00:24');
   });
 
+  it('sets a destination without advancing time and keeps moving only while the clock runs', () => {
+    const session = GameSession.newPlay('play-1');
+    session.onFrame(0, true);
+    session.pause(0);
+    const destination = session.setDestination('resident-1', { x: 6, y: 4 });
+
+    expect(destination.ok).toBe(true);
+    expect(session.query().label).toBe('Day 1 00:00');
+    expect(session.queryResidents()[0]).toMatchObject({
+      id: 'resident-1',
+      status: 'moving',
+      x: 4,
+      y: 4,
+    });
+
+    session.onFrame(5_000, true);
+    expect(session.queryResidents()[0]).toMatchObject({ x: 4, y: 4, status: 'moving' });
+
+    session.resume(5_000);
+    session.onFrame(6_250, true);
+    expect(session.queryResidents()[0]).toMatchObject({ x: 5, y: 4, status: 'moving' });
+  });
+
   it('ignores a non-finite frame time', () => {
     const session = GameSession.newPlay('play-1');
     session.onFrame(0, true);

@@ -5,10 +5,10 @@ import {
   type AbstractMesh,
   type Scene,
 } from '@babylonjs/core';
-import type { GridCoord, WorldView } from 'game-core';
+import type { GridCoord, ResidentView, WorldView } from 'game-core';
 
 import { gridToWorld } from './grid-coordinates';
-import { layoutPlaced, layoutPreview, type WorldMarker } from './world-layout';
+import { layoutPlaced, layoutPreview, layoutResidents, type WorldMarker } from './world-layout';
 
 type Preview = {
   cells: readonly GridCoord[];
@@ -29,16 +29,17 @@ export class WorldRenderer {
   constructor(scene: Scene, view: WorldView) {
     this.scene = scene;
     this.buildTerrain(view);
-    this.sync(view, null);
+    this.sync(view, null, []);
   }
 
-  sync(view: WorldView, preview: Preview | null): void {
+  sync(view: WorldView, preview: Preview | null, residents: readonly ResidentView[]): void {
     for (const mesh of this.dynamic) {
       mesh.dispose();
     }
 
     this.dynamic.length = 0;
     const markers = layoutPlaced(view);
+    markers.push(...layoutResidents(residents, view.cellSize));
 
     if (preview !== null) {
       markers.push(
@@ -51,6 +52,31 @@ export class WorldRenderer {
 
     for (const marker of markers) {
       this.dynamic.push(this.createMarker(marker, view.cellSize));
+    }
+  }
+
+  updateResidents(residents: readonly ResidentView[], cellSize: number): void {
+    const markers = layoutResidents(residents, cellSize);
+    const names = new Set(markers.map((marker) => marker.name));
+
+    for (let index = this.dynamic.length - 1; index >= 0; index -= 1) {
+      const mesh = this.dynamic[index];
+
+      if (mesh !== undefined && mesh.name.startsWith('resident:') && !names.has(mesh.name)) {
+        mesh.dispose();
+        this.dynamic.splice(index, 1);
+      }
+    }
+
+    for (const marker of markers) {
+      const existing = this.dynamic.find((mesh) => mesh.name === marker.name);
+
+      if (existing === undefined) {
+        this.dynamic.push(this.createMarker(marker, cellSize));
+        continue;
+      }
+
+      existing.position.set(marker.worldX, marker.worldY, marker.worldZ);
     }
   }
 
@@ -72,26 +98,28 @@ export class WorldRenderer {
     const color = markerColor(marker);
     const alpha = marker.role === 'preview' ? 0.45 : 1;
     const mesh =
-      marker.role === 'natural'
-        ? MeshBuilder.CreateCylinder(
-            marker.name,
-            { height: marker.worldY * 2, diameter: cellSize * 0.28 },
-            this.scene,
-          )
-        : MeshBuilder.CreateBox(
-            marker.name,
-            {
-              width: cellSize * (marker.role === 'road' ? 0.72 : 0.9),
-              depth: cellSize * (marker.role === 'road' ? 0.72 : 0.9),
-              height: marker.worldY * 2,
-            },
-            this.scene,
-          );
+      marker.role === 'resident'
+        ? MeshBuilder.CreateSphere(marker.name, { diameter: cellSize * 0.42 }, this.scene)
+        : marker.role === 'natural'
+          ? MeshBuilder.CreateCylinder(
+              marker.name,
+              { height: marker.worldY * 2, diameter: cellSize * 0.28 },
+              this.scene,
+            )
+          : MeshBuilder.CreateBox(
+              marker.name,
+              {
+                width: cellSize * (marker.role === 'road' ? 0.72 : 0.9),
+                depth: cellSize * (marker.role === 'road' ? 0.72 : 0.9),
+                height: marker.worldY * 2,
+              },
+              this.scene,
+            );
 
     const lift = marker.role === 'road' ? 0.08 : 0;
     mesh.position.set(marker.worldX, marker.worldY + lift, marker.worldZ);
     mesh.material = this.material(color, alpha);
-    mesh.isPickable = false;
+    mesh.isPickable = marker.role === 'resident';
     return mesh;
   }
 
@@ -132,6 +160,10 @@ function markerColor(marker: WorldMarker): string {
 
   if (marker.role === 'natural') {
     return '#2f6b3a';
+  }
+
+  if (marker.role === 'resident') {
+    return '#7eb6ff';
   }
 
   return '#c4a574';

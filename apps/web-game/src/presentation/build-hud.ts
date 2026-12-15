@@ -1,4 +1,4 @@
-export type BuildMode = 'select' | 'facility' | 'road';
+export type BuildMode = 'select' | 'facility' | 'road' | 'move';
 
 export type BuildHudView = {
   mode: BuildMode;
@@ -16,12 +16,12 @@ export function mountBuildHud(handlers: {
   const root = document.createElement('section');
   root.id = 'build-hud';
 
-  const modes: BuildMode[] = ['select', 'facility', 'road'];
+  const modes: BuildMode[] = ['select', 'facility', 'road', 'move'];
   const modeButtons = modes.map((mode) => {
     const button = document.createElement('button');
     button.type = 'button';
     button.id = `build-${mode}`;
-    button.textContent = mode === 'select' ? 'Select' : mode === 'facility' ? 'Facility' : 'Road';
+    button.textContent = modeLabel(mode);
     button.addEventListener('click', () => {
       handlers.onMode(mode);
     });
@@ -61,4 +61,20 @@ export function mountBuildHud(handlers: {
       selection.textContent = view.selection;
     },
   };
+}
+
+function modeLabel(mode: BuildMode): string {
+  if (mode === 'select') {
+    return 'Select';
+  }
+
+  if (mode === 'facility') {
+    return 'Facility';
+  }
+
+  if (mode === 'road') {
+    return 'Road';
+  }
+
+  return 'Move';
 }

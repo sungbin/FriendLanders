@@ -1,4 +1,6 @@
 import type { FacilityDefinition, InitialFacilityPlacement } from '../construction/types';
+import { createResidents } from '../resident/create-residents';
+import { assertExactStepDurations } from '../resident/duration';
 import { createInitialWorld } from '../world/create-world';
 import type { WorldDefinition } from '../world/types';
 import { unitsPerTick } from './scale';
@@ -33,6 +35,14 @@ function copyStage(definition: StageDefinition, speeds: readonly number[]): Stag
     facilityCatalog,
     initialFacilities,
     roadSpeedMultiplier: definition.roadSpeedMultiplier,
+    gameMinutesPerCell: definition.gameMinutesPerCell,
+    residents: Object.freeze(
+      definition.residents.map((resident) => ({
+        id: resident.id,
+        x: resident.x,
+        y: resident.y,
+      })),
+    ),
   };
 }
 
@@ -63,6 +73,7 @@ export function createPlay(definition: StageDefinition, options: { playId: strin
 
   const stage = copyStage(definition, speeds);
   const initial = createInitialWorld(stage);
+  assertExactStepDurations(stage);
 
   return {
     playId: options.playId,
@@ -70,6 +81,7 @@ export function createPlay(definition: StageDefinition, options: { playId: strin
     stage,
     world: initial.world,
     construction: initial.construction,
+    residents: createResidents(stage, initial.world),
     time: {
       day: 1,
       minuteOfDay: 0,

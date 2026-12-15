@@ -1,3 +1,4 @@
+import { moveResidents } from '../resident/move';
 import { addUnits, gameMillisecondsToUnits, unitsPerTick } from './scale';
 import type { AdvanceResult, GameState, TimeBoundary, TimeBoundaryKind } from './types';
 
@@ -66,6 +67,7 @@ export function advance(state: GameState, deltaMs: number): AdvanceResult {
     ok: true,
     state: {
       ...state,
+      residents: moveResidents(state, converted.units, converted.fraction),
       time: {
         ...state.time,
         day,

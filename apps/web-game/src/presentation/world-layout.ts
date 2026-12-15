@@ -1,8 +1,8 @@
-import type { GridCoord, WorldView } from 'game-core';
+import type { GridCoord, ResidentView, WorldView } from 'game-core';
 
 import { gridToWorld } from './grid-coordinates';
 
-export type MarkerRole = 'facility' | 'order' | 'road' | 'natural' | 'preview';
+export type MarkerRole = 'facility' | 'order' | 'road' | 'natural' | 'preview' | 'resident';
 
 export type WorldMarker = {
   name: string;
@@ -90,6 +90,31 @@ export function layoutPlaced(view: WorldView): WorldMarker[] {
   }
 
   return markers;
+}
+
+export function layoutResidents(
+  residents: readonly ResidentView[],
+  cellSize: number,
+): WorldMarker[] {
+  return residents.map((resident) => {
+    const from = gridToWorld(resident.x, resident.y, cellSize);
+    const to =
+      resident.nextX === null || resident.nextY === null
+        ? from
+        : gridToWorld(resident.nextX, resident.nextY, cellSize);
+    const progress = resident.status === 'moving' ? resident.progress : 0;
+
+    return {
+      name: `resident:${resident.id}`,
+      role: 'resident',
+      x: resident.x,
+      y: resident.y,
+      worldX: from.x + (to.x - from.x) * progress,
+      worldY: 1.15,
+      worldZ: from.z + (to.z - from.z) * progress,
+      valid: null,
+    };
+  });
 }
 
 export function layoutPreview(

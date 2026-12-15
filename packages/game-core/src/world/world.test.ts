@@ -43,6 +43,7 @@ function stage(world: WorldDefinition, overrides: Partial<StageDefinition> = {})
     ],
     initialFacilities: [],
     roadSpeedMultiplier: 2,
+    residents: [],
     ...overrides,
   };
 }

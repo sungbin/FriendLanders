@@ -3,7 +3,13 @@ import type { Rotation } from 'game-core';
 import { describe, expect, it } from 'vitest';
 
 import { gridToWorld } from './grid-coordinates';
-import { clampCameraTarget, layoutPlaced, layoutPreview, selectionAt } from './world-layout';
+import {
+  clampCameraTarget,
+  layoutPlaced,
+  layoutPreview,
+  layoutResidents,
+  selectionAt,
+} from './world-layout';
 
 describe('world rendering layout', () => {
   it('places every rotated facility cell on the matching Babylon center', () => {
@@ -74,6 +80,31 @@ describe('world rendering layout', () => {
     expect(
       layoutPlaced(view).some((item) => item.role === 'natural' && item.x === 8 && item.y === 8),
     ).toBe(true);
+  });
+
+  it('places a moving resident between cell centers from core progress', () => {
+    const markers = layoutResidents(
+      [
+        {
+          id: 'resident-1',
+          x: 1,
+          y: 1,
+          nextX: 2,
+          nextY: 1,
+          progress: 0.5,
+          status: 'moving',
+        },
+      ],
+      1,
+    );
+    const marker = markers[0];
+
+    expect(marker).toMatchObject({
+      name: 'resident:resident-1',
+      role: 'resident',
+      worldX: 2,
+      worldZ: 1.5,
+    });
   });
 
   it('clamps the camera target to the map', () => {

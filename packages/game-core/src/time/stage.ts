@@ -1,4 +1,9 @@
-import { mvpFacilityCatalog, mvpInitialFacilities, mvpWorldDefinition } from '../world/mvp-world';
+import {
+  mvpFacilityCatalog,
+  mvpInitialFacilities,
+  mvpResidents,
+  mvpWorldDefinition,
+} from '../world/mvp-world';
 import type { StageDefinition } from './types';
 
 export const MVP_STAGE: StageDefinition = Object.freeze({
@@ -10,4 +15,7 @@ export const MVP_STAGE: StageDefinition = Object.freeze({
   facilityCatalog: mvpFacilityCatalog(),
   initialFacilities: mvpInitialFacilities(),
   roadSpeedMultiplier: 2,
+  /** Provisional value. The movement rule reads this setting; 30 is not a final speed. */
+  gameMinutesPerCell: 30,
+  residents: mvpResidents(),
 });

@@ -1,4 +1,5 @@
 import type { FacilityDefinition, InitialFacilityPlacement } from '../construction/types';
+import type { ResidentDefinition } from '../resident/types';
 import type { TerrainCell, WorldDefinition } from './types';
 
 export const PLAYER_FACILITY_KIND = 'simple-facility';
@@ -40,4 +41,12 @@ export function mvpFacilityCatalog(): readonly FacilityDefinition[] {
 
 export function mvpInitialFacilities(): readonly InitialFacilityPlacement[] {
   return [{ id: 'workshop-1', kind: 'builders-workshop', anchor: { x: 2, y: 2 }, rotation: 0 }];
+}
+
+/** Provisional stage content for checking movement. This is not a population rule. */
+export function mvpResidents(): readonly ResidentDefinition[] {
+  return [
+    { id: 'resident-1', x: 4, y: 4 },
+    { id: 'resident-2', x: 6, y: 5 },
+  ];
 }

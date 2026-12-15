@@ -1,4 +1,13 @@
 export { placeFacility, placeRoad } from './construction/commands';
+export { setDestination } from './resident/commands';
+export { queryResidents } from './resident/query';
+export type { ResidentView } from './resident/query';
+export type {
+  MovementRejection,
+  Resident,
+  ResidentDefinition,
+  ResidentStatus,
+} from './resident/types';
 export { canBuildFacility } from './construction/facility';
 export { canPlaceRoad } from './construction/road';
 export type {
