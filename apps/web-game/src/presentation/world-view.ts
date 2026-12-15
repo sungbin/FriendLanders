@@ -1,82 +1,355 @@
 import {
   Color3,
+  HighlightLayer,
   MeshBuilder,
   StandardMaterial,
+  TransformNode,
+  Vector3,
   type AbstractMesh,
+  type Mesh,
   type Scene,
+  type ShadowGenerator,
 } from '@babylonjs/core';
-import type { GridCoord, ResidentView, WorldView } from 'game-core';
+import type { GridCoord, ResidentView, Rotation, WorldView } from 'game-core';
 
 import { gridToWorld } from './grid-coordinates';
-import { layoutPlaced, layoutPreview, layoutResidents, type WorldMarker } from './world-layout';
+import { attachStructure } from './models/facility-model';
+import { attachNatural } from './models/natural-marker';
+import { type ModelContext } from './models/parts';
+import { applyGait, buildResident, tunicColor } from './models/resident-figure';
+import { attachRoad } from './models/road-tile';
+import { PALETTE, PREVIEW_ALPHA } from './palette';
+import {
+  layoutPlaced,
+  layoutPreview,
+  layoutResidents,
+  previewValid,
+  ROAD_TOP,
+  TERRAIN_TOP,
+  type EntityLayout,
+  type ResidentLayout,
+} from './world-layout';
 
-type Preview = {
+export type BuildPreview = {
   cells: readonly GridCoord[];
   valid: boolean;
+  shape: 'order' | 'road';
+  rotation: Rotation;
 };
 
-const TERRAIN_COLORS: Record<string, string> = {
-  ground: '#6b8f71',
-  water: '#3d6f9a',
-  restricted: '#8a7a55',
+export type SceneChrome = {
+  hovered: GridCoord | null;
+  showGrid: boolean;
+  facilityId: string | null;
+  orderId: string | null;
+  roadId: string | null;
+  residentId: string | null;
+  destination: GridCoord | null;
+};
+
+const IDLE_CHROME: SceneChrome = {
+  hovered: null,
+  showGrid: false,
+  facilityId: null,
+  orderId: null,
+  roadId: null,
+  residentId: null,
+  destination: null,
+};
+
+type EntityNode = {
+  signature: string;
+  node: TransformNode;
 };
 
 export class WorldRenderer {
-  private readonly dynamic: AbstractMesh[] = [];
-  private readonly materials = new Map<string, StandardMaterial>();
   private readonly scene: Scene;
+  private readonly shadows: ShadowGenerator;
+  private readonly highlight: HighlightLayer;
+  private readonly materials = new Map<string, StandardMaterial>();
+  private readonly entities = new Map<string, EntityNode>();
+  private readonly residents = new Map<string, Mesh>();
+  private previewNode: EntityNode | null = null;
+  private readonly hover: AbstractMesh;
+  private readonly grid: AbstractMesh;
+  private readonly nextRing: AbstractMesh;
+  private readonly destination: TransformNode;
+  private roads: readonly { x: number; y: number }[] = [];
+  private cellSize = 1;
+  private chrome: SceneChrome = IDLE_CHROME;
 
-  constructor(scene: Scene, view: WorldView) {
+  constructor(
+    scene: Scene,
+    view: WorldView,
+    shadows: ShadowGenerator,
+    residents: readonly ResidentView[],
+  ) {
     this.scene = scene;
+    this.shadows = shadows;
+    this.highlight = new HighlightLayer('select', scene);
+    this.highlight.innerGlow = false;
+    this.highlight.outerGlow = true;
     this.buildTerrain(view);
-    this.sync(view, null, []);
+    this.grid = this.buildGrid(view);
+    this.hover = this.buildHover(view.cellSize);
+    this.nextRing = this.buildRing();
+    this.destination = this.buildDestination();
+    this.sync(view, null, residents, IDLE_CHROME);
   }
 
-  sync(view: WorldView, preview: Preview | null, residents: readonly ResidentView[]): void {
-    for (const mesh of this.dynamic) {
-      mesh.dispose();
-    }
-
-    this.dynamic.length = 0;
-    const markers = layoutPlaced(view);
-    markers.push(...layoutResidents(residents, view.cellSize));
-
-    if (preview !== null) {
-      markers.push(
-        ...layoutPreview(preview.cells, preview.valid, view.cellSize).filter(
-          (marker) =>
-            marker.x >= 0 && marker.y >= 0 && marker.x < view.width && marker.y < view.height,
-        ),
-      );
-    }
-
-    for (const marker of markers) {
-      this.dynamic.push(this.createMarker(marker, view.cellSize));
-    }
+  sync(
+    view: WorldView,
+    preview: BuildPreview | null,
+    residents: readonly ResidentView[],
+    chrome: SceneChrome,
+  ): void {
+    this.roads = view.roads;
+    this.cellSize = view.cellSize;
+    this.chrome = chrome;
+    this.syncEntities(layoutPlaced(view));
+    this.syncResidents(layoutResidents(residents, view.cellSize, view.roads));
+    this.syncPreview(view, preview);
+    this.syncHover(chrome.hovered);
+    this.syncDestination(chrome.destination);
+    this.syncNext(residents);
+    this.grid.setEnabled(chrome.showGrid);
+    this.applyHighlight();
   }
 
   updateResidents(residents: readonly ResidentView[], cellSize: number): void {
-    const markers = layoutResidents(residents, cellSize);
-    const names = new Set(markers.map((marker) => marker.name));
+    this.cellSize = cellSize;
+    this.syncResidents(layoutResidents(residents, cellSize, this.roads));
+    this.syncNext(residents);
+  }
 
-    for (let index = this.dynamic.length - 1; index >= 0; index -= 1) {
-      const mesh = this.dynamic[index];
+  private syncEntities(layouts: readonly EntityLayout[]): void {
+    const wanted = new Set(layouts.map((layout) => layout.name));
 
-      if (mesh !== undefined && mesh.name.startsWith('resident:') && !names.has(mesh.name)) {
-        mesh.dispose();
-        this.dynamic.splice(index, 1);
-      }
-    }
-
-    for (const marker of markers) {
-      const existing = this.dynamic.find((mesh) => mesh.name === marker.name);
-
-      if (existing === undefined) {
-        this.dynamic.push(this.createMarker(marker, cellSize));
+    for (const name of [...this.entities.keys()]) {
+      if (wanted.has(name)) {
         continue;
       }
 
-      existing.position.set(marker.worldX, marker.worldY, marker.worldZ);
+      const existing = this.entities.get(name);
+
+      if (existing !== undefined) {
+        this.disposeNode(existing.node);
+        this.entities.delete(name);
+      }
+    }
+
+    for (const layout of layouts) {
+      const signature = entitySignature(layout);
+      const existing = this.entities.get(layout.name);
+
+      if (existing !== undefined && existing.signature === signature) {
+        existing.node.position.set(layout.worldX, TERRAIN_TOP, layout.worldZ);
+        continue;
+      }
+
+      if (existing !== undefined) {
+        this.disposeNode(existing.node);
+        this.entities.delete(layout.name);
+      }
+
+      const node = new TransformNode(layout.name, this.scene);
+      node.position.set(layout.worldX, TERRAIN_TOP, layout.worldZ);
+      this.attach(node, layout, null, 1, true);
+      this.entities.set(layout.name, { signature, node });
+    }
+  }
+
+  private syncResidents(layouts: readonly ResidentLayout[]): void {
+    const wanted = new Set(layouts.map((layout) => layout.name));
+
+    for (const name of [...this.residents.keys()]) {
+      if (wanted.has(name)) {
+        continue;
+      }
+
+      const existing = this.residents.get(name);
+
+      if (existing !== undefined) {
+        this.disposeMesh(existing);
+        this.residents.delete(name);
+      }
+    }
+
+    for (const layout of layouts) {
+      let root = this.residents.get(layout.name);
+
+      if (root === undefined) {
+        root = buildResident(this.context(true), layout.name, tunicColor(layout.id));
+        root.rotation.y = Math.PI;
+        this.residents.set(layout.name, root);
+      }
+
+      root.position.set(layout.worldX, layout.worldY, layout.worldZ);
+
+      if (layout.yaw !== null) {
+        root.rotation.y = layout.yaw;
+      }
+
+      applyGait(root, layout.moving, layout.progress);
+    }
+  }
+
+  private syncPreview(view: WorldView, preview: BuildPreview | null): void {
+    const existing = this.previewNode;
+
+    if (preview === null) {
+      if (existing !== null) {
+        this.disposeNode(existing.node);
+        this.previewNode = null;
+      }
+
+      return;
+    }
+
+    const cells = preview.cells.filter(
+      (cell) => cell.x >= 0 && cell.y >= 0 && cell.x < view.width && cell.y < view.height,
+    );
+    const layout = layoutPreview(
+      cells,
+      preview.valid,
+      view.cellSize,
+      preview.shape,
+      preview.rotation,
+      view.roads,
+    );
+
+    if (layout === null) {
+      if (existing !== null) {
+        this.disposeNode(existing.node);
+        this.previewNode = null;
+      }
+
+      return;
+    }
+
+    const signature = `preview|${entitySignature(layout)}|${preview.valid}`;
+
+    if (existing !== null && existing.signature === signature) {
+      existing.node.position.set(layout.worldX, TERRAIN_TOP, layout.worldZ);
+      return;
+    }
+
+    if (existing !== null) {
+      this.disposeNode(existing.node);
+    }
+
+    const node = new TransformNode('preview', this.scene);
+    node.position.set(layout.worldX, TERRAIN_TOP, layout.worldZ);
+    const tint = previewValid(layout) ? PALETTE.previewOk : PALETTE.previewBad;
+    this.attach(node, layout, tint, PREVIEW_ALPHA, false);
+    this.previewNode = { signature, node };
+  }
+
+  private attach(
+    node: TransformNode,
+    layout: EntityLayout,
+    tint: string | null,
+    alpha: number,
+    shadows: boolean,
+  ): void {
+    const ctx = this.context(shadows);
+
+    if (layout.role === 'road') {
+      attachRoad(ctx, node, layout, tint, alpha);
+      return;
+    }
+
+    if (layout.role === 'natural') {
+      attachNatural(ctx, node, layout, tint, alpha);
+      return;
+    }
+
+    attachStructure(ctx, node, layout, tint, alpha);
+  }
+
+  private syncHover(cell: GridCoord | null): void {
+    if (cell === null) {
+      this.hover.setEnabled(false);
+      return;
+    }
+
+    const world = gridToWorld(cell.x, cell.y, this.cellSize);
+    const onRoad = this.roads.some((road) => road.x === cell.x && road.y === cell.y);
+    this.hover.position.set(world.x, (onRoad ? ROAD_TOP : TERRAIN_TOP) + 0.02, world.z);
+    this.hover.setEnabled(true);
+  }
+
+  private syncDestination(cell: GridCoord | null): void {
+    if (cell === null) {
+      this.destination.setEnabled(false);
+      return;
+    }
+
+    const world = gridToWorld(cell.x, cell.y, this.cellSize);
+    const onRoad = this.roads.some((road) => road.x === cell.x && road.y === cell.y);
+    this.destination.position.set(world.x, onRoad ? ROAD_TOP : TERRAIN_TOP, world.z);
+    this.destination.setEnabled(true);
+  }
+
+  private syncNext(residents: readonly ResidentView[]): void {
+    const selected = residents.find((resident) => resident.id === this.chrome.residentId);
+
+    if (
+      selected === undefined ||
+      selected.status !== 'moving' ||
+      selected.nextX === null ||
+      selected.nextY === null
+    ) {
+      this.nextRing.setEnabled(false);
+      return;
+    }
+
+    const world = gridToWorld(selected.nextX, selected.nextY, this.cellSize);
+    const onRoad = this.roads.some(
+      (road) => road.x === selected.nextX && road.y === selected.nextY,
+    );
+    this.nextRing.position.set(world.x, (onRoad ? ROAD_TOP : TERRAIN_TOP) + 0.03, world.z);
+    this.nextRing.setEnabled(true);
+  }
+
+  private applyHighlight(): void {
+    this.highlight.removeAllMeshes();
+    const names = [
+      this.chrome.facilityId === null ? null : `facility:${this.chrome.facilityId}`,
+      this.chrome.orderId === null ? null : `order:${this.chrome.orderId}`,
+      this.chrome.roadId === null ? null : `road:${this.chrome.roadId}`,
+    ];
+
+    for (const name of names) {
+      if (name === null) {
+        continue;
+      }
+
+      const entity = this.entities.get(name);
+
+      if (entity !== undefined) {
+        this.highlightNode(entity.node);
+      }
+    }
+
+    if (this.chrome.residentId !== null) {
+      const resident = this.residents.get(`resident:${this.chrome.residentId}`);
+
+      if (resident !== undefined) {
+        this.highlightNode(resident);
+      }
+    }
+  }
+
+  private highlightNode(node: TransformNode | Mesh): void {
+    const color = Color3.FromHexString(PALETTE.highlight);
+
+    for (const mesh of node.getChildMeshes(false)) {
+      if (mesh.isPickable || mesh.getClassName() !== 'Mesh') {
+        continue;
+      }
+
+      this.highlight.addMesh(mesh as Mesh, color);
     }
   }
 
@@ -89,41 +362,79 @@ export class WorldRenderer {
         this.scene,
       );
       mesh.position.set(world.x, 0.04, world.z);
-      mesh.material = this.material(TERRAIN_COLORS[cell.terrainKind] ?? '#777777', 1);
+      mesh.material = this.material(terrainColor(cell.terrainKind, cell.x, cell.y));
       mesh.isPickable = true;
+      mesh.receiveShadows = true;
     }
   }
 
-  private createMarker(marker: WorldMarker, cellSize: number): AbstractMesh {
-    const color = markerColor(marker);
-    const alpha = marker.role === 'preview' ? 0.45 : 1;
-    const mesh =
-      marker.role === 'resident'
-        ? MeshBuilder.CreateSphere(marker.name, { diameter: cellSize * 0.42 }, this.scene)
-        : marker.role === 'natural'
-          ? MeshBuilder.CreateCylinder(
-              marker.name,
-              { height: marker.worldY * 2, diameter: cellSize * 0.28 },
-              this.scene,
-            )
-          : MeshBuilder.CreateBox(
-              marker.name,
-              {
-                width: cellSize * (marker.role === 'road' ? 0.72 : 0.9),
-                depth: cellSize * (marker.role === 'road' ? 0.72 : 0.9),
-                height: marker.worldY * 2,
-              },
-              this.scene,
-            );
+  private buildGrid(view: WorldView): AbstractMesh {
+    const lines: Vector3[][] = [];
+    const width = view.width * view.cellSize;
+    const depth = view.height * view.cellSize;
+    const y = TERRAIN_TOP + 0.01;
 
-    const lift = marker.role === 'road' ? 0.08 : 0;
-    mesh.position.set(marker.worldX, marker.worldY + lift, marker.worldZ);
-    mesh.material = this.material(color, alpha);
-    mesh.isPickable = marker.role === 'resident';
+    for (let x = 0; x <= view.width; x += 1) {
+      lines.push([new Vector3(x * view.cellSize, y, 0), new Vector3(x * view.cellSize, y, depth)]);
+    }
+
+    for (let z = 0; z <= view.height; z += 1) {
+      lines.push([new Vector3(0, y, z * view.cellSize), new Vector3(width, y, z * view.cellSize)]);
+    }
+
+    const grid = MeshBuilder.CreateLineSystem('grid', { lines }, this.scene);
+    grid.color = Color3.FromHexString(PALETTE.grid);
+    grid.isPickable = false;
+    grid.setEnabled(false);
+    return grid;
+  }
+
+  private buildHover(cellSize: number): AbstractMesh {
+    const mesh = MeshBuilder.CreateBox(
+      'hover',
+      { width: cellSize * 0.96, height: 0.015, depth: cellSize * 0.96 },
+      this.scene,
+    );
+    mesh.material = this.material(PALETTE.hover, 0.45);
+    mesh.isPickable = false;
+    mesh.setEnabled(false);
     return mesh;
   }
 
-  private material(color: string, alpha: number): StandardMaterial {
+  private buildRing(): AbstractMesh {
+    const mesh = MeshBuilder.CreateTorus(
+      'next-step',
+      { diameter: 0.72, thickness: 0.035, tessellation: 8 },
+      this.scene,
+    );
+    mesh.material = this.material(PALETTE.nextStep);
+    mesh.isPickable = false;
+    mesh.setEnabled(false);
+    return mesh;
+  }
+
+  private buildDestination(): TransformNode {
+    const node = new TransformNode('marker:destination', this.scene);
+    const ctx = this.context(false);
+    addDestination(ctx, node);
+    node.setEnabled(false);
+    return node;
+  }
+
+  private context(shadows: boolean): ModelContext {
+    return {
+      scene: this.scene,
+      material: (color, alpha = 1) => this.material(color, alpha),
+      cast: (mesh) => {
+        if (shadows) {
+          this.shadows.addShadowCaster(mesh);
+        }
+      },
+      receive: shadows,
+    };
+  }
+
+  private material(color: string, alpha = 1): StandardMaterial {
     const key = `${color}:${alpha}`;
     const existing = this.materials.get(key);
 
@@ -132,39 +443,89 @@ export class WorldRenderer {
     }
 
     const material = new StandardMaterial(key, this.scene);
-    const parsed = Color3.FromHexString(color);
-    material.diffuseColor = parsed;
+    material.diffuseColor = Color3.FromHexString(color);
     material.specularColor = Color3.Black();
 
     if (alpha < 1) {
       material.alpha = alpha;
+      material.transparencyMode = StandardMaterial.MATERIAL_ALPHABLEND;
+      material.zOffset = -2;
     }
 
     this.materials.set(key, material);
     return material;
   }
+
+  private disposeNode(node: TransformNode): void {
+    for (const mesh of node.getChildMeshes(false)) {
+      this.shadows.removeShadowCaster(mesh);
+      if (mesh.getClassName() === 'Mesh') {
+        this.highlight.removeMesh(mesh as Mesh);
+      }
+    }
+
+    node.dispose(false, false);
+  }
+
+  private disposeMesh(mesh: Mesh): void {
+    for (const child of mesh.getChildMeshes(false)) {
+      this.shadows.removeShadowCaster(child);
+      if (child.getClassName() === 'Mesh') {
+        this.highlight.removeMesh(child as Mesh);
+      }
+    }
+
+    this.highlight.removeMesh(mesh);
+    mesh.dispose(false, false);
+  }
 }
 
-function markerColor(marker: WorldMarker): string {
-  if (marker.role === 'preview') {
-    return marker.valid === true ? '#3cba6a' : '#d04a4a';
+function terrainColor(kind: string, x: number, y: number): string {
+  if (kind === 'water') {
+    return PALETTE.water;
   }
 
-  if (marker.role === 'order') {
-    return '#d98a4a';
+  if (kind === 'restricted') {
+    return PALETTE.restricted;
   }
 
-  if (marker.role === 'road') {
-    return '#5c5c5c';
+  if (kind !== 'ground') {
+    return PALETTE.unknownTerrain;
   }
 
-  if (marker.role === 'natural') {
-    return '#2f6b3a';
-  }
+  return (x + y) % 2 === 0 ? PALETTE.grass : PALETTE.grassAlt;
+}
 
-  if (marker.role === 'resident') {
-    return '#7eb6ff';
-  }
+function entitySignature(layout: EntityLayout): string {
+  const cells = [...layout.cells]
+    .sort((left, right) => left.x - right.x || left.y - right.y)
+    .map((cell) => `${cell.x},${cell.y}`)
+    .join(';');
+  const links =
+    layout.links === null
+      ? ''
+      : `${layout.links.east}${layout.links.north}${layout.links.west}${layout.links.south}`;
 
-  return '#c4a574';
+  return `${layout.role}|${layout.kind}|${layout.rotation}|${cells}|${links}`;
+}
+
+function addDestination(ctx: ModelContext, parent: TransformNode): void {
+  const pole = MeshBuilder.CreateBox(
+    'marker:destination:pole',
+    { width: 0.04, height: 0.55, depth: 0.04 },
+    ctx.scene,
+  );
+  pole.parent = parent;
+  pole.position.y = 0.28;
+  pole.material = ctx.material(PALETTE.destination);
+  pole.isPickable = false;
+  const flag = MeshBuilder.CreateBox(
+    'marker:destination:flag',
+    { width: 0.16, height: 0.1, depth: 0.02 },
+    ctx.scene,
+  );
+  flag.parent = parent;
+  flag.position.set(0.08, 0.5, 0);
+  flag.material = ctx.material(PALETTE.destination);
+  flag.isPickable = false;
 }

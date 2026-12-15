@@ -9,6 +9,23 @@ export type BuildHudView = {
   selection: string;
 };
 
+/** Door side of a facility preview. Yaw 0 faces grid south, then clockwise. */
+export function facingName(rotation: BuildHudView['rotation']): string {
+  if (rotation === 0) {
+    return 'south';
+  }
+
+  if (rotation === 90) {
+    return 'west';
+  }
+
+  if (rotation === 180) {
+    return 'north';
+  }
+
+  return 'east';
+}
+
 export function mountBuildHud(handlers: {
   onMode: (mode: BuildMode) => void;
   onRotate: () => void;
@@ -54,7 +71,11 @@ export function mountBuildHud(handlers: {
         button.setAttribute('aria-pressed', button.id === `build-${view.mode}` ? 'true' : 'false');
       }
 
-      rotate.textContent = `Rotate ${view.rotation}°`;
+      const facilityMode = view.mode === 'facility';
+      rotate.disabled = !facilityMode;
+      rotate.textContent = facilityMode
+        ? `Facing ${facingName(view.rotation)} (${view.rotation}°)`
+        : 'Rotate';
       cell.textContent = view.cell;
       preview.textContent = view.preview;
       notice.textContent = view.notice;

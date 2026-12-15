@@ -1,6 +1,15 @@
 import './style.css';
 
-import { Engine, HemisphericLight, Scene, Vector3 } from '@babylonjs/core';
+import {
+  Color3,
+  Color4,
+  DirectionalLight,
+  Engine,
+  HemisphericLight,
+  Scene,
+  ShadowGenerator,
+  Vector3,
+} from '@babylonjs/core';
 import { PLAYER_FACILITY_KIND } from 'game-core';
 
 import { GameSession } from './application/game-session';
@@ -8,6 +17,7 @@ import { mountBuildHud, type BuildHudView } from './presentation/build-hud';
 import { createMapCamera } from './presentation/map-camera';
 import { PlacementController } from './presentation/placement-controller';
 import { mountTimeHud } from './presentation/time-hud';
+import { PALETTE } from './presentation/palette';
 import { clampCameraTarget } from './presentation/world-layout';
 import { WorldRenderer } from './presentation/world-view';
 
@@ -18,15 +28,33 @@ canvas.addEventListener('contextmenu', (event) => {
   event.preventDefault();
 });
 
-const engine = new Engine(canvas, true);
+const engine = new Engine(canvas, true, { stencil: true });
 const scene = new Scene(engine);
+scene.clearColor = Color4.FromHexString(`${PALETTE.sky}ff`);
 const session = GameSession.newPlay(crypto.randomUUID());
 const world = session.queryWorld();
 const camera = createMapCamera(scene, canvas, world.width, world.height, world.cellSize);
+const fill = new HemisphericLight('fill', new Vector3(0, 1, 0), scene);
+fill.intensity = 0.55;
+fill.diffuse = Color3.FromHexString(PALETTE.skyLight);
+fill.groundColor = Color3.FromHexString(PALETTE.groundLight);
+fill.specular = Color3.Black();
+const fromCamera = camera.position.subtract(camera.target);
+fromCamera.y = Math.max(fromCamera.y, 10);
+const sun = new DirectionalLight('sun', fromCamera.scale(-1), scene);
+sun.position = camera.target.add(fromCamera);
+sun.intensity = 0.95;
+sun.diffuse = Color3.FromHexString(PALETTE.sun);
+sun.specular = Color3.Black();
+sun.autoUpdateExtends = true;
+sun.autoCalcShadowZBounds = true;
+const shadows = new ShadowGenerator(1024, sun);
+shadows.useBlurExponentialShadowMap = true;
+shadows.blurKernel = 16;
+shadows.setDarkness(0.35);
+shadows.bias = 0.002;
 
-new HemisphericLight('light', new Vector3(0, 1, 0), scene);
-
-const renderer = new WorldRenderer(scene, world);
+const renderer = new WorldRenderer(scene, world, shadows, session.queryResidents());
 let publishHud: (view: BuildHudView) => void = () => {};
 const placement = new PlacementController(
   scene,

@@ -9,10 +9,10 @@ import type {
   WorldView,
 } from 'game-core';
 
-import type { BuildHudView, BuildMode } from './build-hud';
+import { facingName, type BuildHudView, type BuildMode } from './build-hud';
 import { worldToGrid } from './grid-coordinates';
 import { selectionAt, type Selection } from './world-layout';
-import type { WorldRenderer } from './world-view';
+import type { BuildPreview, SceneChrome, WorldRenderer } from './world-view';
 
 const ROTATIONS: readonly Rotation[] = [0, 90, 180, 270];
 
@@ -33,6 +33,7 @@ export class PlacementController {
   private selection: Selection = null;
   private selectedResident: string | null = null;
   private notice = 'None';
+  private readonly destinations = new Map<string, GridCoord>();
   private readonly scene: Scene;
   private readonly actions: PlacementActions;
   private readonly renderer: WorldRenderer;
@@ -67,6 +68,10 @@ export class PlacementController {
   }
 
   rotate(): void {
+    if (this.mode !== 'facility') {
+      return;
+    }
+
     const index = ROTATIONS.indexOf(this.rotation);
     const next = ROTATIONS[(index + 1) % ROTATIONS.length] ?? 0;
     this.rotation = next;
@@ -139,8 +144,9 @@ export class PlacementController {
     const preview = this.preview();
     this.renderer.sync(
       view,
-      preview.cells === null ? null : { cells: preview.cells, valid: preview.ok },
+      this.previewState(preview),
       this.actions.queryResidents(),
+      this.chrome(),
     );
     this.updateHud({
       mode: this.mode,
@@ -167,9 +173,10 @@ export class PlacementController {
 
     if (this.mode === 'facility') {
       const check = this.actions.previewFacility(this.hovered, this.rotation);
+      const result = check.ok ? 'Preview ok' : `Preview rejected: ${check.reason}`;
       return {
         ok: check.ok,
-        label: check.ok ? 'Preview ok' : `Preview rejected: ${check.reason}`,
+        label: `${result} · ${facingName(this.rotation)}`,
         cells: check.cells,
       };
     }
@@ -205,12 +212,17 @@ export class PlacementController {
 
     const result = this.actions.setDestination(this.selectedResident, cell);
     this.notice = result.ok ? 'Destination set' : `Rejected: ${result.reason}`;
+
+    if (result.ok) {
+      this.destinations.set(this.selectedResident, { x: cell.x, y: cell.y });
+    }
+
     this.refresh();
   }
 
   private selectResidentMesh(): boolean {
     const pick = this.scene.pick(this.scene.pointerX, this.scene.pointerY, (mesh) =>
-      mesh.name.startsWith('resident:'),
+      /^resident:[^:]+$/.test(mesh.name),
     );
 
     if (!pick.hit || pick.pickedMesh === null) {
@@ -227,6 +239,47 @@ export class PlacementController {
     this.notice = `Resident ${id}`;
     this.refresh();
     return true;
+  }
+
+  private previewState(preview: {
+    ok: boolean;
+    label: string;
+    cells: readonly GridCoord[] | null;
+  }): BuildPreview | null {
+    if (preview.cells === null || (this.mode !== 'facility' && this.mode !== 'road')) {
+      return null;
+    }
+
+    return {
+      cells: preview.cells,
+      valid: preview.ok,
+      shape: this.mode === 'road' ? 'road' : 'order',
+      rotation: this.rotation,
+    };
+  }
+
+  private chrome(): SceneChrome {
+    const saved =
+      this.selectedResident === null ? undefined : this.destinations.get(this.selectedResident);
+    const resident = this.actions
+      .queryResidents()
+      .find((item) => item.id === this.selectedResident);
+    const arrived =
+      saved !== undefined &&
+      resident !== undefined &&
+      resident.status === 'idle' &&
+      resident.x === saved.x &&
+      resident.y === saved.y;
+
+    return {
+      hovered: this.hovered,
+      showGrid: this.mode === 'facility' || this.mode === 'road',
+      facilityId: this.selection?.role === 'facility' ? this.selection.id : null,
+      orderId: this.selection?.role === 'order' ? this.selection.id : null,
+      roadId: this.selection?.role === 'road' ? this.selection.id : null,
+      residentId: this.selectedResident,
+      destination: saved === undefined || arrived ? null : saved,
+    };
   }
 }
 
