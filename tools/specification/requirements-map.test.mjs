@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readCatalog, enrich, diagnosticMap, generate } from './requirements-map.mjs';
-const sample= `| ID | 상위 범주 | 분류 기준 | FG 수 |
+const sample = `| ID | 상위 범주 | 분류 기준 | FG 수 |
 | --- | --- | --- | --- |
 | CAT-01 | 게임 진행 | 진행 | 2 |
 
@@ -10,37 +10,109 @@ const sample= `| ID | 상위 범주 | 분류 기준 | FG 수 |
 | FG-13 | 게임 진행 관리 | CAT-01 | — | 목표 |
 | FG-15 | 게임 상태 관리 | CAT-01 | — | 저장 |
 `;
-test('reads CAT and named FG from catalog, including source line',()=>{const c=readCatalog(sample);assert.equal(c.categories.length,1);assert.equal(c.groups[0].name,'게임 진행 관리');assert.equal(c.groups[0].line,7);assert.equal(c.groups[0].category,'CAT-01')});
-test('rejects duplicate catalog IDs',()=>assert.throws(()=>readCatalog(sample.replace('FG-15','FG-13')),/Invalid catalog row/));
-test('rejects unknown CAT references',()=>assert.throws(()=>readCatalog(sample.replace('CAT-01 | — | 저장','CAT-02 | — | 저장')),/unknown category/));
-test('rejects mismatched category counts',()=>assert.throws(()=>readCatalog(sample.replace('진행 | 2','진행 | 3')),/declared FG count/));
-test('distinguishes imported and pending FG, leaves model unchanged',()=>{const m={nodes:[{id:'F-13-01',type:'F',group:'FG-13'}]};const c=enrich(m,readCatalog(sample));assert.equal(c.catalog.groups[0].imported,true);assert.equal(c.catalog.groups[1].imported,false);assert.equal(m.catalog,undefined)});
-test('rejects undefined FG on parsed nodes',()=>assert.throws(()=>enrich({nodes:[{id:'F-99-01',type:'F',group:'FG-99'}]},readCatalog(sample)),/unknown FG/));
+test('reads CAT and named FG from catalog, including source line', () => {
+  const c = readCatalog(sample);
+  assert.equal(c.categories.length, 1);
+  assert.equal(c.groups[0].name, '게임 진행 관리');
+  assert.equal(c.groups[0].line, 7);
+  assert.equal(c.groups[0].category, 'CAT-01');
+});
+test('rejects duplicate catalog IDs', () =>
+  assert.throws(() => readCatalog(sample.replace('FG-15', 'FG-13')), /Invalid catalog row/));
+test('rejects unknown CAT references', () =>
+  assert.throws(
+    () => readCatalog(sample.replace('CAT-01 | — | 저장', 'CAT-02 | — | 저장')),
+    /unknown category/,
+  ));
+test('rejects mismatched category counts', () =>
+  assert.throws(() => readCatalog(sample.replace('진행 | 2', '진행 | 3')), /declared FG count/));
+test('distinguishes imported and pending FG, leaves model unchanged', () => {
+  const m = { nodes: [{ id: 'F-13-01', type: 'F', group: 'FG-13' }] };
+  const c = enrich(m, readCatalog(sample));
+  assert.equal(c.catalog.groups[0].imported, true);
+  assert.equal(c.catalog.groups[1].imported, false);
+  assert.equal(m.catalog, undefined);
+});
+test('rejects undefined FG on parsed nodes', () =>
+  assert.throws(
+    () => enrich({ nodes: [{ id: 'F-99-01', type: 'F', group: 'FG-99' }] }, readCatalog(sample)),
+    /unknown FG/,
+  ));
 
 import { mkdtempSync, cpSync, readFileSync, writeFileSync, rmSync, existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-const cat=readCatalog(sample);
-const feature={id:'F-13-01',type:'F',group:'FG-13',path:'feature.md',line:4};
-const ur={id:'UR-13-001',type:'UR',group:'FG-13',path:'ur.md',line:6};
-const issue=(path,line,severity='error')=>({path,line,severity,code:'TEST',message:'test'});
-const fixture=(nodes,issues,edges=[])=>({nodes,issues,edges,stats:{errors:issues.filter(i=>i.severity==='error').length}});
-test('diagnostics resolve exact source locations, not IDs in messages',()=>{
- const m=fixture([feature,ur],[issue('feature.md',4,'warning'),issue('ur.md',6),issue('ur.md',1)]);
- const d=diagnosticMap(m,cat);assert.deepEqual(d.issues.map(i=>i.targetId),['F-13-01','UR-13-001',null]);assert.equal(m.issues[0].targetId,undefined);
+const cat = readCatalog(sample);
+const feature = { id: 'F-13-01', type: 'F', group: 'FG-13', path: 'feature.md', line: 4 };
+const ur = { id: 'UR-13-001', type: 'UR', group: 'FG-13', path: 'ur.md', line: 6 };
+const issue = (path, line, severity = 'error') => ({
+  path,
+  line,
+  severity,
+  code: 'TEST',
+  message: 'test',
 });
-test('ambiguous duplicate IDs cannot navigate; invalid nodes and edges excluded',()=>{
- const duplicate={...feature,line:7};const invalid={...ur,id:'UR-99-001',group:'FG-99'};
- const m=fixture([feature,duplicate,ur,invalid],[issue('feature.md',7),issue('ur.md',6)],[{source:ur.id,target:feature.id,type:'refines'}]);
- const d=diagnosticMap(m,cat);assert.equal(d.issues[0].targetId,null);assert.equal(d.issues[1].targetId,null);assert.equal(d.nodes.length,1);assert.equal(d.edges.length,0);assert.equal(d.diagnostic.excludedNodes,3);assert.equal(m.nodes.length,4);
+const fixture = (nodes, issues, edges = []) => ({
+  nodes,
+  issues,
+  edges,
+  stats: { errors: issues.filter((i) => i.severity === 'error').length },
 });
-test('valid generation and validation-error generation both write a fresh map',()=>{
- const temp=mkdtempSync(join(tmpdir(),'friendlanders-map-'));try{
- const root=join(temp,'specifications'),out=join(temp,'generated','requirements-map.html');cpSync(fileURLToPath(new URL('../../specifications/',import.meta.url)),root,{recursive:true});
- const first=generate(root,out);assert.equal(first.stats.errors,0);assert.ok(first.issues.every(i=>i.targetId));
- const explorer=join(temp,'generated','traceability.html'),previous=readFileSync(explorer,'utf8');
- const path=join(root,'02-user-requirements','cat-01-user-requirements.md');writeFileSync(path,readFileSync(path,'utf8').replace(/\| (?:CORE|DEFERRED|TBD) \|/,'| INVALID |'));
- const failed=generate(root,out);assert.equal(failed.stats.errors,1);assert.equal(failed.diagnostic.partial,true);assert.equal(failed.issues.find(i=>i.code==='INVALID_PRIORITY').targetId,'UR-13-001');assert.ok(readFileSync(out,'utf8').includes('INVALID_PRIORITY'));assert.equal(readFileSync(explorer,'utf8'),previous);assert.ok(existsSync(join(temp,'generated','traceability.json')));
- }finally{rmSync(temp,{recursive:true,force:true});}
+test('diagnostics resolve exact source locations, not IDs in messages', () => {
+  const m = fixture(
+    [feature, ur],
+    [issue('feature.md', 4, 'warning'), issue('ur.md', 6), issue('ur.md', 1)],
+  );
+  const d = diagnosticMap(m, cat);
+  assert.deepEqual(
+    d.issues.map((i) => i.targetId),
+    ['F-13-01', 'UR-13-001', null],
+  );
+  assert.equal(m.issues[0].targetId, undefined);
+});
+test('ambiguous duplicate IDs cannot navigate; invalid nodes and edges excluded', () => {
+  const duplicate = { ...feature, line: 7 };
+  const invalid = { ...ur, id: 'UR-99-001', group: 'FG-99' };
+  const m = fixture(
+    [feature, duplicate, ur, invalid],
+    [issue('feature.md', 7), issue('ur.md', 6)],
+    [{ source: ur.id, target: feature.id, type: 'refines' }],
+  );
+  const d = diagnosticMap(m, cat);
+  assert.equal(d.issues[0].targetId, null);
+  assert.equal(d.issues[1].targetId, null);
+  assert.equal(d.nodes.length, 1);
+  assert.equal(d.edges.length, 0);
+  assert.equal(d.diagnostic.excludedNodes, 3);
+  assert.equal(m.nodes.length, 4);
+});
+test('valid generation and validation-error generation both write a fresh map', () => {
+  const temp = mkdtempSync(join(tmpdir(), 'friendlanders-map-'));
+  try {
+    const root = join(temp, 'specifications'),
+      out = join(temp, 'generated', 'requirements-map.html');
+    cpSync(fileURLToPath(new URL('../../specifications/', import.meta.url)), root, {
+      recursive: true,
+    });
+    const first = generate(root, out);
+    assert.equal(first.stats.errors, 0);
+    assert.ok(first.issues.every((i) => i.targetId));
+    const explorer = join(temp, 'generated', 'traceability.html'),
+      previous = readFileSync(explorer, 'utf8');
+    const path = join(root, '02-user-requirements', 'cat-01-user-requirements.md');
+    writeFileSync(
+      path,
+      readFileSync(path, 'utf8').replace(/\| (?:CORE|DEFERRED|TBD) \|/, '| INVALID |'),
+    );
+    const failed = generate(root, out);
+    assert.equal(failed.stats.errors, 1);
+    assert.equal(failed.diagnostic.partial, true);
+    assert.equal(failed.issues.find((i) => i.code === 'INVALID_PRIORITY').targetId, 'UR-13-001');
+    assert.ok(readFileSync(out, 'utf8').includes('INVALID_PRIORITY'));
+    assert.equal(readFileSync(explorer, 'utf8'), previous);
+    assert.ok(existsSync(join(temp, 'generated', 'traceability.json')));
+  } finally {
+    rmSync(temp, { recursive: true, force: true });
+  }
 });

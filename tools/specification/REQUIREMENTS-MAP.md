@@ -39,7 +39,6 @@ node --test tools/specification/traceability.test.mjs tools/specification/requir
 
 기존 CAT-01 회귀 테스트, 지도 카탈로그 및 전체 명세 검사를 실행한다. Windows 로컬 실행은 사용자 환경에서 확인한다.
 
-
 ## 변경 영향 관계 (Review 05 후속)
 
 - `specifications/traceability/relationships.json`을 파서가 읽어 `generated/traceability.json`의 `semanticRelations`에 등록한다. 기존 `edges`는 F–UR 전용이다.

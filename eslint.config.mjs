@@ -10,7 +10,10 @@ export default defineConfig([
   },
 
   {
-    files: ['**/*.{js,mjs,cjs,ts,tsx}'],
+    files: ['**/*.config.{js,mjs,cjs,ts}', 'tools/specification/**/*.mjs'],
+    languageOptions: {
+      globals: globals.node,
+    },
     extends: [js.configs.recommended],
   },
 
