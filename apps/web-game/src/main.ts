@@ -9,6 +9,9 @@ import {
   Vector3,
 } from '@babylonjs/core';
 
+import { GameSession } from './application/game-session';
+import { mountTimeHud } from './presentation/time-hud';
+
 const canvas = document.createElement('canvas');
 canvas.id = 'renderCanvas';
 document.body.appendChild(canvas);
@@ -35,8 +38,34 @@ const box = MeshBuilder.CreateBox('box', { size: 1 }, scene);
 
 box.position.y = 0.5;
 
-// Render loop
+const session = GameSession.newPlay(crypto.randomUUID());
+const hud = mountTimeHud({
+  speeds: session.query().speeds,
+  onPause: () => {
+    session.pause(performance.now());
+    hud.update(session.query());
+  },
+  onResume: () => {
+    session.resume(performance.now());
+    hud.update(session.query());
+  },
+  onSpeed: (speed) => {
+    session.setSpeed(performance.now(), speed);
+    hud.update(session.query());
+  },
+});
+
+hud.update(session.query());
+
+document.addEventListener('visibilitychange', () => {
+  session.onFrame(performance.now(), document.visibilityState === 'visible');
+  hud.update(session.query());
+});
+
+// Render loop. A frame is only an opportunity to supply elapsed time.
 engine.runRenderLoop(() => {
+  session.onFrame(performance.now(), document.visibilityState === 'visible');
+  hud.update(session.query());
   scene.render();
 });
 

@@ -218,6 +218,9 @@ importers:
       '@babylonjs/core':
         specifier: ^9.39.0
         version: 9.39.0
+      game-core:
+        specifier: workspace:*
+        version: link:../../packages/game-core
     devDependencies:
       typescript:
         specifier: ^6.0.3
@@ -225,6 +228,8 @@ importers:
       vite:
         specifier: ^8.4.0
         version: 8.4.2
+
+  packages/game-core: {}
 
 packages:
 

@@ -22,6 +22,7 @@ const run = (fn) =>
     base,
     sources.map((s) => ({ ...s, text: fn(s.text) })),
   );
+const urPriorityCell = /\| UR-01-001\s+\|\s+CORE\s+\|/;
 const has = (m, code) => m.issues.some((i) => i.code === code);
 test('CAT-02: sixteen SRs, thirty-seven links, all seven CORE FG-01 URs; existing F–UR unchanged', () => {
   const m = attachSR(base, cat02Sources);
@@ -59,7 +60,7 @@ test('unknown and withdrawn UR references rejected', () => {
   for (const id of ['UR-99-999', 'UR-15-003'])
     assert.ok(
       has(
-        run((s) => s.replace('| UR-01-001 | CORE', '| ' + id + ' | CORE')),
+        run((s) => s.replace(urPriorityCell, '| ' + id + ' | CORE |')),
         'INVALID_SR_UR_REFERENCE',
       ),
     );
@@ -67,7 +68,7 @@ test('unknown and withdrawn UR references rejected', () => {
 test('duplicated references and unsupported status detected', () => {
   assert.ok(
     has(
-      run((s) => s.replace('| UR-01-001 | CORE', '| UR-01-001, UR-01-001 | CORE')),
+      run((s) => s.replace(urPriorityCell, '| UR-01-001, UR-01-001 | CORE |')),
       'DUPLICATE_SR_REFERENCE',
     ),
   );
@@ -79,7 +80,7 @@ test('duplicated references and unsupported status detected', () => {
   );
 });
 test('priority conflict warns without altering existing F–UR counts', () => {
-  const m = run((s) => s.replace('| UR-01-001 | CORE', '| UR-01-001 | DEFERRED'));
+  const m = run((s) => s.replace(urPriorityCell, '| UR-01-001 | DEFERRED |'));
   assert.ok(has(m, 'SR_PRIORITY_CONFLICT'));
   assert.equal(m.stats.edges, 292);
 });
@@ -119,7 +120,7 @@ test('DIRECT decision with reason prevents warning, linked DIRECT is rejected', 
 test('malformed definition table or missing review status fails', () => {
   assert.ok(
     has(
-      run((s) => s.replace('| 시스템 요구사항 |', '| 잘못된 제목 |')),
+      run((s) => s.replace(/\| 시스템 요구사항\s+\|/, '| 잘못된 제목 |')),
       'UNSUPPORTED_SR_TABLE',
     ),
   );
@@ -141,10 +142,7 @@ test('invalid SR reference remains navigable in regenerated diagnostic map', () 
     const spec = join(temp, 'specifications');
     cpSync(root, spec, { recursive: true });
     const file = join(spec, '03-system-requirements', 'cat-02-system-requirements.md');
-    writeFileSync(
-      file,
-      readFileSync(file, 'utf8').replace('| UR-01-001 | CORE', '| UR-99-999 | CORE'),
-    );
+    writeFileSync(file, readFileSync(file, 'utf8').replace(urPriorityCell, '| UR-99-999 | CORE |'));
     const data = generate(spec, join(temp, 'generated', 'requirements-map.html'));
     assert.equal(data.stats.errors, 1);
     assert.equal(data.diagnostic.partial, true);
