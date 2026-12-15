@@ -68,3 +68,38 @@ body {
   opacity: 0.4;
   cursor: default;
 }
+
+#resource-hud {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 2;
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  padding: 8px 12px;
+  background: rgb(0 0 0 / 65%);
+  color: #fff;
+  font: 14px/1.2 sans-serif;
+}
+
+.resource-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 52px;
+}
+
+.resource-item svg {
+  width: 28px;
+  height: 28px;
+}
+
+.resource-item p {
+  margin: 2px 0 0;
+}
+
+.resource-count {
+  font-size: 16px;
+  font-weight: 700;
+}

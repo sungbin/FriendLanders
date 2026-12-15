@@ -36,11 +36,15 @@ export function mvpFacilityCatalog(): readonly FacilityDefinition[] {
   return [
     { kind: 'builders-workshop', width: 2, depth: 2, rotationAllowed: true },
     { kind: PLAYER_FACILITY_KIND, width: 2, depth: 1, rotationAllowed: true },
+    { kind: 'storage', width: 2, depth: 2, rotationAllowed: true },
   ];
 }
 
 export function mvpInitialFacilities(): readonly InitialFacilityPlacement[] {
-  return [{ id: 'workshop-1', kind: 'builders-workshop', anchor: { x: 2, y: 2 }, rotation: 0 }];
+  return [
+    { id: 'workshop-1', kind: 'builders-workshop', anchor: { x: 2, y: 2 }, rotation: 0 },
+    { id: 'storage-1', kind: 'storage', anchor: { x: 10, y: 2 }, rotation: 0 },
+  ];
 }
 
 /** Provisional stage content for checking movement. This is not a population rule. */

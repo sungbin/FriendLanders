@@ -41,6 +41,7 @@ describe('world rendering layout', () => {
           naturalElements: [{ id: 'natural-1', x: 1, y: 1, kind: 'unspecified' }],
         },
         initialFacilities: [],
+        initialStorage: [],
       },
       { playId: 'play-1' },
     );
@@ -83,7 +84,7 @@ describe('world rendering layout', () => {
   it('selects a facility, order, or road from the query without storing that choice in the world', () => {
     const view = queryWorld(createPlay(MVP_STAGE, { playId: 'play-1' }));
     const placed = layoutPlaced(view);
-    const workshop = placed.filter((item) => item.role === 'facility');
+    const workshop = placed.filter((item) => item.name === 'facility:workshop-1');
     const natural = placed.find((item) => item.role === 'natural');
 
     expect(selectionAt(view, 2, 2)).toEqual({
@@ -92,6 +93,7 @@ describe('world rendering layout', () => {
       kind: 'builders-workshop',
     });
     expect(selectionAt(view, 0, 0)).toBeNull();
+    expect(placed.filter((item) => item.role === 'facility')).toHaveLength(2);
     expect(workshop).toHaveLength(1);
     expect(workshop[0]?.name).toBe('facility:workshop-1');
     expect(workshop[0]?.cells).toHaveLength(4);

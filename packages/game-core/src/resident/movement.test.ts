@@ -56,6 +56,7 @@ function movementStage(
     stageId: 'movement',
     world,
     initialFacilities: [],
+    initialStorage: [],
     residents,
     gameMinutesPerCell: 30,
     roadSpeedMultiplier: 2,

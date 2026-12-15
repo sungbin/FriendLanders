@@ -10,6 +10,7 @@ import {
   queryResidents,
   queryTime,
   queryWorld,
+  totalQuantity,
   resume,
   setDestination,
   setSpeed,
@@ -51,6 +52,29 @@ export class GameSession {
 
   queryResidents(): readonly ResidentView[] {
     return queryResidents(this.state);
+  }
+
+  queryResources(): readonly { id: string; quantity: number }[] {
+    return this.state.stage.resourceCatalog.map((resource) => ({
+      id: resource.id,
+      quantity: totalQuantity(this.state, resource.id),
+    }));
+  }
+
+  queryStoredSlots(): readonly {
+    facilityId: string;
+    slotId: string;
+    resourceId: string | null;
+    quantity: number;
+  }[] {
+    return this.state.economy.storage.flatMap((facility) =>
+      facility.slots.map((slot) => ({
+        facilityId: facility.facilityId,
+        slotId: slot.id,
+        resourceId: slot.resourceId,
+        quantity: slot.quantity,
+      })),
+    );
   }
 
   previewFacility(request: FacilityPlacementRequest): FacilityCheck {

@@ -16,6 +16,7 @@ import { GameSession } from './application/game-session';
 import { mountBuildHud, type BuildHudView } from './presentation/build-hud';
 import { createMapCamera } from './presentation/map-camera';
 import { PlacementController } from './presentation/placement-controller';
+import { mountResourceHud } from './presentation/resource-hud';
 import { mountTimeHud } from './presentation/time-hud';
 import { PALETTE } from './presentation/palette';
 import { clampCameraTarget } from './presentation/world-layout';
@@ -103,17 +104,23 @@ const hud = mountTimeHud({
   },
 });
 
+const resources = mountResourceHud();
 hud.update(session.query());
+resources.update(session.queryResources());
+renderer.updateStoredGoods(session.queryStoredSlots());
 
 document.addEventListener('visibilitychange', () => {
   session.onFrame(performance.now(), document.visibilityState === 'visible');
   hud.update(session.query());
+  resources.update(session.queryResources());
 });
 
 engine.runRenderLoop(() => {
   session.onFrame(performance.now(), document.visibilityState === 'visible');
   hud.update(session.query());
+  resources.update(session.queryResources());
   renderer.updateResidents(session.queryResidents(), world.cellSize);
+  renderer.updateStoredGoods(session.queryStoredSlots());
   const current = session.queryWorld();
   clampCameraTarget(camera.target, current.width, current.height, current.cellSize);
   scene.render();

@@ -4,6 +4,13 @@ import type {
   InitialFacilityPlacement,
   PlacementRejection,
 } from '../construction/types';
+import type {
+  EconomyRejection,
+  EconomyState,
+  InitialStorageStock,
+  ResourceDefinition,
+  StorageFacilityDefinition,
+} from '../economy/types';
 import type { MovementRejection, Resident, ResidentDefinition } from '../resident/types';
 import type { WorldDefinition, WorldState } from '../world/types';
 
@@ -27,6 +34,10 @@ export type StageDefinition = {
   /** Game minutes to enter one cell that has no road. */
   gameMinutesPerCell: number;
   residents: readonly ResidentDefinition[];
+  cityId: string;
+  resourceCatalog: readonly ResourceDefinition[];
+  storageCatalog: readonly StorageFacilityDefinition[];
+  initialStorage: readonly InitialStorageStock[];
 };
 
 export type TimeState = {
@@ -46,10 +57,11 @@ export type GameState = {
   world: WorldState;
   construction: ConstructionState;
   residents: readonly Resident[];
+  economy: EconomyState;
 };
 
 export type CommandFailure =
-  'invalid-speed' | 'unsupported-speed' | PlacementRejection | MovementRejection;
+  'invalid-speed' | 'unsupported-speed' | PlacementRejection | MovementRejection | EconomyRejection;
 
 export type CommandResult =
   { ok: true; state: GameState } | { ok: false; state: GameState; reason: CommandFailure };

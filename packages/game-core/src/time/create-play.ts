@@ -1,4 +1,11 @@
 import type { FacilityDefinition, InitialFacilityPlacement } from '../construction/types';
+import { createEconomy } from '../economy/create-economy';
+import { storeResource } from '../economy/commands';
+import type {
+  InitialStorageStock,
+  ResourceDefinition,
+  StorageFacilityDefinition,
+} from '../economy/types';
 import { createResidents } from '../resident/create-residents';
 import { assertExactStepDurations } from '../resident/duration';
 import { createInitialWorld } from '../world/create-world';
@@ -25,6 +32,31 @@ function copyStage(definition: StageDefinition, speeds: readonly number[]): Stag
       anchor: { ...facility.anchor },
     })),
   );
+  const resourceCatalog: readonly ResourceDefinition[] = Object.freeze(
+    definition.resourceCatalog.map((resource) =>
+      Object.freeze({ id: resource.id, unitVolume: resource.unitVolume }),
+    ),
+  );
+  const storageCatalog: readonly StorageFacilityDefinition[] = Object.freeze(
+    definition.storageCatalog.map((storage) =>
+      Object.freeze({
+        facilityKind: storage.facilityKind,
+        slotCount: storage.slotCount,
+        slotCapacityVolume: storage.slotCapacityVolume,
+        allowedResourceIds: Object.freeze([...storage.allowedResourceIds]),
+      }),
+    ),
+  );
+  const initialStorage: readonly InitialStorageStock[] = Object.freeze(
+    definition.initialStorage.map((stock) =>
+      Object.freeze({
+        facilityId: stock.facilityId,
+        slotId: stock.slotId,
+        resourceId: stock.resourceId,
+        quantity: stock.quantity,
+      }),
+    ),
+  );
 
   return {
     stageId: definition.stageId,
@@ -36,6 +68,10 @@ function copyStage(definition: StageDefinition, speeds: readonly number[]): Stag
     initialFacilities,
     roadSpeedMultiplier: definition.roadSpeedMultiplier,
     gameMinutesPerCell: definition.gameMinutesPerCell,
+    cityId: definition.cityId,
+    resourceCatalog,
+    storageCatalog,
+    initialStorage,
     residents: Object.freeze(
       definition.residents.map((resident) => ({
         id: resident.id,
@@ -75,13 +111,14 @@ export function createPlay(definition: StageDefinition, options: { playId: strin
   const initial = createInitialWorld(stage);
   assertExactStepDurations(stage);
 
-  return {
+  let state: GameState = {
     playId: options.playId,
     stageId: definition.stageId,
     stage,
     world: initial.world,
     construction: initial.construction,
     residents: createResidents(stage, initial.world),
+    economy: createEconomy(stage, initial.construction.facilities),
     time: {
       day: 1,
       minuteOfDay: 0,
@@ -91,4 +128,18 @@ export function createPlay(definition: StageDefinition, options: { playId: strin
       accumulatorFraction: 0,
     },
   };
+
+  for (const stock of stage.initialStorage) {
+    const stored = storeResource(state, stock);
+
+    if (!stored.ok) {
+      throw new RangeError(
+        `Initial storage for ${stock.facilityId} was rejected (${stored.reason}).`,
+      );
+    }
+
+    state = stored.state;
+  }
+
+  return state;
 }

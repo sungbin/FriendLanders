@@ -1,3 +1,17 @@
+export { consumeStored, storeResource } from './economy/commands';
+export { createStorageSlots } from './economy/create-economy';
+export { availableForNewSupply, storedQuantity, totalQuantity } from './economy/query';
+export type {
+  EconomyRejection,
+  EconomyState,
+  InitialStorageStock,
+  ResourceDefinition,
+  ResourceReservation,
+  StockChange,
+  StorageFacilityDefinition,
+  StorageFacilityState,
+  StorageSlotState,
+} from './economy/types';
 export { placeFacility, placeRoad } from './construction/commands';
 export { setDestination } from './resident/commands';
 export { queryResidents } from './resident/query';

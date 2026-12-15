@@ -33,7 +33,64 @@ export function attachStructure(
     return;
   }
 
+  if (layout.kind === 'storage' && tint === null) {
+    attachStorehouse(ctx, parent, layout.name, span.width, span.depth);
+    return;
+  }
+
   attachFinished(ctx, parent, layout.name, layout.kind, span.width, span.depth, tint, alpha);
+}
+
+/** A low open shed. The workshop keeps its own finished look. */
+function attachStorehouse(
+  ctx: ModelContext,
+  parent: TransformNode,
+  name: string,
+  width: number,
+  depth: number,
+): void {
+  addBox(ctx, `${name}:floor`, parent, width, 0.08, depth, 0, 0.04, 0, PALETTE.timber, 1);
+  const postHeight = 0.46;
+  const insetX = width / 2 - 0.08;
+  const insetZ = depth / 2 - 0.08;
+
+  const corners = [
+    [insetX, insetZ],
+    [insetX, -insetZ],
+    [-insetX, insetZ],
+    [-insetX, -insetZ],
+  ];
+
+  for (const [index, corner] of corners.entries()) {
+    addBox(
+      ctx,
+      `${name}:post-${index}`,
+      parent,
+      0.08,
+      postHeight,
+      0.08,
+      corner[0] ?? 0,
+      postHeight / 2,
+      corner[1] ?? 0,
+      PALETTE.scaffold,
+      1,
+    );
+  }
+
+  const roofDepth = depth * 0.32;
+  addBox(
+    ctx,
+    `${name}:roof`,
+    parent,
+    width,
+    0.06,
+    roofDepth,
+    0,
+    postHeight,
+    depth / 2 - roofDepth / 2,
+    PALETTE.workshopRoof,
+    1,
+  );
 }
 
 function attachFinished(

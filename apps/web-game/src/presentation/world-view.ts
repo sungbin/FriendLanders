@@ -18,6 +18,8 @@ import { attachNatural } from './models/natural-marker';
 import { type ModelContext } from './models/parts';
 import { applyGait, buildResident, tunicColor } from './models/resident-figure';
 import { attachRoad } from './models/road-tile';
+import { releasePile, syncSlotPiles, type LivePile } from './models/stored-piles';
+import { slotStacks, type StoredSlotQuantity } from './resource-visual';
 import { PALETTE, PREVIEW_ALPHA } from './palette';
 import {
   layoutPlaced,
@@ -77,6 +79,7 @@ export class WorldRenderer {
   private roads: readonly { x: number; y: number }[] = [];
   private cellSize = 1;
   private chrome: SceneChrome = IDLE_CHROME;
+  private readonly slotPiles = new Map<string, LivePile>();
 
   constructor(
     scene: Scene,
@@ -122,6 +125,33 @@ export class WorldRenderer {
     this.syncNext(residents);
   }
 
+  /** Draw each occupied slot on its own facility. Unchanged piles keep their meshes. */
+  updateStoredGoods(slots: readonly StoredSlotQuantity[]): void {
+    const stacks = slotStacks(slots);
+    let changed = false;
+
+    for (const [name, entity] of this.entities) {
+      if (!name.startsWith('facility:')) {
+        continue;
+      }
+
+      const facilityId = name.slice('facility:'.length);
+      const mine = stacks.filter((stack) => stack.facilityId === facilityId);
+
+      if (
+        syncSlotPiles(this.context(true), entity.node, name, mine, this.slotPiles, (mesh) => {
+          this.releaseMesh(mesh);
+        })
+      ) {
+        changed = true;
+      }
+    }
+
+    if (changed) {
+      this.applyHighlight();
+    }
+  }
+
   private syncEntities(layouts: readonly EntityLayout[]): void {
     const wanted = new Set(layouts.map((layout) => layout.name));
 
@@ -133,6 +163,7 @@ export class WorldRenderer {
       const existing = this.entities.get(name);
 
       if (existing !== undefined) {
+        this.dropPiles(name);
         this.disposeNode(existing.node);
         this.entities.delete(name);
       }
@@ -148,6 +179,7 @@ export class WorldRenderer {
       }
 
       if (existing !== undefined) {
+        this.dropPiles(layout.name);
         this.disposeNode(existing.node);
         this.entities.delete(layout.name);
       }
@@ -454,6 +486,27 @@ export class WorldRenderer {
 
     this.materials.set(key, material);
     return material;
+  }
+
+  private dropPiles(facilityName: string): void {
+    for (const [slotId, pile] of this.slotPiles) {
+      if (pile.facilityName !== facilityName) {
+        continue;
+      }
+
+      releasePile(pile, (mesh) => {
+        this.releaseMesh(mesh);
+      });
+      this.slotPiles.delete(slotId);
+    }
+  }
+
+  private releaseMesh(mesh: Mesh): void {
+    this.shadows.removeShadowCaster(mesh);
+
+    if (mesh.getClassName() === 'Mesh') {
+      this.highlight.removeMesh(mesh);
+    }
   }
 
   private disposeNode(node: TransformNode): void {

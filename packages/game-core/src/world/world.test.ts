@@ -42,6 +42,7 @@ function stage(world: WorldDefinition, overrides: Partial<StageDefinition> = {})
       { kind: 'hall', width: 2, depth: 3, rotationAllowed: true },
     ],
     initialFacilities: [],
+    initialStorage: [],
     roadSpeedMultiplier: 2,
     residents: [],
     ...overrides,
@@ -98,7 +99,7 @@ describe('stage world initialization (SR-02-001)', () => {
     const view = queryWorld(state);
     const workshop = view.facilities[0];
 
-    expect(view.facilities.map((facility) => facility.id)).toEqual(['workshop-1']);
+    expect(view.facilities.map((facility) => facility.id)).toEqual(['workshop-1', 'storage-1']);
     expect(view.orders).toEqual([]);
     expect(workshop?.kind).toBe('builders-workshop');
     expect(workshop?.cells).toEqual([

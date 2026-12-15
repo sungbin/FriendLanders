@@ -102,7 +102,10 @@ describe('GameSession clock control (SR-01-001, SR-01-002, SR-01-003, SIM-V02, S
     }
 
     expect(session.queryWorld().orders).toHaveLength(1);
-    expect(session.queryWorld().facilities.map((facility) => facility.id)).toEqual(['workshop-1']);
+    expect(session.queryWorld().facilities.map((facility) => facility.id)).toEqual([
+      'workshop-1',
+      'storage-1',
+    ]);
   });
 
   it('does not advance time when a road placement is accepted or rejected', () => {
@@ -163,5 +166,19 @@ describe('GameSession clock control (SR-01-001, SR-01-002, SR-01-003, SIM-V02, S
 
     session.onFrame(2_000, true);
     expect(session.query().label).toBe('Day 1 00:48');
+  });
+
+  it('reads resource totals without changing them', () => {
+    const session = GameSession.newPlay('play-1');
+    const before = session.queryResources();
+
+    expect(before).toEqual([
+      { id: 'wood', quantity: 24 },
+      { id: 'stone', quantity: 16 },
+      { id: 'food', quantity: 8 },
+    ]);
+    session.onFrame(0, true);
+    session.onFrame(5_000, true);
+    expect(session.queryResources()).toEqual(before);
   });
 });
