@@ -1,3 +1,18 @@
+export { placeFacility, placeRoad } from './construction/commands';
+export { canBuildFacility } from './construction/facility';
+export { canPlaceRoad } from './construction/road';
+export type {
+  ConstructionOrder,
+  ConstructionState,
+  FacilityCheck,
+  FacilityDefinition,
+  FacilityInstance,
+  FacilityPlacementRequest,
+  InitialFacilityPlacement,
+  PlacementRejection,
+  Road,
+  RoadCheck,
+} from './construction/types';
 export { advance } from './time/advance';
 export { pause, resume, setSpeed } from './time/commands';
 export { createPlay } from './time/create-play';
@@ -14,3 +29,16 @@ export type {
   TimeState,
   TimeView,
 } from './time/types';
+export { footprintCells, inspectCell, rotateOffset } from './world/grid';
+export { PLAYER_FACILITY_KIND } from './world/mvp-world';
+export { isWalkable, queryWorld } from './world/query';
+export type { CellView, WorldView } from './world/query';
+export type {
+  CellInspection,
+  GridCoord,
+  NaturalElement,
+  Rotation,
+  TerrainCell,
+  WorldDefinition,
+  WorldState,
+} from './world/types';

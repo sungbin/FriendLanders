@@ -1,44 +1,62 @@
 import './style.css';
 
-import {
-  Engine,
-  Scene,
-  ArcRotateCamera,
-  HemisphericLight,
-  MeshBuilder,
-  Vector3,
-} from '@babylonjs/core';
+import { Engine, HemisphericLight, Scene, Vector3 } from '@babylonjs/core';
+import { PLAYER_FACILITY_KIND } from 'game-core';
 
 import { GameSession } from './application/game-session';
+import { mountBuildHud, type BuildHudView } from './presentation/build-hud';
+import { createMapCamera } from './presentation/map-camera';
+import { PlacementController } from './presentation/placement-controller';
 import { mountTimeHud } from './presentation/time-hud';
+import { clampCameraTarget } from './presentation/world-layout';
+import { WorldRenderer } from './presentation/world-view';
 
 const canvas = document.createElement('canvas');
 canvas.id = 'renderCanvas';
 document.body.appendChild(canvas);
+canvas.addEventListener('contextmenu', (event) => {
+  event.preventDefault();
+});
 
-// Rendering engine
 const engine = new Engine(canvas, true);
-
-// Scene
 const scene = new Scene(engine);
+const session = GameSession.newPlay(crypto.randomUUID());
+const world = session.queryWorld();
+const camera = createMapCamera(scene, canvas, world.width, world.height, world.cellSize);
 
-// Camera
-const camera = new ArcRotateCamera('camera', Math.PI / 4, Math.PI / 3, 12, Vector3.Zero(), scene);
-
-camera.attachControl(canvas, true);
-
-// Light
 new HemisphericLight('light', new Vector3(0, 1, 0), scene);
 
-// Ground
-MeshBuilder.CreateGround('ground', { width: 10, height: 10 }, scene);
+const renderer = new WorldRenderer(scene, world);
+let publishHud: (view: BuildHudView) => void = () => {};
+const placement = new PlacementController(
+  scene,
+  {
+    queryWorld: () => session.queryWorld(),
+    previewFacility: (anchor, rotation) =>
+      session.previewFacility({ kind: PLAYER_FACILITY_KIND, anchor, rotation }),
+    previewRoad: (cell) => session.previewRoad(cell),
+    placeFacility: (anchor, rotation) =>
+      session.placeFacility({ kind: PLAYER_FACILITY_KIND, anchor, rotation }),
+    placeRoad: (cell) => session.placeRoad(cell),
+  },
+  renderer,
+  (view) => {
+    publishHud(view);
+  },
+);
+const buildHud = mountBuildHud({
+  onMode: (mode) => {
+    placement.setMode(mode);
+  },
+  onRotate: () => {
+    placement.rotate();
+  },
+});
+publishHud = (view) => {
+  buildHud.update(view);
+};
+placement.setMode('select');
 
-// Box
-const box = MeshBuilder.CreateBox('box', { size: 1 }, scene);
-
-box.position.y = 0.5;
-
-const session = GameSession.newPlay(crypto.randomUUID());
 const hud = mountTimeHud({
   speeds: session.query().speeds,
   onPause: () => {
@@ -62,14 +80,14 @@ document.addEventListener('visibilitychange', () => {
   hud.update(session.query());
 });
 
-// Render loop. A frame is only an opportunity to supply elapsed time.
 engine.runRenderLoop(() => {
   session.onFrame(performance.now(), document.visibilityState === 'visible');
   hud.update(session.query());
+  const current = session.queryWorld();
+  clampCameraTarget(camera.target, current.width, current.height, current.cellSize);
   scene.render();
 });
 
-// Window resize
 window.addEventListener('resize', () => {
   engine.resize();
 });

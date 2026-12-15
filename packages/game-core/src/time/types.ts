@@ -1,3 +1,11 @@
+import type {
+  ConstructionState,
+  FacilityDefinition,
+  InitialFacilityPlacement,
+  PlacementRejection,
+} from '../construction/types';
+import type { WorldDefinition, WorldState } from '../world/types';
+
 export type TimeBoundaryKind = '08:00' | '17:00' | '23:00' | '00:00';
 
 export type TimeBoundary = {
@@ -11,6 +19,10 @@ export type StageDefinition = {
   realSecondsPerDay: number;
   ticksPerDay: number;
   speeds: readonly number[];
+  world: WorldDefinition;
+  facilityCatalog: readonly FacilityDefinition[];
+  initialFacilities: readonly InitialFacilityPlacement[];
+  roadSpeedMultiplier: number;
 };
 
 export type TimeState = {
@@ -27,9 +39,11 @@ export type GameState = {
   stageId: string;
   stage: StageDefinition;
   time: TimeState;
+  world: WorldState;
+  construction: ConstructionState;
 };
 
-export type CommandFailure = 'invalid-speed' | 'unsupported-speed';
+export type CommandFailure = 'invalid-speed' | 'unsupported-speed' | PlacementRejection;
 
 export type CommandResult =
   { ok: true; state: GameState } | { ok: false; state: GameState; reason: CommandFailure };

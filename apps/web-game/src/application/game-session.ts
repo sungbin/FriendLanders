@@ -1,5 +1,27 @@
-import { advance, createPlay, MVP_STAGE, pause, queryTime, resume, setSpeed } from 'game-core';
-import type { CommandResult, GameState, TimeView } from 'game-core';
+import {
+  advance,
+  canBuildFacility,
+  canPlaceRoad,
+  createPlay,
+  MVP_STAGE,
+  pause,
+  placeFacility,
+  placeRoad,
+  queryTime,
+  queryWorld,
+  resume,
+  setSpeed,
+} from 'game-core';
+import type {
+  CommandResult,
+  FacilityCheck,
+  FacilityPlacementRequest,
+  GameState,
+  GridCoord,
+  RoadCheck,
+  TimeView,
+  WorldView,
+} from 'game-core';
 
 import { nextClockSample } from '../infrastructure/frame-clock';
 
@@ -18,6 +40,30 @@ export class GameSession {
 
   query(): TimeView {
     return queryTime(this.state);
+  }
+
+  queryWorld(): WorldView {
+    return queryWorld(this.state);
+  }
+
+  previewFacility(request: FacilityPlacementRequest): FacilityCheck {
+    return canBuildFacility(this.state, request);
+  }
+
+  previewRoad(cell: GridCoord): RoadCheck {
+    return canPlaceRoad(this.state, cell);
+  }
+
+  placeFacility(request: FacilityPlacementRequest): CommandResult {
+    const result = placeFacility(this.state, request);
+    this.state = result.state;
+    return result;
+  }
+
+  placeRoad(cell: GridCoord): CommandResult {
+    const result = placeRoad(this.state, cell);
+    this.state = result.state;
+    return result;
   }
 
   onFrame(nowMs: number, visible: boolean): void {

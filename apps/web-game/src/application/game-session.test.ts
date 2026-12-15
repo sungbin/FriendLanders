@@ -75,6 +75,61 @@ describe('GameSession clock control (SR-01-001, SR-01-002, SR-01-003, SIM-V02, S
     expect(session.query().label).toBe('Day 1 00:24');
   });
 
+  it('places a facility while paused without advancing time', () => {
+    const session = GameSession.newPlay('play-1');
+    session.onFrame(0, true);
+    session.pause(0);
+
+    const request = { kind: 'simple-facility', anchor: { x: 6, y: 6 }, rotation: 0 as const };
+    const preview = session.previewFacility(request);
+    const placed = session.placeFacility(request);
+
+    expect(preview.ok).toBe(true);
+    expect(placed.ok).toBe(preview.ok);
+    expect(session.query().paused).toBe(true);
+    expect(session.query().label).toBe('Day 1 00:00');
+
+    session.onFrame(5_000, true);
+    expect(session.query().label).toBe('Day 1 00:00');
+
+    const blockedPreview = session.previewFacility(request);
+    const blocked = session.placeFacility(request);
+
+    expect(blocked.ok).toBe(blockedPreview.ok);
+
+    if (!blocked.ok && !blockedPreview.ok) {
+      expect(blocked.reason).toBe(blockedPreview.reason);
+    }
+
+    expect(session.queryWorld().orders).toHaveLength(1);
+    expect(session.queryWorld().facilities.map((facility) => facility.id)).toEqual(['workshop-1']);
+  });
+
+  it('does not advance time when a road placement is accepted or rejected', () => {
+    const session = GameSession.newPlay('play-1');
+    session.onFrame(0, true);
+    const cell = { x: 6, y: 6 };
+    const preview = session.previewRoad(cell);
+    const placed = session.placeRoad(cell);
+
+    expect(preview.ok).toBe(true);
+    expect(placed.ok).toBe(preview.ok);
+    expect(session.query().label).toBe('Day 1 00:00');
+
+    const rejectedPreview = session.previewRoad(cell);
+    const rejected = session.placeRoad(cell);
+
+    expect(rejected.ok).toBe(false);
+    expect(rejected.ok).toBe(rejectedPreview.ok);
+
+    if (!rejected.ok && !rejectedPreview.ok) {
+      expect(rejected.reason).toBe(rejectedPreview.reason);
+    }
+
+    session.onFrame(1_000, true);
+    expect(session.query().label).toBe('Day 1 00:24');
+  });
+
   it('ignores a non-finite frame time', () => {
     const session = GameSession.newPlay('play-1');
     session.onFrame(0, true);

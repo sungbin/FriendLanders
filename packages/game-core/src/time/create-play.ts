@@ -1,5 +1,40 @@
+import type { FacilityDefinition, InitialFacilityPlacement } from '../construction/types';
+import { createInitialWorld } from '../world/create-world';
+import type { WorldDefinition } from '../world/types';
 import { unitsPerTick } from './scale';
 import type { GameState, StageDefinition } from './types';
+
+function copyStage(definition: StageDefinition, speeds: readonly number[]): StageDefinition {
+  const world: WorldDefinition = {
+    width: definition.world.width,
+    height: definition.world.height,
+    cellSize: definition.world.cellSize,
+    terrain: Object.freeze(definition.world.terrain.map((cell) => ({ ...cell }))),
+    naturalElements: Object.freeze(
+      definition.world.naturalElements.map((element) => ({ ...element })),
+    ),
+  };
+  const facilityCatalog: readonly FacilityDefinition[] = Object.freeze(
+    definition.facilityCatalog.map((facility) => ({ ...facility })),
+  );
+  const initialFacilities: readonly InitialFacilityPlacement[] = Object.freeze(
+    definition.initialFacilities.map((facility) => ({
+      ...facility,
+      anchor: { ...facility.anchor },
+    })),
+  );
+
+  return {
+    stageId: definition.stageId,
+    realSecondsPerDay: definition.realSecondsPerDay,
+    ticksPerDay: definition.ticksPerDay,
+    speeds: Object.freeze(speeds),
+    world,
+    facilityCatalog,
+    initialFacilities,
+    roadSpeedMultiplier: definition.roadSpeedMultiplier,
+  };
+}
 
 export function createPlay(definition: StageDefinition, options: { playId: string }): GameState {
   if (options.playId.trim() === '') {
@@ -26,15 +61,15 @@ export function createPlay(definition: StageDefinition, options: { playId: strin
 
   unitsPerTick(definition.realSecondsPerDay, definition.ticksPerDay);
 
+  const stage = copyStage(definition, speeds);
+  const initial = createInitialWorld(stage);
+
   return {
     playId: options.playId,
     stageId: definition.stageId,
-    stage: {
-      stageId: definition.stageId,
-      realSecondsPerDay: definition.realSecondsPerDay,
-      ticksPerDay: definition.ticksPerDay,
-      speeds: Object.freeze(speeds),
-    },
+    stage,
+    world: initial.world,
+    construction: initial.construction,
     time: {
       day: 1,
       minuteOfDay: 0,
