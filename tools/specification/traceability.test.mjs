@@ -69,13 +69,13 @@ test('invalid column count', () =>
   ));
 
 const full = loadSources(fileURLToPath(new URL('../../specifications/', import.meta.url)));
-test('full snapshot: 100 F, 276 active, 10 withdrawn, 293 edges, 1 warning', () => {
+test('full snapshot: 100 F, 278 active, 10 withdrawn, 295 edges, 1 warning', () => {
   const m = buildFull(full);
   assert.deepEqual(m.stats, {
     features: 100,
-    activeUR: 276,
+    activeUR: 278,
     withdrawnUR: 10,
-    edges: 293,
+    edges: 295,
     coveredFeatures: 99,
     unclassified: 0,
     errors: 0,
@@ -120,7 +120,7 @@ test('hero and expansion preserve historical and active references', () => {
 test('review 05 priority draft: all active UR classified, deferred scope remains separate', () => {
   const m = buildFull(full);
   const active = m.nodes.filter((n) => n.type === 'UR' && !n.withdrawn);
-  assert.equal(active.filter((n) => n.priority === 'CORE').length, 230);
+  assert.equal(active.filter((n) => n.priority === 'CORE').length, 232);
   assert.equal(active.filter((n) => n.priority === 'DEFERRED').length, 46);
   assert.ok(
     active

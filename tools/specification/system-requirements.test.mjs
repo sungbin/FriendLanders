@@ -81,7 +81,7 @@ test('duplicated references and unsupported status detected', () => {
 test('priority conflict warns without altering existing F–UR counts', () => {
   const m = run((s) => s.replace('| UR-01-001 | CORE', '| UR-01-001 | DEFERRED'));
   assert.ok(has(m, 'SR_PRIORITY_CONFLICT'));
-  assert.equal(m.stats.edges, 293);
+  assert.equal(m.stats.edges, 295);
 });
 test('unlinked CORE UR warning only for explicitly reviewed FG', () => {
   const strip = (s) => s.replace(/^\| SR-01-006 .*\n/m, '');
@@ -176,16 +176,16 @@ test('cross-FG foundation references are explicit and retain existing source dat
   assert.deepEqual(m.edges, base.edges);
 });
 
-test('CAT-03 core city operations: 34 SRs cover all 92 CORE URs across six FGs', () => {
+test('CAT-03 core city operations: 35 SRs cover all 94 CORE URs across six FGs', () => {
   const m = attachSR(base, operationsSources);
   const groups = new Set(['FG-03', 'FG-04', 'FG-06', 'FG-07', 'FG-08', 'FG-09']);
   const core = base.nodes.filter(
     (n) => n.type === 'UR' && !n.withdrawn && groups.has(n.group) && n.priority === 'CORE',
   );
   const linked = new Set(m.srEdges.map((e) => e.target));
-  assert.equal(core.length, 92);
-  assert.equal(m.srStats.activeSR, 34);
-  assert.equal(m.srStats.edges, 117);
+  assert.equal(core.length, 94);
+  assert.equal(m.srStats.activeSR, 35);
+  assert.equal(m.srStats.edges, 119);
   for (const u of core) assert.ok(linked.has(u.id), `${u.id} is not linked`);
   for (const id of ['UR-03-007', 'UR-06-009', 'UR-09-007', 'UR-09-008'])
     assert.ok(!linked.has(id), `${id} is DEFERRED`);
@@ -314,10 +314,10 @@ test('FG-12 and FG-17 CORE UR coverage is complete across new and existing SR fi
 
 test('all SR sources combine without changing the original F–UR graph', () => {
   const m = attachSR(base, sources);
-  assert.equal(m.srStats.activeSR, 92);
-  assert.equal(m.srStats.edges, 247);
-  assert.equal(m.srStats.linkedUR, 205);
-  assert.equal(m.srStats.linkedCoreUR, 205);
+  assert.equal(m.srStats.activeSR, 93);
+  assert.equal(m.srStats.edges, 249);
+  assert.equal(m.srStats.linkedUR, 207);
+  assert.equal(m.srStats.linkedCoreUR, 207);
   assert.deepEqual(
     m.nodes.filter((n) => n.type !== 'SR'),
     base.nodes,
