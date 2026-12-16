@@ -329,3 +329,34 @@ function sackCuff(ctx: ModelContext): Mesh {
 function neutralBox(ctx: ModelContext): Mesh {
   return MeshBuilder.CreateBox('proto:box', { width: 0.12, height: 0.1, depth: 0.12 }, ctx.scene);
 }
+
+/** One carried or source token. Reuses the stored-goods prototype for that resource. */
+export function attachResourceToken(
+  ctx: ModelContext,
+  parent: TransformNode,
+  name: string,
+  resourceId: string,
+  place: { x: number; y: number; z: number; scale: number },
+): Mesh[] {
+  const visual = resourceVisual(resourceId);
+  const parts = prototypeParts(ctx, visual.worldModelType);
+
+  return parts.map((part) => {
+    const mesh = part.mesh.clone(`${name}:${part.role}`, parent);
+
+    if (mesh === null) {
+      throw new Error(`Could not clone the ${visual.worldModelType} token.`);
+    }
+
+    mesh.position.set(place.x, place.y, place.z);
+    mesh.scaling.set(place.scale, place.scale, place.scale);
+    mesh.rotation.set(0, 0, 0);
+    mesh.isVisible = true;
+    mesh.setEnabled(true);
+    mesh.isPickable = false;
+    mesh.receiveShadows = ctx.receive;
+    mesh.material = ctx.material(part.color);
+    ctx.cast(mesh);
+    return mesh;
+  });
+}

@@ -1,4 +1,5 @@
 import type { GameState } from '../time/types';
+import { forestryBlocksCell } from '../forestry/query';
 import { inspectCell } from '../world/grid';
 import type { GridCoord } from '../world/types';
 import type { RoadCheck } from './types';
@@ -20,7 +21,7 @@ export function canPlaceRoad(state: GameState, cell: GridCoord): RoadCheck {
     return { ok: false, reason: 'not-buildable', cell: requested };
   }
 
-  if (inspected.occupied) {
+  if (inspected.occupied || forestryBlocksCell(state, cell.x, cell.y)) {
     return { ok: false, reason: 'occupied', cell: requested };
   }
 

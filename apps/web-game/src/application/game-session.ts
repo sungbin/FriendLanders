@@ -5,15 +5,36 @@ import {
   createPlay,
   MVP_STAGE,
   pause,
+  PLAYER_FACILITY_KIND,
+  queryConstructionOrders,
+  fellTree,
+  pickFruit,
+  plantTree,
+  playerSetDestination,
+  queryForestryCell,
+  queryForestryYields,
+  queryTrees,
+  harvestCrop,
+  queryAgricultureCell,
+  queryDeceased,
+  queryFoodResident,
+  queryPlots,
+  queryProductionSite,
+  registerPlot,
+  sowCrop,
   placeFacility,
   placeRoad,
+  assignHero as commitAssignHero,
+  queryFacilityLabor,
+  queryLaborQueue,
   queryResidents,
   queryTime,
   queryWorld,
   totalQuantity,
   resume,
-  setDestination,
   setSpeed,
+  setWorkerTarget as commitWorkerTarget,
+  unassignHero as commitUnassignHero,
 } from 'game-core';
 import type {
   CommandResult,
@@ -23,11 +44,24 @@ import type {
   GridCoord,
   ResidentView,
   RoadCheck,
+  ConstructionOrderView,
+  AgricultureCellView,
+  ForestryCellView,
+  DeceasedResidentView,
+  FoodResidentView,
+  PlotView,
+  TreeDefinition,
+  TreeView,
+  ProductionSiteView,
+  StageDefinition,
   TimeView,
   WorldView,
 } from 'game-core';
 
 import { nextClockSample } from '../infrastructure/frame-clock';
+import type { LaborPanelSource } from '../presentation/labor-panel';
+
+type AppliedCommand = CommandResult & { changed: boolean };
 
 export class GameSession {
   private state: GameState;
@@ -38,8 +72,8 @@ export class GameSession {
     this.state = state;
   }
 
-  static newPlay(playId: string): GameSession {
-    return new GameSession(createPlay(MVP_STAGE, { playId }));
+  static newPlay(playId: string, stage: StageDefinition = MVP_STAGE): GameSession {
+    return new GameSession(createPlay(stage, { playId }));
   }
 
   query(): TimeView {
@@ -59,6 +93,276 @@ export class GameSession {
       id: resource.id,
       quantity: totalQuantity(this.state, resource.id),
     }));
+  }
+
+  queryLabor(facilityId: string): LaborPanelSource {
+    const labor = queryFacilityLabor(this.state, facilityId);
+
+    if (labor === null) {
+      return null;
+    }
+
+    const kind =
+      this.state.construction.facilities.find((facility) => facility.id === facilityId)?.kind ?? '';
+    const assignedElsewhere = new Map<string, string>();
+
+    for (const facility of this.state.labor.facilities) {
+      for (const heroId of facility.assignedHeroIds) {
+        assignedElsewhere.set(heroId, facility.facilityId);
+      }
+    }
+
+    return {
+      facilityId,
+      facilityKind: kind,
+      generalTarget: labor.generalTarget,
+      assignedIds: labor.generalAssignedIds,
+      shortage: labor.shortage,
+      availableCount: labor.availableGeneralCount,
+      queue: queryLaborQueue(this.state)
+        .filter((request) => request.facilityId === facilityId)
+        .map((request) => ({ sequence: request.sequence, seats: request.seats })),
+      heroes:
+        this.state.acquiredHeroes.length === 0
+          ? []
+          : this.state.acquiredHeroes.map((hero) => {
+              const record = this.state.labor.eligibility.find(
+                (item) => item.residentId === hero.id,
+              );
+              const eligibility =
+                record === undefined ? 'unconfirmed' : record.eligible ? 'eligible' : 'ineligible';
+              const assignedFacilityId = assignedElsewhere.get(hero.id) ?? null;
+              const nextHeroes = labor.assignedHeroIds.length + 1;
+              const fits =
+                labor.generalTarget + nextHeroes <= labor.maxWorkers &&
+                labor.generalAssignedIds.length + nextHeroes <= labor.maxWorkers;
+
+              return {
+                id: hero.id,
+                eligibility,
+                assignedFacilityId,
+                canAssign: eligibility !== 'ineligible' && assignedFacilityId === null && fits,
+                canUnassign: assignedFacilityId === facilityId,
+              };
+            }),
+    };
+  }
+
+  setWorkerTarget(facilityId: string, targetCount: number): AppliedCommand {
+    return this.apply(commitWorkerTarget(this.state, facilityId, targetCount));
+  }
+
+  assignHero(facilityId: string, heroId: string): AppliedCommand {
+    return this.apply(commitAssignHero(this.state, facilityId, heroId));
+  }
+
+  unassignHero(facilityId: string, heroId: string): AppliedCommand {
+    return this.apply(commitUnassignHero(this.state, facilityId, heroId));
+  }
+
+  queryGatherSources(): readonly { id: string; resourceId: string; quantity: number }[] {
+    return this.state.logistics.sources.map((source) => ({
+      id: source.id,
+      resourceId: source.resourceId,
+      quantity: source.quantity,
+    }));
+  }
+
+  queryCarries(): readonly { residentId: string; resourceId: string; quantity: number }[] {
+    return [
+      ...this.state.logistics.carries.map((carry) => ({
+        residentId: carry.residentId,
+        resourceId: carry.resourceId,
+        quantity: carry.quantity,
+      })),
+      ...this.state.constructionProgress.carries.map((carry) => ({
+        residentId: carry.residentId,
+        resourceId: carry.resourceId,
+        quantity: carry.quantity,
+      })),
+      ...this.state.production.carries.map((carry) => ({
+        residentId: carry.residentId,
+        resourceId: carry.resourceId,
+        quantity: carry.quantity,
+      })),
+      ...this.state.agriculture.carries.map((carry) => ({
+        residentId: carry.residentId,
+        resourceId: carry.resourceId,
+        quantity: carry.quantity,
+      })),
+      ...this.state.forestry.carries.map((carry) => ({
+        residentId: carry.residentId,
+        resourceId: carry.resourceId,
+        quantity: carry.quantity,
+      })),
+    ];
+  }
+
+  queryProduction(facilityId: string): ProductionSiteView | null {
+    return queryProductionSite(this.state, facilityId);
+  }
+
+  queryFood(residentId: string): FoodResidentView | null {
+    return queryFoodResident(this.state, residentId);
+  }
+
+  queryFoodResidents(): readonly FoodResidentView[] {
+    return this.state.food.residents
+      .map((food) => queryFoodResident(this.state, food.residentId))
+      .filter((view): view is FoodResidentView => view !== null);
+  }
+
+  queryDeceasedResidents(): readonly DeceasedResidentView[] {
+    return queryDeceased(this.state);
+  }
+
+  hasCrops(): boolean {
+    return this.state.stage.cropCatalog.length > 0;
+  }
+
+  queryCropId(): string | null {
+    return this.state.stage.cropCatalog[0]?.cropId ?? null;
+  }
+
+  queryCrop(): {
+    cropId: string;
+    resourceId: string;
+    growthGameMinutes: number;
+    yieldQuantity: number;
+  } | null {
+    return this.state.stage.cropCatalog[0] ?? null;
+  }
+
+  /** True when the current crop command would be accepted. The check is the command itself. */
+  canSowAgriculture(plotId: string): boolean {
+    const cropId = this.queryCropId();
+    return cropId !== null && sowCrop(this.state, { plotId, cropId }).ok;
+  }
+
+  /** True when the harvest command would be accepted. The check is the command itself. */
+  canHarvestAgriculture(plotId: string): boolean {
+    return harvestCrop(this.state, plotId).ok;
+  }
+
+  queryAgriculturePlots(): readonly PlotView[] {
+    return queryPlots(this.state);
+  }
+
+  queryAgricultureAt(x: number, y: number): AgricultureCellView {
+    return queryAgricultureCell(this.state, x, y);
+  }
+
+  registerAgriculturePlot(x: number, y: number): { ok: boolean; reason?: string } {
+    const plotId = `plot-${this.state.agriculture.plots.length + 1}`;
+    const applied = this.apply(registerPlot(this.state, { plotId, x, y }));
+    return applied.ok ? { ok: true } : { ok: false, reason: applied.reason };
+  }
+
+  sowAgriculture(plotId: string): { ok: boolean; reason?: string } {
+    const cropId = this.queryCropId();
+
+    if (cropId === null) {
+      return { ok: false, reason: 'crops-disabled' };
+    }
+
+    const applied = this.apply(sowCrop(this.state, { plotId, cropId }));
+    return applied.ok ? { ok: true } : { ok: false, reason: applied.reason };
+  }
+
+  harvestAgriculture(plotId: string): { ok: boolean; reason?: string } {
+    const applied = this.apply(harvestCrop(this.state, plotId));
+    return applied.ok ? { ok: true } : { ok: false, reason: applied.reason };
+  }
+
+  hasTrees(): boolean {
+    return this.state.stage.treeCatalog.length > 0;
+  }
+
+  queryTreeCatalog(): readonly TreeDefinition[] {
+    return this.state.stage.treeCatalog;
+  }
+
+  queryForestryTrees(): readonly TreeView[] {
+    return queryTrees(this.state);
+  }
+
+  queryForestryPiles(): readonly {
+    id: string;
+    x: number;
+    y: number;
+    resourceId: string;
+    quantity: number;
+  }[] {
+    return queryForestryYields(this.state);
+  }
+
+  queryForestryAt(x: number, y: number): ForestryCellView {
+    return queryForestryCell(this.state, x, y);
+  }
+
+  canPlantForestry(x: number, y: number, speciesId: string): boolean {
+    return plantTree(this.state, { x, y, speciesId }).ok;
+  }
+
+  canFellForestry(treeId: string): boolean {
+    return fellTree(this.state, treeId).ok;
+  }
+
+  canPickForestry(treeId: string): boolean {
+    return pickFruit(this.state, treeId).ok;
+  }
+
+  plantForestry(x: number, y: number, speciesId: string): { ok: boolean; reason?: string } {
+    const applied = this.apply(plantTree(this.state, { x, y, speciesId }));
+    return applied.ok ? { ok: true } : { ok: false, reason: applied.reason };
+  }
+
+  fellForestry(treeId: string): { ok: boolean; reason?: string } {
+    const applied = this.apply(fellTree(this.state, treeId));
+    return applied.ok ? { ok: true } : { ok: false, reason: applied.reason };
+  }
+
+  pickForestry(treeId: string): { ok: boolean; reason?: string } {
+    const applied = this.apply(pickFruit(this.state, treeId));
+    return applied.ok ? { ok: true } : { ok: false, reason: applied.reason };
+  }
+
+  queryProductionGoods(): readonly {
+    facilityId: string;
+    resourceId: string;
+    quantity: number;
+    role: 'input' | 'output';
+  }[] {
+    return [
+      ...this.state.production.inputStock.map((stock) => ({
+        facilityId: stock.facilityId,
+        resourceId: stock.resourceId,
+        quantity: stock.quantity,
+        role: 'input' as const,
+      })),
+      ...this.state.production.outputBuffer.map((stock) => ({
+        facilityId: stock.facilityId,
+        resourceId: stock.resourceId,
+        quantity: stock.quantity,
+        role: 'output' as const,
+      })),
+    ];
+  }
+
+  queryConstructionOrders(): readonly ConstructionOrderView[] {
+    return queryConstructionOrders(this.state);
+  }
+
+  querySiteGoods(): readonly { orderId: string; resourceId: string; quantity: number }[] {
+    return this.state.constructionProgress.siteStock.map((stock) => ({
+      orderId: stock.orderId,
+      resourceId: stock.resourceId,
+      quantity: stock.quantity,
+    }));
+  }
+
+  queryPlacementKind(): string {
+    return this.state.stage.constructionCatalog[0]?.facilityKind ?? PLAYER_FACILITY_KIND;
   }
 
   queryStoredSlots(): readonly {
@@ -98,7 +402,7 @@ export class GameSession {
   }
 
   setDestination(residentId: string, cell: GridCoord): CommandResult {
-    const result = setDestination(this.state, residentId, cell);
+    const result = playerSetDestination(this.state, residentId, cell);
     this.state = result.state;
     return result;
   }
@@ -119,7 +423,7 @@ export class GameSession {
     this.baselineMs = sample.baselineMs;
 
     if (sample.deltaMs !== null) {
-      this.apply(sample.deltaMs);
+      this.applyAdvance(sample.deltaMs);
     }
   }
 
@@ -149,11 +453,17 @@ export class GameSession {
     this.baselineMs = nowMs;
 
     if (Number.isFinite(deltaMs) && deltaMs >= 0) {
-      this.apply(deltaMs);
+      this.applyAdvance(deltaMs);
     }
   }
 
-  private apply(deltaMs: number): void {
+  private apply(result: CommandResult): AppliedCommand {
+    const changed = result.state !== this.state;
+    this.state = result.state;
+    return { ...result, changed };
+  }
+
+  private applyAdvance(deltaMs: number): void {
     const result = advance(this.state, deltaMs);
 
     if (result.ok) {

@@ -21,4 +21,4 @@ export type Resident = {
   status: ResidentStatus;
 };
 
-export type MovementRejection = 'unknown-resident' | 'not-walkable' | 'no-path';
+export type MovementRejection = 'unknown-resident' | 'not-walkable' | 'no-path' | 'forestry-busy';

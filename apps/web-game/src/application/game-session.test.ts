@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import { agricultureScenarioStage } from '../dev/agriculture-scenario';
 import { GameSession } from './game-session';
 
 describe('GameSession clock control (SR-01-001, SR-01-002, SR-01-003, SIM-V02, SIM-V06)', () => {
@@ -180,5 +181,54 @@ describe('GameSession clock control (SR-01-001, SR-01-002, SR-01-003, SIM-V02, S
     session.onFrame(0, true);
     session.onFrame(5_000, true);
     expect(session.queryResources()).toEqual(before);
+  });
+
+  it('shows a harvest load in the carry query until it is stored', () => {
+    const stage = agricultureScenarioStage();
+    const session = GameSession.newPlay('carry', {
+      ...stage,
+      residents: [{ id: 'resident-1', x: 4, y: 6 }],
+      heroCatalog: [],
+      initialAcquiredHeroes: [],
+    });
+    let time = 0;
+    session.onFrame(time, true);
+    time = 1;
+    session.pause(time);
+    expect(session.registerAgriculturePlot(4, 5)).toMatchObject({ ok: true });
+    expect(session.canSowAgriculture('plot-1')).toBe(true);
+    expect(session.canHarvestAgriculture('plot-1')).toBe(false);
+    expect(session.sowAgriculture('plot-1')).toMatchObject({ ok: true });
+    expect(session.canSowAgriculture('plot-1')).toBe(false);
+    expect(session.queryCarries()).toEqual([]);
+
+    session.resume(time);
+
+    for (let step = 0; step < 8 && !session.canHarvestAgriculture('plot-1'); step += 1) {
+      time += 1_000;
+      session.onFrame(time, true);
+    }
+
+    expect(session.canHarvestAgriculture('plot-1')).toBe(true);
+    time += 1;
+    session.pause(time);
+    expect(session.harvestAgriculture('plot-1')).toMatchObject({ ok: true });
+    expect(session.canHarvestAgriculture('plot-1')).toBe(false);
+    session.resume(time);
+    time += 80;
+    session.onFrame(time, true);
+    time += 80;
+    session.onFrame(time, true);
+    time += 1;
+    session.pause(time);
+    session.onFrame(time + 5_000, true);
+
+    expect(session.queryCarries()).toEqual([
+      { residentId: 'resident-1', resourceId: 'food', quantity: 1 },
+    ]);
+    expect(session.queryResources().find((resource) => resource.id === 'food')?.quantity).toBe(1);
+    const plot = session.queryAgriculturePlots()[0];
+    expect(plot?.yieldQuantity).toBe(0);
+    expect(plot?.phase).toBe('empty');
   });
 });

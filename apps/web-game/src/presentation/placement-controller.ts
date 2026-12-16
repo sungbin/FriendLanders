@@ -30,6 +30,7 @@ export class PlacementController {
   private mode: BuildMode = 'select';
   private rotation: Rotation = 0;
   private hovered: GridCoord | null = null;
+  private pinnedCell: GridCoord | null = null;
   private selection: Selection = null;
   private selectedResident: string | null = null;
   private notice = 'None';
@@ -103,6 +104,7 @@ export class PlacementController {
 
     if (this.mode === 'select') {
       this.selection = selectionAt(this.actions.queryWorld(), cell.x, cell.y);
+      this.pinnedCell = cell;
       this.notice = 'None';
       this.refresh();
       return;
@@ -155,6 +157,11 @@ export class PlacementController {
       preview: preview.label,
       notice: this.notice,
       selection: selectionLabel(this.selection),
+      facilityId: this.selection?.role === 'facility' ? this.selection.id : null,
+      orderId: this.selection?.role === 'order' ? this.selection.id : null,
+      residentId: this.selectedResident,
+      hovered: this.hovered,
+      selectedCell: this.pinnedCell,
     });
   }
 
@@ -273,6 +280,7 @@ export class PlacementController {
 
     return {
       hovered: this.hovered,
+      pinned: this.pinnedCell,
       showGrid: this.mode === 'facility' || this.mode === 'road',
       facilityId: this.selection?.role === 'facility' ? this.selection.id : null,
       orderId: this.selection?.role === 'order' ? this.selection.id : null,

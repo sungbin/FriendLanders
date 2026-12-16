@@ -7,6 +7,12 @@ export type BuildHudView = {
   preview: string;
   notice: string;
   selection: string;
+  facilityId: string | null;
+  orderId: string | null;
+  residentId: string | null;
+  hovered: { x: number; y: number } | null;
+  /** Cell chosen with Select. Hover does not change it. */
+  selectedCell: { x: number; y: number } | null;
 };
 
 /** Door side of a facility preview. Yaw 0 faces grid south, then clockwise. */

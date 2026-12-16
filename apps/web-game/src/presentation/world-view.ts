@@ -10,8 +10,17 @@ import {
   type Scene,
   type ShadowGenerator,
 } from '@babylonjs/core';
-import type { GridCoord, ResidentView, Rotation, WorldView } from 'game-core';
+import type {
+  ConstructionOrderView,
+  GridCoord,
+  ResidentView,
+  Rotation,
+  WorldView,
+} from 'game-core';
 
+import { syncHeldGoods, type HeldGood } from './carried-goods';
+import { cropSignature, syncCropModel, type CropVisual } from './crop-visual';
+import { syncTreeModel, syncYieldModel, treeSignature, type TreeVisual } from './tree-visual';
 import { gridToWorld } from './grid-coordinates';
 import { attachStructure } from './models/facility-model';
 import { attachNatural } from './models/natural-marker';
@@ -41,6 +50,7 @@ export type BuildPreview = {
 
 export type SceneChrome = {
   hovered: GridCoord | null;
+  pinned: GridCoord | null;
   showGrid: boolean;
   facilityId: string | null;
   orderId: string | null;
@@ -51,6 +61,7 @@ export type SceneChrome = {
 
 const IDLE_CHROME: SceneChrome = {
   hovered: null,
+  pinned: null,
   showGrid: false,
   facilityId: null,
   orderId: null,
@@ -73,6 +84,7 @@ export class WorldRenderer {
   private readonly residents = new Map<string, Mesh>();
   private previewNode: EntityNode | null = null;
   private readonly hover: AbstractMesh;
+  private readonly pinned: AbstractMesh;
   private readonly grid: AbstractMesh;
   private readonly nextRing: AbstractMesh;
   private readonly destination: TransformNode;
@@ -80,6 +92,12 @@ export class WorldRenderer {
   private cellSize = 1;
   private chrome: SceneChrome = IDLE_CHROME;
   private readonly slotPiles = new Map<string, LivePile>();
+  private readonly heldTokens = new Map<string, { resourceId: string; meshes: Mesh[] }>();
+  private readonly siteTokens = new Map<string, { resourceId: string; meshes: Mesh[] }>();
+  private readonly productionTokens = new Map<string, { resourceId: string; meshes: Mesh[] }>();
+  private readonly crops = new Map<string, { node: TransformNode; signature: string }>();
+  private readonly trees = new Map<string, { node: TransformNode; signature: string }>();
+  private readonly forestryYields = new Map<string, { node: TransformNode; signature: string }>();
 
   constructor(
     scene: Scene,
@@ -95,6 +113,7 @@ export class WorldRenderer {
     this.buildTerrain(view);
     this.grid = this.buildGrid(view);
     this.hover = this.buildHover(view.cellSize);
+    this.pinned = this.buildPin(view.cellSize);
     this.nextRing = this.buildRing();
     this.destination = this.buildDestination();
     this.sync(view, null, residents, IDLE_CHROME);
@@ -113,6 +132,7 @@ export class WorldRenderer {
     this.syncResidents(layoutResidents(residents, view.cellSize, view.roads));
     this.syncPreview(view, preview);
     this.syncHover(chrome.hovered);
+    this.syncPin(chrome.pinned);
     this.syncDestination(chrome.destination);
     this.syncNext(residents);
     this.grid.setEnabled(chrome.showGrid);
@@ -123,6 +143,216 @@ export class WorldRenderer {
     this.cellSize = cellSize;
     this.syncResidents(layoutResidents(residents, cellSize, this.roads));
     this.syncNext(residents);
+  }
+
+  /** Facilities, orders, and roads. Preview and selection stay with the pointer sync. */
+  syncPlaced(view: WorldView): void {
+    this.roads = view.roads;
+    this.cellSize = view.cellSize;
+    this.syncEntities(layoutPlaced(view));
+  }
+
+  /** Unfinished orders fade in as their build timer advances. Site goods sit on the order. */
+  updateConstruction(
+    orders: readonly ConstructionOrderView[],
+    siteGoods: readonly { orderId: string; resourceId: string; quantity: number }[],
+  ): void {
+    for (const [name, entity] of this.entities) {
+      if (!name.startsWith('order:')) {
+        continue;
+      }
+
+      const order = orders.find((item) => item.orderId === name.slice('order:'.length));
+
+      if (order === undefined) {
+        continue;
+      }
+
+      const visibility = order.status === 'building' ? 0.45 + 0.5 * order.progress : 0.45;
+
+      for (const mesh of entity.node.getChildMeshes(false)) {
+        mesh.visibility = visibility;
+      }
+    }
+
+    const goods: HeldGood[] = siteGoods.map((good) => ({
+      key: `site:${good.orderId}:${good.resourceId}`,
+      resourceId: good.resourceId,
+      parent: good.quantity > 0 ? (this.entities.get(`order:${good.orderId}`)?.node ?? null) : null,
+      x: 0,
+      y: 0.2,
+      z: 0,
+      scale: 1,
+    }));
+    syncHeldGoods(this.context(true), goods, this.siteTokens, (mesh) => {
+      this.releaseMesh(mesh);
+    });
+  }
+
+  /** Soil, growth, and field yield. Phase and progress come from the Core query. */
+  updateCrops(plots: readonly (CropVisual & { id: string; x: number; y: number })[]): void {
+    const seen = new Set<string>();
+
+    for (const plot of plots) {
+      seen.add(plot.id);
+      const signature = cropSignature(plot);
+      let entry = this.crops.get(plot.id);
+
+      if (entry === undefined) {
+        entry = { node: new TransformNode(`crop:${plot.id}`, this.scene), signature: '' };
+        this.crops.set(plot.id, entry);
+      }
+
+      const world = gridToWorld(plot.x, plot.y, this.cellSize);
+      entry.node.position.set(world.x, 0, world.z);
+
+      if (entry.signature === signature) {
+        continue;
+      }
+
+      this.clearCrop(entry.node);
+      syncCropModel(this.context(true), entry.node, plot);
+      entry.signature = signature;
+    }
+
+    for (const [id, entry] of this.crops) {
+      if (seen.has(id)) {
+        continue;
+      }
+
+      this.disposeNode(entry.node);
+      this.crops.delete(id);
+    }
+  }
+
+  /** Tree models and ground piles. Phase, progress, and fruit come from the Core query. */
+  updateForestry(
+    trees: readonly (TreeVisual & { id: string; x: number; y: number })[],
+    yields: readonly { id: string; x: number; y: number; resourceId: string; quantity: number }[],
+  ): void {
+    const seenTrees = new Set<string>();
+
+    for (const tree of trees) {
+      seenTrees.add(tree.id);
+      const signature = treeSignature(tree);
+      let entry = this.trees.get(tree.id);
+
+      if (entry === undefined) {
+        entry = { node: new TransformNode(`tree:${tree.id}`, this.scene), signature: '' };
+        this.trees.set(tree.id, entry);
+      }
+
+      const world = gridToWorld(tree.x, tree.y, this.cellSize);
+      entry.node.position.set(world.x, 0, world.z);
+
+      if (entry.signature !== signature) {
+        this.clearCrop(entry.node);
+        syncTreeModel(this.context(true), entry.node, tree);
+        entry.signature = signature;
+      }
+    }
+
+    for (const [id, entry] of this.trees) {
+      if (seenTrees.has(id)) {
+        continue;
+      }
+
+      this.disposeNode(entry.node);
+      this.trees.delete(id);
+    }
+
+    const seenYields = new Set<string>();
+
+    for (const pile of yields) {
+      seenYields.add(pile.id);
+      const signature = `${pile.resourceId}:${pile.quantity}`;
+      let entry = this.forestryYields.get(pile.id);
+
+      if (entry === undefined) {
+        entry = { node: new TransformNode(`forestry-yield:${pile.id}`, this.scene), signature: '' };
+        this.forestryYields.set(pile.id, entry);
+      }
+
+      const world = gridToWorld(pile.x, pile.y, this.cellSize);
+      entry.node.position.set(world.x, 0, world.z);
+
+      if (entry.signature !== signature) {
+        this.clearCrop(entry.node);
+        syncYieldModel(this.context(true), entry.node, pile.resourceId, pile.quantity);
+        entry.signature = signature;
+      }
+    }
+
+    for (const [id, entry] of this.forestryYields) {
+      if (seenYields.has(id)) {
+        continue;
+      }
+
+      this.disposeNode(entry.node);
+      this.forestryYields.delete(id);
+    }
+  }
+
+  /** Input and finished goods sitting on a production facility. */
+  updateProduction(
+    goods: readonly {
+      facilityId: string;
+      resourceId: string;
+      quantity: number;
+      role: 'input' | 'output';
+    }[],
+  ): void {
+    const held: HeldGood[] = goods.map((good) => ({
+      key: `production:${good.role}:${good.facilityId}:${good.resourceId}`,
+      resourceId: good.resourceId,
+      parent:
+        good.quantity > 0 ? (this.entities.get(`facility:${good.facilityId}`)?.node ?? null) : null,
+      x: good.role === 'input' ? -0.2 : 0.2,
+      y: 0.35,
+      z: 0,
+      scale: 1,
+    }));
+    syncHeldGoods(this.context(true), held, this.productionTokens, (mesh) => {
+      this.releaseMesh(mesh);
+    });
+  }
+
+  /** Source stock and a resident's load. Quantity 0 removes only that token. */
+  updateGatherGoods(
+    sources: readonly { id: string; resourceId: string; quantity: number }[],
+    carries: readonly { residentId: string; resourceId: string; quantity: number }[],
+  ): void {
+    const goods: HeldGood[] = [];
+
+    for (const source of sources) {
+      goods.push({
+        key: `source:${source.id}`,
+        resourceId: source.resourceId,
+        parent:
+          source.quantity > 0 ? (this.entities.get(`natural:${source.id}`)?.node ?? null) : null,
+        x: 0.28,
+        y: 0.24,
+        z: 0.1,
+        scale: 1.4,
+      });
+    }
+
+    for (const carry of carries) {
+      goods.push({
+        key: `carry:${carry.residentId}`,
+        resourceId: carry.resourceId,
+        parent:
+          carry.quantity > 0 ? (this.residents.get(`resident:${carry.residentId}`) ?? null) : null,
+        x: 0.18,
+        y: 0.46,
+        z: 0.3,
+        scale: 1.8,
+      });
+    }
+
+    syncHeldGoods(this.context(true), goods, this.heldTokens, (mesh) => {
+      this.releaseMesh(mesh);
+    });
   }
 
   /** Draw each occupied slot on its own facility. Unchanged piles keep their meshes. */
@@ -300,15 +530,23 @@ export class WorldRenderer {
   }
 
   private syncHover(cell: GridCoord | null): void {
+    this.placeMarker(this.hover, cell, 0.02);
+  }
+
+  private syncPin(cell: GridCoord | null): void {
+    this.placeMarker(this.pinned, cell, 0.035);
+  }
+
+  private placeMarker(mesh: AbstractMesh, cell: GridCoord | null, lift: number): void {
     if (cell === null) {
-      this.hover.setEnabled(false);
+      mesh.setEnabled(false);
       return;
     }
 
     const world = gridToWorld(cell.x, cell.y, this.cellSize);
     const onRoad = this.roads.some((road) => road.x === cell.x && road.y === cell.y);
-    this.hover.position.set(world.x, (onRoad ? ROAD_TOP : TERRAIN_TOP) + 0.02, world.z);
-    this.hover.setEnabled(true);
+    mesh.position.set(world.x, (onRoad ? ROAD_TOP : TERRAIN_TOP) + lift, world.z);
+    mesh.setEnabled(true);
   }
 
   private syncDestination(cell: GridCoord | null): void {
@@ -433,6 +671,18 @@ export class WorldRenderer {
     return mesh;
   }
 
+  private buildPin(cellSize: number): AbstractMesh {
+    const mesh = MeshBuilder.CreateBox(
+      'pinned-cell',
+      { width: cellSize * 0.96, height: 0.015, depth: cellSize * 0.96 },
+      this.scene,
+    );
+    mesh.material = this.material(PALETTE.highlight, 0.55);
+    mesh.isPickable = false;
+    mesh.setEnabled(false);
+    return mesh;
+  }
+
   private buildRing(): AbstractMesh {
     const mesh = MeshBuilder.CreateTorus(
       'next-step',
@@ -506,6 +756,13 @@ export class WorldRenderer {
 
     if (mesh.getClassName() === 'Mesh') {
       this.highlight.removeMesh(mesh);
+    }
+  }
+
+  private clearCrop(node: TransformNode): void {
+    for (const mesh of [...node.getChildMeshes(false)]) {
+      this.releaseMesh(mesh as Mesh);
+      mesh.dispose(false, false);
     }
   }
 

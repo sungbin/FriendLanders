@@ -1,4 +1,6 @@
 import type {
+  ConstructionProgress,
+  ConstructionRequirement,
   ConstructionState,
   FacilityDefinition,
   InitialFacilityPlacement,
@@ -11,6 +13,24 @@ import type {
   ResourceDefinition,
   StorageFacilityDefinition,
 } from '../economy/types';
+import type {
+  AcquiredHero,
+  HeroDefinition,
+  LaborDefinition,
+  LaborEligibilityRecord,
+  LaborRejection,
+  LaborState,
+} from '../labor/types';
+import type { GatheringDefinition, InitialGatherSource, LogisticsState } from '../logistics/types';
+import type { AgricultureRejection, AgricultureState, CropDefinition } from '../agriculture/types';
+import type { ForestryRejection, ForestryState, TreeDefinition } from '../forestry/types';
+import type {
+  FoodDefinition,
+  FoodState,
+  InitialFoodState,
+  InitialOutputStock,
+} from '../food/types';
+import type { ProductionDefinition, ProductionProgress } from '../production/types';
 import type { MovementRejection, Resident, ResidentDefinition } from '../resident/types';
 import type { WorldDefinition, WorldState } from '../world/types';
 
@@ -38,6 +58,23 @@ export type StageDefinition = {
   resourceCatalog: readonly ResourceDefinition[];
   storageCatalog: readonly StorageFacilityDefinition[];
   initialStorage: readonly InitialStorageStock[];
+  laborCatalog: readonly LaborDefinition[];
+  heroCatalog: readonly HeroDefinition[];
+  initialLaborEligibility: readonly LaborEligibilityRecord[];
+  initialAcquiredHeroes: readonly AcquiredHero[];
+  gatheringCatalog: readonly GatheringDefinition[];
+  initialSources: readonly InitialGatherSource[];
+  constructionCatalog: readonly ConstructionRequirement[];
+  productionCatalog: readonly ProductionDefinition[];
+  foodCatalog: readonly FoodDefinition[];
+  /** Units eaten in one successful intake. Zero disables meals. Provisional, not a product rule. */
+  mealQuantity: number;
+  initialFood: readonly InitialFoodState[];
+  initialOutputBuffer: readonly InitialOutputStock[];
+  initialDay: number;
+  initialMinuteOfDay: number;
+  cropCatalog: readonly CropDefinition[];
+  treeCatalog: readonly TreeDefinition[];
 };
 
 export type TimeState = {
@@ -58,10 +95,25 @@ export type GameState = {
   construction: ConstructionState;
   residents: readonly Resident[];
   economy: EconomyState;
+  acquiredHeroes: readonly AcquiredHero[];
+  labor: LaborState;
+  logistics: LogisticsState;
+  constructionProgress: ConstructionProgress;
+  production: ProductionProgress;
+  food: FoodState;
+  agriculture: AgricultureState;
+  forestry: ForestryState;
 };
 
 export type CommandFailure =
-  'invalid-speed' | 'unsupported-speed' | PlacementRejection | MovementRejection | EconomyRejection;
+  | 'invalid-speed'
+  | 'unsupported-speed'
+  | PlacementRejection
+  | MovementRejection
+  | EconomyRejection
+  | LaborRejection
+  | AgricultureRejection
+  | ForestryRejection;
 
 export type CommandResult =
   { ok: true; state: GameState } | { ok: false; state: GameState; reason: CommandFailure };

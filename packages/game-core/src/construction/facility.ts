@@ -1,4 +1,5 @@
 import type { GameState } from '../time/types';
+import { forestryBlocksCell } from '../forestry/query';
 import { footprintCells, inspectCell } from '../world/grid';
 import type { Rotation, WorldState } from '../world/types';
 import type {
@@ -70,10 +71,20 @@ export function canBuildFacility(
   state: GameState,
   request: FacilityPlacementRequest,
 ): FacilityCheck {
-  return checkFacilityPlacement(
+  const placed = checkFacilityPlacement(
     state.stage.facilityCatalog,
     state.world,
     state.construction,
     request,
   );
+
+  if (!placed.ok) {
+    return placed;
+  }
+
+  if (placed.cells.some((cell) => forestryBlocksCell(state, cell.x, cell.y))) {
+    return { ok: false, reason: 'occupied', cells: placed.cells };
+  }
+
+  return placed;
 }

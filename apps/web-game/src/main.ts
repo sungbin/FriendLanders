@@ -10,10 +10,24 @@ import {
   ShadowGenerator,
   Vector3,
 } from '@babylonjs/core';
-import { PLAYER_FACILITY_KIND } from 'game-core';
+import { MVP_STAGE } from 'game-core';
+import type { StageDefinition } from 'game-core';
 
 import { GameSession } from './application/game-session';
+import { gatherScenarioStage } from './dev/gather-scenario';
+import { constructionScenarioStage } from './dev/construction-scenario';
+import { agricultureScenarioStage } from './dev/agriculture-scenario';
+import { forestryScenarioStage } from './dev/forestry-scenario';
+import { foodScenarioStage } from './dev/food-scenario';
+import { productionScenarioStage } from './dev/production-scenario';
+import { laborScenarioStage } from './dev/labor-scenario';
 import { mountBuildHud, type BuildHudView } from './presentation/build-hud';
+import { constructionSelection, mountConstructionList } from './presentation/construction-list';
+import { laborCommandNotice, mountLaborPanel } from './presentation/labor-panel';
+import { mountAgriculturePanel } from './presentation/agriculture-panel';
+import { mountForestryPanel } from './presentation/forestry-panel';
+import { mountFoodPanel } from './presentation/food-panel';
+import { mountProductionPanel } from './presentation/production-panel';
 import { createMapCamera } from './presentation/map-camera';
 import { PlacementController } from './presentation/placement-controller';
 import { mountResourceHud } from './presentation/resource-hud';
@@ -32,7 +46,7 @@ canvas.addEventListener('contextmenu', (event) => {
 const engine = new Engine(canvas, true, { stencil: true });
 const scene = new Scene(engine);
 scene.clearColor = Color4.FromHexString(`${PALETTE.sky}ff`);
-const session = GameSession.newPlay(crypto.randomUUID());
+const session = GameSession.newPlay(crypto.randomUUID(), openingStage());
 const world = session.queryWorld();
 const camera = createMapCamera(scene, canvas, world.width, world.height, world.cellSize);
 const fill = new HemisphericLight('fill', new Vector3(0, 1, 0), scene);
@@ -62,10 +76,10 @@ const placement = new PlacementController(
   {
     queryWorld: () => session.queryWorld(),
     previewFacility: (anchor, rotation) =>
-      session.previewFacility({ kind: PLAYER_FACILITY_KIND, anchor, rotation }),
+      session.previewFacility({ kind: session.queryPlacementKind(), anchor, rotation }),
     previewRoad: (cell) => session.previewRoad(cell),
     placeFacility: (anchor, rotation) =>
-      session.placeFacility({ kind: PLAYER_FACILITY_KIND, anchor, rotation }),
+      session.placeFacility({ kind: session.queryPlacementKind(), anchor, rotation }),
     placeRoad: (cell) => session.placeRoad(cell),
     queryResidents: () => session.queryResidents(),
     setDestination: (residentId, cell) => session.setDestination(residentId, cell),
@@ -83,8 +97,57 @@ const buildHud = mountBuildHud({
     placement.rotate();
   },
 });
+const constructionList = mountConstructionList();
+const productionPanel = mountProductionPanel((facilityId) => session.queryProduction(facilityId));
+const agriculturePanel = mountAgriculturePanel({
+  enabled: () => session.hasCrops(),
+  crop: () => session.queryCrop(),
+  inspect: (x, y) => session.queryAgricultureAt(x, y),
+  canSow: (plotId) => session.canSowAgriculture(plotId),
+  canHarvest: (plotId) => session.canHarvestAgriculture(plotId),
+  register: (x, y) => session.registerAgriculturePlot(x, y),
+  sow: (plotId) => session.sowAgriculture(plotId),
+  harvest: (plotId) => session.harvestAgriculture(plotId),
+});
+const forestryPanel = mountForestryPanel({
+  enabled: () => session.hasTrees(),
+  species: () => session.queryTreeCatalog(),
+  inspect: (x, y) => session.queryForestryAt(x, y),
+  canPlant: (x, y, speciesId) => session.canPlantForestry(x, y, speciesId),
+  canFell: (treeId) => session.canFellForestry(treeId),
+  canPick: (treeId) => session.canPickForestry(treeId),
+  plant: (x, y, speciesId) => session.plantForestry(x, y, speciesId),
+  fell: (treeId) => session.fellForestry(treeId),
+  pick: (treeId) => session.pickForestry(treeId),
+});
+const foodPanel = mountFoodPanel((residentId) => ({
+  residents: session.queryFoodResidents(),
+  deceased: session.queryDeceasedResidents(),
+  selected: residentId === null ? null : session.queryFood(residentId),
+}));
+const laborPanel = mountLaborPanel({
+  onTarget: (facilityId, targetCount) => {
+    applyLabor(facilityId, session.setWorkerTarget(facilityId, targetCount));
+  },
+  onAssign: (facilityId, heroId) => {
+    applyLabor(facilityId, session.assignHero(facilityId, heroId));
+  },
+  onUnassign: (facilityId, heroId) => {
+    applyLabor(facilityId, session.unassignHero(facilityId, heroId));
+  },
+});
 publishHud = (view) => {
-  buildHud.update(view);
+  const orders = session.queryConstructionOrders();
+  buildHud.update({
+    ...view,
+    selection: constructionSelection(view.selection, view.orderId, orders),
+  });
+  constructionList.update(orders);
+  productionPanel.select(view.facilityId);
+  foodPanel.select(view.residentId);
+  agriculturePanel.selectCell(view.selectedCell);
+  forestryPanel.selectCell(view.selectedCell);
+  laborPanel.update(view.facilityId === null ? null : session.queryLabor(view.facilityId));
 };
 placement.setMode('select');
 
@@ -108,19 +171,53 @@ const resources = mountResourceHud();
 hud.update(session.query());
 resources.update(session.queryResources());
 renderer.updateStoredGoods(session.queryStoredSlots());
+renderer.updateGatherGoods(session.queryGatherSources(), session.queryCarries());
 
 document.addEventListener('visibilitychange', () => {
   session.onFrame(performance.now(), document.visibilityState === 'visible');
   hud.update(session.query());
   resources.update(session.queryResources());
+  renderer.updateGatherGoods(session.queryGatherSources(), session.queryCarries());
 });
 
 engine.runRenderLoop(() => {
   session.onFrame(performance.now(), document.visibilityState === 'visible');
   hud.update(session.query());
   resources.update(session.queryResources());
+  renderer.syncPlaced(session.queryWorld());
   renderer.updateResidents(session.queryResidents(), world.cellSize);
   renderer.updateStoredGoods(session.queryStoredSlots());
+  renderer.updateGatherGoods(session.queryGatherSources(), session.queryCarries());
+  renderer.updateConstruction(session.queryConstructionOrders(), session.querySiteGoods());
+  renderer.updateProduction(session.queryProductionGoods());
+  constructionList.update(session.queryConstructionOrders());
+  productionPanel.refresh();
+  foodPanel.refresh();
+  agriculturePanel.refresh();
+  forestryPanel.refresh();
+  renderer.updateCrops(
+    session.queryAgriculturePlots().map((plot) => ({
+      id: plot.plotId,
+      x: plot.x,
+      y: plot.y,
+      phase: plot.phase,
+      progress: plot.progress,
+      yieldQuantity: plot.yieldQuantity,
+      yieldResourceId: plot.yieldResourceId,
+    })),
+  );
+  renderer.updateForestry(
+    session.queryForestryTrees().map((tree) => ({
+      id: tree.treeId,
+      x: tree.x,
+      y: tree.y,
+      phase: tree.phase,
+      progress: tree.progress,
+      fruitReady: tree.fruitReady,
+      fruitResourceId: tree.fruitResourceId,
+    })),
+    session.queryForestryPiles(),
+  );
   const current = session.queryWorld();
   clampCameraTarget(camera.target, current.width, current.height, current.cellSize);
   scene.render();
@@ -129,3 +226,52 @@ engine.runRenderLoop(() => {
 window.addEventListener('resize', () => {
   engine.resize();
 });
+
+function applyLabor(
+  facilityId: string,
+  result: { ok: boolean; changed: boolean; reason?: string },
+): void {
+  if (!result.changed) {
+    if (!result.ok && result.reason !== undefined) {
+      laborPanel.setNotice(laborCommandNotice(result.reason));
+    }
+
+    return;
+  }
+
+  laborPanel.update(session.queryLabor(facilityId));
+}
+
+function openingStage(): StageDefinition {
+  const params = new URLSearchParams(window.location.search);
+
+  if (import.meta.env.DEV && params.get('forestryScenario') === '1') {
+    return forestryScenarioStage();
+  }
+
+  if (import.meta.env.DEV && params.get('agricultureScenario') === '1') {
+    return agricultureScenarioStage();
+  }
+
+  if (import.meta.env.DEV && params.get('foodScenario') === '1') {
+    return foodScenarioStage();
+  }
+
+  if (import.meta.env.DEV && params.get('productionScenario') === '1') {
+    return productionScenarioStage();
+  }
+
+  if (import.meta.env.DEV && params.get('constructionScenario') === '1') {
+    return constructionScenarioStage();
+  }
+
+  if (import.meta.env.DEV && params.get('gatherScenario') === '1') {
+    return gatherScenarioStage();
+  }
+
+  if (import.meta.env.DEV && params.get('laborScenario') === '1') {
+    return laborScenarioStage();
+  }
+
+  return MVP_STAGE;
+}

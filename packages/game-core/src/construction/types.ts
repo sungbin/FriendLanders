@@ -62,3 +62,55 @@ export type FacilityCheck =
 
 export type RoadCheck =
   { ok: true; cell: GridCoord } | { ok: false; reason: PlacementRejection; cell: GridCoord };
+
+/** One resource a facility kind needs before it can be built. Provisional content. */
+export type ConstructionRequirement = {
+  facilityKind: string;
+  resourceId: string;
+  quantity: number;
+};
+
+/** Goods already set down at a construction order. Not a storage slot. */
+export type SiteStock = {
+  orderId: string;
+  resourceId: string;
+  quantity: number;
+};
+
+/** Goods a builder is carrying to one order. Separate from a gather Carry. */
+export type ConstructionCarry = {
+  residentId: string;
+  orderId: string;
+  resourceId: string;
+  quantity: number;
+};
+
+export type ConstructionTaskPhase = 'to-storage' | 'to-site';
+
+/** A builder walking to pick up or deliver. This is not a labor assignment. */
+export type ConstructionTask = {
+  residentId: string;
+  orderId: string;
+  resourceId: string;
+  phase: ConstructionTaskPhase;
+  storageId: string | null;
+  approach: GridCoord;
+};
+
+/** Remaining build time after every required unit is on the site. */
+export type ConstructionWork = {
+  orderId: string;
+  remainingUnits: bigint;
+  remainingFraction: number;
+};
+
+export type ConstructionProgress = {
+  siteStock: readonly SiteStock[];
+  carries: readonly ConstructionCarry[];
+  tasks: readonly ConstructionTask[];
+  work: readonly ConstructionWork[];
+};
+
+export function emptyConstructionProgress(): ConstructionProgress {
+  return { siteStock: [], carries: [], tasks: [], work: [] };
+}

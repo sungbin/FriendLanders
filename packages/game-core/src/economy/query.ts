@@ -1,3 +1,8 @@
+import { harvestCarriedQuantity } from '../agriculture/query';
+import { forestryCarriedQuantity } from '../forestry/query';
+import { constructionHeldQuantity } from '../construction/requirements';
+import { carriedQuantity } from '../logistics/query';
+import { productionHeldQuantity } from '../production/requirements';
 import type { GameState } from '../time/types';
 
 function quantityInSlots(state: GameState, resourceId: string): number {
@@ -20,12 +25,20 @@ export function storedQuantity(state: GameState, resourceId: string): number {
 }
 
 /**
- * Quantity across every location this economy tracks.
- * Storage slots are the only tracked location in this slice, so the value matches storedQuantity.
- * A later location is added once, in this function, and is not added to storedQuantity.
+ * City holdings. Storage, gather carries, construction carries, construction
+ * site stock, production inputs, production carries, facility output,
+ * and harvest carries each count once. Field yield, forestry ground piles,
+ * and natural source stock stay out. A forestry carry counts once, like a harvest carry.
  */
 export function totalQuantity(state: GameState, resourceId: string): number {
-  return storedQuantity(state, resourceId);
+  return (
+    storedQuantity(state, resourceId) +
+    carriedQuantity(state, resourceId) +
+    constructionHeldQuantity(state, resourceId) +
+    productionHeldQuantity(state, resourceId) +
+    harvestCarriedQuantity(state, resourceId) +
+    forestryCarriedQuantity(state, resourceId)
+  );
 }
 
 /**

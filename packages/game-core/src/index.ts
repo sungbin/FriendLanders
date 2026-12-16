@@ -1,6 +1,44 @@
+export {
+  assignHero,
+  createFacilityLabor,
+  rebalanceLabor,
+  removeFacilityLabor,
+  setLaborEligibility,
+  setWorkerTarget,
+  unassignHero,
+} from './labor/commands';
+export { queryFacilityLabor, queryLaborQueue } from './labor/query';
+export type { FacilityLaborView } from './labor/query';
+export type {
+  AcquiredHero,
+  FacilityLaborState,
+  HeroDefinition,
+  LaborDefinition,
+  LaborEligibilityRecord,
+  LaborRejection,
+  LaborState,
+  StaffingRequest,
+} from './labor/types';
 export { consumeStored, storeResource } from './economy/commands';
 export { createStorageSlots } from './economy/create-economy';
 export { availableForNewSupply, storedQuantity, totalQuantity } from './economy/query';
+export { gatherDurationUnits } from './logistics/advance-haul';
+export {
+  carriedQuantity,
+  queryCarries,
+  queryGatherActivities,
+  queryGatherSources,
+  remainingSourceQuantity,
+} from './logistics/query';
+export type {
+  Carry,
+  GatherActivity,
+  GatherPhase,
+  GatherSource,
+  GatheringDefinition,
+  InitialGatherSource,
+  LogisticsState,
+} from './logistics/types';
 export type {
   EconomyRejection,
   EconomyState,
@@ -13,6 +51,21 @@ export type {
   StorageSlotState,
 } from './economy/types';
 export { placeFacility, placeRoad } from './construction/commands';
+export { HAUL_QUANTITY } from './construction/progress';
+export { activeOrder, queryConstructionOrders, unmetQuantity } from './construction/requirements';
+export type {
+  ConstructionLine,
+  ConstructionOrderStatus,
+  ConstructionOrderView,
+} from './construction/requirements';
+export type {
+  ConstructionCarry,
+  ConstructionProgress,
+  ConstructionRequirement,
+  ConstructionTask,
+  ConstructionWork,
+  SiteStock,
+} from './construction/types';
 export { setDestination } from './resident/commands';
 export { queryResidents } from './resident/query';
 export type { ResidentView } from './resident/query';
@@ -36,6 +89,51 @@ export type {
   Road,
   RoadCheck,
 } from './construction/types';
+export { harvestCrop, registerPlot, sowCrop } from './agriculture/commands';
+export { fellTree, pickFruit, plantTree, playerSetDestination } from './forestry/commands';
+export {
+  forestryBlocksCell,
+  queryForestryCell,
+  queryForestryYields,
+  queryTrees,
+} from './forestry/query';
+export type { ForestryCellView, ForestryTaskView, TreeView } from './forestry/query';
+export type {
+  ForestryCarry,
+  ForestryRejection,
+  ForestryTask,
+  ForestryYield,
+  TreeDefinition,
+  TreeInstance,
+} from './forestry/types';
+export {
+  fieldYieldQuantity,
+  queryAgricultureCell,
+  queryPlot,
+  queryPlots,
+} from './agriculture/query';
+export type { AgricultureCellView, PlotTaskView, PlotView } from './agriculture/query';
+export type {
+  AgricultureRejection,
+  CropDefinition,
+  FarmPlot,
+  FieldYield,
+  HarvestCarry,
+  PlotTask,
+} from './agriculture/types';
+export { queryDeceased, queryFoodResident } from './food/sources';
+export type { DeceasedResidentView, FoodResidentView, FoodStatus } from './food/sources';
+export type { FoodDefinition, ResidentFoodState } from './food/types';
+export { queryProductionSite } from './production/requirements';
+export type { ProductionSiteView, ProductionStatus } from './production/requirements';
+export type {
+  InputStock,
+  OutputBuffer,
+  ProductionCarry,
+  ProductionDefinition,
+  ProductionProgress,
+  ProductionWork,
+} from './production/types';
 export { advance } from './time/advance';
 export { pause, resume, setSpeed } from './time/commands';
 export { createPlay } from './time/create-play';

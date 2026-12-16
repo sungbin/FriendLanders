@@ -68,6 +68,23 @@ export function setDestination(
   });
 }
 
+/** Drop cells after the segment already underway. The current segment keeps its duration. */
+export function clearQueuedPath(state: GameState, residentId: string): GameState {
+  const index = state.residents.findIndex((resident) => resident.id === residentId);
+  const resident = index < 0 ? undefined : state.residents[index];
+
+  if (resident === undefined || resident.path.length === 0) {
+    return state;
+  }
+
+  return {
+    ...state,
+    residents: state.residents.map((current, currentIndex) =>
+      currentIndex === index ? { ...current, path: [] } : current,
+    ),
+  };
+}
+
 function replaceResident(state: GameState, index: number, resident: Resident): CommandResult {
   return {
     ok: true,

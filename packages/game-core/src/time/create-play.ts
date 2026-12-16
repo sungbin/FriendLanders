@@ -6,6 +6,28 @@ import type {
   ResourceDefinition,
   StorageFacilityDefinition,
 } from '../economy/types';
+import { copyHeroCatalog, copyLaborCatalog, createInitialLabor } from '../labor/create-labor';
+import { emptyConstructionProgress } from '../construction/types';
+import { emptyProductionProgress } from '../production/types';
+import { copyProductionCatalog } from '../production/requirements';
+import { emptyAgricultureState } from '../agriculture/types';
+import { copyCropCatalog } from '../agriculture/query';
+import { emptyForestryState } from '../forestry/types';
+import { copyTreeCatalog } from '../forestry/query';
+import {
+  copyFoodCatalog,
+  copyInitialFood,
+  copyInitialOutput,
+  createFoodState,
+} from '../food/sources';
+import { copyConstructionCatalog } from '../construction/requirements';
+import { copyGatheringCatalog, copyInitialSources, createLogistics } from '../logistics/commands';
+import type {
+  AcquiredHero,
+  HeroDefinition,
+  LaborDefinition,
+  LaborEligibilityRecord,
+} from '../labor/types';
 import { createResidents } from '../resident/create-residents';
 import { assertExactStepDurations } from '../resident/duration';
 import { createInitialWorld } from '../world/create-world';
@@ -57,6 +79,43 @@ function copyStage(definition: StageDefinition, speeds: readonly number[]): Stag
       }),
     ),
   );
+  const laborCatalog: readonly LaborDefinition[] = copyLaborCatalog(definition.laborCatalog);
+  const heroCatalog: readonly HeroDefinition[] = copyHeroCatalog(definition.heroCatalog);
+  const initialLaborEligibility: readonly LaborEligibilityRecord[] = Object.freeze(
+    definition.initialLaborEligibility.map((record) =>
+      Object.freeze({ residentId: record.residentId, eligible: record.eligible }),
+    ),
+  );
+  const initialAcquiredHeroes: readonly AcquiredHero[] = Object.freeze(
+    definition.initialAcquiredHeroes.map((hero) =>
+      Object.freeze({ id: hero.id, cityId: hero.cityId }),
+    ),
+  );
+  const gatheringCatalog = copyGatheringCatalog(definition);
+  const initialSources = copyInitialSources(definition);
+  const constructionCatalog = copyConstructionCatalog(definition);
+  const productionCatalog = copyProductionCatalog(definition);
+  const foodCatalog = copyFoodCatalog(definition);
+  const initialFood = copyInitialFood(definition);
+  const initialOutputBuffer = copyInitialOutput(definition);
+  const cropCatalog = copyCropCatalog(definition);
+  const treeCatalog = copyTreeCatalog(definition);
+
+  if (!Number.isSafeInteger(definition.mealQuantity) || definition.mealQuantity < 0) {
+    throw new RangeError('Meal quantity must be a non-negative safe integer.');
+  }
+
+  if (!Number.isSafeInteger(definition.initialDay) || definition.initialDay < 1) {
+    throw new RangeError('Initial day must be a positive safe integer.');
+  }
+
+  if (
+    !Number.isSafeInteger(definition.initialMinuteOfDay) ||
+    definition.initialMinuteOfDay < 0 ||
+    definition.initialMinuteOfDay >= definition.ticksPerDay
+  ) {
+    throw new RangeError('Initial minute must lie inside the stage day.');
+  }
 
   return {
     stageId: definition.stageId,
@@ -72,6 +131,22 @@ function copyStage(definition: StageDefinition, speeds: readonly number[]): Stag
     resourceCatalog,
     storageCatalog,
     initialStorage,
+    laborCatalog,
+    heroCatalog,
+    initialLaborEligibility,
+    initialAcquiredHeroes,
+    gatheringCatalog,
+    initialSources,
+    constructionCatalog,
+    productionCatalog,
+    foodCatalog,
+    mealQuantity: definition.mealQuantity,
+    initialFood,
+    initialOutputBuffer,
+    initialDay: definition.initialDay,
+    initialMinuteOfDay: definition.initialMinuteOfDay,
+    cropCatalog,
+    treeCatalog,
     residents: Object.freeze(
       definition.residents.map((resident) => ({
         id: resident.id,
@@ -110,6 +185,7 @@ export function createPlay(definition: StageDefinition, options: { playId: strin
   const stage = copyStage(definition, speeds);
   const initial = createInitialWorld(stage);
   assertExactStepDurations(stage);
+  const laborStart = createInitialLabor(stage, initial.construction.facilities);
 
   let state: GameState = {
     playId: options.playId,
@@ -119,9 +195,26 @@ export function createPlay(definition: StageDefinition, options: { playId: strin
     construction: initial.construction,
     residents: createResidents(stage, initial.world),
     economy: createEconomy(stage, initial.construction.facilities),
+    acquiredHeroes: laborStart.acquiredHeroes,
+    labor: laborStart.labor,
+    logistics: createLogistics(stage),
+    constructionProgress: emptyConstructionProgress(),
+    production: {
+      ...emptyProductionProgress(),
+      outputBuffer: stage.initialOutputBuffer.map((stock) => ({ ...stock })),
+    },
+    agriculture: emptyAgricultureState(),
+    forestry: emptyForestryState(),
+    food: createFoodState(
+      stage,
+      stage.residents.map((resident) => resident.id),
+      new Set(laborStart.acquiredHeroes.map((hero) => hero.id)),
+      stage.initialDay,
+      stage.initialMinuteOfDay,
+    ),
     time: {
-      day: 1,
-      minuteOfDay: 0,
+      day: stage.initialDay,
+      minuteOfDay: stage.initialMinuteOfDay,
       paused: false,
       speed: 1,
       accumulatorUnits: 0n,
