@@ -19,13 +19,36 @@ test('inbound test cases keep unique ids and recorded results', () => {
   const ids = parsed.cases.map((item) => item.id);
   assert.equal(new Set(ids).size, ids.length);
   assert.ok(!ids.some((id) => /^TC-\d{3}$/.test(id)));
-  assert.equal(parsed.cases.find((item) => item.id === 'TC-S02').status, 'Fail');
-  assert.equal(parsed.cases.find((item) => item.id === 'TC-B07').status, 'Fail');
-  assert.equal(parsed.cases.find((item) => item.id === 'TC-C07').status, 'Blocked');
-  assert.equal(parsed.cases.filter((item) => item.status === 'Not Run').length, 0);
+  assert.equal(parsed.cases.find((item) => item.id === 'TC-S02').status, 'Pass');
+  assert.equal(parsed.cases.find((item) => item.id === 'TC-B07').status, 'Pass');
+  assert.equal(parsed.cases.find((item) => item.id === 'TC-B08').status, 'Pass');
+  assert.equal(parsed.cases.find((item) => item.id === 'TC-B09').status, 'Pass');
+  assert.equal(parsed.cases.find((item) => item.id === 'TC-S05').status, 'Pass');
+  assert.equal(parsed.cases.find((item) => item.id === 'TC-C07').status, 'Not Run');
+  assert.equal(parsed.cases.filter((item) => item.status === 'Not Run').length, 6);
   assert.deepEqual(
     parsed.targets.map((item) => item.id),
-    ['UR-09-018', 'UR-09-019', 'UR-09-020', 'SR-09-007', 'SR-09-008', 'SR-09-009', 'SR-09-010'],
+    [
+      'UR-09-018',
+      'UR-09-019',
+      'UR-09-020',
+      'SR-09-007',
+      'SR-09-008',
+      'SR-09-009',
+      'SR-09-010',
+      'UR-09-021',
+      'UR-09-022',
+      'UR-10-019',
+      'SR-09-011',
+      'SR-09-012',
+      'SR-09-013',
+      'SR-09-014',
+      'SR-09-015',
+      'SR-09-016',
+      'SR-09-017',
+      'SR-10-002',
+      'SR-03-003',
+    ],
   );
 });
 
@@ -46,8 +69,8 @@ test('inbound verification edges resolve to active UR and SR', () => {
   assert.deepEqual(extra, []);
   assert.equal(model.testStats.uncoveredUR, 0);
   assert.equal(model.testStats.uncoveredSR, 0);
-  assert.equal(model.testStats.failedTC, 2);
-  assert.equal(model.testStats.blockedTC, 1);
+  assert.equal(model.testStats.failedTC, 0);
+  assert.equal(model.testStats.blockedTC, 0);
   assert.ok(model.verifies.some((edge) => edge.source === 'UR-09-020' && edge.target === 'TC-A01'));
   assert.ok(model.verifies.some((edge) => edge.source === 'SR-09-010' && edge.target === 'TC-D06'));
   assert.equal(model.stats.errors, 0);
