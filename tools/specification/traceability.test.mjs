@@ -71,13 +71,13 @@ test('invalid column count', () =>
   ));
 
 const full = loadSources(fileURLToPath(new URL('../../specifications/', import.meta.url)));
-test('full snapshot: 100 F, 275 active, 12 withdrawn, 292 edges, 1 warning', () => {
+test('full snapshot: 100 F, 276 active, 12 withdrawn, 293 edges, 1 warning', () => {
   const m = buildFull(full);
   assert.deepEqual(m.stats, {
     features: 100,
-    activeUR: 275,
+    activeUR: 276,
     withdrawnUR: 12,
-    edges: 292,
+    edges: 293,
     coveredFeatures: 99,
     unclassified: 0,
     errors: 0,
@@ -105,7 +105,7 @@ test('full manifest detects absent single FG table within document', () =>
       buildFull(
         full.map((s) =>
           s.path.endsWith('world-expansion-analysis.md')
-            ? { ...s, text: s.text.replace(/^\| F-19-.*\n/gm, '') }
+            ? { ...s, text: s.text.replace(/^\| F-19-.*\r?\n/gm, '') }
             : s,
         ),
       ),
@@ -128,7 +128,7 @@ test('hero and expansion preserve historical and active references', () => {
 test('review 05 priority draft: all active UR classified, deferred scope remains separate', () => {
   const m = buildFull(full);
   const active = m.nodes.filter((n) => n.type === 'UR' && !n.withdrawn);
-  assert.equal(active.filter((n) => n.priority === 'CORE').length, 232);
+  assert.equal(active.filter((n) => n.priority === 'CORE').length, 233);
   assert.equal(active.filter((n) => n.priority === 'DEFERRED').length, 43);
   assert.ok(
     active

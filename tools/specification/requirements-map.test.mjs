@@ -146,7 +146,7 @@ test('valid generation and validation-error generation both write a fresh map', 
     const first = generate(root, out);
     assert.equal(first.stats.errors, 0);
     assert.ok(first.issues.every((i) => i.targetId));
-    assert.deepEqual(first.mvpStats, { 'MVP-IN': 223, 'MVP-OUT': 49, 'MVP-REVIEW': 3 });
+    assert.deepEqual(first.mvpStats, { 'MVP-IN': 224, 'MVP-OUT': 49, 'MVP-REVIEW': 3 });
     assert.ok(readFileSync(out, 'utf8').includes('id="mvpfilter"'));
     assert.equal(first.nodes.find((n) => n.id === 'UR-17-045').mvpScope, 'MVP-IN');
     const explorer = join(temp, 'generated', 'traceability.html'),
