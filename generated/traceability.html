@@ -6245,7 +6245,7 @@
             "priority": "Critical",
             "evidence": "inbound-reservation.test.ts reserves space without changing stored or total quantity",
             "path": "07-test-cases/fg-09-inbound-storage.md",
-            "line": 33
+            "line": 35
           },
           {
             "id": "TC-A02",
@@ -6262,7 +6262,7 @@
             "priority": "Critical",
             "evidence": "inbound-reservation.test.ts counts stored volume before accepting another reservation",
             "path": "07-test-cases/fg-09-inbound-storage.md",
-            "line": 34
+            "line": 36
           },
           {
             "id": "TC-A03",
@@ -6279,7 +6279,7 @@
             "priority": "Critical",
             "evidence": "inbound-reservation.test.ts lets two hauls of the same resource share the remaining volume",
             "path": "07-test-cases/fg-09-inbound-storage.md",
-            "line": 35
+            "line": 37
           },
           {
             "id": "TC-A04",
@@ -6296,7 +6296,7 @@
             "priority": "Critical",
             "evidence": "inbound-reservation.test.ts rejects a reservation that does not fit",
             "path": "07-test-cases/fg-09-inbound-storage.md",
-            "line": 36
+            "line": 38
           },
           {
             "id": "TC-A05",
@@ -6313,7 +6313,7 @@
             "priority": "High",
             "evidence": "inbound-reservation.test.ts lets two hauls of the same resource share the remaining volume",
             "path": "07-test-cases/fg-09-inbound-storage.md",
-            "line": 37
+            "line": 39
           },
           {
             "id": "TC-A06",
@@ -6330,7 +6330,7 @@
             "priority": "Critical",
             "evidence": "inbound-reservation.test.ts rejects a different resource on a slot that is stored or reserved",
             "path": "07-test-cases/fg-09-inbound-storage.md",
-            "line": 38
+            "line": 40
           },
           {
             "id": "TC-A07",
@@ -6347,7 +6347,7 @@
             "priority": "High",
             "evidence": "inbound-reservation.test.ts reserves space without changing stored or total quantity",
             "path": "07-test-cases/fg-09-inbound-storage.md",
-            "line": 39
+            "line": 41
           },
           {
             "id": "TC-A08",
@@ -6364,7 +6364,7 @@
             "priority": "High",
             "evidence": "inbound-reservation.test.ts keeps the resource kind while a reservation remains on an empty slot",
             "path": "07-test-cases/fg-09-inbound-storage.md",
-            "line": 40
+            "line": 42
           },
           {
             "id": "TC-B01",
@@ -6381,7 +6381,7 @@
             "priority": "Critical",
             "evidence": "inbound-haul.test.ts lets only the haul that reserved space pick up the source",
             "path": "07-test-cases/fg-09-inbound-storage.md",
-            "line": 41
+            "line": 43
           },
           {
             "id": "TC-B02",
@@ -6398,7 +6398,7 @@
             "priority": "Critical",
             "evidence": "inbound-haul.test.ts lets only the haul that reserved space pick up the source",
             "path": "07-test-cases/fg-09-inbound-storage.md",
-            "line": 42
+            "line": 44
           },
           {
             "id": "TC-B03",
@@ -6415,7 +6415,7 @@
             "priority": "Critical",
             "evidence": "inbound-haul.test.ts lets only the haul that reserved space pick up the source",
             "path": "07-test-cases/fg-09-inbound-storage.md",
-            "line": 43
+            "line": 45
           },
           {
             "id": "TC-B04",
@@ -6426,13 +6426,13 @@
             "testData": "작업자 2",
             "steps": "첫 예약 뒤 두 번째 주민의 활동을 확인한다",
             "expected": "두 번째 운반 작업은 대기열에 남고 Carry와 예약은 없다",
-            "actual": "resident-2는 awaiting-capacity다. Carry와 예약은 없고 원천은 그대로다",
-            "status": "Pass",
+            "actual": "이전 실행 Pass: resident-2는 awaiting-capacity다. Carry와 예약은 없고 원천은 그대로다. 작업자 점유 해제는 개정 기준 재검증 전이다",
+            "status": "Not Run",
             "automation": "Automated",
             "priority": "Critical",
-            "evidence": "inbound-haul.test.ts lets only the haul that reserved space pick up the source",
+            "evidence": "이전 증거: inbound-haul.test.ts lets only the haul that reserved space pick up the source. 재검증 대기",
             "path": "07-test-cases/fg-09-inbound-storage.md",
-            "line": 44
+            "line": 46
           },
           {
             "id": "TC-B05",
@@ -6443,13 +6443,13 @@
             "testData": "consumeStored 1",
             "steps": "저장분을 소비한 뒤 예약과 획득을 다시 진행한다",
             "expected": "공간 확보 후 먼저 대기한 운반 작업이 예약하고 그 회차가 진행된다",
-            "actual": "소비 후 예약 1건과 Carry 1이 생긴다. 예약은 먼저 대기한 resident-2의 작업이다",
-            "status": "Pass",
+            "actual": "이전 실행 Pass: 소비 후 예약 1건과 Carry 1이 생긴다. 예약은 먼저 대기한 resident-2의 작업이다. 수행 조건 재검증은 개정 기준 재검증 전이다",
+            "status": "Not Run",
             "automation": "Automated",
             "priority": "High",
-            "evidence": "inbound-scenarios.test.ts TC-S02 keeps the waiting resident unloaded when the earlier resident is also free",
+            "evidence": "이전 증거: inbound-scenarios.test.ts TC-S02 keeps the waiting resident unloaded when the earlier resident is also free. 재검증 대기",
             "path": "07-test-cases/fg-09-inbound-storage.md",
-            "line": 45
+            "line": 47
           },
           {
             "id": "TC-B06",
@@ -6466,7 +6466,7 @@
             "priority": "Critical",
             "evidence": "inbound-haul.test.ts lets only the haul that reserved space pick up the source",
             "path": "07-test-cases/fg-09-inbound-storage.md",
-            "line": 46
+            "line": 48
           },
           {
             "id": "TC-B07",
@@ -6483,7 +6483,7 @@
             "priority": "Critical",
             "evidence": "production.test.ts consumes wood and creates one plank, and keeps finished goods when every slot is bound to wood",
             "path": "07-test-cases/fg-09-inbound-storage.md",
-            "line": 47
+            "line": 49
           },
           {
             "id": "TC-B08",
@@ -6500,7 +6500,7 @@
             "priority": "Critical",
             "evidence": "agriculture.test.ts retries a deposit after every warehouse rejects the load",
             "path": "07-test-cases/fg-09-inbound-storage.md",
-            "line": 48
+            "line": 50
           },
           {
             "id": "TC-B09",
@@ -6517,7 +6517,7 @@
             "priority": "Critical",
             "evidence": "forestry.test.ts keeps wood outside the total when every warehouse rejects the load",
             "path": "07-test-cases/fg-09-inbound-storage.md",
-            "line": 49
+            "line": 51
           },
           {
             "id": "TC-C01",
@@ -6534,7 +6534,7 @@
             "priority": "High",
             "evidence": "inbound-haul.test.ts releases the hold when the haul is cancelled before pickup",
             "path": "07-test-cases/fg-09-inbound-storage.md",
-            "line": 50
+            "line": 52
           },
           {
             "id": "TC-C02",
@@ -6551,7 +6551,7 @@
             "priority": "High",
             "evidence": "inbound-scenarios.test.ts TC-S01 gives the only slot to one resident and leaves the other at the source",
             "path": "07-test-cases/fg-09-inbound-storage.md",
-            "line": 51
+            "line": 53
           },
           {
             "id": "TC-C03",
@@ -6568,7 +6568,7 @@
             "priority": "High",
             "evidence": "inbound-haul.test.ts keeps the hold when the worker changes and when time is paused",
             "path": "07-test-cases/fg-09-inbound-storage.md",
-            "line": 52
+            "line": 54
           },
           {
             "id": "TC-C04",
@@ -6585,7 +6585,7 @@
             "priority": "High",
             "evidence": "inbound-haul.test.ts keeps the hold when the worker changes and when time is paused",
             "path": "07-test-cases/fg-09-inbound-storage.md",
-            "line": 53
+            "line": 55
           },
           {
             "id": "TC-C05",
@@ -6602,7 +6602,7 @@
             "priority": "Critical",
             "evidence": "inbound-reservation.test.ts does not let a plain store use reserved volume",
             "path": "07-test-cases/fg-09-inbound-storage.md",
-            "line": 54
+            "line": 56
           },
           {
             "id": "TC-C06",
@@ -6619,7 +6619,7 @@
             "priority": "Critical",
             "evidence": "inbound-reservation.test.ts rejects a commit whose quantity or haul does not match the hold",
             "path": "07-test-cases/fg-09-inbound-storage.md",
-            "line": 55
+            "line": 57
           },
           {
             "id": "TC-C07",
@@ -6636,7 +6636,7 @@
             "priority": "High",
             "evidence": "구현 검증 대기",
             "path": "07-test-cases/fg-09-inbound-storage.md",
-            "line": 56
+            "line": 58
           },
           {
             "id": "TC-D01",
@@ -6653,7 +6653,7 @@
             "priority": "Critical",
             "evidence": "inbound-reservation.test.ts stores and releases the hold together, and a second commit does not add quantity",
             "path": "07-test-cases/fg-09-inbound-storage.md",
-            "line": 57
+            "line": 59
           },
           {
             "id": "TC-D02",
@@ -6670,7 +6670,7 @@
             "priority": "Critical",
             "evidence": "inbound-scenarios.test.ts TC-S04 releases a reservation cancelled before pickup and keeps goods when deposit fails",
             "path": "07-test-cases/fg-09-inbound-storage.md",
-            "line": 58
+            "line": 60
           },
           {
             "id": "TC-D03",
@@ -6687,7 +6687,7 @@
             "priority": "Critical",
             "evidence": "inbound-reservation.test.ts stores and releases the hold together, and a second commit does not add quantity",
             "path": "07-test-cases/fg-09-inbound-storage.md",
-            "line": 59
+            "line": 61
           },
           {
             "id": "TC-D04",
@@ -6704,7 +6704,7 @@
             "priority": "Critical",
             "evidence": "inbound-reservation.test.ts rejects a commit whose quantity or haul does not match the hold",
             "path": "07-test-cases/fg-09-inbound-storage.md",
-            "line": 60
+            "line": 62
           },
           {
             "id": "TC-D05",
@@ -6721,7 +6721,7 @@
             "priority": "Critical",
             "evidence": "inbound-reservation.test.ts rejects a commit whose quantity or haul does not match the hold",
             "path": "07-test-cases/fg-09-inbound-storage.md",
-            "line": 61
+            "line": 63
           },
           {
             "id": "TC-D06",
@@ -6738,7 +6738,7 @@
             "priority": "Critical",
             "evidence": "inbound-reservation.test.ts stores and releases the hold together, and a second commit does not add quantity",
             "path": "07-test-cases/fg-09-inbound-storage.md",
-            "line": 62
+            "line": 64
           },
           {
             "id": "TC-S01",
@@ -6755,7 +6755,7 @@
             "priority": "Critical",
             "evidence": "inbound-scenarios.test.ts TC-S01 gives the only slot to one resident and leaves the other at the source",
             "path": "07-test-cases/fg-09-inbound-storage.md",
-            "line": 63
+            "line": 65
           },
           {
             "id": "TC-S02",
@@ -6766,13 +6766,13 @@
             "testData": "consumeStored 1",
             "steps": "앞선 작업이 끝난 뒤 새 작업을 만들고 공간을 연다",
             "expected": "먼저 대기한 작업이 예약하고, 나중에 만든 작업은 대기열에 남는다. 주민 ID 순서는 이 순서를 바꾸지 않는다",
-            "actual": "확보 후 Carry는 resident-2다. resident-1의 새 작업은 awaiting-capacity이고 예약은 resident-2의 기존 작업이다",
-            "status": "Pass",
+            "actual": "이전 실행 Pass: 확보 후 Carry는 resident-2다. resident-1의 새 작업은 awaiting-capacity이고 예약은 resident-2의 기존 작업이다. 개정된 수행 조건은 재검증 전이다",
+            "status": "Not Run",
             "automation": "Automated",
             "priority": "Critical",
-            "evidence": "inbound-scenarios.test.ts TC-S02 keeps the waiting resident unloaded when the earlier resident is also free",
+            "evidence": "이전 증거: inbound-scenarios.test.ts TC-S02 keeps the waiting resident unloaded when the earlier resident is also free. 재검증 대기",
             "path": "07-test-cases/fg-09-inbound-storage.md",
-            "line": 64
+            "line": 66
           },
           {
             "id": "TC-S03",
@@ -6789,7 +6789,7 @@
             "priority": "Critical",
             "evidence": "inbound-scenarios.test.ts TC-S03 keeps the haul reservation across pause, worker change, and delivery",
             "path": "07-test-cases/fg-09-inbound-storage.md",
-            "line": 65
+            "line": 67
           },
           {
             "id": "TC-S04",
@@ -6806,7 +6806,7 @@
             "priority": "Critical",
             "evidence": "inbound-scenarios.test.ts TC-S04 releases a reservation cancelled before pickup and keeps goods when deposit fails",
             "path": "07-test-cases/fg-09-inbound-storage.md",
-            "line": 66
+            "line": 68
           },
           {
             "id": "TC-S05",
@@ -6816,14 +6816,14 @@
             "preconditions": "운반 작업 셋이 같은 슬롯을 기다린다",
             "testData": "pause, 작업자 교환, 취소",
             "steps": "순서를 기록하고 중단·작업자 교환 뒤 공간을 연다",
-            "expected": "최초 대기 순서가 유지되고, 취소된 작업은 대기열에서 빠지며, 남은 첫 작업이 예약한다",
-            "actual": "일시 중단 뒤 대기열은 같다. 작업자를 바꿔도 순번이 같다. 공간 확보 후 첫 대기 작업만 예약되고 취소된 작업은 없다",
-            "status": "Pass",
+            "expected": "최초 대기 순서가 유지되고, 취소된 작업은 대기열에서 빠지며, 남은 첫 작업이 예약한다. 뒤에 생긴 작업이 기존 적격 대기를 추월하지 않는다",
+            "actual": "이전 실행 Pass: 일시 중단 뒤 대기열은 같다. 작업자를 바꿔도 순번이 같다. 공간 확보 후 첫 대기 작업만 예약되고 취소된 작업은 없다. 개정된 수행 조건은 재검증 전이다",
+            "status": "Not Run",
             "automation": "Automated",
             "priority": "Critical",
-            "evidence": "inbound-scenarios.test.ts TC-S05 keeps the first wait ahead of later hauls across pause and worker change",
+            "evidence": "이전 증거: inbound-scenarios.test.ts TC-S05 keeps the first wait ahead of later hauls across pause and worker change. 재검증 대기",
             "path": "07-test-cases/fg-09-inbound-storage.md",
-            "line": 67
+            "line": 69
           },
           {
             "id": "TC-E01",
@@ -6840,7 +6840,7 @@
             "priority": "High",
             "evidence": "logistics.test.ts keeps unharvested sources out of city holdings until a resident is carrying them",
             "path": "07-test-cases/fg-09-inbound-storage.md",
-            "line": 68
+            "line": 70
           },
           {
             "id": "TC-E02",
@@ -6857,7 +6857,7 @@
             "priority": "Medium",
             "evidence": "movement.test.ts walks open ground and restricted terrain, and rejects water or a blocked goal",
             "path": "07-test-cases/fg-09-inbound-storage.md",
-            "line": 69
+            "line": 71
           },
           {
             "id": "TC-E03",
@@ -6874,7 +6874,7 @@
             "priority": "High",
             "evidence": "economy.test.ts stores and consumes one slot without counting that quantity twice",
             "path": "07-test-cases/fg-09-inbound-storage.md",
-            "line": 70
+            "line": 72
           },
           {
             "id": "TC-E04",
@@ -6891,7 +6891,7 @@
             "priority": "High",
             "evidence": "economy.test.ts sums each slot of each storage facility once",
             "path": "07-test-cases/fg-09-inbound-storage.md",
-            "line": 71
+            "line": 73
           },
           {
             "id": "TC-E05",
@@ -6908,7 +6908,7 @@
             "priority": "High",
             "evidence": "economy.test.ts separates stored quantity from a directly supplied reservation record",
             "path": "07-test-cases/fg-09-inbound-storage.md",
-            "line": 72
+            "line": 74
           },
           {
             "id": "TC-E06",
@@ -6925,7 +6925,7 @@
             "priority": "Medium",
             "evidence": "labor.test.ts assigns one resident to one facility and releases the latest assignment first",
             "path": "07-test-cases/fg-09-inbound-storage.md",
-            "line": 73
+            "line": 75
           },
           {
             "id": "TC-E07",
@@ -6942,7 +6942,7 @@
             "priority": "High",
             "evidence": "logistics.test.ts cancels a gather before the goods are taken and still delivers a load already picked up",
             "path": "07-test-cases/fg-09-inbound-storage.md",
-            "line": 74
+            "line": 76
           },
           {
             "id": "TC-E08",
@@ -6959,7 +6959,7 @@
             "priority": "Medium",
             "evidence": "production.test.ts consumes wood and creates one plank, then stores that plank without changing its total",
             "path": "07-test-cases/fg-09-inbound-storage.md",
-            "line": 75
+            "line": 77
           },
           {
             "id": "TC-E09",
@@ -6976,51 +6976,17 @@
             "priority": "High",
             "evidence": "logistics.test.ts leaves the MVP city without gather content",
             "path": "07-test-cases/fg-09-inbound-storage.md",
-            "line": 76
+            "line": 78
           },
           {
             "id": "TC-S06",
             "title": "자신의 예약이 그 작업의 입고를 거부하지 않는다",
-            "requirements": ["UR-09-020", "SR-09-007"],
+            "requirements": ["UR-09-020", "SR-09-007", "SR-09-010"],
             "level": "Unit",
             "preconditions": "용량 1, 저장량 0, 자기 예약 1",
             "testData": "같은 haul의 입고 확정",
             "steps": "신규 예약 판정과 기존 예약의 입고 확정을 구분한다",
-            "expected": "신규 예약은 남은 부피가 없고, 기존 예약의 입고 확정은 성공한다",
-            "actual": "구현 검증 전",
-            "status": "Not Run",
-            "automation": "Automated",
-            "priority": "Critical",
-            "evidence": "구현 검증 대기",
-            "path": "07-test-cases/fg-09-inbound-storage.md",
-            "line": 77
-          },
-          {
-            "id": "TC-S08",
-            "title": "입고 대기가 주민을 놓지 않은 채 식재를 막지 않는다",
-            "requirements": ["UR-09-021", "UR-09-022", "SR-09-011", "SR-09-014", "SR-09-015"],
-            "level": "Scenario",
-            "preconditions": "주민 2명, 벌목·수확·식재, 창고가 가득 참",
-            "testData": "FIFO 순번",
-            "steps": "공간이 없을 때 식재를 배정하고, 공간이 생기면 같은 순서로 재개",
-            "expected": "대기 작업과 순번은 유지되고 수행 점유는 풀린다. 노동 배정은 그대로다. 재개는 같은 작업 ID를 쓴다",
-            "actual": "구현 검증 전",
-            "status": "Not Run",
-            "automation": "Automated",
-            "priority": "Critical",
-            "evidence": "구현 검증 대기",
-            "path": "07-test-cases/fg-09-inbound-storage.md",
-            "line": 78
-          },
-          {
-            "id": "TC-F01",
-            "title": "운반 중인 식량을 섭취하지 않는다",
-            "requirements": ["UR-10-019", "SR-10-002"],
-            "level": "Integration",
-            "preconditions": "배고픈 주민이 식량 Carry를 보유",
-            "testData": "저장 공간이 자신의 예약으로 가득 참",
-            "steps": "한 프레임을 진행한다",
-            "expected": "Carry와 작업이 남고 식사가 발생하지 않는다. 입고 예약도 그 작업에 남는다",
+            "expected": "신규 예약은 남은 부피가 없다. 유효한 자신의 예약은 입고 확정에서 Carry 제거, 저장량 증가, 예약 해제를 함께 반영한다",
             "actual": "구현 검증 전",
             "status": "Not Run",
             "automation": "Automated",
@@ -7030,14 +6996,14 @@
             "line": 79
           },
           {
-            "id": "TC-R01",
-            "title": "종료된 작업의 예약이 다른 작업을 막지 않는다",
-            "requirements": ["SR-09-012", "SR-09-013"],
-            "level": "Integration",
-            "preconditions": "작업이 사라진 입고 예약",
-            "testData": "다른 자원의 대기 작업",
-            "steps": "예약 소유 작업이 없는 상태에서 다음 운반을 판정한다",
-            "expected": "종료된 작업의 예약과 대기는 남지 않고 다른 작업의 입고를 제한하지 않는다",
+            "id": "TC-S08",
+            "title": "입고 대기가 주민을 놓지 않은 채 식재를 막지 않는다",
+            "requirements": ["UR-09-021", "UR-09-022", "SR-09-011", "SR-09-014", "SR-09-015"],
+            "level": "Scenario",
+            "preconditions": "주민 2명, 벌목·수확·식재, 창고가 가득 참",
+            "testData": "FIFO 순번",
+            "steps": "공간이 없을 때 식재를 배정하고, 공간이 생기면 같은 순서로 재개",
+            "expected": "미획득 대기는 Carry가 없고 수행 점유를 풀며 순번과 노동 배정은 유지된다. 식재가 진행된다. 양립 불가능한 행동을 하는 주민에게 같은 작업을 동시에 배정하지 않는다. 재개는 같은 작업 ID를 쓴다",
             "actual": "구현 검증 전",
             "status": "Not Run",
             "automation": "Automated",
@@ -7047,6 +7013,40 @@
             "line": 80
           },
           {
+            "id": "TC-F01",
+            "title": "운반 중인 식량을 섭취하지 않는다",
+            "requirements": ["UR-10-019", "SR-10-002"],
+            "level": "Integration",
+            "preconditions": "배고픈 주민이 식량 Carry를 보유",
+            "testData": "저장 공간이 자신의 예약으로 가득 참, 입고 전 회수 식량",
+            "steps": "한 프레임을 진행하고 공급원 조회를 확인한다",
+            "expected": "Carry와 작업과 입고 예약이 남고 식사가 발생하지 않는다. 운반 중 식량과 입고 전 회수 식량은 공급원 조회에 나오지 않는다",
+            "actual": "구현 검증 전",
+            "status": "Not Run",
+            "automation": "Automated",
+            "priority": "Critical",
+            "evidence": "구현 검증 대기",
+            "path": "07-test-cases/fg-09-inbound-storage.md",
+            "line": 81
+          },
+          {
+            "id": "TC-R01",
+            "title": "종료된 작업의 예약이 다른 작업을 막지 않는다",
+            "requirements": ["SR-09-012", "SR-09-013"],
+            "level": "Integration",
+            "preconditions": "작업이 사라진 입고 예약",
+            "testData": "다른 자원의 대기 작업",
+            "steps": "예약 소유 작업이 없는 상태에서 다음 운반을 판정한다",
+            "expected": "종료된 작업의 Carry, 예약, 대기는 남지 않는다. 운반 자원은 유효한 작업 또는 회수 상태의 한 위치에만 남고 다른 작업의 입고를 제한하지 않는다",
+            "actual": "구현 검증 전",
+            "status": "Not Run",
+            "automation": "Automated",
+            "priority": "Critical",
+            "evidence": "구현 검증 대기",
+            "path": "07-test-cases/fg-09-inbound-storage.md",
+            "line": 82
+          },
+          {
             "id": "TC-R02",
             "title": "회수 자원의 재운반은 새 입고 예약과 FIFO를 따른다",
             "requirements": ["UR-09-019", "SR-09-016", "SR-09-017", "SR-03-003"],
@@ -7054,36 +7054,105 @@
             "preconditions": "사망 위치의 회수 자원",
             "testData": "빈 저장 공간과 적격 주민",
             "steps": "회수 자원을 저장소로 운반한다",
-            "expected": "수량은 한 번만 획득되고 총보유량은 늘지 않는다. 입고 전에는 신규 공급 가능량에 들어가지 않는다",
+            "expected": "수량은 한 번만 획득되고 음수가 되지 않는다. 총보유량은 늘지 않는다. 입고 전에는 신규 공급 가능량에 들어가지 않는다",
             "actual": "구현 검증 전",
             "status": "Not Run",
             "automation": "Manual",
             "priority": "High",
             "evidence": "구현 검증 대기",
             "path": "07-test-cases/fg-09-inbound-storage.md",
-            "line": 81
+            "line": 83
+          },
+          {
+            "id": "TC-S07",
+            "title": "같은 운반 수량을 활성 예약으로 중복 확보하지 않는다",
+            "requirements": ["SR-09-009"],
+            "level": "Unit",
+            "preconditions": "한 운반 회차, 슬롯은 그 수량의 두 배를 수용",
+            "testData": "같은 회차 수량 두 번",
+            "steps": "같은 회차 수량으로 활성 입고 예약을 다시 만든다",
+            "expected": "같은 운반 수량이 활성 예약으로 중복 확보되지 않는다. 복수 슬롯 분할 정책은 판정하지 않는다. 원천과 저장량은 그대로다",
+            "actual": "구현 검증 전",
+            "status": "Not Run",
+            "automation": "Automated",
+            "priority": "Critical",
+            "evidence": "구현 검증 대기",
+            "path": "07-test-cases/fg-09-inbound-storage.md",
+            "line": 84
+          },
+          {
+            "id": "TC-C08",
+            "title": "건설 자재 운반 중 사망은 사망 위치의 회수 자원이 된다",
+            "requirements": [
+              "UR-09-019",
+              "SR-03-003",
+              "SR-09-009",
+              "SR-09-010",
+              "SR-09-012",
+              "SR-09-013",
+              "SR-09-016",
+              "SR-09-017"
+            ],
+            "level": "Scenario",
+            "preconditions": "주민이 건설 현장으로 이미 획득한 자재를 운반 중",
+            "testData": "자재 종류와 수량",
+            "steps": "사망 처리 후 회수 자원, Carry, 점유, 현장 공급과 공급 예약을 확인하고 다른 주민이 저장소로 운반한다",
+            "expected": "종류와 수량이 유지되고 사망 위치에 회수 자원이 남는다. Carry와 사망 주민의 점유는 제거된다. 현장에 도착하지 않은 자재는 공급 완료로 중복되지 않는다. 공급 예약과 사용 가능량은 실제 위치와 일치하고 총보유량은 중복 증감하지 않는다. 저장소 운반은 입고 예약을 따른다. 건설 현장행 운반 자체에는 일반 저장소 입고 예약을 강제하지 않는다",
+            "actual": "구현 검증 전",
+            "status": "Not Run",
+            "automation": "Manual",
+            "priority": "High",
+            "evidence": "구현 검증 대기",
+            "path": "07-test-cases/fg-09-inbound-storage.md",
+            "line": 85
+          },
+          {
+            "id": "TC-C09",
+            "title": "생산 원료 운반 중 사망은 사망 위치의 회수 자원이 된다",
+            "requirements": [
+              "UR-09-019",
+              "SR-03-003",
+              "SR-09-009",
+              "SR-09-010",
+              "SR-09-012",
+              "SR-09-013",
+              "SR-09-016",
+              "SR-09-017"
+            ],
+            "level": "Scenario",
+            "preconditions": "주민이 저장소에서 생산 시설로 아직 공급되지 않은 원료를 운반 중",
+            "testData": "원료 종류와 수량",
+            "steps": "사망 처리 후 회수 자원, Carry, 시설 내부 원료와 공급 예약을 확인하고 다른 주민이 회수 운반을 한다",
+            "expected": "사망 위치에 정확한 종류와 수량이 남는다. 원료는 시설 도착이나 소비로 처리되지 않는다. Carry와 점유는 제거된다. 공급 상태와 예약이 모순되지 않고 총보유량은 유지된다. 같은 원료를 중복 획득하거나 공급하지 않는다. 생산 시설행 원료 운반 자체에는 일반 저장소 입고 예약을 강제하지 않는다",
+            "actual": "구현 검증 전",
+            "status": "Not Run",
+            "automation": "Manual",
+            "priority": "High",
+            "evidence": "구현 검증 대기",
+            "path": "07-test-cases/fg-09-inbound-storage.md",
+            "line": 86
           }
         ],
         "testTargets": [
-          { "kind": "UR", "id": "UR-09-018", "line": 11 },
-          { "kind": "UR", "id": "UR-09-019", "line": 12 },
-          { "kind": "UR", "id": "UR-09-020", "line": 13 },
-          { "kind": "SR", "id": "SR-09-007", "line": 14 },
-          { "kind": "SR", "id": "SR-09-008", "line": 15 },
-          { "kind": "SR", "id": "SR-09-009", "line": 16 },
-          { "kind": "SR", "id": "SR-09-010", "line": 17 },
-          { "kind": "UR", "id": "UR-09-021", "line": 18 },
-          { "kind": "UR", "id": "UR-09-022", "line": 19 },
-          { "kind": "UR", "id": "UR-10-019", "line": 20 },
-          { "kind": "SR", "id": "SR-09-011", "line": 21 },
-          { "kind": "SR", "id": "SR-09-012", "line": 22 },
-          { "kind": "SR", "id": "SR-09-013", "line": 23 },
-          { "kind": "SR", "id": "SR-09-014", "line": 24 },
-          { "kind": "SR", "id": "SR-09-015", "line": 25 },
-          { "kind": "SR", "id": "SR-09-016", "line": 26 },
-          { "kind": "SR", "id": "SR-09-017", "line": 27 },
-          { "kind": "SR", "id": "SR-10-002", "line": 28 },
-          { "kind": "SR", "id": "SR-03-003", "line": 29 }
+          { "kind": "UR", "id": "UR-09-018", "line": 13 },
+          { "kind": "UR", "id": "UR-09-019", "line": 14 },
+          { "kind": "UR", "id": "UR-09-020", "line": 15 },
+          { "kind": "SR", "id": "SR-09-007", "line": 16 },
+          { "kind": "SR", "id": "SR-09-008", "line": 17 },
+          { "kind": "SR", "id": "SR-09-009", "line": 18 },
+          { "kind": "SR", "id": "SR-09-010", "line": 19 },
+          { "kind": "UR", "id": "UR-09-021", "line": 20 },
+          { "kind": "UR", "id": "UR-09-022", "line": 21 },
+          { "kind": "UR", "id": "UR-10-019", "line": 22 },
+          { "kind": "SR", "id": "SR-09-011", "line": 23 },
+          { "kind": "SR", "id": "SR-09-012", "line": 24 },
+          { "kind": "SR", "id": "SR-09-013", "line": 25 },
+          { "kind": "SR", "id": "SR-09-014", "line": 26 },
+          { "kind": "SR", "id": "SR-09-015", "line": 27 },
+          { "kind": "SR", "id": "SR-09-016", "line": 28 },
+          { "kind": "SR", "id": "SR-09-017", "line": 29 },
+          { "kind": "SR", "id": "SR-10-002", "line": 30 },
+          { "kind": "SR", "id": "SR-03-003", "line": 31 }
         ],
         "verifies": [
           { "source": "UR-09-020", "target": "TC-A01", "type": "verified_by" },
@@ -7185,6 +7254,7 @@
           { "source": "UR-09-020", "target": "TC-E09", "type": "verified_by" },
           { "source": "UR-09-020", "target": "TC-S06", "type": "verified_by" },
           { "source": "SR-09-007", "target": "TC-S06", "type": "verified_by" },
+          { "source": "SR-09-010", "target": "TC-S06", "type": "verified_by" },
           { "source": "UR-09-021", "target": "TC-S08", "type": "verified_by" },
           { "source": "UR-09-022", "target": "TC-S08", "type": "verified_by" },
           { "source": "SR-09-011", "target": "TC-S08", "type": "verified_by" },
@@ -7197,7 +7267,24 @@
           { "source": "UR-09-019", "target": "TC-R02", "type": "verified_by" },
           { "source": "SR-09-016", "target": "TC-R02", "type": "verified_by" },
           { "source": "SR-09-017", "target": "TC-R02", "type": "verified_by" },
-          { "source": "SR-03-003", "target": "TC-R02", "type": "verified_by" }
+          { "source": "SR-03-003", "target": "TC-R02", "type": "verified_by" },
+          { "source": "SR-09-009", "target": "TC-S07", "type": "verified_by" },
+          { "source": "UR-09-019", "target": "TC-C08", "type": "verified_by" },
+          { "source": "SR-03-003", "target": "TC-C08", "type": "verified_by" },
+          { "source": "SR-09-009", "target": "TC-C08", "type": "verified_by" },
+          { "source": "SR-09-010", "target": "TC-C08", "type": "verified_by" },
+          { "source": "SR-09-012", "target": "TC-C08", "type": "verified_by" },
+          { "source": "SR-09-013", "target": "TC-C08", "type": "verified_by" },
+          { "source": "SR-09-016", "target": "TC-C08", "type": "verified_by" },
+          { "source": "SR-09-017", "target": "TC-C08", "type": "verified_by" },
+          { "source": "UR-09-019", "target": "TC-C09", "type": "verified_by" },
+          { "source": "SR-03-003", "target": "TC-C09", "type": "verified_by" },
+          { "source": "SR-09-009", "target": "TC-C09", "type": "verified_by" },
+          { "source": "SR-09-010", "target": "TC-C09", "type": "verified_by" },
+          { "source": "SR-09-012", "target": "TC-C09", "type": "verified_by" },
+          { "source": "SR-09-013", "target": "TC-C09", "type": "verified_by" },
+          { "source": "SR-09-016", "target": "TC-C09", "type": "verified_by" },
+          { "source": "SR-09-017", "target": "TC-C09", "type": "verified_by" }
         ],
         "testStats": {
           "targetUR": 6,
@@ -7208,15 +7295,15 @@
           "coveredSR": 13,
           "uncoveredSR": 0,
           "uncoveredSrIds": [],
-          "totalTC": 49,
-          "automatedTC": 47,
-          "passedTC": 43,
+          "totalTC": 52,
+          "automatedTC": 48,
+          "passedTC": 39,
           "failedTC": 0,
           "blockedTC": 0,
-          "notRunTC": 6,
+          "notRunTC": 13,
           "urLinkRate": 1,
           "srLinkRate": 1,
-          "passRate": 0.8775510204081632
+          "passRate": 0.75
         },
         "mvpStats": { "MVP-IN": 227, "MVP-OUT": 49, "MVP-REVIEW": 3 },
         "diagnostic": { "partial": false, "excludedNodes": 0, "excludedEdges": 0 },

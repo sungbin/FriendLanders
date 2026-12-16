@@ -155,7 +155,7 @@ test('valid generation and validation-error generation both write a fresh map', 
     assert.equal(first.testStats.coveredSR, 13);
     assert.equal(first.testStats.failedTC, 0);
     assert.equal(first.testStats.blockedTC, 0);
-    assert.equal(first.testStats.notRunTC, 6);
+    assert.equal(first.testStats.notRunTC, 13);
     assert.ok(existsSync(join(temp, 'generated', 'inbound-storage-coverage.md')));
     assert.equal(first.nodes.find((n) => n.id === 'UR-17-045').mvpScope, 'MVP-IN');
     const explorer = join(temp, 'generated', 'traceability.html'),

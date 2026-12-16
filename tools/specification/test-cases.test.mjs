@@ -19,13 +19,19 @@ test('inbound test cases keep unique ids and recorded results', () => {
   const ids = parsed.cases.map((item) => item.id);
   assert.equal(new Set(ids).size, ids.length);
   assert.ok(!ids.some((id) => /^TC-\d{3}$/.test(id)));
-  assert.equal(parsed.cases.find((item) => item.id === 'TC-S02').status, 'Pass');
+  assert.equal(parsed.cases.find((item) => item.id === 'TC-S02').status, 'Not Run');
+  assert.equal(parsed.cases.find((item) => item.id === 'TC-B04').status, 'Not Run');
+  assert.equal(parsed.cases.find((item) => item.id === 'TC-B05').status, 'Not Run');
   assert.equal(parsed.cases.find((item) => item.id === 'TC-B07').status, 'Pass');
   assert.equal(parsed.cases.find((item) => item.id === 'TC-B08').status, 'Pass');
   assert.equal(parsed.cases.find((item) => item.id === 'TC-B09').status, 'Pass');
-  assert.equal(parsed.cases.find((item) => item.id === 'TC-S05').status, 'Pass');
+  assert.equal(parsed.cases.find((item) => item.id === 'TC-S05').status, 'Not Run');
   assert.equal(parsed.cases.find((item) => item.id === 'TC-C07').status, 'Not Run');
-  assert.equal(parsed.cases.filter((item) => item.status === 'Not Run').length, 6);
+  assert.equal(parsed.cases.find((item) => item.id === 'TC-C08').status, 'Not Run');
+  assert.equal(parsed.cases.find((item) => item.id === 'TC-C09').status, 'Not Run');
+  assert.equal(parsed.cases.find((item) => item.id === 'TC-S07').status, 'Not Run');
+  assert.match(parsed.cases.find((item) => item.id === 'TC-B04').actual, /이전 실행 Pass/);
+  assert.equal(parsed.cases.filter((item) => item.status === 'Not Run').length, 13);
   assert.deepEqual(
     parsed.targets.map((item) => item.id),
     [

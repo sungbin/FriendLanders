@@ -2,7 +2,7 @@
 
 - 상태: Draft / 설계 제안. 게임 코드 변경 없음.
 - 범위: 단일 스테이지·단일 고정 도시 MVP, Desktop Chrome, 마우스 중심.
-- 입력: [MVP Baseline](../reviews/p0.2.9-mvp-baseline.md), [SR](../03-system-requirements/system-requirements.md), [NFR](../04-non-functional-requirements/non-functional-requirements.md), [TC](../05-technical-constraints/technical-constraints.md).
+- 입력: [MVP Baseline](../reviews/p0.2.9-mvp-baseline.md), [SR](../03-system-requirements/system-requirements.md), [NFR](../04-non-functional-requirements/non-functional-requirements.md), [TC](../05-technical-constraints/technical-constraints.md), [물류 상태 조건](logistics-state-invariants.md).
 
 ## 1. 아키텍처 결정 후보
 
@@ -31,19 +31,19 @@ apps/web-game (조립, 실행, 브라우저)
 
 ## 3. 책임 및 SR 추적 초안
 
-| 모듈 ID | 논리 모듈             | 책임                                                              | 주 담당 SR                                  |
-| ------- | --------------------- | ----------------------------------------------------------------- | ------------------------------------------- |
-| MOD-01  | Time                  | 게임 시각, 배속, 정지 및 시간 경계                                | SR-01-001~007                               |
-| MOD-02  | World                 | 지형, 격자, 점유, 이동 가능 조건 및 이동 경로 서비스              | SR-02-001~003                               |
-| MOD-03  | Economy               | 자원 수량, 저장소, 예약, 실제 운반 및 회수                        | SR-03-001~005, SR-09-001~006                |
-| MOD-04  | Construction          | 시설 배치, 건설 대기열 및 진행, 도로                              | SR-04-001~008                               |
-| MOD-05  | Residents             | 인구 생애주기, 노동 배정 및 행동, 욕구·주거·수면                  | SR-05-001~007, SR-06-001~006, SR-10-001~009 |
-| MOD-06  | Production            | 생산, 농업 및 임업                                                | SR-07-001~005, SR-08-001~004                |
-| MOD-07  | Environment           | 이동 경로 기반 미관 평가                                          | SR-11-001~006                               |
-| MOD-08  | Heroes & Policies     | 영웅 획득, 특화, 성장, 포고 권한 및 효과                          | SR-17-001~011, SR-12-001~010                |
-| MOD-09  | Progression           | 스테이지 초기 상태, 미션, 성공·실패, 설정 적용                    | SR-13-001~005                               |
-| MOD-10  | Session & Persistence | Application의 세션/저장 조율 및 Infrastructure 저장 어댑터        | SR-15-001~008                               |
-| MOD-11  | Presentation          | 조회 결과 표시, 카메라 및 마우스 조작; 실제 판정은 소관 Core 모듈 | SR-14-001~004, SR-16-001~002                |
+| 모듈 ID | 논리 모듈             | 책임                                                                                      | 주 담당 SR                                  |
+| ------- | --------------------- | ----------------------------------------------------------------------------------------- | ------------------------------------------- |
+| MOD-01  | Time                  | 게임 시각, 배속, 정지 및 시간 경계                                                        | SR-01-001~007                               |
+| MOD-02  | World                 | 지형, 격자, 점유, 이동 가능 조건 및 이동 경로 서비스                                      | SR-02-001~003                               |
+| MOD-03  | Economy               | 자원 수량, 저장소, 예약, 실제 운반 및 회수. 상태 조건 원문은 물류 상태 조건 문서를 따른다 | SR-03-001~005, SR-09-001~017                |
+| MOD-04  | Construction          | 시설 배치, 건설 대기열 및 진행, 도로                                                      | SR-04-001~008                               |
+| MOD-05  | Residents             | 인구 생애주기, 노동 배정 및 행동, 욕구·주거·수면                                          | SR-05-001~007, SR-06-001~006, SR-10-001~009 |
+| MOD-06  | Production            | 생산, 농업 및 임업                                                                        | SR-07-001~005, SR-08-001~004                |
+| MOD-07  | Environment           | 이동 경로 기반 미관 평가                                                                  | SR-11-001~006                               |
+| MOD-08  | Heroes & Policies     | 영웅 획득, 특화, 성장, 포고 권한 및 효과                                                  | SR-17-001~011, SR-12-001~010                |
+| MOD-09  | Progression           | 스테이지 초기 상태, 미션, 성공·실패, 설정 적용                                            | SR-13-001~005                               |
+| MOD-10  | Session & Persistence | Application의 세션/저장 조율 및 Infrastructure 저장 어댑터                                | SR-15-001~008                               |
+| MOD-11  | Presentation          | 조회 결과 표시, 카메라 및 마우스 조작; 실제 판정은 소관 Core 모듈                         | SR-14-001~004, SR-16-001~002                |
 
 MOD-01~09는 주로 Game Core 책임이며, 실제 시간 공급 및 실행 순서 조율은 Application이 담당한다. MOD-10과 MOD-11은 각각 복수 계층의 협력이 필요한 논리 책임 그룹이다. 이 표는 SR마다 주 담당을 지정한 초안이며 모든 SR의 충족이나 인터페이스 확정을 의미하지 않는다. MVP-OUT 부분 및 MVP-REVIEW(취소·철거·도로 제거)는 포함하지 않으며, 혼합 SR은 MVP 범위만 대상으로 한다. FG-18/19의 모듈은 지금 만들지 않는다.
 
