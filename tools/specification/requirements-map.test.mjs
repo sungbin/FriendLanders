@@ -148,6 +148,15 @@ test('valid generation and validation-error generation both write a fresh map', 
     assert.ok(first.issues.every((i) => i.targetId));
     assert.deepEqual(first.mvpStats, { 'MVP-IN': 224, 'MVP-OUT': 49, 'MVP-REVIEW': 3 });
     assert.ok(readFileSync(out, 'utf8').includes('id="mvpfilter"'));
+    assert.ok(readFileSync(out, 'utf8').includes('TC-A01'));
+    assert.equal(first.testStats.targetUR, 3);
+    assert.equal(first.testStats.coveredUR, 3);
+    assert.equal(first.testStats.targetSR, 4);
+    assert.equal(first.testStats.coveredSR, 4);
+    assert.equal(first.testStats.failedTC, 2);
+    assert.equal(first.testStats.blockedTC, 1);
+    assert.equal(first.testStats.notRunTC, 0);
+    assert.ok(existsSync(join(temp, 'generated', 'inbound-storage-coverage.md')));
     assert.equal(first.nodes.find((n) => n.id === 'UR-17-045').mvpScope, 'MVP-IN');
     const explorer = join(temp, 'generated', 'traceability.html'),
       previous = readFileSync(explorer, 'utf8');

@@ -43,18 +43,24 @@ export type GatherPhase = 'to-source' | 'gathering' | 'to-storage' | 'awaiting-s
  * `remainingUnits` counts down only while `phase` is `gathering`.
  */
 export type GatherActivity = {
+  /** Stable haul id. Inbound reservations follow this, not the current worker. */
+  id: string;
   residentId: string;
   laborFacilityId: string;
   phase: GatherPhase;
   sourceId: string;
   storageId: string | null;
+  slotId: string | null;
   approach: GridCoord;
   remainingUnits: bigint;
   remainingFraction: number;
 };
 
+export type LogisticsRejection = 'unknown-haul' | 'resident-unavailable';
+
 export type LogisticsState = {
   sources: readonly GatherSource[];
   carries: readonly Carry[];
   activities: readonly GatherActivity[];
+  nextHaulSerial: number;
 };

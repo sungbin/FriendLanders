@@ -180,6 +180,8 @@ describe('production completion and output', () => {
     expect(totalQuantity(carried, 'plank')).toBe(1);
     expect(availableForNewSupply(carried, 'plank')).toBe(0);
 
+    expect(carried.economy.inboundReservations).toEqual([]);
+
     const stored = tick(carried, 20_000);
     expect(stored.production.carries).toEqual([]);
     expect(storedQuantity(stored, 'plank')).toBe(1);

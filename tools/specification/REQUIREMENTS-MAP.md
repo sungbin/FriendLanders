@@ -66,4 +66,5 @@ node --test tools/specification/traceability.test.mjs tools/specification/relati
 - UR–SR Matrix는 현재 FG 또는 전체 FG의 UR을 행으로 표시한다. 연결된 SR은 열로 표시하며 ✓를 누르면 해당 SR로 이동한다. 기존 탐색기 링크는 F–UR 전용으로 유지한다.
 - 우측 상세 패널에서 SR 본문·UR 근거·Priority·상태·출처를 확인할 수 있다. 오류/경고에서 정확한 원본 행과 연결된 노드로 이동한다.
 - 현재 FG-01 SR 7개는 Draft이며 DEFERRED UR-01-007은 작성하지 않았다. 자정 SR의 다른 FG 참조는 부분 관계이며 해당 FG의 검토 완료를 뜻하지 않는다.
-- 스키마 버전 2에서 SR 추적은 `srEdges`로 분리한다. 기존 `edges`는 F–UR, `semanticRelations`는 기존 F–F/UR–UR 관계로 유지한다. NFR/TC 노드의 실제 파싱 및 UI는 미구현.
+- 스키마 버전 2에서 SR 추적은 `srEdges`로 분리한다. 기존 `edges`는 F–UR, `semanticRelations`는 기존 F–F/UR–UR 관계로 유지한다. NFR 노드의 파싱과 UI는 미구현이다.
+- 입고 공간 예약 TC는 `specifications/07-test-cases/fg-09-inbound-storage.md`가 원본이다. 생성기는 Requirements 칸에서 `verified_by` 관계를 만들고 `testCases`, `verifies`, `testStats`로 지도에 넣는다. `relationships.json`에는 넣지 않는다. 그 스키마는 같은 종류의 F/UR 의미 관계만 허용한다. UR 또는 SR을 선택하면 오른쪽 패널에 검증 TC가 나오고, TC를 누르면 절차와 실행 상태가 나온다. 검색은 TC ID와 제목을 포함한다. 상단의 TC 연결은 대상 요구사항 연결률이고 TC 통과는 실행 상태 Pass 비율이다. 커버리지 표는 `generated/inbound-storage-coverage.md`로 다시 생성된다.

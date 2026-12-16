@@ -12,11 +12,11 @@ const rows = JSON.parse(
     'utf8',
   ),
 );
-test('semantic relations: 31 F-F, 13 UR-UR; 292 refines edges remain unchanged', () => {
+test('semantic relations: 31 F-F, 13 UR-UR; 293 refines edges remain unchanged', () => {
   const m = attachRelations(base(), root);
   assert.equal(m.semanticRelations.length, 44);
   assert.equal(m.semanticRelations.filter((r) => r.source.startsWith('F-')).length, 31);
-  assert.equal(m.stats.edges, 292);
+  assert.equal(m.stats.edges, 293);
   assert.equal(m.stats.coveredFeatures, 99);
   assert.equal(m.stats.errors, 0);
 });

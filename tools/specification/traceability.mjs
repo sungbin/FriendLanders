@@ -3,6 +3,7 @@ import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { attachRelations } from './relationships.mjs';
 import { attachSR, loadSR } from './system-requirements.mjs';
+import { attachTestCases } from './test-cases.mjs';
 
 const F = /^F-\d{2}-\d{2}$/;
 const UR = /^UR-\d{2}-\d{3}$/;
@@ -224,7 +225,10 @@ export function buildFull(sources) {
   return model;
 }
 export function run(root, output) {
-  const model = attachSR(attachRelations(buildFull(loadSources(root)), root), loadSR(root));
+  const model = attachTestCases(
+    attachSR(attachRelations(buildFull(loadSources(root)), root), loadSR(root)),
+    root,
+  );
   mkdirSync(dirname(output), { recursive: true });
   writeFileSync(output, JSON.stringify(model, null, 2) + '\n');
   console.log(JSON.stringify({ ...model.stats, sr: model.srStats }, null, 2));

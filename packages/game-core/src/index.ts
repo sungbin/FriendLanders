@@ -19,10 +19,18 @@ export type {
   LaborState,
   StaffingRequest,
 } from './labor/types';
-export { consumeStored, storeResource } from './economy/commands';
+export {
+  commitInboundStorage,
+  consumeStored,
+  inboundCapacity,
+  releaseInboundStorageReservation,
+  reserveInboundStorage,
+  storeResource,
+} from './economy/commands';
 export { createStorageSlots } from './economy/create-economy';
 export { availableForNewSupply, storedQuantity, totalQuantity } from './economy/query';
 export { gatherDurationUnits } from './logistics/advance-haul';
+export { reassignHaulWorker } from './logistics/commands';
 export {
   carriedQuantity,
   queryCarries,
@@ -37,11 +45,15 @@ export type {
   GatherSource,
   GatheringDefinition,
   InitialGatherSource,
+  LogisticsRejection,
   LogisticsState,
 } from './logistics/types';
 export type {
   EconomyRejection,
   EconomyState,
+  InboundCommitRequest,
+  InboundReserveRequest,
+  InboundStorageReservation,
   InitialStorageStock,
   ResourceDefinition,
   ResourceReservation,

@@ -2,7 +2,9 @@ import {
   advance,
   canBuildFacility,
   canPlaceRoad,
+  consumeStored,
   createPlay,
+  inboundCapacity,
   MVP_STAGE,
   pause,
   PLAYER_FACILITY_KIND,
@@ -158,6 +160,85 @@ export class GameSession {
 
   unassignHero(facilityId: string, heroId: string): AppliedCommand {
     return this.apply(commitUnassignHero(this.state, facilityId, heroId));
+  }
+
+  storageReservationEnabled(): boolean {
+    return this.state.stage.stageId === 'dev-storage-reservation';
+  }
+
+  queryStorageReservation(): {
+    slots: readonly {
+      slotId: string;
+      resourceId: string | null;
+      quantity: number;
+      capacityVolume: number;
+      storedVolume: number;
+      reservedIncomingVolume: number;
+      availableIncomingVolume: number;
+    }[];
+    hauls: readonly {
+      residentId: string;
+      phase: string;
+      carrying: boolean;
+      haulTaskId: string | null;
+      reservationId: string | null;
+    }[];
+  } {
+    const slots = this.state.economy.storage.flatMap((facility) =>
+      facility.slots.map((slot) => {
+        const volume = inboundCapacity(this.state, facility.facilityId, slot.id);
+        return {
+          slotId: slot.id,
+          resourceId: slot.resourceId,
+          quantity: slot.quantity,
+          capacityVolume: slot.capacityVolume,
+          storedVolume: volume?.storedVolume ?? 0,
+          reservedIncomingVolume: volume?.reservedIncomingVolume ?? 0,
+          availableIncomingVolume: volume?.availableIncomingVolume ?? 0,
+        };
+      }),
+    );
+    const hauls = this.state.residents.map((resident) => {
+      const activity = this.state.logistics.activities.find(
+        (item) => item.residentId === resident.id,
+      );
+      const reservation =
+        activity === undefined
+          ? undefined
+          : this.state.economy.inboundReservations.find((item) => item.haulTaskId === activity.id);
+      return {
+        residentId: resident.id,
+        phase: activity?.phase ?? 'waiting',
+        carrying: this.state.logistics.carries.some((carry) => carry.residentId === resident.id),
+        haulTaskId: activity?.id ?? null,
+        reservationId: reservation?.reservationId ?? null,
+      };
+    });
+    return { slots, hauls };
+  }
+
+  freeOneStoredUnit(): boolean {
+    for (const facility of this.state.economy.storage) {
+      for (const slot of facility.slots) {
+        if (slot.quantity <= 0 || slot.resourceId === null) {
+          continue;
+        }
+
+        const freed = consumeStored(this.state, {
+          facilityId: facility.facilityId,
+          slotId: slot.id,
+          resourceId: slot.resourceId,
+          quantity: 1,
+        });
+
+        if (freed.ok) {
+          this.state = freed.state;
+          return true;
+        }
+      }
+    }
+
+    return false;
   }
 
   queryGatherSources(): readonly { id: string; resourceId: string; quantity: number }[] {

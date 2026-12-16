@@ -1,6 +1,7 @@
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { renderCoverage } from './test-cases.mjs';
 import { cells, run } from './traceability.mjs';
 
 const catalogPath = '01-domain-analysis/feature-catalog.md';
@@ -235,6 +236,9 @@ export function generate(root, output) {
     writeFileSync(resolve(folder, 'traceability.html'), explorer, 'utf8');
   } else console.error('Validation failed: diagnostic map regenerated; explorer not refreshed.');
   writeFileSync(output, map, 'utf8');
+  if (data.testStats) {
+    writeFileSync(resolve(folder, 'inbound-storage-coverage.md'), renderCoverage(data), 'utf8');
+  }
   console.log(
     `Map generated: ${output} (${catalog.categories.length} CAT, ${catalog.groups.length} FG; ${data.catalog.groups.filter((g) => g.imported).length} imported)`,
   );

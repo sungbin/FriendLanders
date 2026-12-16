@@ -139,5 +139,6 @@ export function createEconomy(
     cityId: stage.cityId,
     storage,
     reservations: [],
+    inboundReservations: [],
   };
 }

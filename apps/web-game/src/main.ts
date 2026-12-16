@@ -15,6 +15,7 @@ import type { StageDefinition } from 'game-core';
 
 import { GameSession } from './application/game-session';
 import { gatherScenarioStage } from './dev/gather-scenario';
+import { storageReservationScenarioStage } from './dev/storage-reservation-scenario';
 import { constructionScenarioStage } from './dev/construction-scenario';
 import { agricultureScenarioStage } from './dev/agriculture-scenario';
 import { forestryScenarioStage } from './dev/forestry-scenario';
@@ -26,6 +27,7 @@ import { constructionSelection, mountConstructionList } from './presentation/con
 import { laborCommandNotice, mountLaborPanel } from './presentation/labor-panel';
 import { mountAgriculturePanel } from './presentation/agriculture-panel';
 import { mountForestryPanel } from './presentation/forestry-panel';
+import { mountStorageReservationPanel } from './presentation/storage-reservation-panel';
 import { mountFoodPanel } from './presentation/food-panel';
 import { mountProductionPanel } from './presentation/production-panel';
 import { createMapCamera } from './presentation/map-camera';
@@ -46,7 +48,11 @@ canvas.addEventListener('contextmenu', (event) => {
 const engine = new Engine(canvas, true, { stencil: true });
 const scene = new Scene(engine);
 scene.clearColor = Color4.FromHexString(`${PALETTE.sky}ff`);
-const session = GameSession.newPlay(crypto.randomUUID(), openingStage());
+const opening = openingStage();
+const session = GameSession.newPlay(crypto.randomUUID(), opening);
+if (opening.stageId === 'dev-storage-reservation') {
+  session.setWorkerTarget('gather-1', 2);
+}
 const world = session.queryWorld();
 const camera = createMapCamera(scene, canvas, world.width, world.height, world.cellSize);
 const fill = new HemisphericLight('fill', new Vector3(0, 1, 0), scene);
@@ -119,6 +125,13 @@ const forestryPanel = mountForestryPanel({
   plant: (x, y, speciesId) => session.plantForestry(x, y, speciesId),
   fell: (treeId) => session.fellForestry(treeId),
   pick: (treeId) => session.pickForestry(treeId),
+});
+const storageReservationPanel = mountStorageReservationPanel({
+  enabled: () => session.storageReservationEnabled(),
+  inspect: () => session.queryStorageReservation(),
+  freeStored: () => {
+    session.freeOneStoredUnit();
+  },
 });
 const foodPanel = mountFoodPanel((residentId) => ({
   residents: session.queryFoodResidents(),
@@ -195,6 +208,7 @@ engine.runRenderLoop(() => {
   foodPanel.refresh();
   agriculturePanel.refresh();
   forestryPanel.refresh();
+  storageReservationPanel.refresh();
   renderer.updateCrops(
     session.queryAgriculturePlots().map((plot) => ({
       id: plot.plotId,
@@ -263,6 +277,10 @@ function openingStage(): StageDefinition {
 
   if (import.meta.env.DEV && params.get('constructionScenario') === '1') {
     return constructionScenarioStage();
+  }
+
+  if (import.meta.env.DEV && params.get('storageReservationScenario') === '1') {
+    return storageReservationScenarioStage();
   }
 
   if (import.meta.env.DEV && params.get('gatherScenario') === '1') {

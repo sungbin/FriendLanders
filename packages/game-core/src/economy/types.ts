@@ -14,6 +14,33 @@ export type ResourceReservation = {
   quantity: number;
 };
 
+/**
+ * Space held for one haul. This is not stored goods and not a supply reservation.
+ * `haulTaskId` is the haul, so the hold survives a worker change.
+ */
+export type InboundStorageReservation = {
+  reservationId: string;
+  haulTaskId: string;
+  destinationFacilityId: string;
+  destinationSlotId: string;
+  resourceId: string;
+  quantity: number;
+};
+
+export type InboundReserveRequest = {
+  haulTaskId: string;
+  facilityId: string;
+  slotId: string;
+  resourceId: string;
+  quantity: number;
+};
+
+export type InboundCommitRequest = {
+  reservationId: string;
+  haulTaskId: string;
+  quantity: number;
+};
+
 export type StorageFacilityDefinition = {
   facilityKind: string;
   slotCount: number;
@@ -44,6 +71,7 @@ export type EconomyState = {
   cityId: string;
   storage: readonly StorageFacilityState[];
   reservations: readonly ResourceReservation[];
+  inboundReservations: readonly InboundStorageReservation[];
 };
 
 export type EconomyRejection =
@@ -55,7 +83,10 @@ export type EconomyRejection =
   | 'mixed-resource'
   | 'capacity-exceeded'
   | 'insufficient-quantity'
-  | 'invalid-quantity';
+  | 'invalid-quantity'
+  | 'already-reserved'
+  | 'unknown-reservation'
+  | 'reservation-mismatch';
 
 export type StockChange = {
   facilityId: string;

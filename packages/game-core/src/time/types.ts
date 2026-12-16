@@ -21,7 +21,12 @@ import type {
   LaborRejection,
   LaborState,
 } from '../labor/types';
-import type { GatheringDefinition, InitialGatherSource, LogisticsState } from '../logistics/types';
+import type {
+  GatheringDefinition,
+  InitialGatherSource,
+  LogisticsRejection,
+  LogisticsState,
+} from '../logistics/types';
 import type { AgricultureRejection, AgricultureState, CropDefinition } from '../agriculture/types';
 import type { ForestryRejection, ForestryState, TreeDefinition } from '../forestry/types';
 import type {
@@ -112,6 +117,7 @@ export type CommandFailure =
   | MovementRejection
   | EconomyRejection
   | LaborRejection
+  | LogisticsRejection
   | AgricultureRejection
   | ForestryRejection;
 

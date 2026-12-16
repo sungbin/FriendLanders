@@ -1,4 +1,4 @@
-import type { StageDefinition } from '../time/types';
+import type { CommandResult, GameState, StageDefinition } from '../time/types';
 import type {
   GatheringDefinition,
   GatherSource,
@@ -105,5 +105,49 @@ export function createLogistics(stage: StageDefinition): LogisticsState {
     sources: copySources(stage),
     carries: [],
     activities: [],
+    nextHaulSerial: 1,
+  };
+}
+
+/** Moves one haul to another resident. The haul id and its inbound hold stay. */
+export function reassignHaulWorker(
+  state: GameState,
+  haulTaskId: string,
+  residentId: string,
+): CommandResult {
+  const activity = state.logistics.activities.find((item) => item.id === haulTaskId);
+  const resident = state.residents.find((item) => item.id === residentId);
+
+  if (activity === undefined || resident === undefined) {
+    return { ok: false, state, reason: 'unknown-haul' };
+  }
+
+  if (activity.residentId === residentId) {
+    return { ok: true, state };
+  }
+
+  const busy =
+    resident.status !== 'idle' ||
+    state.logistics.carries.some((carry) => carry.residentId === residentId) ||
+    state.logistics.activities.some((item) => item.residentId === residentId);
+
+  if (busy) {
+    return { ok: false, state, reason: 'resident-unavailable' };
+  }
+
+  return {
+    ok: true,
+    state: {
+      ...state,
+      logistics: {
+        ...state.logistics,
+        carries: state.logistics.carries.map((carry) =>
+          carry.residentId === activity.residentId ? { ...carry, residentId } : carry,
+        ),
+        activities: state.logistics.activities.map((item) =>
+          item.id === haulTaskId ? { ...item, residentId } : item,
+        ),
+      },
+    },
   };
 }

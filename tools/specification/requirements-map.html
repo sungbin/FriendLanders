@@ -1299,7 +1299,7 @@
       <div class="search">
         <input
           id="search"
-          placeholder="CAT · FG · F · UR · SR 검색"
+          placeholder="CAT · FG · F · UR · SR · TC 검색"
           autocomplete="off"
           aria-label="명세 검색"
           aria-controls="results"
@@ -1663,6 +1663,34 @@
         constrained_by: '제약',
         coordinated_with: '동기화',
       };
+      const testCases = model.testCases || [],
+        caseIndex = new Map(testCases.map((item) => [item.id, item]));
+      function casesFor(id) {
+        return (model.verifies || [])
+          .filter((edge) => edge.source === id && edge.type === 'verified_by')
+          .map((edge) => caseIndex.get(edge.target))
+          .filter(Boolean);
+      }
+      function tcSection(n) {
+        if (!['UR', 'SR'].includes(n.type)) return '';
+        const linked = casesFor(n.id);
+        return `<h3>검증 TC · ${linked.length}</h3>${
+          linked
+            .map(
+              (item) =>
+                `<button class="related" data-tc="${esc(item.id)}"><b>${esc(item.id)}</b> · ${esc(item.status)} · ${esc(item.automation)}<br>${esc(item.title)}</button>`,
+            )
+            .join('') || '<p>연결된 TC 없음</p>'
+        }`;
+      }
+      function showCase(item) {
+        if (!item) return;
+        $('results').hidden = true;
+        const links = item.requirements
+          .map((id) => `<button class="related" data-jump="${esc(id)}"><b>${esc(id)}</b></button>`)
+          .join('');
+        panel.innerHTML = `<div class="inspector-head">SELECTED · TC<button class="close" id="closePanel" aria-label="상세 정보 닫기">×</button></div><div class="eyebrow" style="margin-top:15px">${esc(item.id)}</div><h2>${esc(item.title)}</h2><p><b>Level:</b> ${esc(item.level)}<br><b>Priority:</b> ${esc(item.priority)}<br><b>Automation:</b> ${esc(item.automation)}<br><b>Status:</b> ${esc(item.status)}</p><p><b>사전 조건</b><br>${esc(item.preconditions)}</p><p><b>입력</b><br>${esc(item.testData)}</p><p><b>절차</b><br>${esc(item.steps)}</p><p><b>기대 결과</b><br>${esc(item.expected)}</p><p><b>실제 결과</b><br>${esc(item.actual)}</p><p><b>자동화 근거</b><br>${esc(item.evidence)}</p><h3>검증 요구사항 · ${item.requirements.length}</h3>${links}<div class="meta">원본 위치<br><b>${esc(item.path)}:${item.line}</b></div>`;
+      }
       function semanticPanel(n) {
         const rows = (model.semanticRelations || []).filter(
           (r) => r.source === n.id || r.target === n.id,
@@ -1711,7 +1739,7 @@
                   .join('') || '<p>SR 연결 없음</p>'
               }${directFor(n.id) ? `<p>DIRECT: ${esc(directFor(n.id).reason)}</p>` : ''}`
             : ''
-        }${semanticPanel(n)}<h3>${n.type === 'CAT' ? '소속 FG' : n.type === 'FG' ? '소속 Feature' : n.type === 'F' ? '연결된 UR' : n.type === 'SR' ? '근거 UR' : '연결된 Feature'} · ${related.length}</h3>${related.map((r) => `<button class="related" data-jump="${r.id}"><b>${r.id}</b><br>${esc(title(r))}</button>`).join('') || '<p>현재 연결 정보 없음</p>'}`;
+        }${tcSection(n)}${semanticPanel(n)}<h3>${n.type === 'CAT' ? '소속 FG' : n.type === 'FG' ? '소속 Feature' : n.type === 'F' ? '연결된 UR' : n.type === 'SR' ? '근거 UR' : '연결된 Feature'} · ${related.length}</h3>${related.map((r) => `<button class="related" data-jump="${r.id}"><b>${r.id}</b><br>${esc(title(r))}</button>`).join('') || '<p>현재 연결 정보 없음</p>'}`;
       }
       function nav() {
         const chain = ancestors(scope);
@@ -1945,6 +1973,11 @@
             hint('복사 권한이 없습니다. ID를 직접 선택해 복사하세요.');
           }
         } else {
+          const tc = e.target.closest('[data-tc]');
+          if (tc) {
+            showCase(caseIndex.get(tc.dataset.tc));
+            return;
+          }
           const el = e.target.closest('[data-jump]');
           if (el) jump(index.get(el.dataset.jump));
         }
@@ -1990,6 +2023,15 @@
                   .includes(q),
               ),
           )
+          .concat(
+            testCases
+              .filter((item) =>
+                [item.id, item.title, item.evidence, ...item.requirements].some((value) =>
+                  String(value).toLowerCase().includes(q),
+                ),
+              )
+              .map((item) => ({ id: item.id, text: item.title })),
+          )
           .sort(
             (a, b) =>
               Number(!a.id.toLowerCase().startsWith(q)) - Number(!b.id.toLowerCase().startsWith(q)),
@@ -2027,7 +2069,11 @@
       $('search').addEventListener('keydown', (e) => {
         if (e.key === 'Enter') {
           const el = $('results').querySelector('[data-result]');
-          if (el) jump(index.get(el.dataset.result));
+          if (el) {
+            const testCase = caseIndex.get(el.dataset.result);
+            if (testCase) showCase(testCase);
+            else jump(index.get(el.dataset.result));
+          }
           e.preventDefault();
         } else if (e.key === 'ArrowDown') {
           $('results').querySelector('button')?.focus();
@@ -2036,7 +2082,10 @@
       });
       $('results').onclick = (e) => {
         const el = e.target.closest('[data-result]');
-        if (el) jump(index.get(el.dataset.result));
+        if (!el) return;
+        const testCase = caseIndex.get(el.dataset.result);
+        if (testCase) showCase(testCase);
+        else jump(index.get(el.dataset.result));
       };
       document.addEventListener('click', (e) => {
         if (!e.target.closest('.search')) $('results').hidden = true;
@@ -2145,6 +2194,11 @@
         ['연결 Feature', `${model.stats.coveredFeatures}/${model.stats.features}`],
         ['SR', model.srStats?.activeSR || 0],
         ['CORE UR→SR', `${model.srStats?.linkedCoreUR || 0}/${model.srStats?.coreUR || 0}`],
+        [
+          'TC 연결',
+          `${model.testStats?.coveredUR || 0}/${model.testStats?.targetUR || 0} UR · ${model.testStats?.coveredSR || 0}/${model.testStats?.targetSR || 0} SR`,
+        ],
+        ['TC 통과', `${model.testStats?.passedTC || 0}/${model.testStats?.totalTC || 0}`],
         ['오류', model.stats.errors, 'err', 'error'],
         ['경고', model.stats.warnings, 'warn', 'warning'],
       ]

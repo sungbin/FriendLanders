@@ -250,7 +250,7 @@ describe('gather labor and movement', () => {
     expect(queryFacilityLabor(delivered, 'gather-1')).toBeNull();
   });
 
-  it('waits with the load when storage is full and resumes after space returns', () => {
+  it('does not pick up when storage is full and resumes after space returns', () => {
     const tight = stage({
       storageCatalog: [
         {
@@ -270,21 +270,12 @@ describe('gather labor and movement', () => {
       }),
     );
     const waiting = tick(tick(filled, 1), 42);
-    expect(waiting.logistics.activities[0]?.phase).toBe('awaiting-storage');
-    expect(carriedQuantity(waiting, 'wood')).toBe(1);
+    expect(waiting.logistics.activities).toEqual([]);
+    expect(waiting.logistics.carries).toEqual([]);
+    expect(waiting.economy.inboundReservations).toEqual([]);
+    expect(remainingSourceQuantity(waiting, 'wood')).toBe(3);
     expect(storedQuantity(waiting, 'wood')).toBe(1);
-    expect(totalQuantity(waiting, 'wood')).toBe(2);
-    const rejected = storeResource(waiting, {
-      facilityId: 'storage-1',
-      slotId: 'storage-1:slot-1',
-      resourceId: 'wood',
-      quantity: 1,
-    });
-    expect(rejected.ok).toBe(false);
-    if (rejected.ok) {
-      return;
-    }
-    expect(rejected.state).toBe(waiting);
+    expect(totalQuantity(waiting, 'wood')).toBe(1);
 
     const opened = accepted(
       consumeStored(waiting, {
@@ -294,16 +285,14 @@ describe('gather labor and movement', () => {
         quantity: 1,
       }),
     );
-    const resumed = tick(tick(opened, 20_000), 20_000);
-    expect(resumed.logistics.activities.find((item) => item.phase === 'awaiting-storage')).toBe(
-      undefined,
-    );
+    const resumed = tick(tick(tick(opened, 1), 42), 20_000);
     expect(storedQuantity(resumed, 'wood')).toBe(1);
     expect(carriedQuantity(resumed, 'wood')).toBe(0);
     expect(totalQuantity(resumed, 'wood')).toBe(1);
+    expect(remainingSourceQuantity(resumed, 'wood')).toBe(2);
   });
 
-  it('tries another storage when the chosen one rejects the load', () => {
+  it('keeps the reserved slot for the haul when another store tries to use it', () => {
     const definition = stage({
       initialFacilities: [
         { id: 'gather-1', kind: 'test-gather', anchor: { x: 0, y: 0 }, rotation: 0 },
@@ -331,19 +320,33 @@ describe('gather labor and movement', () => {
     expect(near?.cells.some((cell) => cell.x === approach?.x && cell.y === approach?.y)).toBe(
       false,
     );
+    expect(carrying.economy.inboundReservations).toMatchObject([
+      { destinationFacilityId: 'storage-near', resourceId: 'wood', quantity: 1 },
+    ]);
 
-    const blocked = accepted(
-      storeResource(carrying, {
-        facilityId: 'storage-near',
-        slotId: 'storage-near:slot-1',
-        resourceId: 'wood',
-        quantity: 1,
-      }),
+    const blocked = storeResource(carrying, {
+      facilityId: 'storage-near',
+      slotId: 'storage-near:slot-1',
+      resourceId: 'wood',
+      quantity: 1,
+    });
+    expect(blocked.ok).toBe(false);
+    if (!blocked.ok) {
+      expect(blocked.state).toBe(carrying);
+    }
+
+    const firstHaul = carrying.logistics.activities[0]?.id;
+    const delivered = tick(carrying, 20_000);
+    const nearStock = delivered.economy.storage.find(
+      (facility) => facility.facilityId === 'storage-near',
     );
-    const delivered = tick(tick(blocked, 20_000), 20_000);
     const far = delivered.economy.storage.find((facility) => facility.facilityId === 'storage-far');
-    expect(far?.slots[0]).toMatchObject({ resourceId: 'wood', quantity: 1 });
-    expect(totalQuantity(delivered, 'wood')).toBe(2);
+    expect(nearStock?.slots[0]).toMatchObject({ resourceId: 'wood', quantity: 1 });
+    expect(far?.slots[0]?.quantity).toBe(0);
+    expect(
+      delivered.economy.inboundReservations.some((item) => item.haulTaskId === firstHaul),
+    ).toBe(false);
+    expect(totalQuantity(delivered, 'wood')).toBe(1);
     expect(carriedQuantity(delivered, 'wood')).toBe(0);
   });
 
@@ -378,9 +381,11 @@ describe('gather labor and movement', () => {
       }),
     );
     const waiting = tick(tick(blockedStore, 1), 42);
-    expect(waiting.logistics.activities[0]?.phase).toBe('awaiting-storage');
-    expect(carriedQuantity(waiting, 'wood')).toBe(1);
+    expect(waiting.logistics.activities).toEqual([]);
+    expect(waiting.logistics.carries).toEqual([]);
+    expect(waiting.economy.inboundReservations).toEqual([]);
     expect(waiting.residents[0]?.cell).toEqual({ x: 4, y: 3 });
+    expect(remainingSourceQuantity(waiting, 'wood')).toBe(3);
     expect(storedQuantity(waiting, 'wood')).toBe(0);
   });
 
