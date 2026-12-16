@@ -31,6 +31,11 @@ function world(): WorldDefinition {
 function stage(capacity = 1): StageDefinition {
   return {
     ...MVP_STAGE,
+    // These fixtures stay on duty. The shift itself is covered in labor/schedule.test.ts.
+    workStartMinute: 0,
+    workEndMinute: 1_439,
+    sleepStartMinute: 0,
+    sleepEndMinute: 0,
     stageId: 'inbound-haul-fixture',
     world: world(),
     facilityCatalog: [
@@ -94,7 +99,13 @@ function staffed(capacity = 1): GameState {
 describe('gather inbound reservation', () => {
   it('lets only the haul that reserved space pick up the source', () => {
     const started = tick(staffed(), 1);
-    expect(started.logistics.activities).toHaveLength(1);
+    expect(started.logistics.activities).toHaveLength(2);
+    const waiting = started.logistics.activities.find((item) => item.residentId === null);
+    expect(waiting?.phase).toBe('awaiting-capacity');
+    expect(started.economy.inboundWaits.map((item) => item.haulTaskId)).toContain(waiting?.id);
+    expect(
+      started.logistics.hauls.find((item) => item.id === waiting?.id)?.residentId ?? null,
+    ).toBe(null);
     expect(started.logistics.carries).toEqual([]);
     expect(started.economy.inboundReservations).toHaveLength(1);
     expect(remainingSourceQuantity(started, 'wood')).toBe(4);
@@ -106,7 +117,9 @@ describe('gather inbound reservation', () => {
       { residentId: 'resident-1', resourceId: 'wood', quantity: 1 },
     ]);
     expect(remainingSourceQuantity(taken, 'wood')).toBe(3);
-    expect(taken.logistics.activities.some((item) => item.residentId === 'resident-2')).toBe(false);
+    expect(taken.logistics.activities.find((item) => item.residentId === null)?.phase).toBe(
+      'awaiting-capacity',
+    );
     expect(taken.economy.inboundReservations).toHaveLength(1);
     expect(storedQuantity(taken, 'wood')).toBe(0);
   });
@@ -118,14 +131,17 @@ describe('gather inbound reservation', () => {
     expect(released.logistics.activities).toEqual([]);
     expect(released.logistics.carries).toEqual([]);
     expect(released.economy.inboundReservations).toEqual([]);
+    expect(released.economy.inboundWaits).toEqual([]);
     expect(remainingSourceQuantity(released, 'wood')).toBe(4);
     expect(reservationId).toBeTruthy();
   });
 
   it('keeps the hold when the worker changes and when time is paused', () => {
     const started = tick(staffed(), 1);
-    const haulId = started.logistics.activities[0]?.id ?? '';
-    const moved = accepted(reassignHaulWorker(started, haulId, 'resident-2'));
+    const haulId =
+      started.logistics.activities.find((item) => item.phase !== 'awaiting-capacity')?.id ?? '';
+    const covered = accepted(setWorkerTarget(started, 'gather-1', 2));
+    const moved = accepted(reassignHaulWorker(covered, haulId, 'resident-2'));
     expect(moved.logistics.activities[0]?.residentId).toBe('resident-2');
     expect(moved.logistics.activities[0]?.id).toBe(haulId);
     expect(moved.economy.inboundReservations[0]?.haulTaskId).toBe(haulId);

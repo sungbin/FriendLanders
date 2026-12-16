@@ -36,6 +36,7 @@ import type {
   InitialOutputStock,
 } from '../food/types';
 import type { ProductionDefinition, ProductionProgress } from '../production/types';
+import type { HousingDefinition } from '../housing/types';
 import type { MovementRejection, Resident, ResidentDefinition } from '../resident/types';
 import type { WorldDefinition, WorldState } from '../world/types';
 
@@ -78,6 +79,33 @@ export type StageDefinition = {
   initialOutputBuffer: readonly InitialOutputStock[];
   initialDay: number;
   initialMinuteOfDay: number;
+  /**
+   * Approved day schedule in minutes from midnight.
+   * Work is the half-open interval from start to end.
+   * Sleep may cross midnight when start is later than end.
+   */
+  workStartMinute: number;
+  workEndMinute: number;
+  sleepStartMinute: number;
+  sleepEndMinute: number;
+  /** Completed housing kinds and how many residents each can hold. */
+  housingCatalog: readonly HousingDefinition[];
+  /** Reproducible choice among houses with room. Not a distribution rule. */
+  housingSeed: number;
+  /**
+   * Age bounds in game minutes. Omitted births at minute 0 stay adult
+   * until `elderlyAtMinute`. These are stage settings, not a product lifespan.
+   */
+  adultAtMinute: number;
+  elderlyAtMinute: number;
+  /** Reproducible birth and aging rolls. Not a distribution rule. */
+  populationSeed: number;
+  /** Daily birth chance before the adult sex ratio. Zero disables birth. */
+  birthChancePerDay: number;
+  /** Daily aging death chance for an elderly resident. Zero disables it. */
+  agingDeathChancePerDay: number;
+  /** Cap on births at one judgment. A scene value, not a product limit. */
+  maxBirthsPerJudgment: number;
   cropCatalog: readonly CropDefinition[];
   treeCatalog: readonly TreeDefinition[];
 };
@@ -108,6 +136,8 @@ export type GameState = {
   food: FoodState;
   agriculture: AgricultureState;
   forestry: ForestryState;
+  /** Next serial for a resident born during play. */
+  nextResidentSerial: number;
 };
 
 export type CommandFailure =

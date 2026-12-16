@@ -31,6 +31,11 @@ function world(): WorldDefinition {
 function stage(overrides: Partial<StageDefinition> = {}): StageDefinition {
   return {
     ...MVP_STAGE,
+    // These fixtures stay on duty. The shift itself is covered in labor/schedule.test.ts.
+    workStartMinute: 0,
+    workEndMinute: 1_439,
+    sleepStartMinute: 0,
+    sleepEndMinute: 0,
     stageId: 'production-fixture',
     world: world(),
     facilityCatalog: [
@@ -180,7 +185,11 @@ describe('production completion and output', () => {
     expect(totalQuantity(carried, 'plank')).toBe(1);
     expect(availableForNewSupply(carried, 'plank')).toBe(0);
 
-    expect(carried.economy.inboundReservations).toEqual([]);
+    expect(carried.economy.inboundReservations).toHaveLength(1);
+    expect(carried.economy.inboundReservations[0]?.quantity).toBe(1);
+    expect(carried.production.carries[0]?.quantity).toBe(
+      carried.economy.inboundReservations[0]?.quantity,
+    );
 
     const stored = tick(carried, 20_000);
     expect(stored.production.carries).toEqual([]);
@@ -213,6 +222,12 @@ describe('production completion and output', () => {
     const waiting = tick(tick(made, 1), 20_000);
     expect(storedQuantity(waiting, 'plank')).toBe(0);
     expect(totalQuantity(waiting, 'plank')).toBe(1);
+    expect(waiting.production.carries).toEqual([]);
+    expect(waiting.production.outputBuffer).toEqual([
+      { facilityId: 'mill-1', resourceId: 'plank', quantity: 1 },
+    ]);
+    expect(waiting.economy.inboundReservations).toEqual([]);
+    expect(waiting.economy.inboundWaits).toHaveLength(1);
     const opened = accepted(
       consumeStored(waiting, {
         facilityId: 'storage-1',
@@ -221,7 +236,12 @@ describe('production completion and output', () => {
         quantity: 1,
       }),
     );
-    const deposited = tick(tick(opened, 20_000), 20_000);
+    let deposited = opened;
+
+    for (let step = 0; step < 6 && storedQuantity(deposited, 'plank') === 0; step += 1) {
+      deposited = tick(deposited, 20_000);
+    }
+
     expect(storedQuantity(deposited, 'plank')).toBe(1);
     expect(totalQuantity(deposited, 'plank')).toBe(1);
   });

@@ -1,4 +1,5 @@
 import type { CommandResult, GameState, StageDefinition } from '../time/types';
+import { mirrorHaulOccupant } from './inbound-queue';
 import type {
   GatheringDefinition,
   GatherSource,
@@ -105,6 +106,8 @@ export function createLogistics(stage: StageDefinition): LogisticsState {
     sources: copySources(stage),
     carries: [],
     activities: [],
+    hauls: [],
+    recoveryHauls: [],
     nextHaulSerial: 1,
   };
 }
@@ -126,28 +129,57 @@ export function reassignHaulWorker(
     return { ok: true, state };
   }
 
+  const other = state.logistics.activities.find((item) => item.residentId === residentId);
   const busy =
     resident.status !== 'idle' ||
     state.logistics.carries.some((carry) => carry.residentId === residentId) ||
-    state.logistics.activities.some((item) => item.residentId === residentId);
+    (other !== undefined && other.phase !== 'awaiting-capacity');
 
   if (busy) {
     return { ok: false, state, reason: 'resident-unavailable' };
   }
 
-  return {
-    ok: true,
-    state: {
+  if (other !== undefined) {
+    const swapped: GameState = {
       ...state,
       logistics: {
         ...state.logistics,
-        carries: state.logistics.carries.map((carry) =>
-          carry.residentId === activity.residentId ? { ...carry, residentId } : carry,
-        ),
-        activities: state.logistics.activities.map((item) =>
-          item.id === haulTaskId ? { ...item, residentId } : item,
-        ),
+        activities: state.logistics.activities.map((item) => {
+          if (item.id === haulTaskId) {
+            return { ...item, residentId };
+          }
+
+          if (item.id === other.id) {
+            return { ...item, residentId: activity.residentId };
+          }
+
+          return item;
+        }),
       },
+    };
+
+    return {
+      ok: true,
+      state: mirrorHaulOccupant(
+        mirrorHaulOccupant(swapped, haulTaskId, residentId),
+        other.id,
+        activity.residentId,
+      ),
+    };
+  }
+
+  const moved: GameState = {
+    ...state,
+    logistics: {
+      ...state.logistics,
+      carries: state.logistics.carries.map((carry) =>
+        carry.residentId === activity.residentId ? { ...carry, residentId } : carry,
+      ),
+      activities: state.logistics.activities.map((item) =>
+        item.id === haulTaskId ? { ...item, residentId } : item,
+      ),
     },
   };
+
+  return { ok: true, state: mirrorHaulOccupant(moved, haulTaskId, residentId) };
 }

@@ -32,6 +32,11 @@ function world(blocked: readonly { x: number; y: number }[] = []): WorldDefiniti
 function stage(overrides: Partial<StageDefinition> = {}): StageDefinition {
   return {
     ...MVP_STAGE,
+    // These fixtures stay on duty. The shift itself is covered in labor/schedule.test.ts.
+    workStartMinute: 0,
+    workEndMinute: 1_439,
+    sleepStartMinute: 0,
+    sleepEndMinute: 0,
     stageId: 'gather-fixture',
     world: world(),
     facilityCatalog: [
@@ -270,9 +275,10 @@ describe('gather labor and movement', () => {
       }),
     );
     const waiting = tick(tick(filled, 1), 42);
-    expect(waiting.logistics.activities).toEqual([]);
+    expect(waiting.logistics.activities.map((item) => item.phase)).toEqual(['awaiting-capacity']);
     expect(waiting.logistics.carries).toEqual([]);
     expect(waiting.economy.inboundReservations).toEqual([]);
+    expect(waiting.economy.inboundWaits).toHaveLength(1);
     expect(remainingSourceQuantity(waiting, 'wood')).toBe(3);
     expect(storedQuantity(waiting, 'wood')).toBe(1);
     expect(totalQuantity(waiting, 'wood')).toBe(1);
@@ -381,9 +387,10 @@ describe('gather labor and movement', () => {
       }),
     );
     const waiting = tick(tick(blockedStore, 1), 42);
-    expect(waiting.logistics.activities).toEqual([]);
+    expect(waiting.logistics.activities.map((item) => item.phase)).toEqual(['awaiting-capacity']);
     expect(waiting.logistics.carries).toEqual([]);
     expect(waiting.economy.inboundReservations).toEqual([]);
+    expect(waiting.economy.inboundWaits).toHaveLength(1);
     expect(waiting.residents[0]?.cell).toEqual({ x: 4, y: 3 });
     expect(remainingSourceQuantity(waiting, 'wood')).toBe(3);
     expect(storedQuantity(waiting, 'wood')).toBe(0);

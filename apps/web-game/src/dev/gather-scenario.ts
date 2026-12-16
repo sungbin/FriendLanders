@@ -9,6 +9,7 @@ export function gatherScenarioStage(): StageDefinition {
   return {
     ...MVP_STAGE,
     stageId: 'dev-gather-scenario',
+    initialMinuteOfDay: 8 * 60,
     world: {
       width,
       height,

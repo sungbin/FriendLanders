@@ -2,6 +2,7 @@ import { absoluteGameMinute } from '../food/sources';
 import { growthClock } from '../time/growth';
 import type { GameState, StageDefinition } from '../time/types';
 import type {
+  ForestryTask,
   ForestryTaskPhase,
   ForestryTaskPurpose,
   TreeDefinition,
@@ -10,9 +11,17 @@ import type {
 } from './types';
 
 export type ForestryTaskView = {
+  taskId: string;
   purpose: ForestryTaskPurpose;
   phase: ForestryTaskPhase;
   residentId: string | null;
+  haulTaskId: string | null;
+  queueSequence: number | null;
+  inboundReserved: boolean;
+  reservationId: string | null;
+  destinationSlotId: string | null;
+  waitingReason: 'storage' | 'worker' | null;
+  carrying: boolean;
 };
 
 export type TreeView = {
@@ -222,10 +231,7 @@ export function queryForestryCell(state: GameState, x: number, y: number): Fores
     yieldId: pile?.id ?? null,
     yieldQuantity: pile?.quantity ?? 0,
     yieldResourceId: pile?.resourceId ?? null,
-    task:
-      task === undefined
-        ? null
-        : { purpose: task.purpose, phase: task.phase, residentId: task.residentId },
+    task: task === undefined ? null : taskView(state, task),
   };
 }
 
@@ -240,6 +246,44 @@ export function issueForestryId(
       ...state,
       forestry: { ...state.forestry, nextSerial: state.forestry.nextSerial + 1 },
     },
+  };
+}
+
+function taskView(state: GameState, task: ForestryTask): ForestryTaskView {
+  const wait = state.economy.inboundWaits.find((item) => item.haulTaskId === task.id);
+  const reservation = state.economy.inboundReservations.find((item) => item.haulTaskId === task.id);
+  const carrying =
+    task.residentId !== null &&
+    state.forestry.carries.some((carry) => carry.residentId === task.residentId);
+  const open =
+    wait !== undefined &&
+    state.economy.storage.some((storage) =>
+      storage.slots.some(
+        (slot) =>
+          (slot.resourceId === null || slot.resourceId === wait.resourceId) &&
+          slot.quantity < slot.capacityVolume,
+      ),
+    );
+
+  return {
+    taskId: task.id,
+    purpose: task.purpose,
+    phase: task.phase,
+    residentId: task.residentId,
+    haulTaskId: wait !== undefined || reservation !== undefined ? task.id : null,
+    queueSequence: wait?.waitingSequence ?? null,
+    inboundReserved: reservation !== undefined,
+    reservationId: reservation?.reservationId ?? null,
+    destinationSlotId: reservation?.destinationSlotId ?? null,
+    waitingReason:
+      wait === undefined
+        ? task.residentId === null
+          ? 'worker'
+          : null
+        : open
+          ? 'worker'
+          : 'storage',
+    carrying,
   };
 }
 

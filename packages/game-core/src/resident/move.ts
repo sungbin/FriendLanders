@@ -1,15 +1,25 @@
 import type { GameState } from '../time/types';
 import { stepDurationUnits } from './duration';
-import type { Resident } from './types';
+import type { Resident, ResidentSex } from './types';
 
 type Moment = {
   units: bigint;
   fraction: number;
 };
 
-export function idleResident(id: string, x: number, y: number): Resident {
+export function idleResident(
+  id: string,
+  x: number,
+  y: number,
+  homeFacilityId: string | null = null,
+  sex: ResidentSex = 'female',
+  bornAtMinute = 0,
+): Resident {
   return {
     id,
+    sex,
+    bornAtMinute,
+    homeFacilityId,
     cell: { x, y },
     nextCell: null,
     stepDurationUnits: 0n,
@@ -20,6 +30,18 @@ export function idleResident(id: string, x: number, y: number): Resident {
   };
 }
 
+/** Stops on a cell and keeps sex, birth, and home. */
+export function stopAt(resident: Resident, x: number, y: number): Resident {
+  return idleResident(
+    resident.id,
+    x,
+    y,
+    resident.homeFacilityId,
+    resident.sex,
+    resident.bornAtMinute,
+  );
+}
+
 export function beginJourney(
   resident: Resident,
   path: readonly { x: number; y: number }[],
@@ -28,13 +50,16 @@ export function beginJourney(
   const [head, ...rest] = path;
 
   if (head === undefined) {
-    return idleResident(resident.id, resident.cell.x, resident.cell.y);
+    return stopAt(resident, resident.cell.x, resident.cell.y);
   }
 
   const duration = stepDurationUnits(state, head.x, head.y);
 
   return {
     id: resident.id,
+    sex: resident.sex,
+    bornAtMinute: resident.bornAtMinute,
+    homeFacilityId: resident.homeFacilityId,
     cell: { x: resident.cell.x, y: resident.cell.y },
     nextCell: { x: head.x, y: head.y },
     stepDurationUnits: duration,
@@ -116,19 +141,22 @@ function arrive(state: GameState, resident: Resident): Resident {
   const arrived = resident.nextCell;
 
   if (arrived === null) {
-    return idleResident(resident.id, resident.cell.x, resident.cell.y);
+    return stopAt(resident, resident.cell.x, resident.cell.y);
   }
 
   const [head, ...rest] = resident.path;
 
   if (head === undefined) {
-    return idleResident(resident.id, arrived.x, arrived.y);
+    return stopAt(resident, arrived.x, arrived.y);
   }
 
   const duration = stepDurationUnits(state, head.x, head.y);
 
   return {
     id: resident.id,
+    sex: resident.sex,
+    bornAtMinute: resident.bornAtMinute,
+    homeFacilityId: resident.homeFacilityId,
     cell: { x: arrived.x, y: arrived.y },
     nextCell: { x: head.x, y: head.y },
     stepDurationUnits: duration,

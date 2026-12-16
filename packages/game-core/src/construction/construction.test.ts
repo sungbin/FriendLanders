@@ -32,6 +32,11 @@ function world(blocked: readonly { x: number; y: number }[] = []): WorldDefiniti
 function stage(overrides: Partial<StageDefinition> = {}): StageDefinition {
   return {
     ...MVP_STAGE,
+    // These fixtures stay on duty. The shift itself is covered in labor/schedule.test.ts.
+    workStartMinute: 0,
+    workEndMinute: 1_439,
+    sleepStartMinute: 0,
+    sleepEndMinute: 0,
     stageId: 'construction-fixture',
     world: world(),
     facilityCatalog: [

@@ -57,7 +57,7 @@ export function mountForestryPanel(actions: {
         }
 
         const result = actions.plant(cell.x, cell.y, species.speciesId);
-        notice = result.ok ? 'Plant reserved' : (result.reason ?? 'Rejected');
+        notice = result.ok ? 'Plant ordered' : (result.reason ?? 'Rejected');
         signature = '';
         refresh();
       });
@@ -89,8 +89,12 @@ export function mountForestryPanel(actions: {
     }
 
     if (looked.task !== null) {
-      const who = looked.task.residentId ?? 'waiting';
-      addLine(root, `${looked.task.purpose} ${who}`);
+      addLine(root, `Task ${looked.task.taskId}`);
+      addLine(root, `Source ${looked.tree?.treeId ?? 'ground'}`);
+      addLine(root, taskStatus(looked.task));
+      addLine(root, `Worker ${looked.task.residentId ?? 'none'}`);
+      addLine(root, `Queue ${looked.task.queueSequence ?? 'none'}`);
+      addLine(root, `Slot ${looked.task.destinationSlotId ?? 'none'}`);
     }
 
     if (looked.yieldQuantity > 0) {
@@ -110,7 +114,7 @@ export function mountForestryPanel(actions: {
       }
 
       const result = actions.fell(tree.treeId);
-      notice = result.ok ? 'Fell reserved' : (result.reason ?? 'Rejected');
+      notice = result.ok ? 'Felling ordered' : (result.reason ?? 'Rejected');
       signature = '';
       refresh();
     });
@@ -126,7 +130,7 @@ export function mountForestryPanel(actions: {
       }
 
       const result = actions.pick(tree.treeId);
-      notice = result.ok ? 'Fruit reserved' : (result.reason ?? 'Rejected');
+      notice = result.ok ? 'Fruit harvest ordered' : (result.reason ?? 'Rejected');
       signature = '';
       refresh();
     });
@@ -145,6 +149,31 @@ export function mountForestryPanel(actions: {
     },
     refresh,
   };
+}
+
+function taskStatus(task: {
+  carrying: boolean;
+  inboundReserved: boolean;
+  waitingReason: 'storage' | 'worker' | null;
+  residentId: string | null;
+}): string {
+  if (task.carrying) {
+    return 'Carrying';
+  }
+
+  if (task.inboundReserved) {
+    return 'Inbound capacity reserved';
+  }
+
+  if (task.waitingReason === 'storage') {
+    return 'Waiting for storage';
+  }
+
+  if (task.residentId === null) {
+    return 'Waiting for worker';
+  }
+
+  return 'Assigned';
 }
 
 function addLine(parent: HTMLElement, text: string): void {

@@ -222,6 +222,20 @@ describe('resident food', () => {
       logistics: {
         ...started.logistics,
         carries: [{ residentId: 'resident-1', resourceId: 'stone', quantity: 1 }],
+        activities: [
+          {
+            id: 'haul-carry',
+            residentId: 'resident-1',
+            laborFacilityId: 'pantry-1',
+            phase: 'to-storage',
+            sourceId: 'source-1',
+            storageId: 'storage-1',
+            slotId: 'storage-1:slot-1',
+            approach: { x: 1, y: 1 },
+            remainingUnits: 0n,
+            remainingFraction: 0,
+          },
+        ],
       },
     };
     const later = advance(carrying, 2_500).state;
@@ -356,10 +370,14 @@ describe('resident food', () => {
     };
     const dead = advance(carrying, 2_500).state;
     expect(dead.residents).toEqual([]);
-    expect(dead.logistics.carries).toEqual(carrying.logistics.carries);
+    expect(dead.logistics.carries).toEqual([]);
+    expect(dead.economy.recoveries).toEqual([
+      expect.objectContaining({ resourceId: 'stone', quantity: 1, x: 4, y: 3 }),
+    ]);
     expect(totalQuantity(dead, 'stone')).toBe(1);
     const next = advance(dead, 2_500).state;
-    expect(next.logistics.carries).toEqual(carrying.logistics.carries);
+    expect(next.logistics.carries).toEqual([]);
+    expect(next.economy.recoveries).toEqual(dead.economy.recoveries);
     expect(totalQuantity(next, 'stone')).toBe(1);
   });
 

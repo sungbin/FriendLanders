@@ -9,10 +9,14 @@ export type StorageReservationSlotView = {
 };
 
 export type StorageReservationHaulView = {
-  residentId: string;
+  residentId: string | null;
   phase: string;
+  status: string;
   carrying: boolean;
   haulTaskId: string | null;
+  queueSequence: number | null;
+  resourceId: string | null;
+  quantity: number | null;
   reservationId: string | null;
 };
 
@@ -60,8 +64,13 @@ export function mountStorageReservationPanel(actions: {
     }
 
     for (const haul of view.hauls) {
-      addLine(root, `${haul.residentId} ${haul.phase} carry ${haul.carrying ? 'yes' : 'no'}`);
-      addLine(root, `Haul ${haul.haulTaskId ?? 'none'} hold ${haul.reservationId ?? 'none'}`);
+      addLine(root, `${haul.residentId} ${haul.status}`);
+      addLine(root, `Haul ${haul.haulTaskId ?? 'none'} worker ${haul.residentId}`);
+      addLine(root, `Queue ${haul.queueSequence ?? 'none'} phase ${haul.phase}`);
+      addLine(
+        root,
+        `Resource ${haul.resourceId ?? 'none'} x${haul.quantity ?? 0} hold ${haul.reservationId ?? 'none'}`,
+      );
     }
 
     const button = document.createElement('button');

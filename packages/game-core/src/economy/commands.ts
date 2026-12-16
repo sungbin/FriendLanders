@@ -93,10 +93,15 @@ function reservedIncomingVolume(
   state: GameState,
   facilityId: string,
   slotId: string,
+  exceptHaulTaskId?: string,
 ): number | null {
   let total = 0;
 
   for (const reservation of slotReservations(state, facilityId, slotId)) {
+    if (exceptHaulTaskId !== undefined && reservation.haulTaskId === exceptHaulTaskId) {
+      continue;
+    }
+
     const resource = state.stage.resourceCatalog.find((item) => item.id === reservation.resourceId);
     const volume =
       resource === undefined ? null : occupiedVolume(reservation.quantity, resource.unitVolume);
@@ -116,6 +121,7 @@ export function inboundCapacity(
   state: GameState,
   facilityId: string,
   slotId: string,
+  exceptHaulTaskId?: string,
 ): {
   storedVolume: number;
   reservedIncomingVolume: number;
@@ -138,7 +144,7 @@ export function inboundCapacity(
       : storedResource === undefined
         ? null
         : occupiedVolume(slot.quantity, storedResource.unitVolume);
-  const reserved = reservedIncomingVolume(state, facilityId, slotId);
+  const reserved = reservedIncomingVolume(state, facilityId, slotId, exceptHaulTaskId);
 
   if (stored === null || reserved === null || !Number.isSafeInteger(stored + reserved)) {
     return null;

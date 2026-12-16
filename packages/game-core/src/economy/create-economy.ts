@@ -140,5 +140,9 @@ export function createEconomy(
     storage,
     reservations: [],
     inboundReservations: [],
+    inboundWaits: [],
+    nextInboundWaitSequence: 1,
+    recoveries: [],
+    nextRecoverySerial: 1,
   };
 }

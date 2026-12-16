@@ -1,9 +1,11 @@
 import { consumeStored } from '../economy/commands';
+import { recoverResidentLoads } from '../logistics/recover';
 import { bestApproach, cellKey } from '../logistics/approach';
 import { setDestination } from '../resident/commands';
 import { stepDurationUnits } from '../resident/duration';
-import { idleResident } from '../resident/move';
+import { stopAt } from '../resident/move';
 import type { Resident } from '../resident/types';
+import { assignHomes } from '../housing/assign';
 import { holdsPlotWork } from '../agriculture/query';
 import { holdsForestryWork } from '../forestry/query';
 import type { GameState } from '../time/types';
@@ -382,44 +384,50 @@ function starve(state: GameState): GameState {
     const record = findFood(current, id);
 
     if (record !== undefined && now - record.lastMealAt >= limit) {
-      current = die(current, id);
+      current = endResident(current, id, 'starvation');
     }
   }
 
   return current;
 }
 
-function die(state: GameState, residentId: string): GameState {
+export function endResident(
+  state: GameState,
+  residentId: string,
+  cause: 'starvation' | 'aging',
+): GameState {
   const resident = findResident(state, residentId);
 
   if (resident === undefined) {
     return state;
   }
 
-  return {
-    ...state,
-    residents: state.residents.filter((item) => item.id !== residentId),
+  const recovered = recoverResidentLoads(state, residentId);
+
+  return assignHomes({
+    ...recovered,
+    residents: recovered.residents.filter((item) => item.id !== residentId),
     labor: {
-      ...state.labor,
-      facilities: state.labor.facilities.map((facility) => ({
+      ...recovered.labor,
+      facilities: recovered.labor.facilities.map((facility) => ({
         ...facility,
         generalAssignedIds: facility.generalAssignedIds.filter((id) => id !== residentId),
         assignedHeroIds: facility.assignedHeroIds.filter((id) => id !== residentId),
       })),
     },
     food: {
-      residents: state.food.residents.filter((item) => item.residentId !== residentId),
-      tasks: state.food.tasks.filter((item) => item.residentId !== residentId),
+      residents: recovered.food.residents.filter((item) => item.residentId !== residentId),
+      tasks: recovered.food.tasks.filter((item) => item.residentId !== residentId),
       deceased: [
-        ...state.food.deceased,
+        ...recovered.food.deceased,
         {
           residentId,
           cell: { x: resident.cell.x, y: resident.cell.y },
-          cause: 'starvation' as const,
+          cause,
         },
       ],
     },
-  };
+  });
 }
 
 function cancelMeals(state: GameState): GameState {
@@ -433,7 +441,7 @@ function cancelMeals(state: GameState): GameState {
     ...state,
     residents: state.residents.map((resident) =>
       ids.has(resident.id) && !holdsWorkLoad(state, resident.id)
-        ? idleResident(resident.id, resident.cell.x, resident.cell.y)
+        ? stopAt(resident, resident.cell.x, resident.cell.y)
         : resident,
     ),
     food: { ...state.food, tasks: [] },

@@ -133,6 +133,7 @@ function reservation(plotId: string, purpose: 'sow' | 'harvest', cropId: string 
     approach: null,
     cropId,
     storageId: null,
+    haulTaskId: null,
   };
 }
 

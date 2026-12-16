@@ -46,7 +46,10 @@ export type ProductionTaskPhase = 'to-storage' | 'to-facility';
 
 /** A producer walking to pick up or deliver. This is not a labor assignment. */
 export type ProductionTask = {
-  residentId: string;
+  /** Stable haul id. Output inbound reservations follow this, not the worker. */
+  id: string;
+  /** Null while an output haul is waiting for inbound space and has not picked the goods up. */
+  residentId: string | null;
   facilityId: string;
   resourceId: string;
   direction: ProductionCarryDirection;

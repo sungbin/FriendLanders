@@ -1,3 +1,4 @@
+import { assignHomes } from '../housing/assign';
 import { consumeStored } from '../economy/commands';
 import { createStorageSlots } from '../economy/create-economy';
 import { createFacilityLabor } from '../labor/commands';
@@ -47,6 +48,17 @@ export function advanceConstruction(
   }
 
   return tickWork(current, elapsedUnits, elapsedFraction);
+}
+
+/** Finishes a load already picked up. Does not start a new construction haul. */
+export function continueConstructionCarries(state: GameState): GameState {
+  let current = state;
+
+  for (const carry of state.constructionProgress.carries) {
+    current = stepBuilder(current, carry.residentId);
+  }
+
+  return current;
 }
 
 function stepBuilder(state: GameState, residentId: string): GameState {
@@ -346,10 +358,10 @@ function completeOrder(state: GameState, order: ConstructionOrder): GameState {
         };
 
   if (stored.stage.laborCatalog.some((item) => item.facilityKind === order.kind)) {
-    return createFacilityLabor(stored, order.id);
+    return assignHomes(createFacilityLabor(stored, order.id));
   }
 
-  return stored;
+  return assignHomes(stored);
 }
 
 function chooseStockedStorage(

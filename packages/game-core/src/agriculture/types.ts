@@ -51,6 +51,8 @@ export type PlotTask = {
   approach: GridCoord | null;
   cropId: string | null;
   storageId: string | null;
+  /** Set when a harvest asks for inbound space. Null for sowing. */
+  haulTaskId: string | null;
 };
 
 export type AgricultureState = {

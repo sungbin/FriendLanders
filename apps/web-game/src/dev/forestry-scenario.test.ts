@@ -56,7 +56,7 @@ describe('forestry scenario', () => {
       expect(ready.tree?.fruitReady, `cycle ${cycle} fruit`).toBe(true);
       expect(fellTree(state, treeId).ok, `cycle ${cycle} fell before pick`).toBe(true);
       state = pickFruit(state, treeId).state;
-      for (let step = 0; step < 8; step += 1) {
+      for (let step = 0; step < 24; step += 1) {
         state = advance(state, 5_000).state;
         if (queryForestryCell(state, 10, 8).task === null) {
           break;

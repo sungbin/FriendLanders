@@ -41,6 +41,20 @@ export type InboundCommitRequest = {
   quantity: number;
 };
 
+/**
+ * A haul waiting for compatible inbound space in one city.
+ * The sequence belongs to the haul, not the resident or the labor assignment.
+ */
+export type InboundWait = {
+  haulTaskId: string;
+  cityId: string;
+  resourceId: string;
+  quantity: number;
+  waitingSequence: number;
+  waitingSince: number;
+  reservationStatus: 'waiting';
+};
+
 export type StorageFacilityDefinition = {
   facilityKind: string;
   slotCount: number;
@@ -67,11 +81,24 @@ export type InitialStorageStock = {
   quantity: number;
 };
 
+/** Already acquired goods left where a carrier died. Not stored stock and not a meal source. */
+export type RecoverableGoods = {
+  id: string;
+  resourceId: string;
+  quantity: number;
+  x: number;
+  y: number;
+};
+
 export type EconomyState = {
   cityId: string;
   storage: readonly StorageFacilityState[];
   reservations: readonly ResourceReservation[];
   inboundReservations: readonly InboundStorageReservation[];
+  inboundWaits: readonly InboundWait[];
+  nextInboundWaitSequence: number;
+  recoveries: readonly RecoverableGoods[];
+  nextRecoverySerial: number;
 };
 
 export type EconomyRejection =

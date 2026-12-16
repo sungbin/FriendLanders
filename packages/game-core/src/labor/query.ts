@@ -1,3 +1,4 @@
+import { canWork } from '../population/life';
 import type { GameState } from '../time/types';
 import type { LaborState, StaffingRequest } from './types';
 
@@ -24,7 +25,7 @@ export function availableGeneralIds(state: GameState, labor: LaborState = state.
 
   return state.residents
     .map((resident) => resident.id)
-    .filter((id) => eligible.has(id) && !heroes.has(id) && !assigned.has(id))
+    .filter((id) => eligible.has(id) && !heroes.has(id) && !assigned.has(id) && canWork(state, id))
     .sort((left, right) => (left < right ? -1 : left > right ? 1 : 0));
 }
 

@@ -146,6 +146,13 @@ export type {
   ProductionProgress,
   ProductionWork,
 } from './production/types';
+export { checkLogisticsInvariants } from './logistics/invariants';
+export type { LogisticsViolation } from './logistics/invariants';
+export { dayPhase } from './labor/schedule';
+export type { DayPhase } from './labor/schedule';
+export { canWork, lifeStage } from './population/life';
+export type { LifeStage } from './population/life';
+export { homeApproach } from './housing/assign';
 export { advance } from './time/advance';
 export { pause, resume, setSpeed } from './time/commands';
 export { createPlay } from './time/create-play';

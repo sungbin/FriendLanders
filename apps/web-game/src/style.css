@@ -376,3 +376,45 @@ body {
     max-height: 42vh;
   }
 }
+
+#scenario-harness {
+  position: absolute;
+  top: 64px;
+  right: 12px;
+  z-index: 4;
+  width: min(420px, calc(100vw - 24px));
+  max-height: calc(100vh - 80px);
+  overflow: auto;
+  padding: 10px;
+  background: rgb(0 0 0 / 82%);
+  color: #fff;
+  font: 13px/1.35 sans-serif;
+}
+
+#scenario-harness button,
+#scenario-harness select {
+  font: inherit;
+}
+
+#scenario-harness p,
+#scenario-harness ol {
+  margin: 6px 0;
+}
+
+#scenario-harness article[data-status='PASS'] {
+  color: #9dffb0;
+}
+
+#scenario-harness article[data-status='FAIL'],
+#scenario-harness article[data-status='TIMEOUT'] {
+  color: #ffb4b4;
+}
+
+#scenario-harness article[data-status='BLOCKED'],
+#scenario-harness article[data-status='UNOBSERVABLE'] {
+  color: #ffe08a;
+}
+
+#scenario-harness pre {
+  white-space: pre-wrap;
+}

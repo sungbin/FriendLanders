@@ -31,6 +31,11 @@ function world(): WorldDefinition {
 function stage(): StageDefinition {
   return {
     ...MVP_STAGE,
+    // These fixtures stay on duty. The shift itself is covered in labor/schedule.test.ts.
+    workStartMinute: 0,
+    workEndMinute: 1_439,
+    sleepStartMinute: 0,
+    sleepEndMinute: 0,
     stageId: 'inbound-scenario-fixture',
     world: world(),
     facilityCatalog: [
@@ -107,7 +112,13 @@ function slotHolds(state: GameState): { stored: number; reserved: number; open: 
 describe('inbound storage scenarios', () => {
   it('TC-S01 gives the only slot to one resident and leaves the other at the source', () => {
     const reserved = tick(staffed(), 1);
-    expect(reserved.logistics.activities.map((item) => item.residentId)).toEqual(['resident-1']);
+    expect(reserved.logistics.activities.map((item) => item.residentId).sort()).toEqual([
+      null,
+      'resident-1',
+    ]);
+    expect(reserved.logistics.activities.find((item) => item.residentId === null)?.phase).toBe(
+      'awaiting-capacity',
+    );
     expect(reserved.logistics.carries).toEqual([]);
     expect(reserved.economy.inboundReservations).toHaveLength(1);
     expect(reserved.economy.inboundReservations[0]?.haulTaskId).toBe(
@@ -150,14 +161,22 @@ describe('inbound storage scenarios', () => {
     expect(remainingSourceQuantity(opened, 'wood')).toBe(3);
     expect(opened.logistics.carries).toEqual([]);
 
+    const waitingHaulId = opened.economy.inboundWaits[0]?.haulTaskId ?? '';
     const again = tick(tick(tick(opened, 1), 20_000), 42);
-    expect(again.logistics.carries).toEqual([
-      { residentId: 'resident-1', resourceId: 'wood', quantity: 1 },
-    ]);
+    expect(again.logistics.carries).toHaveLength(1);
+    expect(again.logistics.carries[0]?.resourceId).toBe('wood');
+    expect(again.logistics.carries[0]?.quantity).toBe(1);
+    const laterHaul = again.logistics.activities.find((item) => item.phase === 'awaiting-capacity');
+    expect(laterHaul?.residentId).toBeNull();
+    expect(again.economy.inboundWaits.map((item) => item.haulTaskId)).toEqual([laterHaul?.id]);
+    expect(again.economy.inboundReservations[0]?.haulTaskId).toBe(waitingHaulId);
+    expect(again.economy.inboundReservations[0]?.haulTaskId).not.toBe(laterHaul?.id);
     expect(again.economy.inboundReservations).toHaveLength(1);
-    expect(again.economy.inboundReservations[0]?.haulTaskId).toBe(
-      again.logistics.activities[0]?.id,
-    );
+    expect(
+      again.logistics.activities.find(
+        (item) => item.id === again.economy.inboundReservations[0]?.haulTaskId,
+      )?.residentId,
+    ).toBe(again.logistics.carries[0]?.residentId);
     expect(remainingSourceQuantity(again, 'wood')).toBe(2);
     expect(storedQuantity(again, 'wood')).toBe(0);
     expect(totalQuantity(again, 'wood')).toBe(1);
@@ -165,7 +184,10 @@ describe('inbound storage scenarios', () => {
   });
 
   it('TC-S03 keeps the haul reservation across pause, worker change, and delivery', () => {
-    const carrying = tick(tick(staffed(), 1), 42);
+    const carrying = tick(
+      tick(accepted(setWorkerTarget(createPlay(stage(), { playId: 'play-1' }), 'gather-1', 1)), 1),
+      42,
+    );
     const haulId = carrying.logistics.activities[0]?.id ?? '';
     const held = tick(accepted(pause(carrying)), 10_000);
     expect(held.logistics.carries).toEqual(carrying.logistics.carries);
@@ -224,5 +246,82 @@ describe('inbound storage scenarios', () => {
     expect(failed.economy.inboundReservations[0]?.haulTaskId).toBe(
       carrying.logistics.activities[0]?.id,
     );
+  });
+
+  it('TC-S05 keeps the first wait ahead of later hauls across pause and worker change', () => {
+    const definition = stage();
+    const residents = [
+      { id: 'resident-1', x: 4, y: 3 },
+      { id: 'resident-2', x: 3, y: 4 },
+      { id: 'resident-3', x: 5, y: 4 },
+      { id: 'resident-4', x: 2, y: 4 },
+    ];
+    const crowded = accepted(
+      setWorkerTarget(
+        createPlay(
+          {
+            ...definition,
+            residents,
+            initialLaborEligibility: residents.map((resident) => ({
+              residentId: resident.id,
+              eligible: true,
+            })),
+            laborCatalog: [{ facilityKind: 'test-gather', maxWorkers: 4 }],
+          },
+          { playId: 'play-1' },
+        ),
+        'gather-1',
+        3,
+      ),
+    );
+    const queued = tick(crowded, 1);
+    const sequences = [...queued.economy.inboundWaits].sort(
+      (left, right) => left.waitingSequence - right.waitingSequence,
+    );
+    expect(sequences.map((item) => item.waitingSequence)).toEqual([1, 2]);
+    const firstWait = sequences[0]?.haulTaskId ?? '';
+    const secondWait = sequences[1]?.haulTaskId ?? '';
+    expect(
+      queued.logistics.activities.find((item) => item.id === firstWait)?.residentId,
+    ).toBeNull();
+
+    const paused = tick(accepted(pause(queued)), 10_000);
+    expect(paused.economy.inboundWaits).toEqual(queued.economy.inboundWaits);
+    const moved = accepted(reassignHaulWorker(accepted(resume(paused)), firstWait, 'resident-3'));
+    expect(moved.economy.inboundWaits).toEqual(queued.economy.inboundWaits);
+    expect(moved.logistics.activities.find((item) => item.id === firstWait)?.residentId).toBe(
+      'resident-3',
+    );
+    expect(
+      moved.logistics.activities.find((item) => item.id === secondWait)?.residentId,
+    ).toBeNull();
+
+    const stored = tick(tick(moved, 42), 20_000);
+    expect(storedQuantity(stored, 'wood')).toBe(1);
+    expect(stored.economy.inboundWaits.map((item) => item.haulTaskId)).toContain(firstWait);
+    expect(stored.economy.inboundWaits.map((item) => item.haulTaskId)).toContain(secondWait);
+    const opened = accepted(
+      consumeStored(stored, {
+        facilityId: 'storage-1',
+        slotId: 'storage-1:slot-1',
+        resourceId: 'wood',
+        quantity: 1,
+      }),
+    );
+    const granted = tick(opened, 1);
+    expect(granted.economy.inboundReservations.map((item) => item.haulTaskId)).toEqual([firstWait]);
+    expect(granted.economy.inboundWaits.map((item) => item.haulTaskId)).toContain(secondWait);
+    expect(granted.economy.inboundWaits.some((item) => item.haulTaskId === firstWait)).toBe(false);
+    expect(
+      granted.logistics.activities.find((item) => item.id === firstWait)?.residentId ?? null,
+    ).not.toBeNull();
+
+    const cancelled = tick(accepted(setLaborEligibility(granted, 'resident-2', false)), 1);
+    expect(cancelled.economy.inboundWaits.some((item) => item.haulTaskId === secondWait)).toBe(
+      true,
+    );
+    expect(cancelled.economy.inboundReservations.map((item) => item.haulTaskId)).toEqual([
+      firstWait,
+    ]);
   });
 });

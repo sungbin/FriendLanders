@@ -2,24 +2,44 @@ import { growthClock } from '../time/growth';
 import { holdsForestryWork } from '../forestry/query';
 import { absoluteGameMinute } from '../food/sources';
 import { holdsMealTask } from '../food/progress';
-import { acceptingSlots, chooseStorage } from '../logistics/advance-haul';
 import { bestApproach, cellKey } from '../logistics/approach';
+import { inboundAssignmentBlocked } from '../logistics/inbound-priority';
+import {
+  claimInboundCapacity,
+  issueHaulTaskId,
+  mirrorHaulOccupant,
+  releaseHaulInbound,
+  reservationFor,
+} from '../logistics/inbound-queue';
 import { holdsProductionLoad } from '../production/progress';
-import { setDestination } from '../resident/commands';
+import { clearQueuedPath, setDestination } from '../resident/commands';
 import type { Resident } from '../resident/types';
-import { storeResource } from '../economy/commands';
+import { commitInboundStorage } from '../economy/commands';
 import type { GameState } from '../time/types';
 import type { GridCoord } from '../world/types';
 import { cropsEnabled, fieldYieldQuantity } from './query';
 import type { FarmPlot, FieldYield, HarvestCarry, PlotTask } from './types';
 
 /** Grow from the clock, then walk one reservation per plot. Called once per advance. */
-export function advanceAgriculture(state: GameState): GameState {
+export function advanceAgriculture(state: GameState, onDuty = true): GameState {
   if (!cropsEnabled(state.stage)) {
     return state;
   }
 
   let current = grow(state);
+
+  if (!onDuty) {
+    const carried = current.agriculture.tasks.filter((task) =>
+      current.agriculture.carries.some((carry) => carry.residentId === task.residentId),
+    );
+
+    for (const task of carried) {
+      current = stepTask(current, task.plotId);
+    }
+
+    return current;
+  }
+
   current = releaseInvalid(current);
   current = assignWorkers(current);
 
@@ -75,6 +95,7 @@ function releaseInvalid(state: GameState): GameState {
     if (
       carry === undefined &&
       task.phase === 'to-plot' &&
+      task.haulTaskId === null &&
       holdsLaborPost(current, task.residentId)
     ) {
       current = dropTask(current, task.plotId);
@@ -82,6 +103,14 @@ function releaseInvalid(state: GameState): GameState {
   }
 
   return current;
+}
+
+function harvestWaitingForSpace(state: GameState, task: PlotTask): boolean {
+  if (task.haulTaskId === null) {
+    return false;
+  }
+
+  return inboundAssignmentBlocked(state, task.haulTaskId);
 }
 
 function assignWorkers(state: GameState): GameState {
@@ -101,7 +130,13 @@ function assignWorkers(state: GameState): GameState {
       continue;
     }
 
-    current = putTask(current, { ...fresh(current, task.plotId), residentId });
+    const latest = fresh(current, task.plotId);
+
+    if (harvestWaitingForSpace(current, latest)) {
+      continue;
+    }
+
+    current = putTask(current, { ...latest, residentId });
   }
 
   return current;
@@ -128,7 +163,7 @@ function stepTask(state: GameState, plotId: string): GameState {
     }
 
     if (task.phase === 'awaiting-storage' || task.storageId === null || task.approach === null) {
-      return seekStorage(state, resident, task, carry, new Set());
+      return seekStorage(state, resident, task, carry);
     }
 
     return stepTowardStorage(state, resident, task, carry);
@@ -188,7 +223,41 @@ function arrive(state: GameState, resident: Resident, task: PlotTask): GameState
     return pickup(state, resident, task);
   }
 
-  return beginHarvest(state, task);
+  return reserveHarvest(state, resident, task);
+}
+
+function reserveHarvest(state: GameState, resident: Resident, task: PlotTask): GameState {
+  const plot = findPlot(state, task.plotId);
+  const crop =
+    plot?.cropId === null || plot?.cropId === undefined
+      ? undefined
+      : state.stage.cropCatalog.find((item) => item.cropId === plot.cropId);
+
+  if (
+    plot === undefined ||
+    crop === undefined ||
+    plot.phase !== 'mature' ||
+    fieldYieldQuantity(state, plot.id) > 0
+  ) {
+    return dropTask(state, task.plotId);
+  }
+
+  const issued =
+    task.haulTaskId === null ? issueHaulTaskId(state) : { state, haulTaskId: task.haulTaskId };
+  const claimed = claimInboundCapacity(issued.state, {
+    haulTaskId: issued.haulTaskId,
+    resourceId: crop.resourceId,
+    quantity: crop.yieldQuantity,
+    resident,
+  });
+  const waiting = putTask(claimed.state, { ...task, haulTaskId: issued.haulTaskId });
+
+  if (claimed.reservation === null) {
+    const cleared = clearQueuedPath(waiting, resident.id);
+    return putTask(cleared, { ...fresh(cleared, task.plotId), residentId: null });
+  }
+
+  return beginHarvest(waiting, fresh(waiting, task.plotId));
 }
 
 function completeSow(state: GameState, task: PlotTask): GameState {
@@ -259,8 +328,14 @@ function beginHarvest(state: GameState, task: PlotTask): GameState {
 function pickup(state: GameState, resident: Resident, task: PlotTask): GameState {
   const field = state.agriculture.yields.find((item) => item.plotId === task.plotId);
 
-  if (field === undefined || field.quantity <= 0) {
-    return dropTask(state, task.plotId);
+  const reservation = task.haulTaskId === null ? undefined : reservationFor(state, task.haulTaskId);
+
+  if (field === undefined || field.quantity <= 0 || reservation === undefined) {
+    return field === undefined || field.quantity <= 0 ? dropTask(state, task.plotId) : state;
+  }
+
+  if (reservation.quantity !== field.quantity || reservation.resourceId !== field.resourceId) {
+    return state;
   }
 
   const carry: HarvestCarry = {
@@ -282,7 +357,7 @@ function pickup(state: GameState, resident: Resident, task: PlotTask): GameState
   };
   const reserved = fresh(carried, task.plotId);
 
-  return seekStorage(carried, resident, reserved, carry, new Set());
+  return seekStorage(carried, resident, reserved, carry);
 }
 
 function stepTowardStorage(
@@ -292,7 +367,7 @@ function stepTowardStorage(
   carry: HarvestCarry,
 ): GameState {
   if (task.approach === null || task.storageId === null) {
-    return seekStorage(state, resident, task, carry, new Set());
+    return seekStorage(state, resident, task, carry);
   }
 
   if (!idleOn(resident, task.approach)) {
@@ -303,7 +378,7 @@ function stepTowardStorage(
     const walked = setDestination(state, resident.id, task.approach);
 
     if (!walked.ok) {
-      return seekStorage(state, resident, task, carry, new Set([task.storageId]));
+      return seekStorage(state, resident, task, carry);
     }
 
     const moved = findResident(walked.state, resident.id);
@@ -325,7 +400,7 @@ function depositOrRetry(
   carry: HarvestCarry,
 ): GameState {
   if (task.storageId === null) {
-    return seekStorage(state, resident, task, carry, new Set());
+    return seekStorage(state, resident, task, carry);
   }
 
   const deposited = deposit(state, task.storageId, carry);
@@ -334,7 +409,10 @@ function depositOrRetry(
     return deposited;
   }
 
-  return seekStorage(state, resident, task, carry, new Set([task.storageId]));
+  return putTask(state, {
+    ...task,
+    phase: 'awaiting-storage',
+  });
 }
 
 function seekStorage(
@@ -342,11 +420,10 @@ function seekStorage(
   resident: Resident,
   task: PlotTask,
   carry: HarvestCarry,
-  exclude: ReadonlySet<string>,
 ): GameState {
-  const choice = chooseStorage(state, resident, carry.resourceId, exclude);
+  const reservation = task.haulTaskId === null ? undefined : reservationFor(state, task.haulTaskId);
 
-  if (choice === null) {
+  if (reservation === undefined) {
     return putTask(state, {
       ...task,
       phase: 'awaiting-storage',
@@ -355,76 +432,111 @@ function seekStorage(
     });
   }
 
-  if (idleOn(resident, choice.cell)) {
-    const deposited = deposit(state, choice.facilityId, carry);
+  const finished = state.construction.facilities.find(
+    (facility) => facility.id === reservation.destinationFacilityId,
+  );
+  const approach =
+    finished === undefined
+      ? null
+      : bestApproach(
+          state,
+          resident.cell,
+          finished.cells,
+          new Set(finished.cells.map((cell) => cellKey(cell.x, cell.y))),
+        );
 
-    if (deposited !== null) {
-      return deposited;
-    }
-
-    const next = new Set(exclude);
-    next.add(choice.facilityId);
-    return seekStorage(state, resident, task, carry, next);
+  if (approach === null) {
+    return putTask(state, {
+      ...task,
+      phase: 'awaiting-storage',
+      storageId: reservation.destinationFacilityId,
+      approach: null,
+    });
   }
 
-  const walked = setDestination(state, resident.id, choice.cell);
+  if (idleOn(resident, approach.cell)) {
+    const deposited = deposit(state, reservation.destinationFacilityId, carry);
+    return (
+      deposited ??
+      putTask(state, {
+        ...task,
+        phase: 'awaiting-storage',
+        storageId: reservation.destinationFacilityId,
+        approach: approach.cell,
+      })
+    );
+  }
+
+  const walked = setDestination(state, resident.id, approach.cell);
 
   if (!walked.ok) {
-    const next = new Set(exclude);
-    next.add(choice.facilityId);
-    return seekStorage(state, resident, task, carry, next);
+    return putTask(state, {
+      ...task,
+      phase: 'awaiting-storage',
+      storageId: reservation.destinationFacilityId,
+      approach: approach.cell,
+    });
   }
 
   const moved = findResident(walked.state, resident.id);
 
-  if (moved !== undefined && idleOn(moved, choice.cell)) {
-    const deposited = deposit(walked.state, choice.facilityId, carry);
-
-    if (deposited !== null) {
-      return deposited;
-    }
-
-    const next = new Set(exclude);
-    next.add(choice.facilityId);
-    return seekStorage(walked.state, moved, fresh(walked.state, task.plotId), carry, next);
+  if (moved !== undefined && idleOn(moved, approach.cell)) {
+    const deposited = deposit(walked.state, reservation.destinationFacilityId, carry);
+    return (
+      deposited ??
+      putTask(walked.state, {
+        ...fresh(walked.state, task.plotId),
+        phase: 'awaiting-storage',
+        storageId: reservation.destinationFacilityId,
+        approach: approach.cell,
+      })
+    );
   }
 
   return putTask(walked.state, {
     ...fresh(walked.state, task.plotId),
     phase: 'to-storage',
-    storageId: choice.facilityId,
-    approach: choice.cell,
+    storageId: reservation.destinationFacilityId,
+    approach: approach.cell,
   });
 }
 
 function deposit(state: GameState, facilityId: string, carry: HarvestCarry): GameState | null {
-  let current = state;
+  const task = findTask(state, carry.plotId);
+  const reservation =
+    task?.haulTaskId === null || task?.haulTaskId === undefined
+      ? undefined
+      : reservationFor(state, task.haulTaskId);
 
-  for (const slotId of acceptingSlots(state, facilityId, carry.resourceId)) {
-    const stored = storeResource(current, {
-      facilityId,
-      slotId,
-      resourceId: carry.resourceId,
-      quantity: carry.quantity,
-    });
-
-    if (stored.ok) {
-      return {
-        ...stored.state,
-        agriculture: {
-          ...stored.state.agriculture,
-          carries: stored.state.agriculture.carries.filter(
-            (item) => item.residentId !== carry.residentId,
-          ),
-          tasks: stored.state.agriculture.tasks.filter((item) => item.plotId !== carry.plotId),
-        },
-      };
-    }
-
-    current = stored.state;
+  if (
+    reservation === undefined ||
+    reservation.destinationFacilityId !== facilityId ||
+    reservation.resourceId !== carry.resourceId ||
+    reservation.quantity !== carry.quantity
+  ) {
+    return null;
   }
 
-  return null;
+  const committed = commitInboundStorage(state, {
+    reservationId: reservation.reservationId,
+    haulTaskId: reservation.haulTaskId,
+    quantity: carry.quantity,
+  });
+
+  if (!committed.ok) {
+    return null;
+  }
+
+  const released = releaseHaulInbound(committed.state, reservation.haulTaskId);
+
+  return {
+    ...released,
+    agriculture: {
+      ...released.agriculture,
+      carries: released.agriculture.carries.filter((item) => item.residentId !== carry.residentId),
+      tasks: released.agriculture.tasks.filter((item) => item.plotId !== carry.plotId),
+    },
+  };
 }
 
 function nextWorker(state: GameState): string | null {
@@ -509,25 +621,37 @@ function fresh(state: GameState, plotId: string): PlotTask {
 }
 
 function putTask(state: GameState, task: PlotTask): GameState {
-  return {
+  const written: GameState = {
     ...state,
     agriculture: {
       ...state.agriculture,
       tasks: [...state.agriculture.tasks.filter((item) => item.plotId !== task.plotId), task],
     },
   };
+
+  return task.haulTaskId === null
+    ? written
+    : mirrorHaulOccupant(written, task.haulTaskId, task.residentId);
 }
 
 function dropTask(state: GameState, plotId: string): GameState {
-  if (findTask(state, plotId) === undefined) {
+  const task = findTask(state, plotId);
+
+  if (task === undefined) {
     return state;
   }
 
+  const carry = task.residentId === null ? undefined : findCarry(state, task.residentId);
+  const released =
+    task.haulTaskId !== null && carry === undefined
+      ? releaseHaulInbound(state, task.haulTaskId)
+      : state;
+
   return {
-    ...state,
+    ...released,
     agriculture: {
-      ...state.agriculture,
-      tasks: state.agriculture.tasks.filter((task) => task.plotId !== plotId),
+      ...released.agriculture,
+      tasks: released.agriculture.tasks.filter((item) => item.plotId !== plotId),
     },
   };
 }

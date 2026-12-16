@@ -36,7 +36,8 @@ export type Carry = {
   quantity: number;
 };
 
-export type GatherPhase = 'to-source' | 'gathering' | 'to-storage' | 'awaiting-storage';
+export type GatherPhase =
+  'awaiting-capacity' | 'to-source' | 'gathering' | 'to-storage' | 'awaiting-storage';
 
 /**
  * A gather or haul in progress. This is not a labor assignment and not Resident.status.
@@ -45,7 +46,8 @@ export type GatherPhase = 'to-source' | 'gathering' | 'to-storage' | 'awaiting-s
 export type GatherActivity = {
   /** Stable haul id. Inbound reservations follow this, not the current worker. */
   id: string;
-  residentId: string;
+  /** Null while the haul is waiting for inbound space and has not picked anything up. */
+  residentId: string | null;
   laborFacilityId: string;
   phase: GatherPhase;
   sourceId: string;
@@ -58,9 +60,35 @@ export type GatherActivity = {
 
 export type LogisticsRejection = 'unknown-haul' | 'resident-unavailable';
 
+/** One storage-inbound haul. Reservations and waits point here, not at a resident. */
+export type HaulModule = 'gather' | 'forestry' | 'agriculture' | 'production' | 'recovery';
+
+export type HaulRecord = {
+  id: string;
+  module: HaulModule;
+  resourceId: string;
+  quantity: number;
+  acquired: boolean;
+  residentId: string | null;
+};
+
+export type RecoveryHaulPhase = 'awaiting-capacity' | 'to-source' | 'to-storage';
+
+/** Movement for goods already acquired and left at a death cell. */
+export type RecoveryHaul = {
+  id: string;
+  recoveryId: string;
+  residentId: string | null;
+  phase: RecoveryHaulPhase;
+  approachX: number | null;
+  approachY: number | null;
+};
+
 export type LogisticsState = {
   sources: readonly GatherSource[];
   carries: readonly Carry[];
   activities: readonly GatherActivity[];
+  hauls: readonly HaulRecord[];
+  recoveryHauls: readonly RecoveryHaul[];
   nextHaulSerial: number;
 };

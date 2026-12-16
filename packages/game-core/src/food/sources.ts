@@ -15,7 +15,7 @@ export type FoodResidentView = {
 
 export type DeceasedResidentView = {
   residentId: string;
-  cause: 'starvation';
+  cause: 'starvation' | 'aging';
 };
 
 export function absoluteGameMinute(day: number, minuteOfDay: number, ticksPerDay: number): number {

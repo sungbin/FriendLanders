@@ -163,7 +163,16 @@ export class GameSession {
   }
 
   storageReservationEnabled(): boolean {
-    return this.state.stage.stageId === 'dev-storage-reservation';
+    return (
+      this.state.stage.stageId === 'dev-storage-reservation' ||
+      this.state.stage.stageId === 'dev-forestry-scenario' ||
+      this.state.stage.stageId === 'dev-logistics-lifecycle' ||
+      this.state.stage.stageId === 'dev-forestry-roomy' ||
+      this.state.stage.stageId === 'dev-work-schedule' ||
+      this.state.stage.stageId === 'dev-housing-scenario' ||
+      this.state.stage.stageId === 'dev-population-scenario' ||
+      this.state.stage.stageId.startsWith('dev-seed-')
+    );
   }
 
   queryStorageReservation(): {
@@ -177,10 +186,14 @@ export class GameSession {
       availableIncomingVolume: number;
     }[];
     hauls: readonly {
-      residentId: string;
+      residentId: string | null;
       phase: string;
+      status: string;
       carrying: boolean;
       haulTaskId: string | null;
+      queueSequence: number | null;
+      resourceId: string | null;
+      quantity: number | null;
       reservationId: string | null;
     }[];
   } {
@@ -198,19 +211,43 @@ export class GameSession {
         };
       }),
     );
-    const hauls = this.state.residents.map((resident) => {
-      const activity = this.state.logistics.activities.find(
-        (item) => item.residentId === resident.id,
+    const haulIds = [
+      ...this.state.economy.inboundWaits.map((wait) => wait.haulTaskId),
+      ...this.state.economy.inboundReservations.map((reservation) => reservation.haulTaskId),
+    ];
+    const hauls = [...new Set(haulIds)].map((haulTaskId) => {
+      const reservation = this.state.economy.inboundReservations.find(
+        (item) => item.haulTaskId === haulTaskId,
       );
-      const reservation =
-        activity === undefined
+      const wait = this.state.economy.inboundWaits.find((item) => item.haulTaskId === haulTaskId);
+      const residentId =
+        this.state.logistics.hauls.find((haul) => haul.id === haulTaskId)?.residentId ??
+        this.state.logistics.activities.find((activity) => activity.id === haulTaskId)
+          ?.residentId ??
+        this.state.logistics.recoveryHauls.find((haul) => haul.id === haulTaskId)?.residentId ??
+        this.state.forestry.tasks.find((task) => task.id === haulTaskId)?.residentId ??
+        this.state.production.tasks.find((task) => task.id === haulTaskId)?.residentId ??
+        this.state.agriculture.tasks.find((task) => task.haulTaskId === haulTaskId)?.residentId ??
+        null;
+      const carry =
+        residentId === null
           ? undefined
-          : this.state.economy.inboundReservations.find((item) => item.haulTaskId === activity.id);
+          : (this.state.logistics.carries.find((item) => item.residentId === residentId) ??
+            this.state.forestry.carries.find((item) => item.residentId === residentId));
+      const status = carry
+        ? 'Carrying'
+        : reservation
+          ? 'Inbound capacity reserved'
+          : 'Waiting for storage';
       return {
-        residentId: resident.id,
-        phase: activity?.phase ?? 'waiting',
-        carrying: this.state.logistics.carries.some((carry) => carry.residentId === resident.id),
-        haulTaskId: activity?.id ?? null,
+        residentId,
+        phase: wait ? 'queued' : 'reserved',
+        status,
+        carrying: carry !== undefined,
+        haulTaskId,
+        queueSequence: wait?.waitingSequence ?? null,
+        resourceId: carry?.resourceId ?? reservation?.resourceId ?? wait?.resourceId ?? null,
+        quantity: carry?.quantity ?? reservation?.quantity ?? wait?.quantity ?? null,
         reservationId: reservation?.reservationId ?? null,
       };
     });
@@ -506,6 +543,37 @@ export class GameSession {
     if (sample.deltaMs !== null) {
       this.applyAdvance(sample.deltaMs);
     }
+  }
+
+  readState(): GameState {
+    return this.state;
+  }
+
+  /** Replaces the session with the state returned by a core command. */
+  replaceState(state: GameState): void {
+    this.state = state;
+  }
+
+  /**
+   * One core advance of one game minute, then the previous pause flag.
+   * The clock step is one advance, so a haul phase is not collapsed inside the step.
+   */
+  stepOneGameMinute(nowMs: number): void {
+    this.flush(nowMs);
+    const wasPaused = this.state.time.paused;
+
+    if (wasPaused) {
+      this.state = resume(this.state).state;
+    }
+
+    const deltaMs = 41.66666666666667 / this.state.time.speed;
+    this.applyAdvance(deltaMs);
+
+    if (wasPaused) {
+      this.state = pause(this.state).state;
+    }
+
+    this.baselineMs = Number.isFinite(nowMs) ? nowMs : null;
   }
 
   pause(nowMs: number): void {

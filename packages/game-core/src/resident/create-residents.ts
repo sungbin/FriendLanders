@@ -36,7 +36,21 @@ export function createResidents(stage: StageDefinition, world: WorldState): read
       throw new RangeError('Resident start must be walkable.');
     }
 
-    residents.push(idleResident(definition.id, definition.x, definition.y));
+    const sex = definition.sex ?? 'female';
+
+    if (sex !== 'male' && sex !== 'female') {
+      throw new RangeError('Resident sex must be male or female.');
+    }
+
+    const bornAtMinute = definition.bornAtMinute ?? 0;
+
+    if (!Number.isSafeInteger(bornAtMinute)) {
+      throw new RangeError('Resident birth minute must be a safe integer.');
+    }
+
+    residents.push(
+      idleResident(definition.id, definition.x, definition.y, null, sex, bornAtMinute),
+    );
   }
 
   return residents;

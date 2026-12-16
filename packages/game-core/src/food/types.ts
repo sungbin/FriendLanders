@@ -34,7 +34,7 @@ export type ResidentFoodState = {
 export type DeceasedResident = {
   residentId: string;
   cell: GridCoord;
-  cause: 'starvation';
+  cause: 'starvation' | 'aging';
 };
 
 export type InitialFoodState = {

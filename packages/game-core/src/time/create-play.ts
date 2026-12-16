@@ -28,6 +28,8 @@ import type {
   LaborDefinition,
   LaborEligibilityRecord,
 } from '../labor/types';
+import { assignHomes, validateHousingCatalog } from '../housing/assign';
+import { validatePopulationSettings } from '../population/life';
 import { createResidents } from '../resident/create-residents';
 import { assertExactStepDurations } from '../resident/duration';
 import { createInitialWorld } from '../world/create-world';
@@ -117,6 +119,20 @@ function copyStage(definition: StageDefinition, speeds: readonly number[]): Stag
     throw new RangeError('Initial minute must lie inside the stage day.');
   }
 
+  for (const minute of [
+    definition.workStartMinute,
+    definition.workEndMinute,
+    definition.sleepStartMinute,
+    definition.sleepEndMinute,
+  ]) {
+    if (!Number.isSafeInteger(minute) || minute < 0 || minute >= definition.ticksPerDay) {
+      throw new RangeError('Schedule minutes must lie inside the stage day.');
+    }
+  }
+
+  validateHousingCatalog(definition.housingCatalog, definition.housingSeed);
+  validatePopulationSettings(definition);
+
   return {
     stageId: definition.stageId,
     realSecondsPerDay: definition.realSecondsPerDay,
@@ -145,14 +161,37 @@ function copyStage(definition: StageDefinition, speeds: readonly number[]): Stag
     initialOutputBuffer,
     initialDay: definition.initialDay,
     initialMinuteOfDay: definition.initialMinuteOfDay,
+    workStartMinute: definition.workStartMinute,
+    workEndMinute: definition.workEndMinute,
+    sleepStartMinute: definition.sleepStartMinute,
+    sleepEndMinute: definition.sleepEndMinute,
+    housingCatalog: Object.freeze(
+      definition.housingCatalog.map((item) =>
+        Object.freeze({
+          facilityKind: item.facilityKind,
+          residentCapacity: item.residentCapacity,
+        }),
+      ),
+    ),
+    housingSeed: definition.housingSeed,
+    adultAtMinute: definition.adultAtMinute,
+    elderlyAtMinute: definition.elderlyAtMinute,
+    populationSeed: definition.populationSeed,
+    birthChancePerDay: definition.birthChancePerDay,
+    agingDeathChancePerDay: definition.agingDeathChancePerDay,
+    maxBirthsPerJudgment: definition.maxBirthsPerJudgment,
     cropCatalog,
     treeCatalog,
     residents: Object.freeze(
-      definition.residents.map((resident) => ({
-        id: resident.id,
-        x: resident.x,
-        y: resident.y,
-      })),
+      definition.residents.map((resident) =>
+        Object.freeze({
+          id: resident.id,
+          x: resident.x,
+          y: resident.y,
+          ...(resident.sex === undefined ? {} : { sex: resident.sex }),
+          ...(resident.bornAtMinute === undefined ? {} : { bornAtMinute: resident.bornAtMinute }),
+        }),
+      ),
     ),
   };
 }
@@ -212,6 +251,7 @@ export function createPlay(definition: StageDefinition, options: { playId: strin
       stage.initialDay,
       stage.initialMinuteOfDay,
     ),
+    nextResidentSerial: 1,
     time: {
       day: stage.initialDay,
       minuteOfDay: stage.initialMinuteOfDay,
@@ -234,5 +274,5 @@ export function createPlay(definition: StageDefinition, options: { playId: strin
     state = stored.state;
   }
 
-  return state;
+  return assignHomes(state);
 }

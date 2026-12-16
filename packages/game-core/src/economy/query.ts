@@ -27,8 +27,9 @@ export function storedQuantity(state: GameState, resourceId: string): number {
 /**
  * City holdings. Storage, gather carries, construction carries, construction
  * site stock, production inputs, production carries, facility output,
- * and harvest carries each count once. Field yield, forestry ground piles,
- * and natural source stock stay out. A forestry carry counts once, like a harvest carry.
+ * and harvest carries each count once. Recovery goods left at a death cell count once.
+ * Field yield, forestry ground piles, and natural source stock stay out.
+ * A forestry carry counts once, like a harvest carry.
  */
 export function totalQuantity(state: GameState, resourceId: string): number {
   return (
@@ -37,8 +38,21 @@ export function totalQuantity(state: GameState, resourceId: string): number {
     constructionHeldQuantity(state, resourceId) +
     productionHeldQuantity(state, resourceId) +
     harvestCarriedQuantity(state, resourceId) +
-    forestryCarriedQuantity(state, resourceId)
+    forestryCarriedQuantity(state, resourceId) +
+    recoveredQuantity(state, resourceId)
   );
+}
+
+function recoveredQuantity(state: GameState, resourceId: string): number {
+  let total = 0;
+
+  for (const goods of state.economy.recoveries) {
+    if (goods.resourceId === resourceId) {
+      total += goods.quantity;
+    }
+  }
+
+  return total;
 }
 
 /**

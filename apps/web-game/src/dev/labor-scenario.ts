@@ -9,6 +9,7 @@ export function laborScenarioStage(): StageDefinition {
   return {
     ...MVP_STAGE,
     stageId: 'dev-labor-scenario',
+    initialMinuteOfDay: 8 * 60,
     world: {
       width,
       height,

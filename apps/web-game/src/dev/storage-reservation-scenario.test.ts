@@ -22,15 +22,16 @@ describe('dev storage reservation scenario', () => {
       return;
     }
 
-    const started = advance(raised.state, 1);
+    const started = advance(raised.state, 21_000);
     expect(started.ok).toBe(true);
     if (!started.ok) {
       return;
     }
 
-    expect(started.state.logistics.activities).toHaveLength(1);
+    expect(started.state.logistics.activities).toHaveLength(2);
     expect(started.state.logistics.carries).toEqual([]);
     expect(started.state.economy.inboundReservations).toHaveLength(1);
+    expect(started.state.economy.inboundWaits).toHaveLength(1);
     expect(started.state.logistics.sources[0]?.quantity).toBe(4);
   });
 });

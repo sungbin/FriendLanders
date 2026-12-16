@@ -9,6 +9,7 @@ export function constructionScenarioStage(): StageDefinition {
   return {
     ...MVP_STAGE,
     stageId: 'dev-construction-scenario',
+    initialMinuteOfDay: 8 * 60,
     world: {
       width,
       height,

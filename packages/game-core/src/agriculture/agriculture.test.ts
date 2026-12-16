@@ -31,6 +31,11 @@ function ground(width = 12, height = 8): WorldDefinition {
 function stage(overrides: Partial<StageDefinition> = {}): StageDefinition {
   return {
     ...MVP_STAGE,
+    // These fixtures stay on duty. The shift itself is covered in labor/schedule.test.ts.
+    workStartMinute: 0,
+    workEndMinute: 1_439,
+    sleepStartMinute: 0,
+    sleepEndMinute: 0,
     stageId: 'agriculture-fixture',
     world: ground(),
     facilityCatalog: [{ kind: 'storage', width: 1, depth: 1, rotationAllowed: false }],
@@ -263,6 +268,17 @@ describe('agriculture loop', () => {
       cropCatalog: [
         { cropId: 'grain', resourceId: 'food', growthGameMinutes: 1, yieldQuantity: 1 },
       ],
+      initialFacilities: [
+        { id: 'storage-1', kind: 'storage', anchor: { x: 4, y: 2 }, rotation: 0 },
+      ],
+      storageCatalog: [
+        {
+          facilityKind: 'storage',
+          slotCount: 1,
+          slotCapacityVolume: 8,
+          allowedResourceIds: ['food'],
+        },
+      ],
     });
     const sown = sowAdjacent(at(play(quick), 8 * 60), 1);
     const mature = advance(sown, 42).state;
@@ -352,9 +368,12 @@ describe('agriculture loop', () => {
     const sown = sowAdjacent(at(play(definition), 8 * 60), 1);
     const mature = advance(sown, 42).state;
     const waiting = advance(advance(accepted(harvestCrop(mature, 'plot-1')), 1).state, 1).state;
-    expect(waiting.agriculture.tasks[0]?.phase).toBe('awaiting-storage');
-    expect(totalQuantity(waiting, 'food')).toBe(1);
+    expect(queryPlot(waiting, 'plot-1')?.phase).toBe('mature');
+    expect(fieldYieldQuantity(waiting, 'plot-1')).toBe(0);
+    expect(waiting.agriculture.carries).toEqual([]);
+    expect(totalQuantity(waiting, 'food')).toBe(0);
     expect(storedQuantity(waiting, 'food')).toBe(0);
+    expect(waiting.economy.inboundWaits).toHaveLength(1);
 
     const emptied = accepted(
       consumeStored(waiting, {
@@ -378,7 +397,7 @@ describe('agriculture loop', () => {
         ],
       },
     };
-    const stored = advance(advance(opened, 20_000).state, 20_000).state;
+    const stored = advance(advance(advance(opened, 20_000).state, 20_000).state, 20_000).state;
     expect(storedQuantity(stored, 'food')).toBe(1);
     expect(stored.agriculture.carries).toEqual([]);
     expect(totalQuantity(stored, 'food')).toBe(1);
@@ -475,7 +494,8 @@ describe('agriculture loop', () => {
     expect(queryPlot(sown, 'plot-1')?.phase).toBe('growing');
     const mature = advance(sown, 42).state;
     const field = advance(accepted(harvestCrop(mature, 'plot-1')), 1).state;
-    expect(fieldYieldQuantity(field, 'plot-1')).toBe(1);
+    expect(fieldYieldQuantity(field, 'plot-1')).toBe(0);
+    expect(queryPlot(field, 'plot-1')?.phase).toBe('mature');
     expect(field.labor.facilities[0]?.generalAssignedIds).toEqual(['resident-1']);
   });
 
@@ -495,6 +515,7 @@ describe('agriculture loop', () => {
             approach: null,
             cropId: null,
             storageId: null,
+            haulTaskId: null,
           },
         ],
       },
@@ -542,11 +563,15 @@ describe('agriculture loop', () => {
       advance(accepted(harvestCrop(advance(sown, 42).state, 'plot-1')), 1).state,
       1,
     ).state;
-    expect(carrying.agriculture.carries).toHaveLength(1);
+    expect(carrying.agriculture.tasks).toHaveLength(1);
+    expect(carrying.agriculture.carries).toEqual([]);
+    expect(queryPlot(carrying, 'plot-1')?.phase).toBe('mature');
     const staffed = accepted(setWorkerTarget(carrying, 'gather-1', 1));
     const later = advance(staffed, 2_500).state;
-    expect(later.logistics.activities).toEqual([]);
+    expect(later.logistics.activities.every((activity) => activity.residentId === null)).toBe(true);
+    expect(later.logistics.carries).toEqual([]);
     expect(later.logistics.sources[0]?.quantity).toBe(3);
-    expect(totalQuantity(later, 'food')).toBe(1);
+    expect(totalQuantity(later, 'food')).toBe(0);
+    expect(queryPlot(later, 'plot-1')?.phase).toBe('mature');
   });
 });
