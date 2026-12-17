@@ -103,7 +103,7 @@ test('valid generation and validation-error generation both write a fresh map', 
     const path = join(root, '02-user-requirements', 'cat-01-user-requirements.md');
     writeFileSync(
       path,
-      readFileSync(path, 'utf8').replace(/\| (?:CORE|DEFERRED|TBD) \|/, '| INVALID |'),
+      readFileSync(path, 'utf8').replace(/\| (?:CORE|DEFERRED|TBD)\s+\|/, '| INVALID |'),
     );
     const failed = generate(root, out);
     assert.equal(failed.stats.errors, 1);

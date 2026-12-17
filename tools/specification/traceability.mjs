@@ -176,16 +176,14 @@ export const manifest = [
   [
     '01-domain-analysis/cat-03-gameplay-simulation.md',
     'feature',
-    ['03', '04', '05', '06', '07', '08', '09', '10', '11', '12'],
+    ['03', '04', '05', '06', '07', '08', '09', '10', '11', '20'],
   ],
-  ['01-domain-analysis/hero-system-analysis.md', 'feature', ['17']],
   ['01-domain-analysis/world-expansion-analysis.md', 'feature', ['18', '19']],
   ['02-user-requirements/cat-01-user-requirements.md', 'ur', ['13', '15']],
   ['02-user-requirements/cat-02-user-requirements.md', 'ur', ['01', '02', '14', '16']],
   ['02-user-requirements/cat-03-a-user-requirements.md', 'ur', ['03', '07', '08', '09']],
   ['02-user-requirements/cat-03-b-user-requirements.md', 'ur', ['04', '11']],
-  ['02-user-requirements/cat-03-c-user-requirements.md', 'ur', ['05', '06', '10', '12']],
-  ['02-user-requirements/cat-03-d-user-requirements.md', 'ur', ['17']],
+  ['02-user-requirements/cat-03-c-user-requirements.md', 'ur', ['05', '06', '10', '20']],
   ['02-user-requirements/cat-03-e-user-requirements.md', 'ur', ['18', '19']],
 ];
 export function loadSources(root) {

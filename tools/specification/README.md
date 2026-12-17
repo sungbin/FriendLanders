@@ -10,7 +10,7 @@ node --test tools/specification/traceability.test.mjs tools/specification/requir
 ```
 
 Markdown is the source of truth. `generated/` is derived and can be ignored by Git.
-The explicit manifest in `traceability.mjs` requires all current 19 FG definition groups.
+The explicit manifest in `traceability.mjs` requires all current 18 FG definition groups.
 Add or update manifest entries when splitting or adding specification files.
 `build` supports a smaller source set for unit tests; `run` uses `buildFull`.
 The regression snapshot test records the v0.5 baseline counts and must be updated deliberately after approved specification changes.

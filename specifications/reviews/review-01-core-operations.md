@@ -1,5 +1,7 @@
 # P0.2.4 — 선택적 요구사항 검토 01: 단일 도시 핵심 운영
 
+> 역사 기록 — 이전 기준선의 검토 결과이며 현행 명세 및 현재 집계가 아니다. 현행은 [main 개정 검토](main-reconciliation-review.md) 참조.
+
 - 상태: 사용자 기획 결정 반영 / RV-001~004 문서 조치 완료 (게임 구현 및 실행 검증 전)
 - 기준: `specifications.zip` + CAT-01 parser pilot + Requirements Map v0.5 full update + v0.6 update를 순서대로 적용한 사본. 로컬 저장소의 이후 변경은 확인하지 못함.
 - 구조 검사 재실행: F 100, 유효 UR 256, 철회 UR 10, F–UR 관계 272, 오류 0, 경고 2.

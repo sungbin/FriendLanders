@@ -1,5 +1,7 @@
 # Review 03 — 게임 진행 및 상태 관리 (기획 결정 반영)
 
+> 역사 기록 — 이전 기준선의 검토 결과이며 현행 명세 및 현재 집계가 아니다. 현행은 [main 개정 검토](main-reconciliation-review.md) 참조.
+
 기준: Review 02 승인본. 기능 수와 기존 ID 유지.
 
 | Finding | 결정                                                                                             | 반영                                                                  |

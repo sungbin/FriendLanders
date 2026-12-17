@@ -1,5 +1,7 @@
 # Review 05 — 개발 우선순위 분류 초안
 
+> 역사 기록 — 이전 기준선의 검토 결과이며 현행 명세 및 현재 집계가 아니다. 현행은 [main 개정 검토](main-reconciliation-review.md) 참조.
+
 - Phase: P0.2.4 / Review 05
 - Status: 분류 제안 (사용자 검토 전); MVP Baseline은 P0.2.8에서 확정
 - Source: Review 04 반영 명세서 및 generated/traceability.json

@@ -13,20 +13,20 @@ const sources = [
 }));
 const change = (i, fn) => sources.map((s, j) => (i === j ? { ...s, text: fn(s.text) } : s));
 const has = (m, code) => m.issues.some((i) => i.code === code && i.severity === 'error');
-test('baseline: 12 F, 29 active, 3 withdrawn, 31 edges, 0 warnings', () => {
+test('baseline: 12 F, 25 active, 3 withdrawn, 27 edges, 0 warnings', () => {
   const m = build(sources);
   assert.deepEqual(m.stats, {
     features: 12,
-    activeUR: 29,
+    activeUR: 25,
     withdrawnUR: 3,
-    edges: 31,
+    edges: 27,
     coveredFeatures: 12,
     unclassified: 0,
     errors: 0,
     warnings: 0,
   });
   assert.ok(m.edges.some((e) => e.source === 'UR-15-014' && e.target === 'F-15-04'));
-  assert.equal(m.edges.filter((e) => e.source === 'UR-15-002').length, 2);
+  assert.equal(m.edges.filter((e) => e.source === 'UR-15-002').length, 3);
   assert.ok(!m.edges.some((e) => ['UR-15-003', 'UR-15-004', 'UR-15-005'].includes(e.source)));
 });
 test('duplicate active or withdrawn ID', () =>
@@ -65,26 +65,26 @@ test('escaped pipe is retained as cell content', () =>
   assert.deepEqual(cells('| ID | A \\| B |'), ['ID', 'A | B']));
 test('invalid column count', () =>
   assert.ok(
-    has(build(change(1, (s) => s.replace('F-13-02 | CORE |', 'F-13-02 |'))), 'COLUMN_COUNT'),
+    has(build(change(1, (s) => s.replace('F-13-02 | CORE     |', 'F-13-02 |'))), 'COLUMN_COUNT'),
   ));
 
 const full = loadSources(fileURLToPath(new URL('../../specifications/', import.meta.url)));
-test('full snapshot: 100 F, 278 active, 10 withdrawn, 295 edges, 1 warning', () => {
+test('full snapshot: 90 F, 230 active, 4 withdrawn, 242 edges, 2 warnings', () => {
   const m = buildFull(full);
   assert.deepEqual(m.stats, {
-    features: 100,
-    activeUR: 278,
-    withdrawnUR: 10,
-    edges: 295,
-    coveredFeatures: 99,
+    features: 90,
+    activeUR: 230,
+    withdrawnUR: 4,
+    edges: 242,
+    coveredFeatures: 88,
     unclassified: 0,
     errors: 0,
-    warnings: 1,
+    warnings: 2,
   });
-  assert.equal(new Set(m.nodes.filter((n) => n.type === 'F').map((n) => n.group)).size, 19);
+  assert.equal(new Set(m.nodes.filter((n) => n.type === 'F').map((n) => n.group)).size, 18);
   assert.equal(
     new Set(m.nodes.filter((n) => n.type === 'UR' && !n.withdrawn).map((n) => n.group)).size,
-    19,
+    18,
   );
   assert.ok(
     m.nodes.filter((n) => n.withdrawn).every((n) => !m.edges.some((e) => e.source === n.id)),
@@ -110,18 +110,24 @@ test('full manifest detects absent single FG table within document', () =>
       'MISSING_GROUP_DEFINITION',
     ),
   ));
-test('hero and expansion preserve historical and active references', () => {
+test('retired hero ids stay out of the active graph and expansion references remain', () => {
   const m = buildFull(full);
-  assert.equal(m.nodes.find((n) => n.id === 'UR-17-017').withdrawn, true);
-  assert.match(m.nodes.find((n) => n.id === 'UR-17-017').status, /F-17-09/);
+  assert.equal(
+    m.nodes.find((n) => n.id === 'UR-17-017'),
+    undefined,
+  );
+  assert.equal(
+    m.nodes.some((n) => n.group === 'FG-12' || n.group === 'FG-17'),
+    false,
+  );
   assert.deepEqual(m.nodes.find((n) => n.id === 'UR-18-003').features, ['F-18-01', 'F-18-02']);
 });
 
 test('review 05 priority draft: all active UR classified, deferred scope remains separate', () => {
   const m = buildFull(full);
   const active = m.nodes.filter((n) => n.type === 'UR' && !n.withdrawn);
-  assert.equal(active.filter((n) => n.priority === 'CORE').length, 232);
-  assert.equal(active.filter((n) => n.priority === 'DEFERRED').length, 46);
+  assert.equal(active.filter((n) => n.priority === 'CORE').length, 194);
+  assert.equal(active.filter((n) => n.priority === 'DEFERRED').length, 36);
   assert.ok(
     active
       .filter((n) => n.group === 'FG-18' || n.group === 'FG-19')

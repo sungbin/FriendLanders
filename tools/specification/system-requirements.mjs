@@ -14,8 +14,7 @@ const scope = {
   '03-e': ['18', '19'],
   '03-operations': ['03', '04', '06', '07', '08', '09'],
   '03-residents': ['05', '10', '11'],
-  '03-governance': ['12'],
-  '03-heroes': ['17'],
+  '03-expertise': ['20'],
 };
 const headers = {
   sr: ['ID', '시스템 요구사항', 'UR 참조', 'Priority', '상태'],
