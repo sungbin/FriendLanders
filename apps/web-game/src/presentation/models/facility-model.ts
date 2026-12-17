@@ -4,6 +4,7 @@ import { PLAYER_FACILITY_KIND } from 'game-core';
 import { PALETTE } from '../palette';
 import type { EntityLayout } from '../world-layout';
 import { modelSpan } from '../world-layout';
+import { attachBuildingModel, hasBuildingModel, type BuildingModel } from './building-assets';
 import { addBox, type ModelContext } from './parts';
 
 type Finish = {
@@ -25,6 +26,13 @@ export function attachStructure(
   const span = modelSpan(layout.cells, layout.rotation, layout.cellSize);
 
   if (span.width <= 0 || span.depth <= 0) {
+    return;
+  }
+
+  const model = buildingModel(layout);
+
+  if (model !== null && hasBuildingModel(model)) {
+    attachBuildingModel(parent, model, alpha, ctx.cast, layout);
     return;
   }
 
@@ -253,6 +261,24 @@ function addGable(
   if (alpha >= 1) {
     ctx.cast(mesh);
   }
+}
+
+function buildingModel(layout: EntityLayout): BuildingModel | null {
+  if (layout.role === 'order') {
+    return layout.kind === PLAYER_FACILITY_KIND ? 'simple-facility-construction' : null;
+  }
+
+  if (
+    layout.kind === 'simple-facility' ||
+    layout.kind === 'builders-workshop' ||
+    layout.kind === 'storage' ||
+    layout.kind === 'test-gather' ||
+    layout.kind === 'test-mill'
+  ) {
+    return layout.kind;
+  }
+
+  return null;
 }
 
 function finishedLook(kind: string): Finish {

@@ -79,6 +79,14 @@ export class PlacementController {
     this.refresh();
   }
 
+  /** Opens the move marker on a resident who is already walking. */
+  showDestination(residentId: string, cell: GridCoord): void {
+    this.selectedResident = residentId;
+    this.destinations.set(residentId, { x: cell.x, y: cell.y });
+    this.notice = `Resident ${residentId}`;
+    this.refresh();
+  }
+
   private hover(): void {
     this.hovered = this.pickCell();
     this.refresh();

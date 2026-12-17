@@ -1,6 +1,7 @@
-import type { TransformNode } from '@babylonjs/core';
+import { TransformNode } from '@babylonjs/core';
 
 import { TERRAIN_TOP } from './world-layout';
+import { attachProp, hasProp } from './models/scenery-props';
 import { attachResourceToken } from './models/stored-piles';
 import { addBox, type ModelContext } from './models/parts';
 import { PALETTE } from './palette';
@@ -58,6 +59,48 @@ export function cropSignature(plot: CropVisual): string {
   return `${plot.phase}:${plot.progress.toFixed(3)}:${plot.yieldQuantity}:${plot.yieldResourceId ?? ''}`;
 }
 
+function wheatProp(plot: CropVisual): { id: string; width: number } | null {
+  if (plot.phase === 'mature') {
+    return { id: 'wheat-mature', width: 0.58 };
+  }
+
+  if (plot.phase !== 'growing') {
+    return null;
+  }
+
+  const progress = Math.max(0, Math.min(1, plot.progress));
+  return progress < 0.34
+    ? { id: 'wheat-sprout', width: 0.22 }
+    : { id: 'wheat-growing', width: 0.48 };
+}
+
+/** Grain on the soil uses the wheat sheaf. Other yields keep the resource token. */
+function placeFieldYield(ctx: ModelContext, parent: TransformNode, plot: CropVisual): void {
+  if (plot.yieldQuantity <= 0 || plot.yieldResourceId === null) {
+    return;
+  }
+
+  for (let index = 0; index < plot.yieldQuantity; index += 1) {
+    const column = index % 3;
+    const row = Math.floor(index / 3);
+    const holder = new TransformNode(`${parent.name}:yield-${index}`, parent.getScene());
+    holder.parent = parent;
+    holder.position.set((column - 1) * 0.22, 0, 0.16 + row * 0.16);
+
+    if (plot.yieldResourceId === 'food' && hasProp('wheat')) {
+      attachProp(ctx, holder, 'wheat', 0.28, TERRAIN_TOP + 0.08);
+      continue;
+    }
+
+    attachResourceToken(ctx, holder, `crop-yield-${index}`, plot.yieldResourceId, {
+      x: 0,
+      y: TERRAIN_TOP + 0.16,
+      z: 0,
+      scale: 0.7,
+    });
+  }
+}
+
 /** Mature stalks are full height. Growing stalks follow the query progress. */
 export function stalkHeight(progress: number, mature: boolean): number {
   if (mature) {
@@ -69,6 +112,17 @@ export function stalkHeight(progress: number, mature: boolean): number {
 }
 
 export function syncCropModel(ctx: ModelContext, parent: TransformNode, plot: CropVisual): void {
+  if (hasProp('field-tilled') && attachProp(ctx, parent, 'field-tilled', 0.9, TERRAIN_TOP)) {
+    const crop = wheatProp(plot);
+
+    if (crop !== null) {
+      attachProp(ctx, parent, crop.id, crop.width, TERRAIN_TOP + 0.06);
+    }
+
+    placeFieldYield(ctx, parent, plot);
+    return;
+  }
+
   const soilTop = TERRAIN_TOP + 0.04;
   addBox(ctx, 'crop-soil', parent, 0.78, 0.04, 0.78, 0, TERRAIN_TOP + 0.02, 0, PALETTE.soil);
 

@@ -10,6 +10,22 @@ export function mountFoodPanel(
   const root = document.createElement('section');
   root.id = 'food-panel';
   root.hidden = true;
+  root.dataset.collapsed = 'true';
+
+  const toggle = document.createElement('button');
+  toggle.type = 'button';
+  toggle.id = 'food-panel-toggle';
+  toggle.textContent = 'Residents';
+  toggle.setAttribute('aria-expanded', 'false');
+  toggle.addEventListener('click', () => {
+    const collapsed = root.dataset.collapsed !== 'true';
+    root.dataset.collapsed = collapsed ? 'true' : 'false';
+    toggle.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+  });
+
+  const body = document.createElement('div');
+  body.id = 'food-panel-body';
+  root.append(toggle, body);
   document.body.append(root);
   let residentId: string | null = null;
   let signature = '';
@@ -25,12 +41,12 @@ export function mountFoodPanel(
     }
 
     signature = next;
-    root.replaceChildren();
+    body.replaceChildren();
 
     for (const line of lines) {
       const row = document.createElement('p');
       row.textContent = line;
-      root.append(row);
+      body.append(row);
     }
   };
 
@@ -68,9 +84,6 @@ function linesFor(
 
 function residentLines(resident: FoodResidentView): string[] {
   return [
-    resident.residentId,
-    resident.reason,
-    `hungry ${resident.hungryAt}`,
-    `last meal ${resident.lastMealAt}`,
+    `${resident.residentId}  ${resident.reason}  hungry ${resident.hungryAt}  meal ${resident.lastMealAt}`,
   ];
 }

@@ -29,6 +29,27 @@ import { laborScenarioStage } from './dev/labor-scenario';
 import { workScheduleScenarioStage } from './dev/work-schedule-scenario';
 import { housingScenarioStage } from './dev/housing-scenario';
 import { populationScenarioStage } from './dev/population-scenario';
+import {
+  GALLERY_MOVE,
+  GALLERY_VIEW_HEIGHT,
+  GALLERY_VIEW_TARGET,
+  prepareShowcaseGallery,
+  SHOWCASE_GALLERY_ID,
+  showcaseGalleryStage,
+} from './dev/showcase-gallery';
+import {
+  prepareShowcaseResources,
+  RESOURCE_VIEW_HEIGHT,
+  RESOURCE_VIEW_TARGET,
+  SHOWCASE_RESOURCE_ID,
+  showcaseResourceStage,
+} from './dev/showcase-resources';
+import {
+  prepareShowcaseVillage,
+  SHOWCASE_VIEW_TARGET,
+  SHOWCASE_VILLAGE_ID,
+  showcaseVillageStage,
+} from './dev/showcase-village';
 import type { ScenarioPanel } from './dev/harness/panel';
 import type { ScenarioSeed } from './dev/harness/types';
 import { mountBuildHud, type BuildHudView } from './presentation/build-hud';
@@ -39,10 +60,19 @@ import { mountForestryPanel } from './presentation/forestry-panel';
 import { mountStorageReservationPanel } from './presentation/storage-reservation-panel';
 import { mountFoodPanel } from './presentation/food-panel';
 import { mountProductionPanel } from './presentation/production-panel';
-import { createMapCamera } from './presentation/map-camera';
+import {
+  createMapCamera,
+  lowAnglePose,
+  originalPose,
+  overviewPose,
+  villagePose,
+} from './presentation/map-camera';
 import { PlacementController } from './presentation/placement-controller';
 import { mountResourceHud } from './presentation/resource-hud';
 import { mountTimeHud } from './presentation/time-hud';
+import { loadBuildingModels } from './presentation/models/building-assets';
+import { loadPropModels } from './presentation/models/prop-assets';
+import { loadResidentFigures } from './presentation/models/resident-assets';
 import { PALETTE } from './presentation/palette';
 import { clampCameraTarget } from './presentation/world-layout';
 import { WorldRenderer } from './presentation/world-view';
@@ -51,7 +81,7 @@ void boot();
 
 async function boot(): Promise<void> {
   if (!import.meta.env.DEV) {
-    startGame(null);
+    await startGame(null);
     return;
   }
 
@@ -64,10 +94,10 @@ async function boot(): Promise<void> {
     return;
   }
 
-  startGame(scenarioBoot.kind === 'run' ? scenarioBoot.seed : null);
+  await startGame(scenarioBoot.kind === 'run' ? scenarioBoot.seed : null);
 }
 
-function startGame(seed: ScenarioSeed | null): void {
+async function startGame(seed: ScenarioSeed | null): Promise<void> {
   const canvas = document.createElement('canvas');
   canvas.id = 'renderCanvas';
   document.body.appendChild(canvas);
@@ -93,8 +123,41 @@ function startGame(seed: ScenarioSeed | null): void {
   if (opening.stageId === 'dev-population-scenario') {
     session.setWorkerTarget('gather-1', 2);
   }
+  if (opening.stageId === SHOWCASE_VILLAGE_ID) {
+    session.replaceState(prepareShowcaseVillage(session.readState()));
+  }
+  if (opening.stageId === SHOWCASE_GALLERY_ID) {
+    session.replaceState(prepareShowcaseGallery(session.readState()));
+    session.pause(performance.now());
+  }
+  if (opening.stageId === SHOWCASE_RESOURCE_ID) {
+    session.replaceState(prepareShowcaseResources(session.readState()));
+    session.pause(performance.now());
+  }
   const world = session.queryWorld();
-  const camera = createMapCamera(scene, canvas, world.width, world.height, world.cellSize);
+  const galleryView = opening.stageId === SHOWCASE_GALLERY_ID;
+  const resourceView = opening.stageId === SHOWCASE_RESOURCE_ID;
+  const rig = createMapCamera(
+    scene,
+    canvas,
+    world.width,
+    world.height,
+    world.cellSize,
+    opening.stageId === SHOWCASE_VILLAGE_ID
+      ? villagePose(SHOWCASE_VIEW_TARGET.x, SHOWCASE_VIEW_TARGET.z)
+      : galleryView
+        ? {
+            ...villagePose(GALLERY_VIEW_TARGET.x, GALLERY_VIEW_TARGET.z),
+            viewHeight: GALLERY_VIEW_HEIGHT,
+          }
+        : resourceView
+          ? {
+              ...villagePose(RESOURCE_VIEW_TARGET.x, RESOURCE_VIEW_TARGET.z),
+              viewHeight: RESOURCE_VIEW_HEIGHT,
+            }
+          : undefined,
+  );
+  const camera = rig.camera;
   const fill = new HemisphericLight('fill', new Vector3(0, 1, 0), scene);
   fill.intensity = 0.55;
   fill.diffuse = Color3.FromHexString(PALETTE.skyLight);
@@ -115,7 +178,12 @@ function startGame(seed: ScenarioSeed | null): void {
   shadows.setDarkness(0.35);
   shadows.bias = 0.002;
 
-  const renderer = new WorldRenderer(scene, world, shadows, session.queryResidents());
+  await loadResidentFigures(scene);
+  await loadBuildingModels(scene);
+  await loadPropModels(scene);
+  const renderer = new WorldRenderer(scene, world, shadows, session.queryResidents(), (id) =>
+    session.queryResidentFigure(id),
+  );
   let publishHud: (view: BuildHudView) => void = () => {};
   const placement = new PlacementController(
     scene,
@@ -197,6 +265,12 @@ function startGame(seed: ScenarioSeed | null): void {
     laborPanel.update(view.facilityId === null ? null : session.queryLabor(view.facilityId));
   };
   placement.setMode('select');
+  if (opening.stageId === SHOWCASE_GALLERY_ID) {
+    placement.showDestination(GALLERY_MOVE.residentId, {
+      x: GALLERY_MOVE.x,
+      y: GALLERY_MOVE.y,
+    });
+  }
 
   const hud = mountTimeHud({
     speeds: session.query().speeds,
@@ -253,8 +327,27 @@ function startGame(seed: ScenarioSeed | null): void {
     });
   }
   mountHarness();
+  let syncCameraPanel = (): void => {};
+
+  if (import.meta.env.DEV && opening.stageId === SHOWCASE_VILLAGE_ID) {
+    const centerX = (world.width * world.cellSize) / 2;
+    const centerZ = (world.height * world.cellSize) / 2;
+    void import('./dev/camera-settings-panel').then(({ mountCameraSettings }) => {
+      const panel = mountCameraSettings(rig, {
+        original: originalPose(centerX, centerZ),
+        village: villagePose(SHOWCASE_VIEW_TARGET.x, SHOWCASE_VIEW_TARGET.z),
+        low: lowAnglePose(SHOWCASE_VIEW_TARGET.x, SHOWCASE_VIEW_TARGET.z),
+        overview: overviewPose(SHOWCASE_VIEW_TARGET.x, SHOWCASE_VIEW_TARGET.z),
+      });
+      syncCameraPanel = () => {
+        panel.sync();
+      };
+    });
+  }
 
   engine.runRenderLoop(() => {
+    rig.update(engine.getDeltaTime());
+    syncCameraPanel();
     session.onFrame(performance.now(), document.visibilityState === 'visible');
     harness?.observe();
     hud.update(session.query());
@@ -371,6 +464,18 @@ function startGame(seed: ScenarioSeed | null): void {
 
     if (import.meta.env.DEV && params.get('populationScenario') === '1') {
       return populationScenarioStage();
+    }
+
+    if (import.meta.env.DEV && params.get('showcaseVillage') === '1') {
+      return showcaseVillageStage();
+    }
+
+    if (import.meta.env.DEV && params.get('showcaseVillage') === '2') {
+      return showcaseGalleryStage();
+    }
+
+    if (import.meta.env.DEV && params.get('showcaseVillage') === '3') {
+      return showcaseResourceStage();
     }
 
     return MVP_STAGE;

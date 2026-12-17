@@ -1,7 +1,8 @@
 import { MeshBuilder, type TransformNode } from '@babylonjs/core';
 
 import { PALETTE } from '../palette';
-import { NATURAL_BLOBS, type EntityLayout } from '../world-layout';
+import { NATURAL_BLOBS, TERRAIN_TOP, type EntityLayout } from '../world-layout';
+import { attachProp, hasProp } from './scenery-props';
 import type { ModelContext } from './parts';
 
 /** One cluster for every natural kind, including `unspecified`. This is not a harvest type. */
@@ -12,6 +13,11 @@ export function attachNatural(
   tint: string | null,
   alpha: number,
 ): void {
+  if (layout.kind === 'timber' && hasProp('timber')) {
+    attachProp(ctx, parent, 'timber', 0.95, TERRAIN_TOP);
+    return;
+  }
+
   const color = tint ?? PALETTE.natural;
 
   for (const [index, blob] of NATURAL_BLOBS.entries()) {

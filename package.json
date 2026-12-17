@@ -16,7 +16,11 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
-    "verify": "pnpm check && pnpm test && pnpm build"
+    "verify": "pnpm check && pnpm test && pnpm build",
+    "art:check": "powershell -NoProfile -ExecutionPolicy Bypass -File tools/art/run-blender.ps1 -Check",
+    "art:smoke": "powershell -NoProfile -ExecutionPolicy Bypass -File tools/art/run-blender.ps1 -Python tools/art/scripts/smoke-test.py",
+    "art:open": "powershell -NoProfile -ExecutionPolicy Bypass -File tools/art/open-asset.ps1 -Action open",
+    "art:preview": "powershell -NoProfile -ExecutionPolicy Bypass -File tools/art/open-asset.ps1 -Action preview"
   },
   "keywords": [],
   "author": "",

@@ -7,6 +7,7 @@ import {
   type WorldModelType,
 } from '../resource-visual';
 import { type ModelContext } from './parts';
+import { authoredResource } from './resource-meshes';
 
 export type LivePile = {
   facilityName: string;
@@ -88,7 +89,7 @@ function spawnPile(
   stack: SlotStack,
 ): LivePile {
   const visual = resourceVisual(stack.resourceId);
-  const parts = prototypeParts(ctx, visual.worldModelType);
+  const parts = prototypeParts(ctx, stack.resourceId, visual.worldModelType);
   const meshes = parts.map((part) => {
     const mesh = part.mesh.clone(
       `${facilityName}:stock:${stack.slotId}:${stack.resourceId}:${part.role}`,
@@ -106,7 +107,11 @@ function spawnPile(
     mesh.setEnabled(true);
     mesh.isPickable = false;
     mesh.receiveShadows = ctx.receive;
-    mesh.material = ctx.material(part.color);
+
+    if (part.authored !== true) {
+      mesh.material = ctx.material(part.color);
+    }
+
     ctx.cast(mesh);
     writeThinInstances(mesh, stack.units);
     return mesh;
@@ -145,19 +150,37 @@ type PrototypePart = {
   role: 'body' | 'detail';
   color: string;
   mesh: Mesh;
+  authored?: boolean;
 };
 
-function prototypeParts(ctx: ModelContext, type: WorldModelType): readonly PrototypePart[] {
+function prototypeParts(
+  ctx: ModelContext,
+  resourceId: string,
+  type: WorldModelType,
+): readonly PrototypePart[] {
   const cache = scenePrototypes(ctx);
-  const cached = cache.get(type);
+  const cached = cache.get(resourceId);
 
   if (cached !== undefined) {
     return cached;
   }
 
-  const visual = visualForType(type);
-  const built = buildPrototype(ctx, type, visual.primaryColor, visual.secondaryColor);
-  cache.set(type, built);
+  const authored = authoredResource(resourceId);
+  const built =
+    authored === null
+      ? buildPrototype(
+          ctx,
+          type,
+          visualForType(type).primaryColor,
+          visualForType(type).secondaryColor,
+        )
+      : authored.map((mesh) => ({
+          role: 'body' as const,
+          color: '',
+          mesh,
+          authored: true,
+        }));
+  cache.set(resourceId, built);
   return built;
 }
 
@@ -339,7 +362,7 @@ export function attachResourceToken(
   place: { x: number; y: number; z: number; scale: number },
 ): Mesh[] {
   const visual = resourceVisual(resourceId);
-  const parts = prototypeParts(ctx, visual.worldModelType);
+  const parts = prototypeParts(ctx, resourceId, visual.worldModelType);
 
   return parts.map((part) => {
     const mesh = part.mesh.clone(`${name}:${part.role}`, parent);
@@ -355,7 +378,11 @@ export function attachResourceToken(
     mesh.setEnabled(true);
     mesh.isPickable = false;
     mesh.receiveShadows = ctx.receive;
-    mesh.material = ctx.material(part.color);
+
+    if (part.authored !== true) {
+      mesh.material = ctx.material(part.color);
+    }
+
     ctx.cast(mesh);
     return mesh;
   });

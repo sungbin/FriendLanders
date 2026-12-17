@@ -1,0 +1,21 @@
+{
+  "sourceFormat": "blend",
+  "deliveryFormat": "glb",
+  "gltfVersion": "2.0",
+  "unit": "meter",
+  "authoringUp": "+Z",
+  "deliveryUp": "+Y",
+  "authoringForward": "-Y",
+  "deliveryForward": "+Z",
+  "origin": "ground, midway between the feet",
+  "material": "glTF metallic-roughness via Principled BSDF",
+  "animation": "in-place",
+  "undecided": {
+    "colors": null,
+    "proportions": null,
+    "triangleBudget": null,
+    "textureSize": null,
+    "boneCount": null,
+    "costumeDesign": null
+  }
+}

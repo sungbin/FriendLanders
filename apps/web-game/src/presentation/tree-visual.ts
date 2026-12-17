@@ -1,6 +1,7 @@
 import type { TransformNode } from '@babylonjs/core';
 
 import { TERRAIN_TOP } from './world-layout';
+import { attachProp, hasProp } from './models/scenery-props';
 import { attachResourceToken } from './models/stored-piles';
 import { addBox, type ModelContext } from './models/parts';
 import { PALETTE } from './palette';
@@ -57,6 +58,12 @@ export function trunkHeight(progress: number, mature: boolean): number {
 }
 
 export function syncTreeModel(ctx: ModelContext, parent: TransformNode, tree: TreeVisual): void {
+  const model = treeProp(tree);
+
+  if (model !== null && attachProp(ctx, parent, model.id, model.width, TERRAIN_TOP)) {
+    return;
+  }
+
   const mature = tree.phase === 'mature';
   const fruitSpecies = tree.fruitResourceId !== null;
   const height = trunkHeight(tree.progress, mature);
@@ -100,12 +107,36 @@ export function syncTreeModel(ctx: ModelContext, parent: TransformNode, tree: Tr
   }
 }
 
+/** Growing uses the sapling. A mature fruit tree swaps to the ripe mesh while fruit can be picked. */
+function treeProp(tree: TreeVisual): { id: string; width: number } | null {
+  const fruit = tree.fruitResourceId !== null;
+  const growing = Math.max(0, Math.min(1, tree.progress));
+
+  if (tree.phase !== 'mature') {
+    return {
+      id: fruit ? 'fruit-sapling' : 'pine-sapling',
+      width: 0.28 + 0.22 * growing,
+    };
+  }
+
+  if (fruit) {
+    return { id: tree.fruitReady ? 'fruit-ripe' : 'fruit', width: 0.9 };
+  }
+
+  return { id: 'pine', width: 0.9 };
+}
+
 export function syncYieldModel(
   ctx: ModelContext,
   parent: TransformNode,
   resourceId: string,
   quantity: number,
 ): void {
+  if (quantity > 0 && resourceId === 'wood' && hasProp('log-pile')) {
+    attachProp(ctx, parent, 'log-pile', 0.72, TERRAIN_TOP);
+    return;
+  }
+
   for (let index = 0; index < quantity; index += 1) {
     const column = index % 3;
     attachResourceToken(ctx, parent, `forestry-yield-${index}`, resourceId, {

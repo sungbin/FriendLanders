@@ -25,7 +25,13 @@ import { gridToWorld } from './grid-coordinates';
 import { attachStructure } from './models/facility-model';
 import { attachNatural } from './models/natural-marker';
 import { type ModelContext } from './models/parts';
-import { applyGait, buildResident, tunicColor } from './models/resident-figure';
+import {
+  attachResidentFigure,
+  disposeResidentFigure,
+  playResidentMotion,
+  residentFigureHeight,
+} from './models/resident-assets';
+import { buildResident, type ResidentFigure } from './models/resident-figure';
 import { attachRoad } from './models/road-tile';
 import { releasePile, syncSlotPiles, type LivePile } from './models/stored-piles';
 import { slotStacks, type StoredSlotQuantity } from './resource-visual';
@@ -98,13 +104,16 @@ export class WorldRenderer {
   private readonly crops = new Map<string, { node: TransformNode; signature: string }>();
   private readonly trees = new Map<string, { node: TransformNode; signature: string }>();
   private readonly forestryYields = new Map<string, { node: TransformNode; signature: string }>();
+  private readonly figureOf: (id: string) => ResidentFigure;
 
   constructor(
     scene: Scene,
     view: WorldView,
     shadows: ShadowGenerator,
     residents: readonly ResidentView[],
+    figureOf: (id: string) => ResidentFigure,
   ) {
+    this.figureOf = figureOf;
     this.scene = scene;
     this.shadows = shadows;
     this.highlight = new HighlightLayer('select', scene);
@@ -440,9 +449,17 @@ export class WorldRenderer {
     for (const layout of layouts) {
       let root = this.residents.get(layout.name);
 
-      if (root === undefined) {
-        root = buildResident(this.context(true), layout.name, tunicColor(layout.id));
+      const figure = this.figureOf(layout.id);
+
+      if (root === undefined || root.metadata?.figure !== figure) {
+        if (root !== undefined) {
+          this.disposeMesh(root);
+        }
+
+        root = buildResident(this.context(true), layout.name, residentFigureHeight(figure));
         root.rotation.y = Math.PI;
+        root.metadata = { figure };
+        attachResidentFigure(root, figure, this.context(true).cast);
         this.residents.set(layout.name, root);
       }
 
@@ -452,7 +469,7 @@ export class WorldRenderer {
         root.rotation.y = layout.yaw;
       }
 
-      applyGait(root, layout.moving, layout.progress);
+      playResidentMotion(root, layout.moving);
     }
   }
 
@@ -784,6 +801,8 @@ export class WorldRenderer {
         this.highlight.removeMesh(child as Mesh);
       }
     }
+
+    disposeResidentFigure(mesh);
 
     this.highlight.removeMesh(mesh);
     mesh.dispose(false, false);

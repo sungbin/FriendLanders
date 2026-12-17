@@ -17,6 +17,7 @@ import {
   queryForestryYields,
   queryTrees,
   harvestCrop,
+  lifeStage,
   queryAgricultureCell,
   queryDeceased,
   queryFoodResident,
@@ -60,6 +61,7 @@ import type {
 
 import { nextClockSample } from '../infrastructure/frame-clock';
 import type { LaborPanelSource } from '../presentation/labor-panel';
+import { residentFigure, type ResidentFigure } from '../presentation/models/resident-figure';
 
 type AppliedCommand = CommandResult & { changed: boolean };
 
@@ -86,6 +88,16 @@ export class GameSession {
 
   queryResidents(): readonly ResidentView[] {
     return queryResidents(this.state);
+  }
+
+  queryResidentFigure(id: string): ResidentFigure {
+    const resident = this.state.residents.find((item) => item.id === id);
+
+    if (resident === undefined) {
+      return 'man';
+    }
+
+    return residentFigure(lifeStage(this.state, resident), resident.sex);
   }
 
   queryResources(): readonly { id: string; quantity: number }[] {
