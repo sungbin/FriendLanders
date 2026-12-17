@@ -1,0 +1,2966 @@
+[
+  {
+    "fromFile": "packages/game-core/src/agriculture/commands.ts",
+    "specifier": "../time/types",
+    "resolvedFile": "packages/game-core/src/time/types.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/agriculture/commands.ts",
+    "specifier": "./query",
+    "resolvedFile": "packages/game-core/src/agriculture/query.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/agriculture/commands.ts",
+    "specifier": "./types",
+    "resolvedFile": "packages/game-core/src/agriculture/types.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/agriculture/progress.ts",
+    "specifier": "../time/growth",
+    "resolvedFile": "packages/game-core/src/time/growth.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/agriculture/progress.ts",
+    "specifier": "../forestry/query",
+    "resolvedFile": "packages/game-core/src/forestry/query.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/agriculture/progress.ts",
+    "specifier": "../food/sources",
+    "resolvedFile": "packages/game-core/src/food/sources.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/agriculture/progress.ts",
+    "specifier": "../food/progress",
+    "resolvedFile": "packages/game-core/src/food/progress.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/agriculture/progress.ts",
+    "specifier": "../logistics/approach",
+    "resolvedFile": "packages/game-core/src/logistics/approach.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/agriculture/progress.ts",
+    "specifier": "../logistics/inbound-priority",
+    "resolvedFile": "packages/game-core/src/logistics/inbound-priority.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/agriculture/progress.ts",
+    "specifier": "../logistics/inbound-queue",
+    "resolvedFile": "packages/game-core/src/logistics/inbound-queue.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/agriculture/progress.ts",
+    "specifier": "../production/progress",
+    "resolvedFile": "packages/game-core/src/production/progress.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/agriculture/progress.ts",
+    "specifier": "../resident/commands",
+    "resolvedFile": "packages/game-core/src/resident/commands.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/agriculture/progress.ts",
+    "specifier": "../resident/types",
+    "resolvedFile": "packages/game-core/src/resident/types.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/agriculture/progress.ts",
+    "specifier": "../economy/commands",
+    "resolvedFile": "packages/game-core/src/economy/commands.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/agriculture/progress.ts",
+    "specifier": "../time/types",
+    "resolvedFile": "packages/game-core/src/time/types.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/agriculture/progress.ts",
+    "specifier": "../world/types",
+    "resolvedFile": "packages/game-core/src/world/types.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/agriculture/progress.ts",
+    "specifier": "./query",
+    "resolvedFile": "packages/game-core/src/agriculture/query.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/agriculture/progress.ts",
+    "specifier": "./types",
+    "resolvedFile": "packages/game-core/src/agriculture/types.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/agriculture/query.ts",
+    "specifier": "../food/sources",
+    "resolvedFile": "packages/game-core/src/food/sources.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/agriculture/query.ts",
+    "specifier": "../forestry/query",
+    "resolvedFile": "packages/game-core/src/forestry/query.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/agriculture/query.ts",
+    "specifier": "../time/growth",
+    "resolvedFile": "packages/game-core/src/time/growth.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/agriculture/query.ts",
+    "specifier": "../time/types",
+    "resolvedFile": "packages/game-core/src/time/types.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/agriculture/query.ts",
+    "specifier": "./types",
+    "resolvedFile": "packages/game-core/src/agriculture/types.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/agriculture/types.ts",
+    "specifier": "../world/types",
+    "resolvedFile": "packages/game-core/src/world/types.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/construction/commands.ts",
+    "specifier": "../time/types",
+    "resolvedFile": "packages/game-core/src/time/types.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/construction/commands.ts",
+    "specifier": "../world/types",
+    "resolvedFile": "packages/game-core/src/world/types.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/construction/commands.ts",
+    "specifier": "./facility",
+    "resolvedFile": "packages/game-core/src/construction/facility.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/construction/commands.ts",
+    "specifier": "./road",
+    "resolvedFile": "packages/game-core/src/construction/road.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/construction/commands.ts",
+    "specifier": "./types",
+    "resolvedFile": "packages/game-core/src/construction/types.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/construction/facility.ts",
+    "specifier": "../time/types",
+    "resolvedFile": "packages/game-core/src/time/types.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/construction/facility.ts",
+    "specifier": "../forestry/query",
+    "resolvedFile": "packages/game-core/src/forestry/query.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/construction/facility.ts",
+    "specifier": "../world/grid",
+    "resolvedFile": "packages/game-core/src/world/grid.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/construction/facility.ts",
+    "specifier": "../world/types",
+    "resolvedFile": "packages/game-core/src/world/types.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/construction/facility.ts",
+    "specifier": "./types",
+    "resolvedFile": "packages/game-core/src/construction/types.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/construction/progress.ts",
+    "specifier": "../housing/assign",
+    "resolvedFile": "packages/game-core/src/housing/assign.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/construction/progress.ts",
+    "specifier": "../economy/commands",
+    "resolvedFile": "packages/game-core/src/economy/commands.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/construction/progress.ts",
+    "specifier": "../economy/create-economy",
+    "resolvedFile": "packages/game-core/src/economy/create-economy.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/construction/progress.ts",
+    "specifier": "../labor/commands",
+    "resolvedFile": "packages/game-core/src/labor/commands.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/construction/progress.ts",
+    "specifier": "../logistics/approach",
+    "resolvedFile": "packages/game-core/src/logistics/approach.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/construction/progress.ts",
+    "specifier": "../agriculture/query",
+    "resolvedFile": "packages/game-core/src/agriculture/query.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/construction/progress.ts",
+    "specifier": "../forestry/query",
+    "resolvedFile": "packages/game-core/src/forestry/query.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/construction/progress.ts",
+    "specifier": "../food/progress",
+    "resolvedFile": "packages/game-core/src/food/progress.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/construction/progress.ts",
+    "specifier": "../production/progress",
+    "resolvedFile": "packages/game-core/src/production/progress.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/construction/progress.ts",
+    "specifier": "../resident/commands",
+    "resolvedFile": "packages/game-core/src/resident/commands.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/construction/progress.ts",
+    "specifier": "../resident/types",
+    "resolvedFile": "packages/game-core/src/resident/types.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/construction/progress.ts",
+    "specifier": "../time/scale",
+    "resolvedFile": "packages/game-core/src/time/scale.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/construction/progress.ts",
+    "specifier": "../time/types",
+    "resolvedFile": "packages/game-core/src/time/types.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/construction/progress.ts",
+    "specifier": "../world/types",
+    "resolvedFile": "packages/game-core/src/world/types.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/construction/progress.ts",
+    "specifier": "./requirements",
+    "resolvedFile": "packages/game-core/src/construction/requirements.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/construction/progress.ts",
+    "specifier": "./types",
+    "resolvedFile": "packages/game-core/src/construction/types.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/construction/requirements.ts",
+    "specifier": "../time/scale",
+    "resolvedFile": "packages/game-core/src/time/scale.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/construction/requirements.ts",
+    "specifier": "../time/types",
+    "resolvedFile": "packages/game-core/src/time/types.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/construction/requirements.ts",
+    "specifier": "./types",
+    "resolvedFile": "packages/game-core/src/construction/types.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/construction/road.ts",
+    "specifier": "../time/types",
+    "resolvedFile": "packages/game-core/src/time/types.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/construction/road.ts",
+    "specifier": "../forestry/query",
+    "resolvedFile": "packages/game-core/src/forestry/query.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/construction/road.ts",
+    "specifier": "../world/grid",
+    "resolvedFile": "packages/game-core/src/world/grid.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/construction/road.ts",
+    "specifier": "../world/types",
+    "resolvedFile": "packages/game-core/src/world/types.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/construction/road.ts",
+    "specifier": "./types",
+    "resolvedFile": "packages/game-core/src/construction/types.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/construction/types.ts",
+    "specifier": "../world/types",
+    "resolvedFile": "packages/game-core/src/world/types.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/economy/commands.ts",
+    "specifier": "../time/types",
+    "resolvedFile": "packages/game-core/src/time/types.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/economy/commands.ts",
+    "specifier": "./types",
+    "resolvedFile": "packages/game-core/src/economy/types.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/economy/create-economy.ts",
+    "specifier": "../construction/types",
+    "resolvedFile": "packages/game-core/src/construction/types.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/economy/create-economy.ts",
+    "specifier": "../time/types",
+    "resolvedFile": "packages/game-core/src/time/types.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/economy/create-economy.ts",
+    "specifier": "./types",
+    "resolvedFile": "packages/game-core/src/economy/types.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/economy/query.ts",
+    "specifier": "../agriculture/query",
+    "resolvedFile": "packages/game-core/src/agriculture/query.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/economy/query.ts",
+    "specifier": "../forestry/query",
+    "resolvedFile": "packages/game-core/src/forestry/query.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/economy/query.ts",
+    "specifier": "../construction/requirements",
+    "resolvedFile": "packages/game-core/src/construction/requirements.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/economy/query.ts",
+    "specifier": "../logistics/query",
+    "resolvedFile": "packages/game-core/src/logistics/query.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/economy/query.ts",
+    "specifier": "../production/requirements",
+    "resolvedFile": "packages/game-core/src/production/requirements.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/economy/query.ts",
+    "specifier": "../time/types",
+    "resolvedFile": "packages/game-core/src/time/types.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/food/progress.ts",
+    "specifier": "../economy/commands",
+    "resolvedFile": "packages/game-core/src/economy/commands.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/food/progress.ts",
+    "specifier": "../logistics/recover",
+    "resolvedFile": "packages/game-core/src/logistics/recover.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/food/progress.ts",
+    "specifier": "../logistics/approach",
+    "resolvedFile": "packages/game-core/src/logistics/approach.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/food/progress.ts",
+    "specifier": "../resident/commands",
+    "resolvedFile": "packages/game-core/src/resident/commands.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/food/progress.ts",
+    "specifier": "../resident/duration",
+    "resolvedFile": "packages/game-core/src/resident/duration.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/food/progress.ts",
+    "specifier": "../resident/move",
+    "resolvedFile": "packages/game-core/src/resident/move.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/food/progress.ts",
+    "specifier": "../resident/types",
+    "resolvedFile": "packages/game-core/src/resident/types.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/food/progress.ts",
+    "specifier": "../housing/assign",
+    "resolvedFile": "packages/game-core/src/housing/assign.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/food/progress.ts",
+    "specifier": "../agriculture/query",
+    "resolvedFile": "packages/game-core/src/agriculture/query.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/food/progress.ts",
+    "specifier": "../forestry/query",
+    "resolvedFile": "packages/game-core/src/forestry/query.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/food/progress.ts",
+    "specifier": "../time/types",
+    "resolvedFile": "packages/game-core/src/time/types.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/food/progress.ts",
+    "specifier": "../world/types",
+    "resolvedFile": "packages/game-core/src/world/types.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/food/progress.ts",
+    "specifier": "./sources",
+    "resolvedFile": "packages/game-core/src/food/sources.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/food/progress.ts",
+    "specifier": "./types",
+    "resolvedFile": "packages/game-core/src/food/types.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/food/sources.ts",
+    "specifier": "../time/types",
+    "resolvedFile": "packages/game-core/src/time/types.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/food/sources.ts",
+    "specifier": "./types",
+    "resolvedFile": "packages/game-core/src/food/types.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/food/sources.ts",
+    "specifier": "./types",
+    "resolvedFile": "packages/game-core/src/food/types.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/food/types.ts",
+    "specifier": "../world/types",
+    "resolvedFile": "packages/game-core/src/world/types.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/forestry/commands.ts",
+    "specifier": "../resident/commands",
+    "resolvedFile": "packages/game-core/src/resident/commands.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/forestry/commands.ts",
+    "specifier": "../time/types",
+    "resolvedFile": "packages/game-core/src/time/types.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/forestry/commands.ts",
+    "specifier": "../food/sources",
+    "resolvedFile": "packages/game-core/src/food/sources.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/forestry/commands.ts",
+    "specifier": "./query",
+    "resolvedFile": "packages/game-core/src/forestry/query.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/forestry/commands.ts",
+    "specifier": "./query",
+    "resolvedFile": "packages/game-core/src/forestry/query.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/forestry/commands.ts",
+    "specifier": "./types",
+    "resolvedFile": "packages/game-core/src/forestry/types.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/forestry/progress.ts",
+    "specifier": "../economy/commands",
+    "resolvedFile": "packages/game-core/src/economy/commands.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/forestry/progress.ts",
+    "specifier": "../food/progress",
+    "resolvedFile": "packages/game-core/src/food/progress.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/forestry/progress.ts",
+    "specifier": "../food/sources",
+    "resolvedFile": "packages/game-core/src/food/sources.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/forestry/progress.ts",
+    "specifier": "../logistics/inbound-priority",
+    "resolvedFile": "packages/game-core/src/logistics/inbound-priority.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/forestry/progress.ts",
+    "specifier": "../logistics/inbound-queue",
+    "resolvedFile": "packages/game-core/src/logistics/inbound-queue.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/forestry/progress.ts",
+    "specifier": "../logistics/storage-target",
+    "resolvedFile": "packages/game-core/src/logistics/storage-target.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/forestry/progress.ts",
+    "specifier": "../logistics/approach",
+    "resolvedFile": "packages/game-core/src/logistics/approach.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/forestry/progress.ts",
+    "specifier": "../production/progress",
+    "resolvedFile": "packages/game-core/src/production/progress.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/forestry/progress.ts",
+    "specifier": "../resident/commands",
+    "resolvedFile": "packages/game-core/src/resident/commands.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/forestry/progress.ts",
+    "specifier": "../resident/move",
+    "resolvedFile": "packages/game-core/src/resident/move.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/forestry/progress.ts",
+    "specifier": "../resident/types",
+    "resolvedFile": "packages/game-core/src/resident/types.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/forestry/progress.ts",
+    "specifier": "../time/growth",
+    "resolvedFile": "packages/game-core/src/time/growth.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/forestry/progress.ts",
+    "specifier": "../time/types",
+    "resolvedFile": "packages/game-core/src/time/types.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/forestry/progress.ts",
+    "specifier": "../world/types",
+    "resolvedFile": "packages/game-core/src/world/types.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/forestry/progress.ts",
+    "specifier": "../agriculture/query",
+    "resolvedFile": "packages/game-core/src/agriculture/query.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/forestry/progress.ts",
+    "specifier": "./query",
+    "resolvedFile": "packages/game-core/src/forestry/query.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/forestry/progress.ts",
+    "specifier": "./types",
+    "resolvedFile": "packages/game-core/src/forestry/types.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/forestry/query.ts",
+    "specifier": "../food/sources",
+    "resolvedFile": "packages/game-core/src/food/sources.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/forestry/query.ts",
+    "specifier": "../time/growth",
+    "resolvedFile": "packages/game-core/src/time/growth.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/forestry/query.ts",
+    "specifier": "../time/types",
+    "resolvedFile": "packages/game-core/src/time/types.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/forestry/query.ts",
+    "specifier": "./types",
+    "resolvedFile": "packages/game-core/src/forestry/types.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/forestry/types.ts",
+    "specifier": "../world/types",
+    "resolvedFile": "packages/game-core/src/world/types.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/housing/assign.ts",
+    "specifier": "../logistics/approach",
+    "resolvedFile": "packages/game-core/src/logistics/approach.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/housing/assign.ts",
+    "specifier": "../time/types",
+    "resolvedFile": "packages/game-core/src/time/types.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/housing/assign.ts",
+    "specifier": "../world/types",
+    "resolvedFile": "packages/game-core/src/world/types.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/housing/assign.ts",
+    "specifier": "./types",
+    "resolvedFile": "packages/game-core/src/housing/types.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/housing/depart.ts",
+    "specifier": "../food/progress",
+    "resolvedFile": "packages/game-core/src/food/progress.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/housing/depart.ts",
+    "specifier": "../labor/schedule",
+    "resolvedFile": "packages/game-core/src/labor/schedule.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/housing/depart.ts",
+    "specifier": "../resident/path",
+    "resolvedFile": "packages/game-core/src/resident/path.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/housing/depart.ts",
+    "specifier": "../resident/commands",
+    "resolvedFile": "packages/game-core/src/resident/commands.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/housing/depart.ts",
+    "specifier": "../resident/move",
+    "resolvedFile": "packages/game-core/src/resident/move.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/housing/depart.ts",
+    "specifier": "../resident/types",
+    "resolvedFile": "packages/game-core/src/resident/types.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/housing/depart.ts",
+    "specifier": "../time/types",
+    "resolvedFile": "packages/game-core/src/time/types.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/housing/depart.ts",
+    "specifier": "../world/types",
+    "resolvedFile": "packages/game-core/src/world/types.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/housing/depart.ts",
+    "specifier": "./assign",
+    "resolvedFile": "packages/game-core/src/housing/assign.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/labor/commands.ts",
+    "specifier": "../time/types",
+    "resolvedFile": "packages/game-core/src/time/types.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/labor/commands.ts",
+    "specifier": "./create-labor",
+    "resolvedFile": "packages/game-core/src/labor/create-labor.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/labor/commands.ts",
+    "specifier": "./query",
+    "resolvedFile": "packages/game-core/src/labor/query.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/labor/commands.ts",
+    "specifier": "./types",
+    "resolvedFile": "packages/game-core/src/labor/types.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/labor/create-labor.ts",
+    "specifier": "../construction/types",
+    "resolvedFile": "packages/game-core/src/construction/types.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/labor/create-labor.ts",
+    "specifier": "../time/types",
+    "resolvedFile": "packages/game-core/src/time/types.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/labor/create-labor.ts",
+    "specifier": "./types",
+    "resolvedFile": "packages/game-core/src/labor/types.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/labor/query.ts",
+    "specifier": "../population/life",
+    "resolvedFile": "packages/game-core/src/population/life.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/labor/query.ts",
+    "specifier": "../time/types",
+    "resolvedFile": "packages/game-core/src/time/types.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/labor/query.ts",
+    "specifier": "./types",
+    "resolvedFile": "packages/game-core/src/labor/types.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/labor/schedule.ts",
+    "specifier": "../food/progress",
+    "resolvedFile": "packages/game-core/src/food/progress.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/labor/schedule.ts",
+    "specifier": "../logistics/inbound-queue",
+    "resolvedFile": "packages/game-core/src/logistics/inbound-queue.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/labor/schedule.ts",
+    "specifier": "../resident/move",
+    "resolvedFile": "packages/game-core/src/resident/move.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/labor/schedule.ts",
+    "specifier": "../time/types",
+    "resolvedFile": "packages/game-core/src/time/types.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/logistics/advance-haul.ts",
+    "specifier": "../economy/commands",
+    "resolvedFile": "packages/game-core/src/economy/commands.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/logistics/advance-haul.ts",
+    "specifier": "../resident/commands",
+    "resolvedFile": "packages/game-core/src/resident/commands.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/logistics/advance-haul.ts",
+    "specifier": "../resident/types",
+    "resolvedFile": "packages/game-core/src/resident/types.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/logistics/advance-haul.ts",
+    "specifier": "../time/scale",
+    "resolvedFile": "packages/game-core/src/time/scale.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/logistics/advance-haul.ts",
+    "specifier": "../time/types",
+    "resolvedFile": "packages/game-core/src/time/types.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/logistics/advance-haul.ts",
+    "specifier": "../world/types",
+    "resolvedFile": "packages/game-core/src/world/types.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/logistics/advance-haul.ts",
+    "specifier": "../agriculture/query",
+    "resolvedFile": "packages/game-core/src/agriculture/query.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/logistics/advance-haul.ts",
+    "specifier": "../forestry/query",
+    "resolvedFile": "packages/game-core/src/forestry/query.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/logistics/advance-haul.ts",
+    "specifier": "../food/progress",
+    "resolvedFile": "packages/game-core/src/food/progress.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/logistics/advance-haul.ts",
+    "specifier": "../production/progress",
+    "resolvedFile": "packages/game-core/src/production/progress.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/logistics/advance-haul.ts",
+    "specifier": "./approach",
+    "resolvedFile": "packages/game-core/src/logistics/approach.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/logistics/advance-haul.ts",
+    "specifier": "./inbound-queue",
+    "resolvedFile": "packages/game-core/src/logistics/inbound-queue.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/logistics/advance-haul.ts",
+    "specifier": "./inbound-priority",
+    "resolvedFile": "packages/game-core/src/logistics/inbound-priority.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/logistics/advance-haul.ts",
+    "specifier": "./storage-target",
+    "resolvedFile": "packages/game-core/src/logistics/storage-target.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/logistics/advance-haul.ts",
+    "specifier": "./types",
+    "resolvedFile": "packages/game-core/src/logistics/types.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/logistics/advance-recovery.ts",
+    "specifier": "../economy/commands",
+    "resolvedFile": "packages/game-core/src/economy/commands.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/logistics/advance-recovery.ts",
+    "specifier": "../economy/types",
+    "resolvedFile": "packages/game-core/src/economy/types.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/logistics/advance-recovery.ts",
+    "specifier": "../resident/commands",
+    "resolvedFile": "packages/game-core/src/resident/commands.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/logistics/advance-recovery.ts",
+    "specifier": "../resident/types",
+    "resolvedFile": "packages/game-core/src/resident/types.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/logistics/advance-recovery.ts",
+    "specifier": "../time/types",
+    "resolvedFile": "packages/game-core/src/time/types.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/logistics/advance-recovery.ts",
+    "specifier": "../world/types",
+    "resolvedFile": "packages/game-core/src/world/types.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/logistics/advance-recovery.ts",
+    "specifier": "./approach",
+    "resolvedFile": "packages/game-core/src/logistics/approach.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/logistics/advance-recovery.ts",
+    "specifier": "./inbound-priority",
+    "resolvedFile": "packages/game-core/src/logistics/inbound-priority.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/logistics/advance-recovery.ts",
+    "specifier": "./inbound-queue",
+    "resolvedFile": "packages/game-core/src/logistics/inbound-queue.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/logistics/advance-recovery.ts",
+    "specifier": "./storage-target",
+    "resolvedFile": "packages/game-core/src/logistics/storage-target.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/logistics/advance-recovery.ts",
+    "specifier": "./types",
+    "resolvedFile": "packages/game-core/src/logistics/types.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/logistics/approach.ts",
+    "specifier": "../resident/duration",
+    "resolvedFile": "packages/game-core/src/resident/duration.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/logistics/approach.ts",
+    "specifier": "../resident/path",
+    "resolvedFile": "packages/game-core/src/resident/path.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/logistics/approach.ts",
+    "specifier": "../time/types",
+    "resolvedFile": "packages/game-core/src/time/types.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/logistics/approach.ts",
+    "specifier": "../world/query",
+    "resolvedFile": "packages/game-core/src/world/query.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/logistics/approach.ts",
+    "specifier": "../world/types",
+    "resolvedFile": "packages/game-core/src/world/types.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/logistics/commands.ts",
+    "specifier": "../time/types",
+    "resolvedFile": "packages/game-core/src/time/types.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/logistics/commands.ts",
+    "specifier": "./inbound-queue",
+    "resolvedFile": "packages/game-core/src/logistics/inbound-queue.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/logistics/commands.ts",
+    "specifier": "./types",
+    "resolvedFile": "packages/game-core/src/logistics/types.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/logistics/inbound-priority.ts",
+    "specifier": "../economy/commands",
+    "resolvedFile": "packages/game-core/src/economy/commands.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/logistics/inbound-priority.ts",
+    "specifier": "../resident/types",
+    "resolvedFile": "packages/game-core/src/resident/types.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/logistics/inbound-priority.ts",
+    "specifier": "../time/types",
+    "resolvedFile": "packages/game-core/src/time/types.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/logistics/inbound-priority.ts",
+    "specifier": "../world/types",
+    "resolvedFile": "packages/game-core/src/world/types.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/logistics/inbound-priority.ts",
+    "specifier": "./approach",
+    "resolvedFile": "packages/game-core/src/logistics/approach.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/logistics/inbound-priority.ts",
+    "specifier": "../economy/types",
+    "resolvedFile": "packages/game-core/src/economy/types.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/logistics/inbound-queue.ts",
+    "specifier": "../food/sources",
+    "resolvedFile": "packages/game-core/src/food/sources.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/logistics/inbound-queue.ts",
+    "specifier": "../economy/commands",
+    "resolvedFile": "packages/game-core/src/economy/commands.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/logistics/inbound-queue.ts",
+    "specifier": "../economy/types",
+    "resolvedFile": "packages/game-core/src/economy/types.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/logistics/inbound-queue.ts",
+    "specifier": "../resident/types",
+    "resolvedFile": "packages/game-core/src/resident/types.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/logistics/inbound-queue.ts",
+    "specifier": "../time/types",
+    "resolvedFile": "packages/game-core/src/time/types.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/logistics/inbound-queue.ts",
+    "specifier": "./inbound-priority",
+    "resolvedFile": "packages/game-core/src/logistics/inbound-priority.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/logistics/inbound-queue.ts",
+    "specifier": "./storage-target",
+    "resolvedFile": "packages/game-core/src/logistics/storage-target.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/logistics/inbound-queue.ts",
+    "specifier": "./types",
+    "resolvedFile": "packages/game-core/src/logistics/types.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/logistics/invariants.ts",
+    "specifier": "../economy/commands",
+    "resolvedFile": "packages/game-core/src/economy/commands.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/logistics/invariants.ts",
+    "specifier": "../food/sources",
+    "resolvedFile": "packages/game-core/src/food/sources.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/logistics/invariants.ts",
+    "specifier": "../time/types",
+    "resolvedFile": "packages/game-core/src/time/types.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/logistics/query.ts",
+    "specifier": "../time/types",
+    "resolvedFile": "packages/game-core/src/time/types.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/logistics/query.ts",
+    "specifier": "./types",
+    "resolvedFile": "packages/game-core/src/logistics/types.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/logistics/recover.ts",
+    "specifier": "./inbound-queue",
+    "resolvedFile": "packages/game-core/src/logistics/inbound-queue.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/logistics/recover.ts",
+    "specifier": "../time/types",
+    "resolvedFile": "packages/game-core/src/time/types.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/logistics/recover.ts",
+    "specifier": "../economy/types",
+    "resolvedFile": "packages/game-core/src/economy/types.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/logistics/schedule-inbound.ts",
+    "specifier": "../time/types",
+    "resolvedFile": "packages/game-core/src/time/types.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/logistics/schedule-inbound.ts",
+    "specifier": "./inbound-priority",
+    "resolvedFile": "packages/game-core/src/logistics/inbound-priority.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/logistics/schedule-inbound.ts",
+    "specifier": "./inbound-queue",
+    "resolvedFile": "packages/game-core/src/logistics/inbound-queue.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/logistics/storage-target.ts",
+    "specifier": "../economy/commands",
+    "resolvedFile": "packages/game-core/src/economy/commands.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/logistics/storage-target.ts",
+    "specifier": "../resident/types",
+    "resolvedFile": "packages/game-core/src/resident/types.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/logistics/storage-target.ts",
+    "specifier": "../time/types",
+    "resolvedFile": "packages/game-core/src/time/types.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/logistics/storage-target.ts",
+    "specifier": "../world/types",
+    "resolvedFile": "packages/game-core/src/world/types.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/logistics/storage-target.ts",
+    "specifier": "./approach",
+    "resolvedFile": "packages/game-core/src/logistics/approach.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/logistics/types.ts",
+    "specifier": "../world/types",
+    "resolvedFile": "packages/game-core/src/world/types.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/population/judge.ts",
+    "specifier": "../food/sources",
+    "resolvedFile": "packages/game-core/src/food/sources.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/population/judge.ts",
+    "specifier": "../food/progress",
+    "resolvedFile": "packages/game-core/src/food/progress.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/population/judge.ts",
+    "specifier": "../housing/assign",
+    "resolvedFile": "packages/game-core/src/housing/assign.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/population/judge.ts",
+    "specifier": "../resident/move",
+    "resolvedFile": "packages/game-core/src/resident/move.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/population/judge.ts",
+    "specifier": "../time/types",
+    "resolvedFile": "packages/game-core/src/time/types.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/population/judge.ts",
+    "specifier": "./life",
+    "resolvedFile": "packages/game-core/src/population/life.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/population/life.ts",
+    "specifier": "../food/sources",
+    "resolvedFile": "packages/game-core/src/food/sources.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/population/life.ts",
+    "specifier": "../time/types",
+    "resolvedFile": "packages/game-core/src/time/types.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/population/life.ts",
+    "specifier": "../resident/types",
+    "resolvedFile": "packages/game-core/src/resident/types.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/production/progress.ts",
+    "specifier": "../economy/commands",
+    "resolvedFile": "packages/game-core/src/economy/commands.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/production/progress.ts",
+    "specifier": "../logistics/inbound-priority",
+    "resolvedFile": "packages/game-core/src/logistics/inbound-priority.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/production/progress.ts",
+    "specifier": "../logistics/inbound-queue",
+    "resolvedFile": "packages/game-core/src/logistics/inbound-queue.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/production/progress.ts",
+    "specifier": "../agriculture/query",
+    "resolvedFile": "packages/game-core/src/agriculture/query.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/production/progress.ts",
+    "specifier": "../forestry/query",
+    "resolvedFile": "packages/game-core/src/forestry/query.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/production/progress.ts",
+    "specifier": "../food/progress",
+    "resolvedFile": "packages/game-core/src/food/progress.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/production/progress.ts",
+    "specifier": "../logistics/approach",
+    "resolvedFile": "packages/game-core/src/logistics/approach.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/production/progress.ts",
+    "specifier": "../resident/commands",
+    "resolvedFile": "packages/game-core/src/resident/commands.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/production/progress.ts",
+    "specifier": "../resident/types",
+    "resolvedFile": "packages/game-core/src/resident/types.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/production/progress.ts",
+    "specifier": "../time/scale",
+    "resolvedFile": "packages/game-core/src/time/scale.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/production/progress.ts",
+    "specifier": "../time/types",
+    "resolvedFile": "packages/game-core/src/time/types.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/production/progress.ts",
+    "specifier": "../world/types",
+    "resolvedFile": "packages/game-core/src/world/types.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/production/progress.ts",
+    "specifier": "./requirements",
+    "resolvedFile": "packages/game-core/src/production/requirements.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/production/progress.ts",
+    "specifier": "./types",
+    "resolvedFile": "packages/game-core/src/production/types.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/production/requirements.ts",
+    "specifier": "../time/scale",
+    "resolvedFile": "packages/game-core/src/time/scale.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/production/requirements.ts",
+    "specifier": "../time/types",
+    "resolvedFile": "packages/game-core/src/time/types.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/production/requirements.ts",
+    "specifier": "./types",
+    "resolvedFile": "packages/game-core/src/production/types.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/production/types.ts",
+    "specifier": "../world/types",
+    "resolvedFile": "packages/game-core/src/world/types.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/resident/commands.ts",
+    "specifier": "../time/types",
+    "resolvedFile": "packages/game-core/src/time/types.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/resident/commands.ts",
+    "specifier": "../world/query",
+    "resolvedFile": "packages/game-core/src/world/query.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/resident/commands.ts",
+    "specifier": "../world/types",
+    "resolvedFile": "packages/game-core/src/world/types.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/resident/commands.ts",
+    "specifier": "./move",
+    "resolvedFile": "packages/game-core/src/resident/move.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/resident/commands.ts",
+    "specifier": "./path",
+    "resolvedFile": "packages/game-core/src/resident/path.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/resident/commands.ts",
+    "specifier": "./types",
+    "resolvedFile": "packages/game-core/src/resident/types.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/resident/create-residents.ts",
+    "specifier": "../time/types",
+    "resolvedFile": "packages/game-core/src/time/types.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/resident/create-residents.ts",
+    "specifier": "../world/types",
+    "resolvedFile": "packages/game-core/src/world/types.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/resident/create-residents.ts",
+    "specifier": "./move",
+    "resolvedFile": "packages/game-core/src/resident/move.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/resident/create-residents.ts",
+    "specifier": "./types",
+    "resolvedFile": "packages/game-core/src/resident/types.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/resident/duration.ts",
+    "specifier": "../time/scale",
+    "resolvedFile": "packages/game-core/src/time/scale.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/resident/duration.ts",
+    "specifier": "../time/types",
+    "resolvedFile": "packages/game-core/src/time/types.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/resident/move.ts",
+    "specifier": "../time/types",
+    "resolvedFile": "packages/game-core/src/time/types.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/resident/move.ts",
+    "specifier": "./duration",
+    "resolvedFile": "packages/game-core/src/resident/duration.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/resident/move.ts",
+    "specifier": "./types",
+    "resolvedFile": "packages/game-core/src/resident/types.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/resident/path.ts",
+    "specifier": "../time/types",
+    "resolvedFile": "packages/game-core/src/time/types.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/resident/path.ts",
+    "specifier": "../world/query",
+    "resolvedFile": "packages/game-core/src/world/query.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/resident/path.ts",
+    "specifier": "../world/types",
+    "resolvedFile": "packages/game-core/src/world/types.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/resident/path.ts",
+    "specifier": "./duration",
+    "resolvedFile": "packages/game-core/src/resident/duration.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/resident/query.ts",
+    "specifier": "../time/types",
+    "resolvedFile": "packages/game-core/src/time/types.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/resident/query.ts",
+    "specifier": "./types",
+    "resolvedFile": "packages/game-core/src/resident/types.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/resident/types.ts",
+    "specifier": "../world/types",
+    "resolvedFile": "packages/game-core/src/world/types.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/time/advance.ts",
+    "specifier": "../agriculture/progress",
+    "resolvedFile": "packages/game-core/src/agriculture/progress.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/time/advance.ts",
+    "specifier": "../forestry/progress",
+    "resolvedFile": "packages/game-core/src/forestry/progress.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/time/advance.ts",
+    "specifier": "../construction/progress",
+    "resolvedFile": "packages/game-core/src/construction/progress.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/time/advance.ts",
+    "specifier": "../food/progress",
+    "resolvedFile": "packages/game-core/src/food/progress.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/time/advance.ts",
+    "specifier": "../housing/depart",
+    "resolvedFile": "packages/game-core/src/housing/depart.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/time/advance.ts",
+    "specifier": "../labor/commands",
+    "resolvedFile": "packages/game-core/src/labor/commands.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/time/advance.ts",
+    "specifier": "../labor/schedule",
+    "resolvedFile": "packages/game-core/src/labor/schedule.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/time/advance.ts",
+    "specifier": "../population/judge",
+    "resolvedFile": "packages/game-core/src/population/judge.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/time/advance.ts",
+    "specifier": "../logistics/advance-recovery",
+    "resolvedFile": "packages/game-core/src/logistics/advance-recovery.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/time/advance.ts",
+    "specifier": "../logistics/advance-haul",
+    "resolvedFile": "packages/game-core/src/logistics/advance-haul.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/time/advance.ts",
+    "specifier": "../logistics/invariants",
+    "resolvedFile": "packages/game-core/src/logistics/invariants.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/time/advance.ts",
+    "specifier": "../logistics/schedule-inbound",
+    "resolvedFile": "packages/game-core/src/logistics/schedule-inbound.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/time/advance.ts",
+    "specifier": "../production/progress",
+    "resolvedFile": "packages/game-core/src/production/progress.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/time/advance.ts",
+    "specifier": "../resident/move",
+    "resolvedFile": "packages/game-core/src/resident/move.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/time/advance.ts",
+    "specifier": "./scale",
+    "resolvedFile": "packages/game-core/src/time/scale.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/time/advance.ts",
+    "specifier": "./types",
+    "resolvedFile": "packages/game-core/src/time/types.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/time/commands.ts",
+    "specifier": "./types",
+    "resolvedFile": "packages/game-core/src/time/types.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/time/create-play.ts",
+    "specifier": "../construction/types",
+    "resolvedFile": "packages/game-core/src/construction/types.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/time/create-play.ts",
+    "specifier": "../economy/create-economy",
+    "resolvedFile": "packages/game-core/src/economy/create-economy.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/time/create-play.ts",
+    "specifier": "../economy/commands",
+    "resolvedFile": "packages/game-core/src/economy/commands.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/time/create-play.ts",
+    "specifier": "../economy/types",
+    "resolvedFile": "packages/game-core/src/economy/types.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/time/create-play.ts",
+    "specifier": "../labor/create-labor",
+    "resolvedFile": "packages/game-core/src/labor/create-labor.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/time/create-play.ts",
+    "specifier": "../construction/types",
+    "resolvedFile": "packages/game-core/src/construction/types.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/time/create-play.ts",
+    "specifier": "../production/types",
+    "resolvedFile": "packages/game-core/src/production/types.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/time/create-play.ts",
+    "specifier": "../production/requirements",
+    "resolvedFile": "packages/game-core/src/production/requirements.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/time/create-play.ts",
+    "specifier": "../agriculture/types",
+    "resolvedFile": "packages/game-core/src/agriculture/types.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/time/create-play.ts",
+    "specifier": "../agriculture/query",
+    "resolvedFile": "packages/game-core/src/agriculture/query.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/time/create-play.ts",
+    "specifier": "../forestry/types",
+    "resolvedFile": "packages/game-core/src/forestry/types.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/time/create-play.ts",
+    "specifier": "../forestry/query",
+    "resolvedFile": "packages/game-core/src/forestry/query.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/time/create-play.ts",
+    "specifier": "../food/sources",
+    "resolvedFile": "packages/game-core/src/food/sources.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/time/create-play.ts",
+    "specifier": "../construction/requirements",
+    "resolvedFile": "packages/game-core/src/construction/requirements.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/time/create-play.ts",
+    "specifier": "../logistics/commands",
+    "resolvedFile": "packages/game-core/src/logistics/commands.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/time/create-play.ts",
+    "specifier": "../labor/types",
+    "resolvedFile": "packages/game-core/src/labor/types.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/time/create-play.ts",
+    "specifier": "../housing/assign",
+    "resolvedFile": "packages/game-core/src/housing/assign.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/time/create-play.ts",
+    "specifier": "../population/life",
+    "resolvedFile": "packages/game-core/src/population/life.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/time/create-play.ts",
+    "specifier": "../resident/create-residents",
+    "resolvedFile": "packages/game-core/src/resident/create-residents.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/time/create-play.ts",
+    "specifier": "../resident/duration",
+    "resolvedFile": "packages/game-core/src/resident/duration.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/time/create-play.ts",
+    "specifier": "../world/create-world",
+    "resolvedFile": "packages/game-core/src/world/create-world.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/time/create-play.ts",
+    "specifier": "../world/types",
+    "resolvedFile": "packages/game-core/src/world/types.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/time/create-play.ts",
+    "specifier": "./scale",
+    "resolvedFile": "packages/game-core/src/time/scale.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/time/create-play.ts",
+    "specifier": "./types",
+    "resolvedFile": "packages/game-core/src/time/types.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/time/query.ts",
+    "specifier": "./types",
+    "resolvedFile": "packages/game-core/src/time/types.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/time/stage.ts",
+    "specifier": "../world/mvp-world",
+    "resolvedFile": "packages/game-core/src/world/mvp-world.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/time/stage.ts",
+    "specifier": "./types",
+    "resolvedFile": "packages/game-core/src/time/types.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/time/types.ts",
+    "specifier": "../construction/types",
+    "resolvedFile": "packages/game-core/src/construction/types.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/time/types.ts",
+    "specifier": "../economy/types",
+    "resolvedFile": "packages/game-core/src/economy/types.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/time/types.ts",
+    "specifier": "../labor/types",
+    "resolvedFile": "packages/game-core/src/labor/types.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/time/types.ts",
+    "specifier": "../logistics/types",
+    "resolvedFile": "packages/game-core/src/logistics/types.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/time/types.ts",
+    "specifier": "../agriculture/types",
+    "resolvedFile": "packages/game-core/src/agriculture/types.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/time/types.ts",
+    "specifier": "../forestry/types",
+    "resolvedFile": "packages/game-core/src/forestry/types.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/time/types.ts",
+    "specifier": "../food/types",
+    "resolvedFile": "packages/game-core/src/food/types.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/time/types.ts",
+    "specifier": "../production/types",
+    "resolvedFile": "packages/game-core/src/production/types.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/time/types.ts",
+    "specifier": "../housing/types",
+    "resolvedFile": "packages/game-core/src/housing/types.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/time/types.ts",
+    "specifier": "../resident/types",
+    "resolvedFile": "packages/game-core/src/resident/types.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/time/types.ts",
+    "specifier": "../world/types",
+    "resolvedFile": "packages/game-core/src/world/types.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/world/create-world.ts",
+    "specifier": "../construction/facility",
+    "resolvedFile": "packages/game-core/src/construction/facility.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/world/create-world.ts",
+    "specifier": "../construction/types",
+    "resolvedFile": "packages/game-core/src/construction/types.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/world/create-world.ts",
+    "specifier": "../time/types",
+    "resolvedFile": "packages/game-core/src/time/types.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/world/create-world.ts",
+    "specifier": "./types",
+    "resolvedFile": "packages/game-core/src/world/types.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/world/grid.ts",
+    "specifier": "../construction/types",
+    "resolvedFile": "packages/game-core/src/construction/types.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/world/grid.ts",
+    "specifier": "./types",
+    "resolvedFile": "packages/game-core/src/world/types.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/world/mvp-world.ts",
+    "specifier": "../construction/types",
+    "resolvedFile": "packages/game-core/src/construction/types.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/world/mvp-world.ts",
+    "specifier": "../resident/types",
+    "resolvedFile": "packages/game-core/src/resident/types.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/world/mvp-world.ts",
+    "specifier": "./types",
+    "resolvedFile": "packages/game-core/src/world/types.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/world/query.ts",
+    "specifier": "../time/types",
+    "resolvedFile": "packages/game-core/src/time/types.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/world/query.ts",
+    "specifier": "./grid",
+    "resolvedFile": "packages/game-core/src/world/grid.ts",
+    "external": false
+  },
+  {
+    "fromFile": "packages/game-core/src/world/query.ts",
+    "specifier": "./types",
+    "resolvedFile": "packages/game-core/src/world/types.ts",
+    "external": false
+  },
+  {
+    "fromFile": "apps/web-game/src/main.ts",
+    "specifier": "./style.css",
+    "resolvedFile": null,
+    "external": true
+  },
+  {
+    "fromFile": "apps/web-game/src/main.ts",
+    "specifier": "@babylonjs/core",
+    "resolvedFile": null,
+    "external": true
+  },
+  {
+    "fromFile": "apps/web-game/src/main.ts",
+    "specifier": "game-core",
+    "resolvedFile": "packages/game-core/src/index.ts",
+    "external": false
+  },
+  {
+    "fromFile": "apps/web-game/src/main.ts",
+    "specifier": "game-core",
+    "resolvedFile": "packages/game-core/src/index.ts",
+    "external": false
+  },
+  {
+    "fromFile": "apps/web-game/src/main.ts",
+    "specifier": "./application/game-session",
+    "resolvedFile": "apps/web-game/src/application/game-session.ts",
+    "external": false
+  },
+  {
+    "fromFile": "apps/web-game/src/main.ts",
+    "specifier": "./dev/gather-scenario",
+    "resolvedFile": "apps/web-game/src/dev/gather-scenario.ts",
+    "external": false
+  },
+  {
+    "fromFile": "apps/web-game/src/main.ts",
+    "specifier": "./dev/storage-reservation-scenario",
+    "resolvedFile": "apps/web-game/src/dev/storage-reservation-scenario.ts",
+    "external": false
+  },
+  {
+    "fromFile": "apps/web-game/src/main.ts",
+    "specifier": "./dev/construction-scenario",
+    "resolvedFile": "apps/web-game/src/dev/construction-scenario.ts",
+    "external": false
+  },
+  {
+    "fromFile": "apps/web-game/src/main.ts",
+    "specifier": "./dev/agriculture-scenario",
+    "resolvedFile": "apps/web-game/src/dev/agriculture-scenario.ts",
+    "external": false
+  },
+  {
+    "fromFile": "apps/web-game/src/main.ts",
+    "specifier": "./dev/forestry-scenario",
+    "resolvedFile": "apps/web-game/src/dev/forestry-scenario.ts",
+    "external": false
+  },
+  {
+    "fromFile": "apps/web-game/src/main.ts",
+    "specifier": "./dev/logistics-lifecycle-scenario",
+    "resolvedFile": "apps/web-game/src/dev/logistics-lifecycle-scenario.ts",
+    "external": false
+  },
+  {
+    "fromFile": "apps/web-game/src/main.ts",
+    "specifier": "./dev/food-scenario",
+    "resolvedFile": "apps/web-game/src/dev/food-scenario.ts",
+    "external": false
+  },
+  {
+    "fromFile": "apps/web-game/src/main.ts",
+    "specifier": "./dev/production-scenario",
+    "resolvedFile": "apps/web-game/src/dev/production-scenario.ts",
+    "external": false
+  },
+  {
+    "fromFile": "apps/web-game/src/main.ts",
+    "specifier": "./dev/labor-scenario",
+    "resolvedFile": "apps/web-game/src/dev/labor-scenario.ts",
+    "external": false
+  },
+  {
+    "fromFile": "apps/web-game/src/main.ts",
+    "specifier": "./dev/work-schedule-scenario",
+    "resolvedFile": "apps/web-game/src/dev/work-schedule-scenario.ts",
+    "external": false
+  },
+  {
+    "fromFile": "apps/web-game/src/main.ts",
+    "specifier": "./dev/housing-scenario",
+    "resolvedFile": "apps/web-game/src/dev/housing-scenario.ts",
+    "external": false
+  },
+  {
+    "fromFile": "apps/web-game/src/main.ts",
+    "specifier": "./dev/population-scenario",
+    "resolvedFile": "apps/web-game/src/dev/population-scenario.ts",
+    "external": false
+  },
+  {
+    "fromFile": "apps/web-game/src/main.ts",
+    "specifier": "./dev/harness/panel",
+    "resolvedFile": "apps/web-game/src/dev/harness/panel.ts",
+    "external": false
+  },
+  {
+    "fromFile": "apps/web-game/src/main.ts",
+    "specifier": "./dev/harness/types",
+    "resolvedFile": "apps/web-game/src/dev/harness/types.ts",
+    "external": false
+  },
+  {
+    "fromFile": "apps/web-game/src/main.ts",
+    "specifier": "./presentation/build-hud",
+    "resolvedFile": "apps/web-game/src/presentation/build-hud.ts",
+    "external": false
+  },
+  {
+    "fromFile": "apps/web-game/src/main.ts",
+    "specifier": "./presentation/construction-list",
+    "resolvedFile": "apps/web-game/src/presentation/construction-list.ts",
+    "external": false
+  },
+  {
+    "fromFile": "apps/web-game/src/main.ts",
+    "specifier": "./presentation/labor-panel",
+    "resolvedFile": "apps/web-game/src/presentation/labor-panel.ts",
+    "external": false
+  },
+  {
+    "fromFile": "apps/web-game/src/main.ts",
+    "specifier": "./presentation/agriculture-panel",
+    "resolvedFile": "apps/web-game/src/presentation/agriculture-panel.ts",
+    "external": false
+  },
+  {
+    "fromFile": "apps/web-game/src/main.ts",
+    "specifier": "./presentation/forestry-panel",
+    "resolvedFile": "apps/web-game/src/presentation/forestry-panel.ts",
+    "external": false
+  },
+  {
+    "fromFile": "apps/web-game/src/main.ts",
+    "specifier": "./presentation/storage-reservation-panel",
+    "resolvedFile": "apps/web-game/src/presentation/storage-reservation-panel.ts",
+    "external": false
+  },
+  {
+    "fromFile": "apps/web-game/src/main.ts",
+    "specifier": "./presentation/food-panel",
+    "resolvedFile": "apps/web-game/src/presentation/food-panel.ts",
+    "external": false
+  },
+  {
+    "fromFile": "apps/web-game/src/main.ts",
+    "specifier": "./presentation/production-panel",
+    "resolvedFile": "apps/web-game/src/presentation/production-panel.ts",
+    "external": false
+  },
+  {
+    "fromFile": "apps/web-game/src/main.ts",
+    "specifier": "./presentation/map-camera",
+    "resolvedFile": "apps/web-game/src/presentation/map-camera.ts",
+    "external": false
+  },
+  {
+    "fromFile": "apps/web-game/src/main.ts",
+    "specifier": "./presentation/placement-controller",
+    "resolvedFile": "apps/web-game/src/presentation/placement-controller.ts",
+    "external": false
+  },
+  {
+    "fromFile": "apps/web-game/src/main.ts",
+    "specifier": "./presentation/resource-hud",
+    "resolvedFile": "apps/web-game/src/presentation/resource-hud.ts",
+    "external": false
+  },
+  {
+    "fromFile": "apps/web-game/src/main.ts",
+    "specifier": "./presentation/time-hud",
+    "resolvedFile": "apps/web-game/src/presentation/time-hud.ts",
+    "external": false
+  },
+  {
+    "fromFile": "apps/web-game/src/main.ts",
+    "specifier": "./presentation/palette",
+    "resolvedFile": "apps/web-game/src/presentation/palette.ts",
+    "external": false
+  },
+  {
+    "fromFile": "apps/web-game/src/main.ts",
+    "specifier": "./presentation/world-layout",
+    "resolvedFile": "apps/web-game/src/presentation/world-layout.ts",
+    "external": false
+  },
+  {
+    "fromFile": "apps/web-game/src/main.ts",
+    "specifier": "./presentation/world-view",
+    "resolvedFile": "apps/web-game/src/presentation/world-view.ts",
+    "external": false
+  },
+  {
+    "fromFile": "apps/web-game/src/application/game-session.ts",
+    "specifier": "game-core",
+    "resolvedFile": "packages/game-core/src/index.ts",
+    "external": false
+  },
+  {
+    "fromFile": "apps/web-game/src/application/game-session.ts",
+    "specifier": "game-core",
+    "resolvedFile": "packages/game-core/src/index.ts",
+    "external": false
+  },
+  {
+    "fromFile": "apps/web-game/src/application/game-session.ts",
+    "specifier": "../infrastructure/frame-clock",
+    "resolvedFile": "apps/web-game/src/infrastructure/frame-clock.ts",
+    "external": false
+  },
+  {
+    "fromFile": "apps/web-game/src/application/game-session.ts",
+    "specifier": "../presentation/labor-panel",
+    "resolvedFile": "apps/web-game/src/presentation/labor-panel.ts",
+    "external": false
+  },
+  {
+    "fromFile": "apps/web-game/src/dev/agriculture-scenario.ts",
+    "specifier": "game-core",
+    "resolvedFile": "packages/game-core/src/index.ts",
+    "external": false
+  },
+  {
+    "fromFile": "apps/web-game/src/dev/agriculture-scenario.ts",
+    "specifier": "game-core",
+    "resolvedFile": "packages/game-core/src/index.ts",
+    "external": false
+  },
+  {
+    "fromFile": "apps/web-game/src/dev/construction-scenario.ts",
+    "specifier": "game-core",
+    "resolvedFile": "packages/game-core/src/index.ts",
+    "external": false
+  },
+  {
+    "fromFile": "apps/web-game/src/dev/construction-scenario.ts",
+    "specifier": "game-core",
+    "resolvedFile": "packages/game-core/src/index.ts",
+    "external": false
+  },
+  {
+    "fromFile": "apps/web-game/src/dev/food-scenario.ts",
+    "specifier": "game-core",
+    "resolvedFile": "packages/game-core/src/index.ts",
+    "external": false
+  },
+  {
+    "fromFile": "apps/web-game/src/dev/food-scenario.ts",
+    "specifier": "game-core",
+    "resolvedFile": "packages/game-core/src/index.ts",
+    "external": false
+  },
+  {
+    "fromFile": "apps/web-game/src/dev/forestry-scenario.ts",
+    "specifier": "game-core",
+    "resolvedFile": "packages/game-core/src/index.ts",
+    "external": false
+  },
+  {
+    "fromFile": "apps/web-game/src/dev/forestry-scenario.ts",
+    "specifier": "game-core",
+    "resolvedFile": "packages/game-core/src/index.ts",
+    "external": false
+  },
+  {
+    "fromFile": "apps/web-game/src/dev/gather-scenario.ts",
+    "specifier": "game-core",
+    "resolvedFile": "packages/game-core/src/index.ts",
+    "external": false
+  },
+  {
+    "fromFile": "apps/web-game/src/dev/gather-scenario.ts",
+    "specifier": "game-core",
+    "resolvedFile": "packages/game-core/src/index.ts",
+    "external": false
+  },
+  {
+    "fromFile": "apps/web-game/src/dev/housing-scenario.ts",
+    "specifier": "game-core",
+    "resolvedFile": "packages/game-core/src/index.ts",
+    "external": false
+  },
+  {
+    "fromFile": "apps/web-game/src/dev/housing-scenario.ts",
+    "specifier": "game-core",
+    "resolvedFile": "packages/game-core/src/index.ts",
+    "external": false
+  },
+  {
+    "fromFile": "apps/web-game/src/dev/labor-scenario.ts",
+    "specifier": "game-core",
+    "resolvedFile": "packages/game-core/src/index.ts",
+    "external": false
+  },
+  {
+    "fromFile": "apps/web-game/src/dev/labor-scenario.ts",
+    "specifier": "game-core",
+    "resolvedFile": "packages/game-core/src/index.ts",
+    "external": false
+  },
+  {
+    "fromFile": "apps/web-game/src/dev/logistics-lifecycle-scenario.ts",
+    "specifier": "game-core",
+    "resolvedFile": "packages/game-core/src/index.ts",
+    "external": false
+  },
+  {
+    "fromFile": "apps/web-game/src/dev/logistics-lifecycle-scenario.ts",
+    "specifier": "./forestry-scenario",
+    "resolvedFile": "apps/web-game/src/dev/forestry-scenario.ts",
+    "external": false
+  },
+  {
+    "fromFile": "apps/web-game/src/dev/population-scenario.ts",
+    "specifier": "game-core",
+    "resolvedFile": "packages/game-core/src/index.ts",
+    "external": false
+  },
+  {
+    "fromFile": "apps/web-game/src/dev/population-scenario.ts",
+    "specifier": "game-core",
+    "resolvedFile": "packages/game-core/src/index.ts",
+    "external": false
+  },
+  {
+    "fromFile": "apps/web-game/src/dev/production-scenario.ts",
+    "specifier": "game-core",
+    "resolvedFile": "packages/game-core/src/index.ts",
+    "external": false
+  },
+  {
+    "fromFile": "apps/web-game/src/dev/production-scenario.ts",
+    "specifier": "game-core",
+    "resolvedFile": "packages/game-core/src/index.ts",
+    "external": false
+  },
+  {
+    "fromFile": "apps/web-game/src/dev/storage-reservation-scenario.ts",
+    "specifier": "game-core",
+    "resolvedFile": "packages/game-core/src/index.ts",
+    "external": false
+  },
+  {
+    "fromFile": "apps/web-game/src/dev/storage-reservation-scenario.ts",
+    "specifier": "game-core",
+    "resolvedFile": "packages/game-core/src/index.ts",
+    "external": false
+  },
+  {
+    "fromFile": "apps/web-game/src/dev/work-schedule-scenario.ts",
+    "specifier": "game-core",
+    "resolvedFile": "packages/game-core/src/index.ts",
+    "external": false
+  },
+  {
+    "fromFile": "apps/web-game/src/dev/work-schedule-scenario.ts",
+    "specifier": "game-core",
+    "resolvedFile": "packages/game-core/src/index.ts",
+    "external": false
+  },
+  {
+    "fromFile": "apps/web-game/src/presentation/agriculture-panel.ts",
+    "specifier": "game-core",
+    "resolvedFile": "packages/game-core/src/index.ts",
+    "external": false
+  },
+  {
+    "fromFile": "apps/web-game/src/presentation/carried-goods.ts",
+    "specifier": "@babylonjs/core",
+    "resolvedFile": null,
+    "external": true
+  },
+  {
+    "fromFile": "apps/web-game/src/presentation/carried-goods.ts",
+    "specifier": "./models/stored-piles",
+    "resolvedFile": "apps/web-game/src/presentation/models/stored-piles.ts",
+    "external": false
+  },
+  {
+    "fromFile": "apps/web-game/src/presentation/carried-goods.ts",
+    "specifier": "./models/parts",
+    "resolvedFile": "apps/web-game/src/presentation/models/parts.ts",
+    "external": false
+  },
+  {
+    "fromFile": "apps/web-game/src/presentation/construction-list.ts",
+    "specifier": "game-core",
+    "resolvedFile": "packages/game-core/src/index.ts",
+    "external": false
+  },
+  {
+    "fromFile": "apps/web-game/src/presentation/crop-visual.ts",
+    "specifier": "@babylonjs/core",
+    "resolvedFile": null,
+    "external": true
+  },
+  {
+    "fromFile": "apps/web-game/src/presentation/crop-visual.ts",
+    "specifier": "./world-layout",
+    "resolvedFile": "apps/web-game/src/presentation/world-layout.ts",
+    "external": false
+  },
+  {
+    "fromFile": "apps/web-game/src/presentation/crop-visual.ts",
+    "specifier": "./models/stored-piles",
+    "resolvedFile": "apps/web-game/src/presentation/models/stored-piles.ts",
+    "external": false
+  },
+  {
+    "fromFile": "apps/web-game/src/presentation/crop-visual.ts",
+    "specifier": "./models/parts",
+    "resolvedFile": "apps/web-game/src/presentation/models/parts.ts",
+    "external": false
+  },
+  {
+    "fromFile": "apps/web-game/src/presentation/crop-visual.ts",
+    "specifier": "./palette",
+    "resolvedFile": "apps/web-game/src/presentation/palette.ts",
+    "external": false
+  },
+  {
+    "fromFile": "apps/web-game/src/presentation/food-panel.ts",
+    "specifier": "game-core",
+    "resolvedFile": "packages/game-core/src/index.ts",
+    "external": false
+  },
+  {
+    "fromFile": "apps/web-game/src/presentation/forestry-panel.ts",
+    "specifier": "game-core",
+    "resolvedFile": "packages/game-core/src/index.ts",
+    "external": false
+  },
+  {
+    "fromFile": "apps/web-game/src/presentation/map-camera.ts",
+    "specifier": "@babylonjs/core",
+    "resolvedFile": null,
+    "external": true
+  },
+  {
+    "fromFile": "apps/web-game/src/presentation/map-camera.ts",
+    "specifier": "./world-layout",
+    "resolvedFile": "apps/web-game/src/presentation/world-layout.ts",
+    "external": false
+  },
+  {
+    "fromFile": "apps/web-game/src/presentation/placement-controller.ts",
+    "specifier": "@babylonjs/core",
+    "resolvedFile": null,
+    "external": true
+  },
+  {
+    "fromFile": "apps/web-game/src/presentation/placement-controller.ts",
+    "specifier": "game-core",
+    "resolvedFile": "packages/game-core/src/index.ts",
+    "external": false
+  },
+  {
+    "fromFile": "apps/web-game/src/presentation/placement-controller.ts",
+    "specifier": "./build-hud",
+    "resolvedFile": "apps/web-game/src/presentation/build-hud.ts",
+    "external": false
+  },
+  {
+    "fromFile": "apps/web-game/src/presentation/placement-controller.ts",
+    "specifier": "./grid-coordinates",
+    "resolvedFile": "apps/web-game/src/presentation/grid-coordinates.ts",
+    "external": false
+  },
+  {
+    "fromFile": "apps/web-game/src/presentation/placement-controller.ts",
+    "specifier": "./world-layout",
+    "resolvedFile": "apps/web-game/src/presentation/world-layout.ts",
+    "external": false
+  },
+  {
+    "fromFile": "apps/web-game/src/presentation/placement-controller.ts",
+    "specifier": "./world-view",
+    "resolvedFile": "apps/web-game/src/presentation/world-view.ts",
+    "external": false
+  },
+  {
+    "fromFile": "apps/web-game/src/presentation/production-panel.ts",
+    "specifier": "game-core",
+    "resolvedFile": "packages/game-core/src/index.ts",
+    "external": false
+  },
+  {
+    "fromFile": "apps/web-game/src/presentation/resource-hud.ts",
+    "specifier": "./resource-icons",
+    "resolvedFile": "apps/web-game/src/presentation/resource-icons.ts",
+    "external": false
+  },
+  {
+    "fromFile": "apps/web-game/src/presentation/resource-hud.ts",
+    "specifier": "./resource-visual",
+    "resolvedFile": "apps/web-game/src/presentation/resource-visual.ts",
+    "external": false
+  },
+  {
+    "fromFile": "apps/web-game/src/presentation/resource-icons.ts",
+    "specifier": "./resource-visual",
+    "resolvedFile": "apps/web-game/src/presentation/resource-visual.ts",
+    "external": false
+  },
+  {
+    "fromFile": "apps/web-game/src/presentation/resource-visual.ts",
+    "specifier": "./palette",
+    "resolvedFile": "apps/web-game/src/presentation/palette.ts",
+    "external": false
+  },
+  {
+    "fromFile": "apps/web-game/src/presentation/tree-visual.ts",
+    "specifier": "@babylonjs/core",
+    "resolvedFile": null,
+    "external": true
+  },
+  {
+    "fromFile": "apps/web-game/src/presentation/tree-visual.ts",
+    "specifier": "./world-layout",
+    "resolvedFile": "apps/web-game/src/presentation/world-layout.ts",
+    "external": false
+  },
+  {
+    "fromFile": "apps/web-game/src/presentation/tree-visual.ts",
+    "specifier": "./models/stored-piles",
+    "resolvedFile": "apps/web-game/src/presentation/models/stored-piles.ts",
+    "external": false
+  },
+  {
+    "fromFile": "apps/web-game/src/presentation/tree-visual.ts",
+    "specifier": "./models/parts",
+    "resolvedFile": "apps/web-game/src/presentation/models/parts.ts",
+    "external": false
+  },
+  {
+    "fromFile": "apps/web-game/src/presentation/tree-visual.ts",
+    "specifier": "./palette",
+    "resolvedFile": "apps/web-game/src/presentation/palette.ts",
+    "external": false
+  },
+  {
+    "fromFile": "apps/web-game/src/presentation/world-layout.ts",
+    "specifier": "game-core",
+    "resolvedFile": "packages/game-core/src/index.ts",
+    "external": false
+  },
+  {
+    "fromFile": "apps/web-game/src/presentation/world-layout.ts",
+    "specifier": "./grid-coordinates",
+    "resolvedFile": "apps/web-game/src/presentation/grid-coordinates.ts",
+    "external": false
+  },
+  {
+    "fromFile": "apps/web-game/src/presentation/world-view.ts",
+    "specifier": "@babylonjs/core",
+    "resolvedFile": null,
+    "external": true
+  },
+  {
+    "fromFile": "apps/web-game/src/presentation/world-view.ts",
+    "specifier": "game-core",
+    "resolvedFile": "packages/game-core/src/index.ts",
+    "external": false
+  },
+  {
+    "fromFile": "apps/web-game/src/presentation/world-view.ts",
+    "specifier": "./carried-goods",
+    "resolvedFile": "apps/web-game/src/presentation/carried-goods.ts",
+    "external": false
+  },
+  {
+    "fromFile": "apps/web-game/src/presentation/world-view.ts",
+    "specifier": "./crop-visual",
+    "resolvedFile": "apps/web-game/src/presentation/crop-visual.ts",
+    "external": false
+  },
+  {
+    "fromFile": "apps/web-game/src/presentation/world-view.ts",
+    "specifier": "./tree-visual",
+    "resolvedFile": "apps/web-game/src/presentation/tree-visual.ts",
+    "external": false
+  },
+  {
+    "fromFile": "apps/web-game/src/presentation/world-view.ts",
+    "specifier": "./grid-coordinates",
+    "resolvedFile": "apps/web-game/src/presentation/grid-coordinates.ts",
+    "external": false
+  },
+  {
+    "fromFile": "apps/web-game/src/presentation/world-view.ts",
+    "specifier": "./models/facility-model",
+    "resolvedFile": "apps/web-game/src/presentation/models/facility-model.ts",
+    "external": false
+  },
+  {
+    "fromFile": "apps/web-game/src/presentation/world-view.ts",
+    "specifier": "./models/natural-marker",
+    "resolvedFile": "apps/web-game/src/presentation/models/natural-marker.ts",
+    "external": false
+  },
+  {
+    "fromFile": "apps/web-game/src/presentation/world-view.ts",
+    "specifier": "./models/parts",
+    "resolvedFile": "apps/web-game/src/presentation/models/parts.ts",
+    "external": false
+  },
+  {
+    "fromFile": "apps/web-game/src/presentation/world-view.ts",
+    "specifier": "./models/resident-figure",
+    "resolvedFile": "apps/web-game/src/presentation/models/resident-figure.ts",
+    "external": false
+  },
+  {
+    "fromFile": "apps/web-game/src/presentation/world-view.ts",
+    "specifier": "./models/road-tile",
+    "resolvedFile": "apps/web-game/src/presentation/models/road-tile.ts",
+    "external": false
+  },
+  {
+    "fromFile": "apps/web-game/src/presentation/world-view.ts",
+    "specifier": "./models/stored-piles",
+    "resolvedFile": "apps/web-game/src/presentation/models/stored-piles.ts",
+    "external": false
+  },
+  {
+    "fromFile": "apps/web-game/src/presentation/world-view.ts",
+    "specifier": "./resource-visual",
+    "resolvedFile": "apps/web-game/src/presentation/resource-visual.ts",
+    "external": false
+  },
+  {
+    "fromFile": "apps/web-game/src/presentation/world-view.ts",
+    "specifier": "./palette",
+    "resolvedFile": "apps/web-game/src/presentation/palette.ts",
+    "external": false
+  },
+  {
+    "fromFile": "apps/web-game/src/presentation/world-view.ts",
+    "specifier": "./world-layout",
+    "resolvedFile": "apps/web-game/src/presentation/world-layout.ts",
+    "external": false
+  },
+  {
+    "fromFile": "apps/web-game/src/dev/harness/gate.ts",
+    "specifier": "./registry",
+    "resolvedFile": "apps/web-game/src/dev/harness/registry.ts",
+    "external": false
+  },
+  {
+    "fromFile": "apps/web-game/src/dev/harness/gate.ts",
+    "specifier": "./types",
+    "resolvedFile": "apps/web-game/src/dev/harness/types.ts",
+    "external": false
+  },
+  {
+    "fromFile": "apps/web-game/src/dev/harness/observe.ts",
+    "specifier": "game-core",
+    "resolvedFile": "packages/game-core/src/index.ts",
+    "external": false
+  },
+  {
+    "fromFile": "apps/web-game/src/dev/harness/observe.ts",
+    "specifier": "game-core",
+    "resolvedFile": "packages/game-core/src/index.ts",
+    "external": false
+  },
+  {
+    "fromFile": "apps/web-game/src/dev/harness/observe.ts",
+    "specifier": "./types",
+    "resolvedFile": "apps/web-game/src/dev/harness/types.ts",
+    "external": false
+  },
+  {
+    "fromFile": "apps/web-game/src/dev/harness/panel.ts",
+    "specifier": "game-core",
+    "resolvedFile": "packages/game-core/src/index.ts",
+    "external": false
+  },
+  {
+    "fromFile": "apps/web-game/src/dev/harness/panel.ts",
+    "specifier": "./observe",
+    "resolvedFile": "apps/web-game/src/dev/harness/observe.ts",
+    "external": false
+  },
+  {
+    "fromFile": "apps/web-game/src/dev/harness/panel.ts",
+    "specifier": "./registry",
+    "resolvedFile": "apps/web-game/src/dev/harness/registry.ts",
+    "external": false
+  },
+  {
+    "fromFile": "apps/web-game/src/dev/harness/panel.ts",
+    "specifier": "./runner",
+    "resolvedFile": "apps/web-game/src/dev/harness/runner.ts",
+    "external": false
+  },
+  {
+    "fromFile": "apps/web-game/src/dev/harness/panel.ts",
+    "specifier": "./gate",
+    "resolvedFile": "apps/web-game/src/dev/harness/gate.ts",
+    "external": false
+  },
+  {
+    "fromFile": "apps/web-game/src/dev/harness/panel.ts",
+    "specifier": "./types",
+    "resolvedFile": "apps/web-game/src/dev/harness/types.ts",
+    "external": false
+  },
+  {
+    "fromFile": "apps/web-game/src/dev/harness/registry.ts",
+    "specifier": "./seeds/hou-001",
+    "resolvedFile": "apps/web-game/src/dev/harness/seeds/hou-001.ts",
+    "external": false
+  },
+  {
+    "fromFile": "apps/web-game/src/dev/harness/registry.ts",
+    "specifier": "./seeds/log-001",
+    "resolvedFile": "apps/web-game/src/dev/harness/seeds/log-001.ts",
+    "external": false
+  },
+  {
+    "fromFile": "apps/web-game/src/dev/harness/registry.ts",
+    "specifier": "./seeds/log-002",
+    "resolvedFile": "apps/web-game/src/dev/harness/seeds/log-002.ts",
+    "external": false
+  },
+  {
+    "fromFile": "apps/web-game/src/dev/harness/registry.ts",
+    "specifier": "./seeds/pop-001",
+    "resolvedFile": "apps/web-game/src/dev/harness/seeds/pop-001.ts",
+    "external": false
+  },
+  {
+    "fromFile": "apps/web-game/src/dev/harness/registry.ts",
+    "specifier": "./types",
+    "resolvedFile": "apps/web-game/src/dev/harness/types.ts",
+    "external": false
+  },
+  {
+    "fromFile": "apps/web-game/src/dev/harness/runner.ts",
+    "specifier": "game-core",
+    "resolvedFile": "packages/game-core/src/index.ts",
+    "external": false
+  },
+  {
+    "fromFile": "apps/web-game/src/dev/harness/runner.ts",
+    "specifier": "./observe",
+    "resolvedFile": "apps/web-game/src/dev/harness/observe.ts",
+    "external": false
+  },
+  {
+    "fromFile": "apps/web-game/src/dev/harness/runner.ts",
+    "specifier": "./types",
+    "resolvedFile": "apps/web-game/src/dev/harness/types.ts",
+    "external": false
+  },
+  {
+    "fromFile": "apps/web-game/src/dev/harness/runner.ts",
+    "specifier": "./types",
+    "resolvedFile": "apps/web-game/src/dev/harness/types.ts",
+    "external": false
+  },
+  {
+    "fromFile": "apps/web-game/src/dev/harness/types.ts",
+    "specifier": "game-core",
+    "resolvedFile": "packages/game-core/src/index.ts",
+    "external": false
+  },
+  {
+    "fromFile": "apps/web-game/src/presentation/models/facility-model.ts",
+    "specifier": "@babylonjs/core",
+    "resolvedFile": null,
+    "external": true
+  },
+  {
+    "fromFile": "apps/web-game/src/presentation/models/facility-model.ts",
+    "specifier": "game-core",
+    "resolvedFile": "packages/game-core/src/index.ts",
+    "external": false
+  },
+  {
+    "fromFile": "apps/web-game/src/presentation/models/facility-model.ts",
+    "specifier": "../palette",
+    "resolvedFile": "apps/web-game/src/presentation/palette.ts",
+    "external": false
+  },
+  {
+    "fromFile": "apps/web-game/src/presentation/models/facility-model.ts",
+    "specifier": "../world-layout",
+    "resolvedFile": "apps/web-game/src/presentation/world-layout.ts",
+    "external": false
+  },
+  {
+    "fromFile": "apps/web-game/src/presentation/models/facility-model.ts",
+    "specifier": "../world-layout",
+    "resolvedFile": "apps/web-game/src/presentation/world-layout.ts",
+    "external": false
+  },
+  {
+    "fromFile": "apps/web-game/src/presentation/models/facility-model.ts",
+    "specifier": "./parts",
+    "resolvedFile": "apps/web-game/src/presentation/models/parts.ts",
+    "external": false
+  },
+  {
+    "fromFile": "apps/web-game/src/presentation/models/natural-marker.ts",
+    "specifier": "@babylonjs/core",
+    "resolvedFile": null,
+    "external": true
+  },
+  {
+    "fromFile": "apps/web-game/src/presentation/models/natural-marker.ts",
+    "specifier": "../palette",
+    "resolvedFile": "apps/web-game/src/presentation/palette.ts",
+    "external": false
+  },
+  {
+    "fromFile": "apps/web-game/src/presentation/models/natural-marker.ts",
+    "specifier": "../world-layout",
+    "resolvedFile": "apps/web-game/src/presentation/world-layout.ts",
+    "external": false
+  },
+  {
+    "fromFile": "apps/web-game/src/presentation/models/natural-marker.ts",
+    "specifier": "./parts",
+    "resolvedFile": "apps/web-game/src/presentation/models/parts.ts",
+    "external": false
+  },
+  {
+    "fromFile": "apps/web-game/src/presentation/models/parts.ts",
+    "specifier": "@babylonjs/core",
+    "resolvedFile": null,
+    "external": true
+  },
+  {
+    "fromFile": "apps/web-game/src/presentation/models/resident-figure.ts",
+    "specifier": "@babylonjs/core",
+    "resolvedFile": null,
+    "external": true
+  },
+  {
+    "fromFile": "apps/web-game/src/presentation/models/resident-figure.ts",
+    "specifier": "../palette",
+    "resolvedFile": "apps/web-game/src/presentation/palette.ts",
+    "external": false
+  },
+  {
+    "fromFile": "apps/web-game/src/presentation/models/resident-figure.ts",
+    "specifier": "./parts",
+    "resolvedFile": "apps/web-game/src/presentation/models/parts.ts",
+    "external": false
+  },
+  {
+    "fromFile": "apps/web-game/src/presentation/models/road-tile.ts",
+    "specifier": "@babylonjs/core",
+    "resolvedFile": null,
+    "external": true
+  },
+  {
+    "fromFile": "apps/web-game/src/presentation/models/road-tile.ts",
+    "specifier": "../palette",
+    "resolvedFile": "apps/web-game/src/presentation/palette.ts",
+    "external": false
+  },
+  {
+    "fromFile": "apps/web-game/src/presentation/models/road-tile.ts",
+    "specifier": "../world-layout",
+    "resolvedFile": "apps/web-game/src/presentation/world-layout.ts",
+    "external": false
+  },
+  {
+    "fromFile": "apps/web-game/src/presentation/models/road-tile.ts",
+    "specifier": "../world-layout",
+    "resolvedFile": "apps/web-game/src/presentation/world-layout.ts",
+    "external": false
+  },
+  {
+    "fromFile": "apps/web-game/src/presentation/models/road-tile.ts",
+    "specifier": "./parts",
+    "resolvedFile": "apps/web-game/src/presentation/models/parts.ts",
+    "external": false
+  },
+  {
+    "fromFile": "apps/web-game/src/presentation/models/stored-piles.ts",
+    "specifier": "@babylonjs/core",
+    "resolvedFile": null,
+    "external": true
+  },
+  {
+    "fromFile": "apps/web-game/src/presentation/models/stored-piles.ts",
+    "specifier": "../resource-visual",
+    "resolvedFile": "apps/web-game/src/presentation/resource-visual.ts",
+    "external": false
+  },
+  {
+    "fromFile": "apps/web-game/src/presentation/models/stored-piles.ts",
+    "specifier": "./parts",
+    "resolvedFile": "apps/web-game/src/presentation/models/parts.ts",
+    "external": false
+  },
+  {
+    "fromFile": "apps/web-game/src/dev/harness/seeds/hou-001.ts",
+    "specifier": "game-core",
+    "resolvedFile": "packages/game-core/src/index.ts",
+    "external": false
+  },
+  {
+    "fromFile": "apps/web-game/src/dev/harness/seeds/hou-001.ts",
+    "specifier": "../runner",
+    "resolvedFile": "apps/web-game/src/dev/harness/runner.ts",
+    "external": false
+  },
+  {
+    "fromFile": "apps/web-game/src/dev/harness/seeds/hou-001.ts",
+    "specifier": "../types",
+    "resolvedFile": "apps/web-game/src/dev/harness/types.ts",
+    "external": false
+  },
+  {
+    "fromFile": "apps/web-game/src/dev/harness/seeds/hou-001.ts",
+    "specifier": "./world",
+    "resolvedFile": "apps/web-game/src/dev/harness/seeds/world.ts",
+    "external": false
+  },
+  {
+    "fromFile": "apps/web-game/src/dev/harness/seeds/log-001.ts",
+    "specifier": "game-core",
+    "resolvedFile": "packages/game-core/src/index.ts",
+    "external": false
+  },
+  {
+    "fromFile": "apps/web-game/src/dev/harness/seeds/log-001.ts",
+    "specifier": "../types",
+    "resolvedFile": "apps/web-game/src/dev/harness/types.ts",
+    "external": false
+  },
+  {
+    "fromFile": "apps/web-game/src/dev/harness/seeds/log-001.ts",
+    "specifier": "../runner",
+    "resolvedFile": "apps/web-game/src/dev/harness/runner.ts",
+    "external": false
+  },
+  {
+    "fromFile": "apps/web-game/src/dev/harness/seeds/log-001.ts",
+    "specifier": "../types",
+    "resolvedFile": "apps/web-game/src/dev/harness/types.ts",
+    "external": false
+  },
+  {
+    "fromFile": "apps/web-game/src/dev/harness/seeds/log-001.ts",
+    "specifier": "./world",
+    "resolvedFile": "apps/web-game/src/dev/harness/seeds/world.ts",
+    "external": false
+  },
+  {
+    "fromFile": "apps/web-game/src/dev/harness/seeds/log-002.ts",
+    "specifier": "game-core",
+    "resolvedFile": "packages/game-core/src/index.ts",
+    "external": false
+  },
+  {
+    "fromFile": "apps/web-game/src/dev/harness/seeds/log-002.ts",
+    "specifier": "../runner",
+    "resolvedFile": "apps/web-game/src/dev/harness/runner.ts",
+    "external": false
+  },
+  {
+    "fromFile": "apps/web-game/src/dev/harness/seeds/log-002.ts",
+    "specifier": "../types",
+    "resolvedFile": "apps/web-game/src/dev/harness/types.ts",
+    "external": false
+  },
+  {
+    "fromFile": "apps/web-game/src/dev/harness/seeds/log-002.ts",
+    "specifier": "./world",
+    "resolvedFile": "apps/web-game/src/dev/harness/seeds/world.ts",
+    "external": false
+  },
+  {
+    "fromFile": "apps/web-game/src/dev/harness/seeds/pop-001.ts",
+    "specifier": "game-core",
+    "resolvedFile": "packages/game-core/src/index.ts",
+    "external": false
+  },
+  {
+    "fromFile": "apps/web-game/src/dev/harness/seeds/pop-001.ts",
+    "specifier": "../runner",
+    "resolvedFile": "apps/web-game/src/dev/harness/runner.ts",
+    "external": false
+  },
+  {
+    "fromFile": "apps/web-game/src/dev/harness/seeds/pop-001.ts",
+    "specifier": "../types",
+    "resolvedFile": "apps/web-game/src/dev/harness/types.ts",
+    "external": false
+  },
+  {
+    "fromFile": "apps/web-game/src/dev/harness/seeds/pop-001.ts",
+    "specifier": "./world",
+    "resolvedFile": "apps/web-game/src/dev/harness/seeds/world.ts",
+    "external": false
+  },
+  {
+    "fromFile": "apps/web-game/src/dev/harness/seeds/world.ts",
+    "specifier": "game-core",
+    "resolvedFile": "packages/game-core/src/index.ts",
+    "external": false
+  }
+]

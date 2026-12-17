@@ -1,0 +1,2342 @@
+[
+  {
+    "fromId": "ds:packages/game-core/src/agriculture/query.ts:7:1:PlotTaskView",
+    "toId": "ds:packages/game-core/src/agriculture/types.ts:41:1:PlotTaskPurpose",
+    "toName": "PlotTaskPurpose",
+    "relation": "field-type",
+    "resolution": "resolved",
+    "file": "packages/game-core/src/agriculture/query.ts",
+    "line": 8
+  },
+  {
+    "fromId": "ds:packages/game-core/src/agriculture/query.ts:7:1:PlotTaskView",
+    "toId": "ds:packages/game-core/src/agriculture/types.ts:43:1:PlotTaskPhase",
+    "toName": "PlotTaskPhase",
+    "relation": "field-type",
+    "resolution": "resolved",
+    "file": "packages/game-core/src/agriculture/query.ts",
+    "line": 9
+  },
+  {
+    "fromId": "ds:packages/game-core/src/agriculture/query.ts:13:1:PlotView",
+    "toId": "ds:packages/game-core/src/agriculture/types.ts:11:1:PlotPhase",
+    "toName": "PlotPhase",
+    "relation": "field-type",
+    "resolution": "resolved",
+    "file": "packages/game-core/src/agriculture/query.ts",
+    "line": 17
+  },
+  {
+    "fromId": "ds:packages/game-core/src/agriculture/query.ts:13:1:PlotView",
+    "toId": "ds:packages/game-core/src/agriculture/query.ts:7:1:PlotTaskView",
+    "toName": "PlotTaskView",
+    "relation": "union-member",
+    "resolution": "resolved",
+    "file": "packages/game-core/src/agriculture/query.ts",
+    "line": 27
+  },
+  {
+    "fromId": "ds:packages/game-core/src/agriculture/query.ts:30:1:AgricultureCellView",
+    "toId": "ds:packages/game-core/src/agriculture/query.ts:13:1:PlotView",
+    "toName": "PlotView",
+    "relation": "union-member",
+    "resolution": "resolved",
+    "file": "packages/game-core/src/agriculture/query.ts",
+    "line": 33
+  },
+  {
+    "fromId": "ds:packages/game-core/src/agriculture/types.ts:14:1:FarmPlot",
+    "toId": "ds:packages/game-core/src/agriculture/types.ts:11:1:PlotPhase",
+    "toName": "PlotPhase",
+    "relation": "field-type",
+    "resolution": "resolved",
+    "file": "packages/game-core/src/agriculture/types.ts",
+    "line": 20
+  },
+  {
+    "fromId": "ds:packages/game-core/src/agriculture/types.ts:46:1:PlotTask",
+    "toId": "ds:packages/game-core/src/agriculture/types.ts:41:1:PlotTaskPurpose",
+    "toName": "PlotTaskPurpose",
+    "relation": "field-type",
+    "resolution": "resolved",
+    "file": "packages/game-core/src/agriculture/types.ts",
+    "line": 49
+  },
+  {
+    "fromId": "ds:packages/game-core/src/agriculture/types.ts:46:1:PlotTask",
+    "toId": "ds:packages/game-core/src/agriculture/types.ts:43:1:PlotTaskPhase",
+    "toName": "PlotTaskPhase",
+    "relation": "field-type",
+    "resolution": "resolved",
+    "file": "packages/game-core/src/agriculture/types.ts",
+    "line": 50
+  },
+  {
+    "fromId": "ds:packages/game-core/src/agriculture/types.ts:46:1:PlotTask",
+    "toId": "ds:packages/game-core/src/world/types.ts:1:1:GridCoord",
+    "toName": "GridCoord",
+    "relation": "union-member",
+    "resolution": "resolved",
+    "file": "packages/game-core/src/agriculture/types.ts",
+    "line": 51
+  },
+  {
+    "fromId": "ds:packages/game-core/src/agriculture/types.ts:58:1:AgricultureState",
+    "toId": "ds:packages/game-core/src/agriculture/types.ts:14:1:FarmPlot",
+    "toName": "FarmPlot",
+    "relation": "field-type",
+    "resolution": "resolved",
+    "file": "packages/game-core/src/agriculture/types.ts",
+    "line": 59
+  },
+  {
+    "fromId": "ds:packages/game-core/src/agriculture/types.ts:58:1:AgricultureState",
+    "toId": "ds:packages/game-core/src/agriculture/types.ts:24:1:FieldYield",
+    "toName": "FieldYield",
+    "relation": "field-type",
+    "resolution": "resolved",
+    "file": "packages/game-core/src/agriculture/types.ts",
+    "line": 60
+  },
+  {
+    "fromId": "ds:packages/game-core/src/agriculture/types.ts:58:1:AgricultureState",
+    "toId": "ds:packages/game-core/src/agriculture/types.ts:34:1:HarvestCarry",
+    "toName": "HarvestCarry",
+    "relation": "field-type",
+    "resolution": "resolved",
+    "file": "packages/game-core/src/agriculture/types.ts",
+    "line": 61
+  },
+  {
+    "fromId": "ds:packages/game-core/src/agriculture/types.ts:58:1:AgricultureState",
+    "toId": "ds:packages/game-core/src/agriculture/types.ts:46:1:PlotTask",
+    "toName": "PlotTask",
+    "relation": "field-type",
+    "resolution": "resolved",
+    "file": "packages/game-core/src/agriculture/types.ts",
+    "line": 62
+  },
+  {
+    "fromId": "ds:packages/game-core/src/construction/requirements.ts:18:1:ConstructionOrderView",
+    "toId": "ds:packages/game-core/src/construction/requirements.ts:16:1:ConstructionOrderStatus",
+    "toName": "ConstructionOrderStatus",
+    "relation": "field-type",
+    "resolution": "resolved",
+    "file": "packages/game-core/src/construction/requirements.ts",
+    "line": 22
+  },
+  {
+    "fromId": "ds:packages/game-core/src/construction/requirements.ts:18:1:ConstructionOrderView",
+    "toId": "ds:packages/game-core/src/construction/requirements.ts:8:1:ConstructionLine",
+    "toName": "ConstructionLine",
+    "relation": "field-type",
+    "resolution": "resolved",
+    "file": "packages/game-core/src/construction/requirements.ts",
+    "line": 23
+  },
+  {
+    "fromId": "ds:packages/game-core/src/construction/types.ts:10:1:InitialFacilityPlacement",
+    "toId": "ds:packages/game-core/src/world/types.ts:1:1:GridCoord",
+    "toName": "GridCoord",
+    "relation": "field-type",
+    "resolution": "resolved",
+    "file": "packages/game-core/src/construction/types.ts",
+    "line": 13
+  },
+  {
+    "fromId": "ds:packages/game-core/src/construction/types.ts:10:1:InitialFacilityPlacement",
+    "toId": "ds:packages/game-core/src/world/types.ts:7:1:Rotation",
+    "toName": "Rotation",
+    "relation": "field-type",
+    "resolution": "resolved",
+    "file": "packages/game-core/src/construction/types.ts",
+    "line": 14
+  },
+  {
+    "fromId": "ds:packages/game-core/src/construction/types.ts:18:1:FacilityInstance",
+    "toId": "ds:packages/game-core/src/world/types.ts:1:1:GridCoord",
+    "toName": "GridCoord",
+    "relation": "field-type",
+    "resolution": "resolved",
+    "file": "packages/game-core/src/construction/types.ts",
+    "line": 21
+  },
+  {
+    "fromId": "ds:packages/game-core/src/construction/types.ts:18:1:FacilityInstance",
+    "toId": "ds:packages/game-core/src/world/types.ts:7:1:Rotation",
+    "toName": "Rotation",
+    "relation": "field-type",
+    "resolution": "resolved",
+    "file": "packages/game-core/src/construction/types.ts",
+    "line": 22
+  },
+  {
+    "fromId": "ds:packages/game-core/src/construction/types.ts:27:1:ConstructionOrder",
+    "toId": "ds:packages/game-core/src/world/types.ts:1:1:GridCoord",
+    "toName": "GridCoord",
+    "relation": "field-type",
+    "resolution": "resolved",
+    "file": "packages/game-core/src/construction/types.ts",
+    "line": 30
+  },
+  {
+    "fromId": "ds:packages/game-core/src/construction/types.ts:27:1:ConstructionOrder",
+    "toId": "ds:packages/game-core/src/world/types.ts:7:1:Rotation",
+    "toName": "Rotation",
+    "relation": "field-type",
+    "resolution": "resolved",
+    "file": "packages/game-core/src/construction/types.ts",
+    "line": 31
+  },
+  {
+    "fromId": "ds:packages/game-core/src/construction/types.ts:42:1:ConstructionState",
+    "toId": "ds:packages/game-core/src/construction/types.ts:18:1:FacilityInstance",
+    "toName": "FacilityInstance",
+    "relation": "field-type",
+    "resolution": "resolved",
+    "file": "packages/game-core/src/construction/types.ts",
+    "line": 45
+  },
+  {
+    "fromId": "ds:packages/game-core/src/construction/types.ts:42:1:ConstructionState",
+    "toId": "ds:packages/game-core/src/construction/types.ts:27:1:ConstructionOrder",
+    "toName": "ConstructionOrder",
+    "relation": "field-type",
+    "resolution": "resolved",
+    "file": "packages/game-core/src/construction/types.ts",
+    "line": 46
+  },
+  {
+    "fromId": "ds:packages/game-core/src/construction/types.ts:42:1:ConstructionState",
+    "toId": "ds:packages/game-core/src/construction/types.ts:36:1:Road",
+    "toName": "Road",
+    "relation": "field-type",
+    "resolution": "resolved",
+    "file": "packages/game-core/src/construction/types.ts",
+    "line": 47
+  },
+  {
+    "fromId": "ds:packages/game-core/src/construction/types.ts:50:1:FacilityPlacementRequest",
+    "toId": "ds:packages/game-core/src/world/types.ts:1:1:GridCoord",
+    "toName": "GridCoord",
+    "relation": "field-type",
+    "resolution": "resolved",
+    "file": "packages/game-core/src/construction/types.ts",
+    "line": 52
+  },
+  {
+    "fromId": "ds:packages/game-core/src/construction/types.ts:50:1:FacilityPlacementRequest",
+    "toId": "ds:packages/game-core/src/world/types.ts:7:1:Rotation",
+    "toName": "Rotation",
+    "relation": "field-type",
+    "resolution": "resolved",
+    "file": "packages/game-core/src/construction/types.ts",
+    "line": 53
+  },
+  {
+    "fromId": "ds:packages/game-core/src/construction/types.ts:59:1:FacilityCheck",
+    "toId": "ds:packages/game-core/src/world/types.ts:1:1:GridCoord",
+    "toName": "GridCoord",
+    "relation": "field-type",
+    "resolution": "resolved",
+    "file": "packages/game-core/src/construction/types.ts",
+    "line": 60
+  },
+  {
+    "fromId": "ds:packages/game-core/src/construction/types.ts:59:1:FacilityCheck",
+    "toId": "ds:packages/game-core/src/construction/types.ts:56:1:PlacementRejection",
+    "toName": "PlacementRejection",
+    "relation": "field-type",
+    "resolution": "resolved",
+    "file": "packages/game-core/src/construction/types.ts",
+    "line": 61
+  },
+  {
+    "fromId": "ds:packages/game-core/src/construction/types.ts:63:1:RoadCheck",
+    "toId": "ds:packages/game-core/src/world/types.ts:1:1:GridCoord",
+    "toName": "GridCoord",
+    "relation": "field-type",
+    "resolution": "resolved",
+    "file": "packages/game-core/src/construction/types.ts",
+    "line": 64
+  },
+  {
+    "fromId": "ds:packages/game-core/src/construction/types.ts:63:1:RoadCheck",
+    "toId": "ds:packages/game-core/src/construction/types.ts:56:1:PlacementRejection",
+    "toName": "PlacementRejection",
+    "relation": "field-type",
+    "resolution": "resolved",
+    "file": "packages/game-core/src/construction/types.ts",
+    "line": 64
+  },
+  {
+    "fromId": "ds:packages/game-core/src/construction/types.ts:91:1:ConstructionTask",
+    "toId": "ds:packages/game-core/src/construction/types.ts:88:1:ConstructionTaskPhase",
+    "toName": "ConstructionTaskPhase",
+    "relation": "field-type",
+    "resolution": "resolved",
+    "file": "packages/game-core/src/construction/types.ts",
+    "line": 95
+  },
+  {
+    "fromId": "ds:packages/game-core/src/construction/types.ts:91:1:ConstructionTask",
+    "toId": "ds:packages/game-core/src/world/types.ts:1:1:GridCoord",
+    "toName": "GridCoord",
+    "relation": "field-type",
+    "resolution": "resolved",
+    "file": "packages/game-core/src/construction/types.ts",
+    "line": 97
+  },
+  {
+    "fromId": "ds:packages/game-core/src/construction/types.ts:107:1:ConstructionProgress",
+    "toId": "ds:packages/game-core/src/construction/types.ts:74:1:SiteStock",
+    "toName": "SiteStock",
+    "relation": "field-type",
+    "resolution": "resolved",
+    "file": "packages/game-core/src/construction/types.ts",
+    "line": 108
+  },
+  {
+    "fromId": "ds:packages/game-core/src/construction/types.ts:107:1:ConstructionProgress",
+    "toId": "ds:packages/game-core/src/construction/types.ts:81:1:ConstructionCarry",
+    "toName": "ConstructionCarry",
+    "relation": "field-type",
+    "resolution": "resolved",
+    "file": "packages/game-core/src/construction/types.ts",
+    "line": 109
+  },
+  {
+    "fromId": "ds:packages/game-core/src/construction/types.ts:107:1:ConstructionProgress",
+    "toId": "ds:packages/game-core/src/construction/types.ts:91:1:ConstructionTask",
+    "toName": "ConstructionTask",
+    "relation": "field-type",
+    "resolution": "resolved",
+    "file": "packages/game-core/src/construction/types.ts",
+    "line": 110
+  },
+  {
+    "fromId": "ds:packages/game-core/src/construction/types.ts:107:1:ConstructionProgress",
+    "toId": "ds:packages/game-core/src/construction/types.ts:101:1:ConstructionWork",
+    "toName": "ConstructionWork",
+    "relation": "field-type",
+    "resolution": "resolved",
+    "file": "packages/game-core/src/construction/types.ts",
+    "line": 111
+  },
+  {
+    "fromId": "ds:packages/game-core/src/economy/commands.ts:13:1:LocatedSlot",
+    "toId": "ds:packages/game-core/src/economy/types.ts:1:1:ResourceDefinition",
+    "toName": "ResourceDefinition",
+    "relation": "field-type",
+    "resolution": "resolved",
+    "file": "packages/game-core/src/economy/commands.ts",
+    "line": 14
+  },
+  {
+    "fromId": "ds:packages/game-core/src/economy/commands.ts:13:1:LocatedSlot",
+    "toId": "ds:packages/game-core/src/economy/types.ts:65:1:StorageSlotState",
+    "toName": "StorageSlotState",
+    "relation": "field-type",
+    "resolution": "resolved",
+    "file": "packages/game-core/src/economy/commands.ts",
+    "line": 17
+  },
+  {
+    "fromId": "ds:packages/game-core/src/economy/types.ts:72:1:StorageFacilityState",
+    "toId": "ds:packages/game-core/src/economy/types.ts:65:1:StorageSlotState",
+    "toName": "StorageSlotState",
+    "relation": "field-type",
+    "resolution": "resolved",
+    "file": "packages/game-core/src/economy/types.ts",
+    "line": 74
+  },
+  {
+    "fromId": "ds:packages/game-core/src/economy/types.ts:93:1:EconomyState",
+    "toId": "ds:packages/game-core/src/economy/types.ts:72:1:StorageFacilityState",
+    "toName": "StorageFacilityState",
+    "relation": "field-type",
+    "resolution": "resolved",
+    "file": "packages/game-core/src/economy/types.ts",
+    "line": 95
+  },
+  {
+    "fromId": "ds:packages/game-core/src/economy/types.ts:93:1:EconomyState",
+    "toId": "ds:packages/game-core/src/economy/types.ts:11:1:ResourceReservation",
+    "toName": "ResourceReservation",
+    "relation": "field-type",
+    "resolution": "resolved",
+    "file": "packages/game-core/src/economy/types.ts",
+    "line": 96
+  },
+  {
+    "fromId": "ds:packages/game-core/src/economy/types.ts:93:1:EconomyState",
+    "toId": "ds:packages/game-core/src/economy/types.ts:21:1:InboundStorageReservation",
+    "toName": "InboundStorageReservation",
+    "relation": "field-type",
+    "resolution": "resolved",
+    "file": "packages/game-core/src/economy/types.ts",
+    "line": 97
+  },
+  {
+    "fromId": "ds:packages/game-core/src/economy/types.ts:93:1:EconomyState",
+    "toId": "ds:packages/game-core/src/economy/types.ts:48:1:InboundWait",
+    "toName": "InboundWait",
+    "relation": "field-type",
+    "resolution": "resolved",
+    "file": "packages/game-core/src/economy/types.ts",
+    "line": 98
+  },
+  {
+    "fromId": "ds:packages/game-core/src/economy/types.ts:93:1:EconomyState",
+    "toId": "ds:packages/game-core/src/economy/types.ts:85:1:RecoverableGoods",
+    "toName": "RecoverableGoods",
+    "relation": "field-type",
+    "resolution": "resolved",
+    "file": "packages/game-core/src/economy/types.ts",
+    "line": 100
+  },
+  {
+    "fromId": "ds:packages/game-core/src/food/progress.ts:18:1:Candidate",
+    "toId": "ds:packages/game-core/src/food/types.ts:9:1:FoodSourceKind",
+    "toName": "FoodSourceKind",
+    "relation": "field-type",
+    "resolution": "resolved",
+    "file": "packages/game-core/src/food/progress.ts",
+    "line": 20
+  },
+  {
+    "fromId": "ds:packages/game-core/src/food/progress.ts:18:1:Candidate",
+    "toId": "ds:packages/game-core/src/world/types.ts:1:1:GridCoord",
+    "toName": "GridCoord",
+    "relation": "field-type",
+    "resolution": "resolved",
+    "file": "packages/game-core/src/food/progress.ts",
+    "line": 23
+  },
+  {
+    "fromId": "ds:packages/game-core/src/food/sources.ts:7:1:FoodResidentView",
+    "toId": "ds:packages/game-core/src/food/sources.ts:5:1:FoodStatus",
+    "toName": "FoodStatus",
+    "relation": "field-type",
+    "resolution": "resolved",
+    "file": "packages/game-core/src/food/sources.ts",
+    "line": 9
+  },
+  {
+    "fromId": "ds:packages/game-core/src/food/types.ts:12:1:MealTask",
+    "toId": "ds:packages/game-core/src/food/types.ts:9:1:FoodSourceKind",
+    "toName": "FoodSourceKind",
+    "relation": "field-type",
+    "resolution": "resolved",
+    "file": "packages/game-core/src/food/types.ts",
+    "line": 15
+  },
+  {
+    "fromId": "ds:packages/game-core/src/food/types.ts:12:1:MealTask",
+    "toId": "ds:packages/game-core/src/world/types.ts:1:1:GridCoord",
+    "toName": "GridCoord",
+    "relation": "field-type",
+    "resolution": "resolved",
+    "file": "packages/game-core/src/food/types.ts",
+    "line": 18
+  },
+  {
+    "fromId": "ds:packages/game-core/src/food/types.ts:34:1:DeceasedResident",
+    "toId": "ds:packages/game-core/src/world/types.ts:1:1:GridCoord",
+    "toName": "GridCoord",
+    "relation": "field-type",
+    "resolution": "resolved",
+    "file": "packages/game-core/src/food/types.ts",
+    "line": 36
+  },
+  {
+    "fromId": "ds:packages/game-core/src/food/types.ts:52:1:FoodState",
+    "toId": "ds:packages/game-core/src/food/types.ts:26:1:ResidentFoodState",
+    "toName": "ResidentFoodState",
+    "relation": "field-type",
+    "resolution": "resolved",
+    "file": "packages/game-core/src/food/types.ts",
+    "line": 53
+  },
+  {
+    "fromId": "ds:packages/game-core/src/food/types.ts:52:1:FoodState",
+    "toId": "ds:packages/game-core/src/food/types.ts:12:1:MealTask",
+    "toName": "MealTask",
+    "relation": "field-type",
+    "resolution": "resolved",
+    "file": "packages/game-core/src/food/types.ts",
+    "line": 54
+  },
+  {
+    "fromId": "ds:packages/game-core/src/food/types.ts:52:1:FoodState",
+    "toId": "ds:packages/game-core/src/food/types.ts:34:1:DeceasedResident",
+    "toName": "DeceasedResident",
+    "relation": "field-type",
+    "resolution": "resolved",
+    "file": "packages/game-core/src/food/types.ts",
+    "line": 55
+  },
+  {
+    "fromId": "ds:packages/game-core/src/forestry/query.ts:13:1:ForestryTaskView",
+    "toId": "ds:packages/game-core/src/forestry/types.ts:48:1:ForestryTaskPurpose",
+    "toName": "ForestryTaskPurpose",
+    "relation": "field-type",
+    "resolution": "resolved",
+    "file": "packages/game-core/src/forestry/query.ts",
+    "line": 15
+  },
+  {
+    "fromId": "ds:packages/game-core/src/forestry/query.ts:13:1:ForestryTaskView",
+    "toId": "ds:packages/game-core/src/forestry/types.ts:50:1:ForestryTaskPhase",
+    "toName": "ForestryTaskPhase",
+    "relation": "field-type",
+    "resolution": "resolved",
+    "file": "packages/game-core/src/forestry/query.ts",
+    "line": 16
+  },
+  {
+    "fromId": "ds:packages/game-core/src/forestry/query.ts:27:1:TreeView",
+    "toId": "ds:packages/game-core/src/forestry/types.ts:14:1:TreePhase",
+    "toName": "TreePhase",
+    "relation": "field-type",
+    "resolution": "resolved",
+    "file": "packages/game-core/src/forestry/query.ts",
+    "line": 32
+  },
+  {
+    "fromId": "ds:packages/game-core/src/forestry/query.ts:44:1:ForestryCellView",
+    "toId": "ds:packages/game-core/src/forestry/query.ts:27:1:TreeView",
+    "toName": "TreeView",
+    "relation": "union-member",
+    "resolution": "resolved",
+    "file": "packages/game-core/src/forestry/query.ts",
+    "line": 47
+  },
+  {
+    "fromId": "ds:packages/game-core/src/forestry/query.ts:44:1:ForestryCellView",
+    "toId": "ds:packages/game-core/src/forestry/query.ts:13:1:ForestryTaskView",
+    "toName": "ForestryTaskView",
+    "relation": "union-member",
+    "resolution": "resolved",
+    "file": "packages/game-core/src/forestry/query.ts",
+    "line": 51
+  },
+  {
+    "fromId": "ds:packages/game-core/src/forestry/types.ts:17:1:TreeInstance",
+    "toId": "ds:packages/game-core/src/forestry/types.ts:14:1:TreePhase",
+    "toName": "TreePhase",
+    "relation": "field-type",
+    "resolution": "resolved",
+    "file": "packages/game-core/src/forestry/types.ts",
+    "line": 23
+  },
+  {
+    "fromId": "ds:packages/game-core/src/forestry/types.ts:53:1:ForestryTask",
+    "toId": "ds:packages/game-core/src/forestry/types.ts:48:1:ForestryTaskPurpose",
+    "toName": "ForestryTaskPurpose",
+    "relation": "field-type",
+    "resolution": "resolved",
+    "file": "packages/game-core/src/forestry/types.ts",
+    "line": 58
+  },
+  {
+    "fromId": "ds:packages/game-core/src/forestry/types.ts:53:1:ForestryTask",
+    "toId": "ds:packages/game-core/src/forestry/types.ts:50:1:ForestryTaskPhase",
+    "toName": "ForestryTaskPhase",
+    "relation": "field-type",
+    "resolution": "resolved",
+    "file": "packages/game-core/src/forestry/types.ts",
+    "line": 59
+  },
+  {
+    "fromId": "ds:packages/game-core/src/forestry/types.ts:53:1:ForestryTask",
+    "toId": "ds:packages/game-core/src/world/types.ts:1:1:GridCoord",
+    "toName": "GridCoord",
+    "relation": "union-member",
+    "resolution": "resolved",
+    "file": "packages/game-core/src/forestry/types.ts",
+    "line": 60
+  },
+  {
+    "fromId": "ds:packages/game-core/src/forestry/types.ts:67:1:ForestryState",
+    "toId": "ds:packages/game-core/src/forestry/types.ts:17:1:TreeInstance",
+    "toName": "TreeInstance",
+    "relation": "field-type",
+    "resolution": "resolved",
+    "file": "packages/game-core/src/forestry/types.ts",
+    "line": 68
+  },
+  {
+    "fromId": "ds:packages/game-core/src/forestry/types.ts:67:1:ForestryState",
+    "toId": "ds:packages/game-core/src/forestry/types.ts:29:1:ForestryYield",
+    "toName": "ForestryYield",
+    "relation": "field-type",
+    "resolution": "resolved",
+    "file": "packages/game-core/src/forestry/types.ts",
+    "line": 69
+  },
+  {
+    "fromId": "ds:packages/game-core/src/forestry/types.ts:67:1:ForestryState",
+    "toId": "ds:packages/game-core/src/forestry/types.ts:41:1:ForestryCarry",
+    "toName": "ForestryCarry",
+    "relation": "field-type",
+    "resolution": "resolved",
+    "file": "packages/game-core/src/forestry/types.ts",
+    "line": 70
+  },
+  {
+    "fromId": "ds:packages/game-core/src/forestry/types.ts:67:1:ForestryState",
+    "toId": "ds:packages/game-core/src/forestry/types.ts:53:1:ForestryTask",
+    "toName": "ForestryTask",
+    "relation": "field-type",
+    "resolution": "resolved",
+    "file": "packages/game-core/src/forestry/types.ts",
+    "line": 71
+  },
+  {
+    "fromId": "ds:packages/game-core/src/labor/types.ts:41:1:LaborState",
+    "toId": "ds:packages/game-core/src/labor/types.ts:16:1:LaborEligibilityRecord",
+    "toName": "LaborEligibilityRecord",
+    "relation": "field-type",
+    "resolution": "resolved",
+    "file": "packages/game-core/src/labor/types.ts",
+    "line": 42
+  },
+  {
+    "fromId": "ds:packages/game-core/src/labor/types.ts:41:1:LaborState",
+    "toId": "ds:packages/game-core/src/labor/types.ts:27:1:FacilityLaborState",
+    "toName": "FacilityLaborState",
+    "relation": "field-type",
+    "resolution": "resolved",
+    "file": "packages/game-core/src/labor/types.ts",
+    "line": 43
+  },
+  {
+    "fromId": "ds:packages/game-core/src/labor/types.ts:41:1:LaborState",
+    "toId": "ds:packages/game-core/src/labor/types.ts:35:1:StaffingRequest",
+    "toName": "StaffingRequest",
+    "relation": "field-type",
+    "resolution": "resolved",
+    "file": "packages/game-core/src/labor/types.ts",
+    "line": 44
+  },
+  {
+    "fromId": "ds:packages/game-core/src/logistics/approach.ts:14:1:Approach",
+    "toId": "ds:packages/game-core/src/world/types.ts:1:1:GridCoord",
+    "toName": "GridCoord",
+    "relation": "field-type",
+    "resolution": "resolved",
+    "file": "packages/game-core/src/logistics/approach.ts",
+    "line": 15
+  },
+  {
+    "fromId": "ds:packages/game-core/src/logistics/inbound-queue.ts:10:1:InboundClaim",
+    "toId": "ds:packages/game-core/src/resident/types.ts:20:1:Resident",
+    "toName": "Resident",
+    "relation": "field-type",
+    "resolution": "resolved",
+    "file": "packages/game-core/src/logistics/inbound-queue.ts",
+    "line": 14
+  },
+  {
+    "fromId": "ds:packages/game-core/src/logistics/storage-target.ts:7:1:StorageChoice",
+    "toId": "ds:packages/game-core/src/world/types.ts:1:1:GridCoord",
+    "toName": "GridCoord",
+    "relation": "field-type",
+    "resolution": "resolved",
+    "file": "packages/game-core/src/logistics/storage-target.ts",
+    "line": 9
+  },
+  {
+    "fromId": "ds:packages/game-core/src/logistics/types.ts:46:1:GatherActivity",
+    "toId": "ds:packages/game-core/src/logistics/types.ts:39:1:GatherPhase",
+    "toName": "GatherPhase",
+    "relation": "field-type",
+    "resolution": "resolved",
+    "file": "packages/game-core/src/logistics/types.ts",
+    "line": 52
+  },
+  {
+    "fromId": "ds:packages/game-core/src/logistics/types.ts:46:1:GatherActivity",
+    "toId": "ds:packages/game-core/src/world/types.ts:1:1:GridCoord",
+    "toName": "GridCoord",
+    "relation": "field-type",
+    "resolution": "resolved",
+    "file": "packages/game-core/src/logistics/types.ts",
+    "line": 56
+  },
+  {
+    "fromId": "ds:packages/game-core/src/logistics/types.ts:66:1:HaulRecord",
+    "toId": "ds:packages/game-core/src/logistics/types.ts:64:1:HaulModule",
+    "toName": "HaulModule",
+    "relation": "field-type",
+    "resolution": "resolved",
+    "file": "packages/game-core/src/logistics/types.ts",
+    "line": 68
+  },
+  {
+    "fromId": "ds:packages/game-core/src/logistics/types.ts:78:1:RecoveryHaul",
+    "toId": "ds:packages/game-core/src/logistics/types.ts:75:1:RecoveryHaulPhase",
+    "toName": "RecoveryHaulPhase",
+    "relation": "field-type",
+    "resolution": "resolved",
+    "file": "packages/game-core/src/logistics/types.ts",
+    "line": 82
+  },
+  {
+    "fromId": "ds:packages/game-core/src/logistics/types.ts:87:1:LogisticsState",
+    "toId": "ds:packages/game-core/src/logistics/types.ts:14:1:GatherSource",
+    "toName": "GatherSource",
+    "relation": "field-type",
+    "resolution": "resolved",
+    "file": "packages/game-core/src/logistics/types.ts",
+    "line": 88
+  },
+  {
+    "fromId": "ds:packages/game-core/src/logistics/types.ts:87:1:LogisticsState",
+    "toId": "ds:packages/game-core/src/logistics/types.ts:33:1:Carry",
+    "toName": "Carry",
+    "relation": "field-type",
+    "resolution": "resolved",
+    "file": "packages/game-core/src/logistics/types.ts",
+    "line": 89
+  },
+  {
+    "fromId": "ds:packages/game-core/src/logistics/types.ts:87:1:LogisticsState",
+    "toId": "ds:packages/game-core/src/logistics/types.ts:46:1:GatherActivity",
+    "toName": "GatherActivity",
+    "relation": "field-type",
+    "resolution": "resolved",
+    "file": "packages/game-core/src/logistics/types.ts",
+    "line": 90
+  },
+  {
+    "fromId": "ds:packages/game-core/src/logistics/types.ts:87:1:LogisticsState",
+    "toId": "ds:packages/game-core/src/logistics/types.ts:66:1:HaulRecord",
+    "toName": "HaulRecord",
+    "relation": "field-type",
+    "resolution": "resolved",
+    "file": "packages/game-core/src/logistics/types.ts",
+    "line": 91
+  },
+  {
+    "fromId": "ds:packages/game-core/src/logistics/types.ts:87:1:LogisticsState",
+    "toId": "ds:packages/game-core/src/logistics/types.ts:78:1:RecoveryHaul",
+    "toName": "RecoveryHaul",
+    "relation": "field-type",
+    "resolution": "resolved",
+    "file": "packages/game-core/src/logistics/types.ts",
+    "line": 92
+  },
+  {
+    "fromId": "ds:packages/game-core/src/production/requirements.ts:13:1:ProductionSiteView",
+    "toId": "ds:packages/game-core/src/production/requirements.ts:5:1:ProductionStatus",
+    "toName": "ProductionStatus",
+    "relation": "field-type",
+    "resolution": "resolved",
+    "file": "packages/game-core/src/production/requirements.ts",
+    "line": 17
+  },
+  {
+    "fromId": "ds:packages/game-core/src/production/types.ts:12:1:ProductionDefinition",
+    "toId": "ds:packages/game-core/src/production/types.ts:3:1:ProductionIngredient",
+    "toName": "ProductionIngredient",
+    "relation": "field-type",
+    "resolution": "resolved",
+    "file": "packages/game-core/src/production/types.ts",
+    "line": 15
+  },
+  {
+    "fromId": "ds:packages/game-core/src/production/types.ts:37:1:ProductionCarry",
+    "toId": "ds:packages/game-core/src/production/types.ts:34:1:ProductionCarryDirection",
+    "toName": "ProductionCarryDirection",
+    "relation": "field-type",
+    "resolution": "resolved",
+    "file": "packages/game-core/src/production/types.ts",
+    "line": 40
+  },
+  {
+    "fromId": "ds:packages/game-core/src/production/types.ts:48:1:ProductionTask",
+    "toId": "ds:packages/game-core/src/production/types.ts:34:1:ProductionCarryDirection",
+    "toName": "ProductionCarryDirection",
+    "relation": "field-type",
+    "resolution": "resolved",
+    "file": "packages/game-core/src/production/types.ts",
+    "line": 55
+  },
+  {
+    "fromId": "ds:packages/game-core/src/production/types.ts:48:1:ProductionTask",
+    "toId": "ds:packages/game-core/src/production/types.ts:45:1:ProductionTaskPhase",
+    "toName": "ProductionTaskPhase",
+    "relation": "field-type",
+    "resolution": "resolved",
+    "file": "packages/game-core/src/production/types.ts",
+    "line": 56
+  },
+  {
+    "fromId": "ds:packages/game-core/src/production/types.ts:48:1:ProductionTask",
+    "toId": "ds:packages/game-core/src/world/types.ts:1:1:GridCoord",
+    "toName": "GridCoord",
+    "relation": "field-type",
+    "resolution": "resolved",
+    "file": "packages/game-core/src/production/types.ts",
+    "line": 58
+  },
+  {
+    "fromId": "ds:packages/game-core/src/production/types.ts:69:1:ProductionProgress",
+    "toId": "ds:packages/game-core/src/production/types.ts:21:1:InputStock",
+    "toName": "InputStock",
+    "relation": "field-type",
+    "resolution": "resolved",
+    "file": "packages/game-core/src/production/types.ts",
+    "line": 70
+  },
+  {
+    "fromId": "ds:packages/game-core/src/production/types.ts:69:1:ProductionProgress",
+    "toId": "ds:packages/game-core/src/production/types.ts:28:1:OutputBuffer",
+    "toName": "OutputBuffer",
+    "relation": "field-type",
+    "resolution": "resolved",
+    "file": "packages/game-core/src/production/types.ts",
+    "line": 71
+  },
+  {
+    "fromId": "ds:packages/game-core/src/production/types.ts:69:1:ProductionProgress",
+    "toId": "ds:packages/game-core/src/production/types.ts:37:1:ProductionCarry",
+    "toName": "ProductionCarry",
+    "relation": "field-type",
+    "resolution": "resolved",
+    "file": "packages/game-core/src/production/types.ts",
+    "line": 72
+  },
+  {
+    "fromId": "ds:packages/game-core/src/production/types.ts:69:1:ProductionProgress",
+    "toId": "ds:packages/game-core/src/production/types.ts:48:1:ProductionTask",
+    "toName": "ProductionTask",
+    "relation": "field-type",
+    "resolution": "resolved",
+    "file": "packages/game-core/src/production/types.ts",
+    "line": 73
+  },
+  {
+    "fromId": "ds:packages/game-core/src/production/types.ts:69:1:ProductionProgress",
+    "toId": "ds:packages/game-core/src/production/types.ts:62:1:ProductionWork",
+    "toName": "ProductionWork",
+    "relation": "field-type",
+    "resolution": "resolved",
+    "file": "packages/game-core/src/production/types.ts",
+    "line": 74
+  },
+  {
+    "fromId": "ds:packages/game-core/src/resident/path.ts:19:1:Route",
+    "toId": "ds:packages/game-core/src/world/types.ts:1:1:GridCoord",
+    "toName": "GridCoord",
+    "relation": "field-type",
+    "resolution": "resolved",
+    "file": "packages/game-core/src/resident/path.ts",
+    "line": 24
+  },
+  {
+    "fromId": "ds:packages/game-core/src/resident/query.ts:4:1:ResidentView",
+    "toId": "ds:packages/game-core/src/resident/types.ts:18:1:ResidentStatus",
+    "toName": "ResidentStatus",
+    "relation": "field-type",
+    "resolution": "resolved",
+    "file": "packages/game-core/src/resident/query.ts",
+    "line": 11
+  },
+  {
+    "fromId": "ds:packages/game-core/src/resident/types.ts:5:1:ResidentDefinition",
+    "toId": "ds:packages/game-core/src/resident/types.ts:3:1:ResidentSex",
+    "toName": "ResidentSex",
+    "relation": "field-type",
+    "resolution": "resolved",
+    "file": "packages/game-core/src/resident/types.ts",
+    "line": 10
+  },
+  {
+    "fromId": "ds:packages/game-core/src/resident/types.ts:20:1:Resident",
+    "toId": "ds:packages/game-core/src/resident/types.ts:3:1:ResidentSex",
+    "toName": "ResidentSex",
+    "relation": "field-type",
+    "resolution": "resolved",
+    "file": "packages/game-core/src/resident/types.ts",
+    "line": 22
+  },
+  {
+    "fromId": "ds:packages/game-core/src/resident/types.ts:20:1:Resident",
+    "toId": "ds:packages/game-core/src/world/types.ts:1:1:GridCoord",
+    "toName": "GridCoord",
+    "relation": "field-type",
+    "resolution": "resolved",
+    "file": "packages/game-core/src/resident/types.ts",
+    "line": 27
+  },
+  {
+    "fromId": "ds:packages/game-core/src/resident/types.ts:20:1:Resident",
+    "toId": "ds:packages/game-core/src/world/types.ts:1:1:GridCoord",
+    "toName": "GridCoord",
+    "relation": "union-member",
+    "resolution": "resolved",
+    "file": "packages/game-core/src/resident/types.ts",
+    "line": 28
+  },
+  {
+    "fromId": "ds:packages/game-core/src/resident/types.ts:20:1:Resident",
+    "toId": "ds:packages/game-core/src/resident/types.ts:18:1:ResidentStatus",
+    "toName": "ResidentStatus",
+    "relation": "field-type",
+    "resolution": "resolved",
+    "file": "packages/game-core/src/resident/types.ts",
+    "line": 35
+  },
+  {
+    "fromId": "ds:packages/game-core/src/time/types.ts:45:1:TimeBoundary",
+    "toId": "ds:packages/game-core/src/time/types.ts:43:1:TimeBoundaryKind",
+    "toName": "TimeBoundaryKind",
+    "relation": "field-type",
+    "resolution": "resolved",
+    "file": "packages/game-core/src/time/types.ts",
+    "line": 46
+  },
+  {
+    "fromId": "ds:packages/game-core/src/time/types.ts:51:1:StageDefinition",
+    "toId": "ds:packages/game-core/src/world/types.ts:24:1:WorldDefinition",
+    "toName": "WorldDefinition",
+    "relation": "field-type",
+    "resolution": "resolved",
+    "file": "packages/game-core/src/time/types.ts",
+    "line": 56
+  },
+  {
+    "fromId": "ds:packages/game-core/src/time/types.ts:51:1:StageDefinition",
+    "toId": "ds:packages/game-core/src/construction/types.ts:3:1:FacilityDefinition",
+    "toName": "FacilityDefinition",
+    "relation": "field-type",
+    "resolution": "resolved",
+    "file": "packages/game-core/src/time/types.ts",
+    "line": 57
+  },
+  {
+    "fromId": "ds:packages/game-core/src/time/types.ts:51:1:StageDefinition",
+    "toId": "ds:packages/game-core/src/construction/types.ts:10:1:InitialFacilityPlacement",
+    "toName": "InitialFacilityPlacement",
+    "relation": "field-type",
+    "resolution": "resolved",
+    "file": "packages/game-core/src/time/types.ts",
+    "line": 58
+  },
+  {
+    "fromId": "ds:packages/game-core/src/time/types.ts:51:1:StageDefinition",
+    "toId": "ds:packages/game-core/src/resident/types.ts:5:1:ResidentDefinition",
+    "toName": "ResidentDefinition",
+    "relation": "field-type",
+    "resolution": "resolved",
+    "file": "packages/game-core/src/time/types.ts",
+    "line": 62
+  },
+  {
+    "fromId": "ds:packages/game-core/src/time/types.ts:51:1:StageDefinition",
+    "toId": "ds:packages/game-core/src/economy/types.ts:1:1:ResourceDefinition",
+    "toName": "ResourceDefinition",
+    "relation": "field-type",
+    "resolution": "resolved",
+    "file": "packages/game-core/src/time/types.ts",
+    "line": 64
+  },
+  {
+    "fromId": "ds:packages/game-core/src/time/types.ts:51:1:StageDefinition",
+    "toId": "ds:packages/game-core/src/economy/types.ts:58:1:StorageFacilityDefinition",
+    "toName": "StorageFacilityDefinition",
+    "relation": "field-type",
+    "resolution": "resolved",
+    "file": "packages/game-core/src/time/types.ts",
+    "line": 65
+  },
+  {
+    "fromId": "ds:packages/game-core/src/time/types.ts:51:1:StageDefinition",
+    "toId": "ds:packages/game-core/src/economy/types.ts:77:1:InitialStorageStock",
+    "toName": "InitialStorageStock",
+    "relation": "field-type",
+    "resolution": "resolved",
+    "file": "packages/game-core/src/time/types.ts",
+    "line": 66
+  },
+  {
+    "fromId": "ds:packages/game-core/src/time/types.ts:51:1:StageDefinition",
+    "toId": "ds:packages/game-core/src/labor/types.ts:2:1:LaborDefinition",
+    "toName": "LaborDefinition",
+    "relation": "field-type",
+    "resolution": "resolved",
+    "file": "packages/game-core/src/time/types.ts",
+    "line": 67
+  },
+  {
+    "fromId": "ds:packages/game-core/src/time/types.ts:51:1:StageDefinition",
+    "toId": "ds:packages/game-core/src/labor/types.ts:8:1:HeroDefinition",
+    "toName": "HeroDefinition",
+    "relation": "field-type",
+    "resolution": "resolved",
+    "file": "packages/game-core/src/time/types.ts",
+    "line": 68
+  },
+  {
+    "fromId": "ds:packages/game-core/src/time/types.ts:51:1:StageDefinition",
+    "toId": "ds:packages/game-core/src/labor/types.ts:16:1:LaborEligibilityRecord",
+    "toName": "LaborEligibilityRecord",
+    "relation": "field-type",
+    "resolution": "resolved",
+    "file": "packages/game-core/src/time/types.ts",
+    "line": 69
+  },
+  {
+    "fromId": "ds:packages/game-core/src/time/types.ts:51:1:StageDefinition",
+    "toId": "ds:packages/game-core/src/labor/types.ts:22:1:AcquiredHero",
+    "toName": "AcquiredHero",
+    "relation": "field-type",
+    "resolution": "resolved",
+    "file": "packages/game-core/src/time/types.ts",
+    "line": 70
+  },
+  {
+    "fromId": "ds:packages/game-core/src/time/types.ts:51:1:StageDefinition",
+    "toId": "ds:packages/game-core/src/logistics/types.ts:7:1:GatheringDefinition",
+    "toName": "GatheringDefinition",
+    "relation": "field-type",
+    "resolution": "resolved",
+    "file": "packages/game-core/src/time/types.ts",
+    "line": 71
+  },
+  {
+    "fromId": "ds:packages/game-core/src/time/types.ts:51:1:StageDefinition",
+    "toId": "ds:packages/game-core/src/logistics/types.ts:23:1:InitialGatherSource",
+    "toName": "InitialGatherSource",
+    "relation": "field-type",
+    "resolution": "resolved",
+    "file": "packages/game-core/src/time/types.ts",
+    "line": 72
+  },
+  {
+    "fromId": "ds:packages/game-core/src/time/types.ts:51:1:StageDefinition",
+    "toId": "ds:packages/game-core/src/construction/types.ts:67:1:ConstructionRequirement",
+    "toName": "ConstructionRequirement",
+    "relation": "field-type",
+    "resolution": "resolved",
+    "file": "packages/game-core/src/time/types.ts",
+    "line": 73
+  },
+  {
+    "fromId": "ds:packages/game-core/src/time/types.ts:51:1:StageDefinition",
+    "toId": "ds:packages/game-core/src/production/types.ts:12:1:ProductionDefinition",
+    "toName": "ProductionDefinition",
+    "relation": "field-type",
+    "resolution": "resolved",
+    "file": "packages/game-core/src/time/types.ts",
+    "line": 74
+  },
+  {
+    "fromId": "ds:packages/game-core/src/time/types.ts:51:1:StageDefinition",
+    "toId": "ds:packages/game-core/src/food/types.ts:4:1:FoodDefinition",
+    "toName": "FoodDefinition",
+    "relation": "field-type",
+    "resolution": "resolved",
+    "file": "packages/game-core/src/time/types.ts",
+    "line": 75
+  },
+  {
+    "fromId": "ds:packages/game-core/src/time/types.ts:51:1:StageDefinition",
+    "toId": "ds:packages/game-core/src/food/types.ts:40:1:InitialFoodState",
+    "toName": "InitialFoodState",
+    "relation": "field-type",
+    "resolution": "resolved",
+    "file": "packages/game-core/src/time/types.ts",
+    "line": 78
+  },
+  {
+    "fromId": "ds:packages/game-core/src/time/types.ts:51:1:StageDefinition",
+    "toId": "ds:packages/game-core/src/food/types.ts:46:1:InitialOutputStock",
+    "toName": "InitialOutputStock",
+    "relation": "field-type",
+    "resolution": "resolved",
+    "file": "packages/game-core/src/time/types.ts",
+    "line": 79
+  },
+  {
+    "fromId": "ds:packages/game-core/src/time/types.ts:51:1:StageDefinition",
+    "toId": "ds:packages/game-core/src/housing/types.ts:2:1:HousingDefinition",
+    "toName": "HousingDefinition",
+    "relation": "field-type",
+    "resolution": "resolved",
+    "file": "packages/game-core/src/time/types.ts",
+    "line": 92
+  },
+  {
+    "fromId": "ds:packages/game-core/src/time/types.ts:51:1:StageDefinition",
+    "toId": "ds:packages/game-core/src/agriculture/types.ts:4:1:CropDefinition",
+    "toName": "CropDefinition",
+    "relation": "field-type",
+    "resolution": "resolved",
+    "file": "packages/game-core/src/time/types.ts",
+    "line": 109
+  },
+  {
+    "fromId": "ds:packages/game-core/src/time/types.ts:51:1:StageDefinition",
+    "toId": "ds:packages/game-core/src/forestry/types.ts:4:1:TreeDefinition",
+    "toName": "TreeDefinition",
+    "relation": "field-type",
+    "resolution": "resolved",
+    "file": "packages/game-core/src/time/types.ts",
+    "line": 110
+  },
+  {
+    "fromId": "ds:packages/game-core/src/time/types.ts:122:1:GameState",
+    "toId": "ds:packages/game-core/src/time/types.ts:51:1:StageDefinition",
+    "toName": "StageDefinition",
+    "relation": "field-type",
+    "resolution": "resolved",
+    "file": "packages/game-core/src/time/types.ts",
+    "line": 125
+  },
+  {
+    "fromId": "ds:packages/game-core/src/time/types.ts:122:1:GameState",
+    "toId": "ds:packages/game-core/src/time/types.ts:113:1:TimeState",
+    "toName": "TimeState",
+    "relation": "field-type",
+    "resolution": "resolved",
+    "file": "packages/game-core/src/time/types.ts",
+    "line": 126
+  },
+  {
+    "fromId": "ds:packages/game-core/src/time/types.ts:122:1:GameState",
+    "toId": "ds:packages/game-core/src/world/types.ts:32:1:WorldState",
+    "toName": "WorldState",
+    "relation": "field-type",
+    "resolution": "resolved",
+    "file": "packages/game-core/src/time/types.ts",
+    "line": 127
+  },
+  {
+    "fromId": "ds:packages/game-core/src/time/types.ts:122:1:GameState",
+    "toId": "ds:packages/game-core/src/construction/types.ts:42:1:ConstructionState",
+    "toName": "ConstructionState",
+    "relation": "field-type",
+    "resolution": "resolved",
+    "file": "packages/game-core/src/time/types.ts",
+    "line": 128
+  },
+  {
+    "fromId": "ds:packages/game-core/src/time/types.ts:122:1:GameState",
+    "toId": "ds:packages/game-core/src/resident/types.ts:20:1:Resident",
+    "toName": "Resident",
+    "relation": "field-type",
+    "resolution": "resolved",
+    "file": "packages/game-core/src/time/types.ts",
+    "line": 129
+  },
+  {
+    "fromId": "ds:packages/game-core/src/time/types.ts:122:1:GameState",
+    "toId": "ds:packages/game-core/src/economy/types.ts:93:1:EconomyState",
+    "toName": "EconomyState",
+    "relation": "field-type",
+    "resolution": "resolved",
+    "file": "packages/game-core/src/time/types.ts",
+    "line": 130
+  },
+  {
+    "fromId": "ds:packages/game-core/src/time/types.ts:122:1:GameState",
+    "toId": "ds:packages/game-core/src/labor/types.ts:22:1:AcquiredHero",
+    "toName": "AcquiredHero",
+    "relation": "field-type",
+    "resolution": "resolved",
+    "file": "packages/game-core/src/time/types.ts",
+    "line": 131
+  },
+  {
+    "fromId": "ds:packages/game-core/src/time/types.ts:122:1:GameState",
+    "toId": "ds:packages/game-core/src/labor/types.ts:41:1:LaborState",
+    "toName": "LaborState",
+    "relation": "field-type",
+    "resolution": "resolved",
+    "file": "packages/game-core/src/time/types.ts",
+    "line": 132
+  },
+  {
+    "fromId": "ds:packages/game-core/src/time/types.ts:122:1:GameState",
+    "toId": "ds:packages/game-core/src/logistics/types.ts:87:1:LogisticsState",
+    "toName": "LogisticsState",
+    "relation": "field-type",
+    "resolution": "resolved",
+    "file": "packages/game-core/src/time/types.ts",
+    "line": 133
+  },
+  {
+    "fromId": "ds:packages/game-core/src/time/types.ts:122:1:GameState",
+    "toId": "ds:packages/game-core/src/construction/types.ts:107:1:ConstructionProgress",
+    "toName": "ConstructionProgress",
+    "relation": "field-type",
+    "resolution": "resolved",
+    "file": "packages/game-core/src/time/types.ts",
+    "line": 134
+  },
+  {
+    "fromId": "ds:packages/game-core/src/time/types.ts:122:1:GameState",
+    "toId": "ds:packages/game-core/src/production/types.ts:69:1:ProductionProgress",
+    "toName": "ProductionProgress",
+    "relation": "field-type",
+    "resolution": "resolved",
+    "file": "packages/game-core/src/time/types.ts",
+    "line": 135
+  },
+  {
+    "fromId": "ds:packages/game-core/src/time/types.ts:122:1:GameState",
+    "toId": "ds:packages/game-core/src/food/types.ts:52:1:FoodState",
+    "toName": "FoodState",
+    "relation": "field-type",
+    "resolution": "resolved",
+    "file": "packages/game-core/src/time/types.ts",
+    "line": 136
+  },
+  {
+    "fromId": "ds:packages/game-core/src/time/types.ts:122:1:GameState",
+    "toId": "ds:packages/game-core/src/agriculture/types.ts:58:1:AgricultureState",
+    "toName": "AgricultureState",
+    "relation": "field-type",
+    "resolution": "resolved",
+    "file": "packages/game-core/src/time/types.ts",
+    "line": 137
+  },
+  {
+    "fromId": "ds:packages/game-core/src/time/types.ts:122:1:GameState",
+    "toId": "ds:packages/game-core/src/forestry/types.ts:67:1:ForestryState",
+    "toName": "ForestryState",
+    "relation": "field-type",
+    "resolution": "resolved",
+    "file": "packages/game-core/src/time/types.ts",
+    "line": 138
+  },
+  {
+    "fromId": "ds:packages/game-core/src/time/types.ts:143:1:CommandFailure",
+    "toId": "ds:packages/game-core/src/construction/types.ts:56:1:PlacementRejection",
+    "toName": "PlacementRejection",
+    "relation": "union-member",
+    "resolution": "resolved",
+    "file": "packages/game-core/src/time/types.ts",
+    "line": 146
+  },
+  {
+    "fromId": "ds:packages/game-core/src/time/types.ts:143:1:CommandFailure",
+    "toId": "ds:packages/game-core/src/resident/types.ts:38:1:MovementRejection",
+    "toName": "MovementRejection",
+    "relation": "union-member",
+    "resolution": "resolved",
+    "file": "packages/game-core/src/time/types.ts",
+    "line": 147
+  },
+  {
+    "fromId": "ds:packages/game-core/src/time/types.ts:143:1:CommandFailure",
+    "toId": "ds:packages/game-core/src/economy/types.ts:104:1:EconomyRejection",
+    "toName": "EconomyRejection",
+    "relation": "union-member",
+    "resolution": "resolved",
+    "file": "packages/game-core/src/time/types.ts",
+    "line": 148
+  },
+  {
+    "fromId": "ds:packages/game-core/src/time/types.ts:143:1:CommandFailure",
+    "toId": "ds:packages/game-core/src/labor/types.ts:48:1:LaborRejection",
+    "toName": "LaborRejection",
+    "relation": "union-member",
+    "resolution": "resolved",
+    "file": "packages/game-core/src/time/types.ts",
+    "line": 149
+  },
+  {
+    "fromId": "ds:packages/game-core/src/time/types.ts:143:1:CommandFailure",
+    "toId": "ds:packages/game-core/src/logistics/types.ts:61:1:LogisticsRejection",
+    "toName": "LogisticsRejection",
+    "relation": "union-member",
+    "resolution": "resolved",
+    "file": "packages/game-core/src/time/types.ts",
+    "line": 150
+  },
+  {
+    "fromId": "ds:packages/game-core/src/time/types.ts:143:1:CommandFailure",
+    "toId": "ds:packages/game-core/src/agriculture/types.ts:65:1:AgricultureRejection",
+    "toName": "AgricultureRejection",
+    "relation": "union-member",
+    "resolution": "resolved",
+    "file": "packages/game-core/src/time/types.ts",
+    "line": 151
+  },
+  {
+    "fromId": "ds:packages/game-core/src/time/types.ts:143:1:CommandFailure",
+    "toId": "ds:packages/game-core/src/forestry/types.ts:76:1:ForestryRejection",
+    "toName": "ForestryRejection",
+    "relation": "union-member",
+    "resolution": "resolved",
+    "file": "packages/game-core/src/time/types.ts",
+    "line": 152
+  },
+  {
+    "fromId": "ds:packages/game-core/src/time/types.ts:154:1:CommandResult",
+    "toId": "ds:packages/game-core/src/time/types.ts:122:1:GameState",
+    "toName": "GameState",
+    "relation": "field-type",
+    "resolution": "resolved",
+    "file": "packages/game-core/src/time/types.ts",
+    "line": 155
+  },
+  {
+    "fromId": "ds:packages/game-core/src/time/types.ts:154:1:CommandResult",
+    "toId": "ds:packages/game-core/src/time/types.ts:143:1:CommandFailure",
+    "toName": "CommandFailure",
+    "relation": "field-type",
+    "resolution": "resolved",
+    "file": "packages/game-core/src/time/types.ts",
+    "line": 155
+  },
+  {
+    "fromId": "ds:packages/game-core/src/time/types.ts:157:1:AdvanceResult",
+    "toId": "ds:packages/game-core/src/time/types.ts:122:1:GameState",
+    "toName": "GameState",
+    "relation": "field-type",
+    "resolution": "resolved",
+    "file": "packages/game-core/src/time/types.ts",
+    "line": 158
+  },
+  {
+    "fromId": "ds:packages/game-core/src/time/types.ts:157:1:AdvanceResult",
+    "toId": "ds:packages/game-core/src/time/types.ts:45:1:TimeBoundary",
+    "toName": "TimeBoundary",
+    "relation": "field-type",
+    "resolution": "resolved",
+    "file": "packages/game-core/src/time/types.ts",
+    "line": 158
+  },
+  {
+    "fromId": "ds:packages/game-core/src/world/query.ts:15:1:WorldView",
+    "toId": "ds:packages/game-core/src/world/query.ts:5:1:CellView",
+    "toName": "CellView",
+    "relation": "field-type",
+    "resolution": "resolved",
+    "file": "packages/game-core/src/world/query.ts",
+    "line": 19
+  },
+  {
+    "fromId": "ds:packages/game-core/src/world/types.ts:24:1:WorldDefinition",
+    "toId": "ds:packages/game-core/src/world/types.ts:9:1:TerrainCell",
+    "toName": "TerrainCell",
+    "relation": "field-type",
+    "resolution": "resolved",
+    "file": "packages/game-core/src/world/types.ts",
+    "line": 28
+  },
+  {
+    "fromId": "ds:packages/game-core/src/world/types.ts:24:1:WorldDefinition",
+    "toId": "ds:packages/game-core/src/world/types.ts:16:1:NaturalElement",
+    "toName": "NaturalElement",
+    "relation": "field-type",
+    "resolution": "resolved",
+    "file": "packages/game-core/src/world/types.ts",
+    "line": 29
+  },
+  {
+    "fromId": "ds:packages/game-core/src/world/types.ts:32:1:WorldState",
+    "toId": "ds:packages/game-core/src/world/types.ts:9:1:TerrainCell",
+    "toName": "TerrainCell",
+    "relation": "field-type",
+    "resolution": "resolved",
+    "file": "packages/game-core/src/world/types.ts",
+    "line": 36
+  },
+  {
+    "fromId": "ds:packages/game-core/src/world/types.ts:32:1:WorldState",
+    "toId": "ds:packages/game-core/src/world/types.ts:16:1:NaturalElement",
+    "toName": "NaturalElement",
+    "relation": "field-type",
+    "resolution": "resolved",
+    "file": "packages/game-core/src/world/types.ts",
+    "line": 37
+  },
+  {
+    "fromId": "ds:apps/web-game/src/application/game-session.ts:66:1:AppliedCommand",
+    "toId": "ds:packages/game-core/src/time/types.ts:154:1:CommandResult",
+    "toName": "CommandResult",
+    "relation": "intersection-member",
+    "resolution": "resolved",
+    "file": "apps/web-game/src/application/game-session.ts",
+    "line": 66
+  },
+  {
+    "fromId": "ds:apps/web-game/src/application/game-session.ts:68:1:GameSession",
+    "toId": "ds:packages/game-core/src/time/types.ts:122:1:GameState",
+    "toName": "GameState",
+    "relation": "field-type",
+    "resolution": "resolved",
+    "file": "apps/web-game/src/application/game-session.ts",
+    "line": 69
+  },
+  {
+    "fromId": "ds:apps/web-game/src/presentation/build-hud.ts:3:1:BuildHudView",
+    "toId": "ds:apps/web-game/src/presentation/build-hud.ts:1:1:BuildMode",
+    "toName": "BuildMode",
+    "relation": "field-type",
+    "resolution": "resolved",
+    "file": "apps/web-game/src/presentation/build-hud.ts",
+    "line": 4
+  },
+  {
+    "fromId": "ds:apps/web-game/src/presentation/carried-goods.ts:6:1:HeldGood",
+    "toId": null,
+    "toName": "TransformNode",
+    "relation": "union-member",
+    "resolution": "external",
+    "file": "apps/web-game/src/presentation/carried-goods.ts",
+    "line": 9
+  },
+  {
+    "fromId": "ds:apps/web-game/src/presentation/carried-goods.ts:16:1:Token",
+    "toId": null,
+    "toName": "Mesh",
+    "relation": "field-type",
+    "resolution": "external",
+    "file": "apps/web-game/src/presentation/carried-goods.ts",
+    "line": 18
+  },
+  {
+    "fromId": "ds:apps/web-game/src/presentation/labor-panel.ts:3:1:LaborPanelSource",
+    "toId": "ds:apps/web-game/src/presentation/labor-panel.ts:1:1:LaborHeroEligibility",
+    "toName": "LaborHeroEligibility",
+    "relation": "field-type",
+    "resolution": "resolved",
+    "file": "apps/web-game/src/presentation/labor-panel.ts",
+    "line": 13
+  },
+  {
+    "fromId": "ds:apps/web-game/src/presentation/labor-panel.ts:28:1:LaborPanelState",
+    "toId": "ds:apps/web-game/src/presentation/labor-panel.ts:20:1:LaborHeroRow",
+    "toName": "LaborHeroRow",
+    "relation": "field-type",
+    "resolution": "resolved",
+    "file": "apps/web-game/src/presentation/labor-panel.ts",
+    "line": 42
+  },
+  {
+    "fromId": "ds:apps/web-game/src/presentation/placement-controller.ts:19:1:PlacementActions",
+    "toId": "ds:packages/game-core/src/world/query.ts:15:1:WorldView",
+    "toName": "WorldView",
+    "relation": "field-type",
+    "resolution": "resolved",
+    "file": "apps/web-game/src/presentation/placement-controller.ts",
+    "line": 20
+  },
+  {
+    "fromId": "ds:apps/web-game/src/presentation/placement-controller.ts:19:1:PlacementActions",
+    "toId": "ds:packages/game-core/src/world/types.ts:1:1:GridCoord",
+    "toName": "GridCoord",
+    "relation": "field-type",
+    "resolution": "resolved",
+    "file": "apps/web-game/src/presentation/placement-controller.ts",
+    "line": 21
+  },
+  {
+    "fromId": "ds:apps/web-game/src/presentation/placement-controller.ts:19:1:PlacementActions",
+    "toId": "ds:packages/game-core/src/world/types.ts:7:1:Rotation",
+    "toName": "Rotation",
+    "relation": "field-type",
+    "resolution": "resolved",
+    "file": "apps/web-game/src/presentation/placement-controller.ts",
+    "line": 21
+  },
+  {
+    "fromId": "ds:apps/web-game/src/presentation/placement-controller.ts:19:1:PlacementActions",
+    "toId": "ds:packages/game-core/src/construction/types.ts:59:1:FacilityCheck",
+    "toName": "FacilityCheck",
+    "relation": "field-type",
+    "resolution": "resolved",
+    "file": "apps/web-game/src/presentation/placement-controller.ts",
+    "line": 21
+  },
+  {
+    "fromId": "ds:apps/web-game/src/presentation/placement-controller.ts:19:1:PlacementActions",
+    "toId": "ds:packages/game-core/src/construction/types.ts:63:1:RoadCheck",
+    "toName": "RoadCheck",
+    "relation": "field-type",
+    "resolution": "resolved",
+    "file": "apps/web-game/src/presentation/placement-controller.ts",
+    "line": 22
+  },
+  {
+    "fromId": "ds:apps/web-game/src/presentation/placement-controller.ts:19:1:PlacementActions",
+    "toId": "ds:packages/game-core/src/time/types.ts:154:1:CommandResult",
+    "toName": "CommandResult",
+    "relation": "field-type",
+    "resolution": "resolved",
+    "file": "apps/web-game/src/presentation/placement-controller.ts",
+    "line": 23
+  },
+  {
+    "fromId": "ds:apps/web-game/src/presentation/placement-controller.ts:19:1:PlacementActions",
+    "toId": "ds:packages/game-core/src/resident/query.ts:4:1:ResidentView",
+    "toName": "ResidentView",
+    "relation": "field-type",
+    "resolution": "resolved",
+    "file": "apps/web-game/src/presentation/placement-controller.ts",
+    "line": 25
+  },
+  {
+    "fromId": "ds:apps/web-game/src/presentation/placement-controller.ts:29:1:PlacementController",
+    "toId": "ds:apps/web-game/src/presentation/build-hud.ts:1:1:BuildMode",
+    "toName": "BuildMode",
+    "relation": "field-type",
+    "resolution": "resolved",
+    "file": "apps/web-game/src/presentation/placement-controller.ts",
+    "line": 30
+  },
+  {
+    "fromId": "ds:apps/web-game/src/presentation/placement-controller.ts:29:1:PlacementController",
+    "toId": "ds:packages/game-core/src/world/types.ts:7:1:Rotation",
+    "toName": "Rotation",
+    "relation": "field-type",
+    "resolution": "resolved",
+    "file": "apps/web-game/src/presentation/placement-controller.ts",
+    "line": 31
+  },
+  {
+    "fromId": "ds:apps/web-game/src/presentation/placement-controller.ts:29:1:PlacementController",
+    "toId": "ds:packages/game-core/src/world/types.ts:1:1:GridCoord",
+    "toName": "GridCoord",
+    "relation": "union-member",
+    "resolution": "resolved",
+    "file": "apps/web-game/src/presentation/placement-controller.ts",
+    "line": 32
+  },
+  {
+    "fromId": "ds:apps/web-game/src/presentation/placement-controller.ts:29:1:PlacementController",
+    "toId": "ds:apps/web-game/src/presentation/world-layout.ts:49:1:Selection",
+    "toName": "Selection",
+    "relation": "field-type",
+    "resolution": "resolved",
+    "file": "apps/web-game/src/presentation/placement-controller.ts",
+    "line": 34
+  },
+  {
+    "fromId": "ds:apps/web-game/src/presentation/placement-controller.ts:29:1:PlacementController",
+    "toId": null,
+    "toName": "Scene",
+    "relation": "field-type",
+    "resolution": "external",
+    "file": "apps/web-game/src/presentation/placement-controller.ts",
+    "line": 38
+  },
+  {
+    "fromId": "ds:apps/web-game/src/presentation/placement-controller.ts:29:1:PlacementController",
+    "toId": "ds:apps/web-game/src/presentation/placement-controller.ts:19:1:PlacementActions",
+    "toName": "PlacementActions",
+    "relation": "field-type",
+    "resolution": "resolved",
+    "file": "apps/web-game/src/presentation/placement-controller.ts",
+    "line": 39
+  },
+  {
+    "fromId": "ds:apps/web-game/src/presentation/placement-controller.ts:29:1:PlacementController",
+    "toId": "ds:apps/web-game/src/presentation/world-view.ts:78:1:WorldRenderer",
+    "toName": "WorldRenderer",
+    "relation": "field-type",
+    "resolution": "resolved",
+    "file": "apps/web-game/src/presentation/placement-controller.ts",
+    "line": 40
+  },
+  {
+    "fromId": "ds:apps/web-game/src/presentation/placement-controller.ts:29:1:PlacementController",
+    "toId": "ds:apps/web-game/src/presentation/build-hud.ts:3:1:BuildHudView",
+    "toName": "BuildHudView",
+    "relation": "field-type",
+    "resolution": "resolved",
+    "file": "apps/web-game/src/presentation/placement-controller.ts",
+    "line": 41
+  },
+  {
+    "fromId": "ds:apps/web-game/src/presentation/resource-visual.ts:23:1:ResourceVisual",
+    "toId": "ds:apps/web-game/src/presentation/resource-visual.ts:13:1:HudIconId",
+    "toName": "HudIconId",
+    "relation": "field-type",
+    "resolution": "resolved",
+    "file": "apps/web-game/src/presentation/resource-visual.ts",
+    "line": 26
+  },
+  {
+    "fromId": "ds:apps/web-game/src/presentation/resource-visual.ts:23:1:ResourceVisual",
+    "toId": "ds:apps/web-game/src/presentation/resource-visual.ts:11:1:WorldModelType",
+    "toName": "WorldModelType",
+    "relation": "field-type",
+    "resolution": "resolved",
+    "file": "apps/web-game/src/presentation/resource-visual.ts",
+    "line": 27
+  },
+  {
+    "fromId": "ds:apps/web-game/src/presentation/resource-visual.ts:23:1:ResourceVisual",
+    "toId": "ds:apps/web-game/src/presentation/resource-visual.ts:30:13:ResourceVisual.unitSize",
+    "toName": "{ x: number; y: number; z: number }",
+    "relation": "field-type",
+    "resolution": "resolved",
+    "file": "apps/web-game/src/presentation/resource-visual.ts",
+    "line": 30
+  },
+  {
+    "fromId": "ds:apps/web-game/src/presentation/resource-visual.ts:23:1:ResourceVisual",
+    "toId": "ds:apps/web-game/src/presentation/resource-visual.ts:31:10:ResourceVisual.stack",
+    "toName": "{\r\n    columns: number;\r\n    rows: number;\r\n    pitchX: number;\r\n    pitchY: num",
+    "relation": "field-type",
+    "resolution": "resolved",
+    "file": "apps/web-game/src/presentation/resource-visual.ts",
+    "line": 31
+  },
+  {
+    "fromId": "ds:apps/web-game/src/presentation/resource-visual.ts:44:1:SlotStack",
+    "toId": "ds:apps/web-game/src/presentation/resource-visual.ts:11:1:WorldModelType",
+    "toName": "WorldModelType",
+    "relation": "field-type",
+    "resolution": "resolved",
+    "file": "apps/web-game/src/presentation/resource-visual.ts",
+    "line": 48
+  },
+  {
+    "fromId": "ds:apps/web-game/src/presentation/resource-visual.ts:44:1:SlotStack",
+    "toId": "ds:apps/web-game/src/presentation/resource-visual.ts:15:1:UnitPlacement",
+    "toName": "UnitPlacement",
+    "relation": "field-type",
+    "resolution": "resolved",
+    "file": "apps/web-game/src/presentation/resource-visual.ts",
+    "line": 49
+  },
+  {
+    "fromId": "ds:apps/web-game/src/presentation/storage-reservation-panel.ts:23:1:StorageReservationView",
+    "toId": "ds:apps/web-game/src/presentation/storage-reservation-panel.ts:1:1:StorageReservationSlotView",
+    "toName": "StorageReservationSlotView",
+    "relation": "field-type",
+    "resolution": "resolved",
+    "file": "apps/web-game/src/presentation/storage-reservation-panel.ts",
+    "line": 24
+  },
+  {
+    "fromId": "ds:apps/web-game/src/presentation/storage-reservation-panel.ts:23:1:StorageReservationView",
+    "toId": "ds:apps/web-game/src/presentation/storage-reservation-panel.ts:11:1:StorageReservationHaulView",
+    "toName": "StorageReservationHaulView",
+    "relation": "field-type",
+    "resolution": "resolved",
+    "file": "apps/web-game/src/presentation/storage-reservation-panel.ts",
+    "line": 25
+  },
+  {
+    "fromId": "ds:apps/web-game/src/presentation/world-layout.ts:19:1:EntityLayout",
+    "toId": "ds:packages/game-core/src/world/types.ts:1:1:GridCoord",
+    "toName": "GridCoord",
+    "relation": "field-type",
+    "resolution": "resolved",
+    "file": "apps/web-game/src/presentation/world-layout.ts",
+    "line": 25
+  },
+  {
+    "fromId": "ds:apps/web-game/src/presentation/world-layout.ts:19:1:EntityLayout",
+    "toId": "ds:packages/game-core/src/world/types.ts:7:1:Rotation",
+    "toName": "Rotation",
+    "relation": "field-type",
+    "resolution": "resolved",
+    "file": "apps/web-game/src/presentation/world-layout.ts",
+    "line": 29
+  },
+  {
+    "fromId": "ds:apps/web-game/src/presentation/world-layout.ts:19:1:EntityLayout",
+    "toId": "ds:apps/web-game/src/presentation/world-layout.ts:12:1:RoadLinks",
+    "toName": "RoadLinks",
+    "relation": "union-member",
+    "resolution": "resolved",
+    "file": "apps/web-game/src/presentation/world-layout.ts",
+    "line": 31
+  },
+  {
+    "fromId": "ds:apps/web-game/src/presentation/world-view.ts:44:1:BuildPreview",
+    "toId": "ds:packages/game-core/src/world/types.ts:1:1:GridCoord",
+    "toName": "GridCoord",
+    "relation": "field-type",
+    "resolution": "resolved",
+    "file": "apps/web-game/src/presentation/world-view.ts",
+    "line": 45
+  },
+  {
+    "fromId": "ds:apps/web-game/src/presentation/world-view.ts:44:1:BuildPreview",
+    "toId": "ds:packages/game-core/src/world/types.ts:7:1:Rotation",
+    "toName": "Rotation",
+    "relation": "field-type",
+    "resolution": "resolved",
+    "file": "apps/web-game/src/presentation/world-view.ts",
+    "line": 48
+  },
+  {
+    "fromId": "ds:apps/web-game/src/presentation/world-view.ts:51:1:SceneChrome",
+    "toId": "ds:packages/game-core/src/world/types.ts:1:1:GridCoord",
+    "toName": "GridCoord",
+    "relation": "union-member",
+    "resolution": "resolved",
+    "file": "apps/web-game/src/presentation/world-view.ts",
+    "line": 52
+  },
+  {
+    "fromId": "ds:apps/web-game/src/presentation/world-view.ts:73:1:EntityNode",
+    "toId": null,
+    "toName": "TransformNode",
+    "relation": "field-type",
+    "resolution": "external",
+    "file": "apps/web-game/src/presentation/world-view.ts",
+    "line": 75
+  },
+  {
+    "fromId": "ds:apps/web-game/src/presentation/world-view.ts:78:1:WorldRenderer",
+    "toId": null,
+    "toName": "Scene",
+    "relation": "field-type",
+    "resolution": "external",
+    "file": "apps/web-game/src/presentation/world-view.ts",
+    "line": 79
+  },
+  {
+    "fromId": "ds:apps/web-game/src/presentation/world-view.ts:78:1:WorldRenderer",
+    "toId": null,
+    "toName": "ShadowGenerator",
+    "relation": "field-type",
+    "resolution": "external",
+    "file": "apps/web-game/src/presentation/world-view.ts",
+    "line": 80
+  },
+  {
+    "fromId": "ds:apps/web-game/src/presentation/world-view.ts:78:1:WorldRenderer",
+    "toId": null,
+    "toName": "HighlightLayer",
+    "relation": "field-type",
+    "resolution": "external",
+    "file": "apps/web-game/src/presentation/world-view.ts",
+    "line": 81
+  },
+  {
+    "fromId": "ds:apps/web-game/src/presentation/world-view.ts:78:1:WorldRenderer",
+    "toId": "ds:apps/web-game/src/presentation/world-view.ts:73:1:EntityNode",
+    "toName": "EntityNode",
+    "relation": "union-member",
+    "resolution": "resolved",
+    "file": "apps/web-game/src/presentation/world-view.ts",
+    "line": 85
+  },
+  {
+    "fromId": "ds:apps/web-game/src/presentation/world-view.ts:78:1:WorldRenderer",
+    "toId": null,
+    "toName": "AbstractMesh",
+    "relation": "field-type",
+    "resolution": "external",
+    "file": "apps/web-game/src/presentation/world-view.ts",
+    "line": 86
+  },
+  {
+    "fromId": "ds:apps/web-game/src/presentation/world-view.ts:78:1:WorldRenderer",
+    "toId": null,
+    "toName": "TransformNode",
+    "relation": "field-type",
+    "resolution": "external",
+    "file": "apps/web-game/src/presentation/world-view.ts",
+    "line": 90
+  },
+  {
+    "fromId": "ds:apps/web-game/src/presentation/world-view.ts:78:1:WorldRenderer",
+    "toId": "ds:apps/web-game/src/presentation/world-view.ts:51:1:SceneChrome",
+    "toName": "SceneChrome",
+    "relation": "field-type",
+    "resolution": "resolved",
+    "file": "apps/web-game/src/presentation/world-view.ts",
+    "line": 93
+  },
+  {
+    "fromId": "ds:apps/web-game/src/dev/harness/gate.ts:4:1:ScenarioBoot",
+    "toId": "ds:apps/web-game/src/dev/harness/types.ts:223:1:ScenarioSeed",
+    "toName": "ScenarioSeed",
+    "relation": "field-type",
+    "resolution": "resolved",
+    "file": "apps/web-game/src/dev/harness/gate.ts",
+    "line": 6
+  },
+  {
+    "fromId": "ds:apps/web-game/src/dev/harness/panel.ts:19:1:HarnessActions",
+    "toId": "ds:packages/game-core/src/time/types.ts:122:1:GameState",
+    "toName": "GameState",
+    "relation": "field-type",
+    "resolution": "resolved",
+    "file": "apps/web-game/src/dev/harness/panel.ts",
+    "line": 20
+  },
+  {
+    "fromId": "ds:apps/web-game/src/dev/harness/panel.ts:29:1:ScenarioPanel",
+    "toId": "ds:apps/web-game/src/dev/harness/types.ts:223:1:ScenarioSeed",
+    "toName": "ScenarioSeed",
+    "relation": "field-type",
+    "resolution": "resolved",
+    "file": "apps/web-game/src/dev/harness/panel.ts",
+    "line": 30
+  },
+  {
+    "fromId": "ds:apps/web-game/src/dev/harness/panel.ts:29:1:ScenarioPanel",
+    "toId": "ds:apps/web-game/src/dev/harness/panel.ts:19:1:HarnessActions",
+    "toName": "HarnessActions",
+    "relation": "field-type",
+    "resolution": "resolved",
+    "file": "apps/web-game/src/dev/harness/panel.ts",
+    "line": 31
+  },
+  {
+    "fromId": "ds:apps/web-game/src/dev/harness/panel.ts:29:1:ScenarioPanel",
+    "toId": null,
+    "toName": "HTMLElement",
+    "relation": "field-type",
+    "resolution": "external",
+    "file": "apps/web-game/src/dev/harness/panel.ts",
+    "line": 32
+  },
+  {
+    "fromId": "ds:apps/web-game/src/dev/harness/panel.ts:29:1:ScenarioPanel",
+    "toId": "ds:apps/web-game/src/dev/harness/runner.ts:62:1:ScenarioRunner",
+    "toName": "ScenarioRunner",
+    "relation": "field-type",
+    "resolution": "resolved",
+    "file": "apps/web-game/src/dev/harness/panel.ts",
+    "line": 33
+  },
+  {
+    "fromId": "ds:apps/web-game/src/dev/harness/panel.ts:29:1:ScenarioPanel",
+    "toId": null,
+    "toName": "HTMLElement",
+    "relation": "union-member",
+    "resolution": "external",
+    "file": "apps/web-game/src/dev/harness/panel.ts",
+    "line": 74
+  },
+  {
+    "fromId": "ds:apps/web-game/src/dev/harness/runner.ts:18:1:Track",
+    "toId": "ds:apps/web-game/src/dev/harness/types.ts:180:1:Assertion",
+    "toName": "Assertion",
+    "relation": "field-type",
+    "resolution": "resolved",
+    "file": "apps/web-game/src/dev/harness/runner.ts",
+    "line": 19
+  },
+  {
+    "fromId": "ds:apps/web-game/src/dev/harness/runner.ts:18:1:Track",
+    "toId": "ds:apps/web-game/src/dev/harness/types.ts:6:1:AssertionStatus",
+    "toName": "AssertionStatus",
+    "relation": "field-type",
+    "resolution": "resolved",
+    "file": "apps/web-game/src/dev/harness/runner.ts",
+    "line": 20
+  },
+  {
+    "fromId": "ds:apps/web-game/src/dev/harness/runner.ts:50:1:RunnerView",
+    "toId": "ds:apps/web-game/src/dev/harness/types.ts:9:1:RunStatus",
+    "toName": "RunStatus",
+    "relation": "field-type",
+    "resolution": "resolved",
+    "file": "apps/web-game/src/dev/harness/runner.ts",
+    "line": 51
+  },
+  {
+    "fromId": "ds:apps/web-game/src/dev/harness/runner.ts:50:1:RunnerView",
+    "toId": "ds:apps/web-game/src/dev/harness/types.ts:206:1:AssertionResult",
+    "toName": "AssertionResult",
+    "relation": "field-type",
+    "resolution": "resolved",
+    "file": "apps/web-game/src/dev/harness/runner.ts",
+    "line": 55
+  },
+  {
+    "fromId": "ds:apps/web-game/src/dev/harness/runner.ts:50:1:RunnerView",
+    "toId": "ds:apps/web-game/src/dev/harness/types.ts:147:1:ScenarioContext",
+    "toName": "ScenarioContext",
+    "relation": "field-type",
+    "resolution": "resolved",
+    "file": "apps/web-game/src/dev/harness/runner.ts",
+    "line": 56
+  },
+  {
+    "fromId": "ds:apps/web-game/src/dev/harness/runner.ts:50:1:RunnerView",
+    "toId": "ds:apps/web-game/src/dev/harness/types.ts:95:1:Observation",
+    "toName": "Observation",
+    "relation": "union-member",
+    "resolution": "resolved",
+    "file": "apps/web-game/src/dev/harness/runner.ts",
+    "line": 58
+  },
+  {
+    "fromId": "ds:apps/web-game/src/dev/harness/runner.ts:62:1:ScenarioRunner",
+    "toId": "ds:apps/web-game/src/dev/harness/types.ts:223:1:ScenarioSeed",
+    "toName": "ScenarioSeed",
+    "relation": "field-type",
+    "resolution": "resolved",
+    "file": "apps/web-game/src/dev/harness/runner.ts",
+    "line": 63
+  },
+  {
+    "fromId": "ds:apps/web-game/src/dev/harness/runner.ts:62:1:ScenarioRunner",
+    "toId": "ds:apps/web-game/src/dev/harness/runner.ts:18:1:Track",
+    "toName": "Track",
+    "relation": "field-type",
+    "resolution": "resolved",
+    "file": "apps/web-game/src/dev/harness/runner.ts",
+    "line": 64
+  },
+  {
+    "fromId": "ds:apps/web-game/src/dev/harness/runner.ts:62:1:ScenarioRunner",
+    "toId": "ds:apps/web-game/src/dev/harness/types.ts:147:1:ScenarioContext",
+    "toName": "ScenarioContext",
+    "relation": "field-type",
+    "resolution": "resolved",
+    "file": "apps/web-game/src/dev/harness/runner.ts",
+    "line": 65
+  },
+  {
+    "fromId": "ds:apps/web-game/src/dev/harness/runner.ts:62:1:ScenarioRunner",
+    "toId": "ds:apps/web-game/src/dev/harness/types.ts:95:1:Observation",
+    "toName": "Observation",
+    "relation": "union-member",
+    "resolution": "resolved",
+    "file": "apps/web-game/src/dev/harness/runner.ts",
+    "line": 66
+  },
+  {
+    "fromId": "ds:apps/web-game/src/dev/harness/runner.ts:62:1:ScenarioRunner",
+    "toId": "ds:apps/web-game/src/dev/harness/types.ts:113:1:Boundary",
+    "toName": "Boundary",
+    "relation": "field-type",
+    "resolution": "resolved",
+    "file": "apps/web-game/src/dev/harness/runner.ts",
+    "line": 67
+  },
+  {
+    "fromId": "ds:apps/web-game/src/dev/harness/types.ts:95:1:Observation",
+    "toId": "ds:apps/web-game/src/dev/harness/types.ts:12:1:ClockView",
+    "toName": "ClockView",
+    "relation": "field-type",
+    "resolution": "resolved",
+    "file": "apps/web-game/src/dev/harness/types.ts",
+    "line": 96
+  },
+  {
+    "fromId": "ds:apps/web-game/src/dev/harness/types.ts:95:1:Observation",
+    "toId": "ds:apps/web-game/src/dev/harness/types.ts:20:1:ResidentView",
+    "toName": "ResidentView",
+    "relation": "field-type",
+    "resolution": "resolved",
+    "file": "apps/web-game/src/dev/harness/types.ts",
+    "line": 97
+  },
+  {
+    "fromId": "ds:apps/web-game/src/dev/harness/types.ts:95:1:Observation",
+    "toId": "ds:apps/web-game/src/dev/harness/types.ts:87:1:SourceView",
+    "toName": "SourceView",
+    "relation": "field-type",
+    "resolution": "resolved",
+    "file": "apps/web-game/src/dev/harness/types.ts",
+    "line": 98
+  },
+  {
+    "fromId": "ds:apps/web-game/src/dev/harness/types.ts:95:1:Observation",
+    "toId": "ds:apps/web-game/src/dev/harness/types.ts:34:1:HaulView",
+    "toName": "HaulView",
+    "relation": "field-type",
+    "resolution": "resolved",
+    "file": "apps/web-game/src/dev/harness/types.ts",
+    "line": 99
+  },
+  {
+    "fromId": "ds:apps/web-game/src/dev/harness/types.ts:95:1:Observation",
+    "toId": "ds:apps/web-game/src/dev/harness/types.ts:47:1:ReservationView",
+    "toName": "ReservationView",
+    "relation": "field-type",
+    "resolution": "resolved",
+    "file": "apps/web-game/src/dev/harness/types.ts",
+    "line": 100
+  },
+  {
+    "fromId": "ds:apps/web-game/src/dev/harness/types.ts:95:1:Observation",
+    "toId": "ds:apps/web-game/src/dev/harness/types.ts:56:1:WaitView",
+    "toName": "WaitView",
+    "relation": "field-type",
+    "resolution": "resolved",
+    "file": "apps/web-game/src/dev/harness/types.ts",
+    "line": 101
+  },
+  {
+    "fromId": "ds:apps/web-game/src/dev/harness/types.ts:95:1:Observation",
+    "toId": "ds:apps/web-game/src/dev/harness/types.ts:63:1:StockView",
+    "toName": "StockView",
+    "relation": "field-type",
+    "resolution": "resolved",
+    "file": "apps/web-game/src/dev/harness/types.ts",
+    "line": 102
+  },
+  {
+    "fromId": "ds:apps/web-game/src/dev/harness/types.ts:95:1:Observation",
+    "toId": "ds:apps/web-game/src/dev/harness/types.ts:70:1:CarryView",
+    "toName": "CarryView",
+    "relation": "field-type",
+    "resolution": "resolved",
+    "file": "apps/web-game/src/dev/harness/types.ts",
+    "line": 103
+  },
+  {
+    "fromId": "ds:apps/web-game/src/dev/harness/types.ts:95:1:Observation",
+    "toId": "ds:apps/web-game/src/dev/harness/types.ts:76:1:DeathView",
+    "toName": "DeathView",
+    "relation": "field-type",
+    "resolution": "resolved",
+    "file": "apps/web-game/src/dev/harness/types.ts",
+    "line": 104
+  },
+  {
+    "fromId": "ds:apps/web-game/src/dev/harness/types.ts:95:1:Observation",
+    "toId": "ds:apps/web-game/src/dev/harness/types.ts:81:1:AssignmentView",
+    "toName": "AssignmentView",
+    "relation": "field-type",
+    "resolution": "resolved",
+    "file": "apps/web-game/src/dev/harness/types.ts",
+    "line": 105
+  },
+  {
+    "fromId": "ds:apps/web-game/src/dev/harness/types.ts:113:1:Boundary",
+    "toId": "ds:apps/web-game/src/dev/harness/types.ts:12:1:ClockView",
+    "toName": "ClockView",
+    "relation": "field-type",
+    "resolution": "resolved",
+    "file": "apps/web-game/src/dev/harness/types.ts",
+    "line": 114
+  },
+  {
+    "fromId": "ds:apps/web-game/src/dev/harness/types.ts:113:1:Boundary",
+    "toId": "ds:apps/web-game/src/dev/harness/types.ts:47:1:ReservationView",
+    "toName": "ReservationView",
+    "relation": "field-type",
+    "resolution": "resolved",
+    "file": "apps/web-game/src/dev/harness/types.ts",
+    "line": 118
+  },
+  {
+    "fromId": "ds:apps/web-game/src/dev/harness/types.ts:113:1:Boundary",
+    "toId": "ds:apps/web-game/src/dev/harness/types.ts:56:1:WaitView",
+    "toName": "WaitView",
+    "relation": "field-type",
+    "resolution": "resolved",
+    "file": "apps/web-game/src/dev/harness/types.ts",
+    "line": 120
+  },
+  {
+    "fromId": "ds:apps/web-game/src/dev/harness/types.ts:113:1:Boundary",
+    "toId": "ds:apps/web-game/src/dev/harness/types.ts:70:1:CarryView",
+    "toName": "CarryView",
+    "relation": "field-type",
+    "resolution": "resolved",
+    "file": "apps/web-game/src/dev/harness/types.ts",
+    "line": 122
+  },
+  {
+    "fromId": "ds:apps/web-game/src/dev/harness/types.ts:113:1:Boundary",
+    "toId": "ds:apps/web-game/src/dev/harness/types.ts:76:1:DeathView",
+    "toName": "DeathView",
+    "relation": "field-type",
+    "resolution": "resolved",
+    "file": "apps/web-game/src/dev/harness/types.ts",
+    "line": 140
+  },
+  {
+    "fromId": "ds:apps/web-game/src/dev/harness/types.ts:113:1:Boundary",
+    "toId": "ds:apps/web-game/src/dev/harness/types.ts:81:1:AssignmentView",
+    "toName": "AssignmentView",
+    "relation": "field-type",
+    "resolution": "resolved",
+    "file": "apps/web-game/src/dev/harness/types.ts",
+    "line": 142
+  },
+  {
+    "fromId": "ds:apps/web-game/src/dev/harness/types.ts:165:1:SampleInput",
+    "toId": "ds:apps/web-game/src/dev/harness/types.ts:95:1:Observation",
+    "toName": "Observation",
+    "relation": "field-type",
+    "resolution": "resolved",
+    "file": "apps/web-game/src/dev/harness/types.ts",
+    "line": 166
+  },
+  {
+    "fromId": "ds:apps/web-game/src/dev/harness/types.ts:165:1:SampleInput",
+    "toId": "ds:apps/web-game/src/dev/harness/types.ts:95:1:Observation",
+    "toName": "Observation",
+    "relation": "union-member",
+    "resolution": "resolved",
+    "file": "apps/web-game/src/dev/harness/types.ts",
+    "line": 167
+  },
+  {
+    "fromId": "ds:apps/web-game/src/dev/harness/types.ts:165:1:SampleInput",
+    "toId": "ds:apps/web-game/src/dev/harness/types.ts:113:1:Boundary",
+    "toName": "Boundary",
+    "relation": "union-member",
+    "resolution": "resolved",
+    "file": "apps/web-game/src/dev/harness/types.ts",
+    "line": 168
+  },
+  {
+    "fromId": "ds:apps/web-game/src/dev/harness/types.ts:165:1:SampleInput",
+    "toId": "ds:apps/web-game/src/dev/harness/types.ts:113:1:Boundary",
+    "toName": "Boundary",
+    "relation": "field-type",
+    "resolution": "resolved",
+    "file": "apps/web-game/src/dev/harness/types.ts",
+    "line": 169
+  },
+  {
+    "fromId": "ds:apps/web-game/src/dev/harness/types.ts:165:1:SampleInput",
+    "toId": "ds:apps/web-game/src/dev/harness/types.ts:147:1:ScenarioContext",
+    "toName": "ScenarioContext",
+    "relation": "field-type",
+    "resolution": "resolved",
+    "file": "apps/web-game/src/dev/harness/types.ts",
+    "line": 170
+  },
+  {
+    "fromId": "ds:apps/web-game/src/dev/harness/types.ts:175:1:SequenceStep",
+    "toId": "ds:apps/web-game/src/dev/harness/types.ts:165:1:SampleInput",
+    "toName": "SampleInput",
+    "relation": "field-type",
+    "resolution": "resolved",
+    "file": "apps/web-game/src/dev/harness/types.ts",
+    "line": 177
+  },
+  {
+    "fromId": "ds:apps/web-game/src/dev/harness/types.ts:180:1:Assertion",
+    "toId": "ds:apps/web-game/src/dev/harness/types.ts:3:1:AssertionKind",
+    "toName": "AssertionKind",
+    "relation": "field-type",
+    "resolution": "resolved",
+    "file": "apps/web-game/src/dev/harness/types.ts",
+    "line": 186
+  },
+  {
+    "fromId": "ds:apps/web-game/src/dev/harness/types.ts:180:1:Assertion",
+    "toId": "ds:apps/web-game/src/dev/harness/types.ts:190:16:Assertion.userAction",
+    "toName": "{\n    instruction: string;\n    seen: (input: SampleInput) => boolean;\n  }",
+    "relation": "field-type",
+    "resolution": "resolved",
+    "file": "apps/web-game/src/dev/harness/types.ts",
+    "line": 190
+  },
+  {
+    "fromId": "ds:apps/web-game/src/dev/harness/types.ts:190:16:Assertion.userAction",
+    "toId": "ds:apps/web-game/src/dev/harness/types.ts:165:1:SampleInput",
+    "toName": "SampleInput",
+    "relation": "field-type",
+    "resolution": "resolved",
+    "file": "apps/web-game/src/dev/harness/types.ts",
+    "line": 192
+  },
+  {
+    "fromId": "ds:apps/web-game/src/dev/harness/types.ts:180:1:Assertion",
+    "toId": "ds:apps/web-game/src/dev/harness/types.ts:165:1:SampleInput",
+    "toName": "SampleInput",
+    "relation": "field-type",
+    "resolution": "resolved",
+    "file": "apps/web-game/src/dev/harness/types.ts",
+    "line": 195
+  },
+  {
+    "fromId": "ds:apps/web-game/src/dev/harness/types.ts:180:1:Assertion",
+    "toId": "ds:apps/web-game/src/dev/harness/types.ts:157:1:Verdict",
+    "toName": "Verdict",
+    "relation": "field-type",
+    "resolution": "resolved",
+    "file": "apps/web-game/src/dev/harness/types.ts",
+    "line": 195
+  },
+  {
+    "fromId": "ds:apps/web-game/src/dev/harness/types.ts:180:1:Assertion",
+    "toId": "ds:apps/web-game/src/dev/harness/types.ts:157:1:Verdict",
+    "toName": "Verdict",
+    "relation": "union-member",
+    "resolution": "resolved",
+    "file": "apps/web-game/src/dev/harness/types.ts",
+    "line": 196
+  },
+  {
+    "fromId": "ds:apps/web-game/src/dev/harness/types.ts:180:1:Assertion",
+    "toId": "ds:apps/web-game/src/dev/harness/types.ts:175:1:SequenceStep",
+    "toName": "SequenceStep",
+    "relation": "field-type",
+    "resolution": "resolved",
+    "file": "apps/web-game/src/dev/harness/types.ts",
+    "line": 199
+  },
+  {
+    "fromId": "ds:apps/web-game/src/dev/harness/types.ts:180:1:Assertion",
+    "toId": "ds:apps/web-game/src/dev/harness/types.ts:200:16:Assertion.transition",
+    "toName": "{\n    from: (input: SampleInput) => boolean;\n    to: (input: SampleInput) => boo",
+    "relation": "field-type",
+    "resolution": "resolved",
+    "file": "apps/web-game/src/dev/harness/types.ts",
+    "line": 200
+  },
+  {
+    "fromId": "ds:apps/web-game/src/dev/harness/types.ts:200:16:Assertion.transition",
+    "toId": "ds:apps/web-game/src/dev/harness/types.ts:165:1:SampleInput",
+    "toName": "SampleInput",
+    "relation": "field-type",
+    "resolution": "resolved",
+    "file": "apps/web-game/src/dev/harness/types.ts",
+    "line": 201
+  },
+  {
+    "fromId": "ds:apps/web-game/src/dev/harness/types.ts:206:1:AssertionResult",
+    "toId": "ds:apps/web-game/src/dev/harness/types.ts:3:1:AssertionKind",
+    "toName": "AssertionKind",
+    "relation": "field-type",
+    "resolution": "resolved",
+    "file": "apps/web-game/src/dev/harness/types.ts",
+    "line": 211
+  },
+  {
+    "fromId": "ds:apps/web-game/src/dev/harness/types.ts:206:1:AssertionResult",
+    "toId": "ds:apps/web-game/src/dev/harness/types.ts:6:1:AssertionStatus",
+    "toName": "AssertionStatus",
+    "relation": "field-type",
+    "resolution": "resolved",
+    "file": "apps/web-game/src/dev/harness/types.ts",
+    "line": 213
+  },
+  {
+    "fromId": "ds:apps/web-game/src/dev/harness/types.ts:206:1:AssertionResult",
+    "toId": "ds:apps/web-game/src/dev/harness/types.ts:12:1:ClockView",
+    "toName": "ClockView",
+    "relation": "union-member",
+    "resolution": "resolved",
+    "file": "apps/web-game/src/dev/harness/types.ts",
+    "line": 218
+  },
+  {
+    "fromId": "ds:apps/web-game/src/dev/harness/types.ts:223:1:ScenarioSeed",
+    "toId": "ds:packages/game-core/src/time/types.ts:122:1:GameState",
+    "toName": "GameState",
+    "relation": "field-type",
+    "resolution": "resolved",
+    "file": "apps/web-game/src/dev/harness/types.ts",
+    "line": 235
+  },
+  {
+    "fromId": "ds:apps/web-game/src/dev/harness/types.ts:223:1:ScenarioSeed",
+    "toId": "ds:apps/web-game/src/dev/harness/types.ts:147:1:ScenarioContext",
+    "toName": "ScenarioContext",
+    "relation": "field-type",
+    "resolution": "resolved",
+    "file": "apps/web-game/src/dev/harness/types.ts",
+    "line": 237
+  },
+  {
+    "fromId": "ds:apps/web-game/src/dev/harness/types.ts:223:1:ScenarioSeed",
+    "toId": "ds:apps/web-game/src/dev/harness/types.ts:95:1:Observation",
+    "toName": "Observation",
+    "relation": "field-type",
+    "resolution": "resolved",
+    "file": "apps/web-game/src/dev/harness/types.ts",
+    "line": 238
+  },
+  {
+    "fromId": "ds:apps/web-game/src/dev/harness/types.ts:223:1:ScenarioSeed",
+    "toId": "ds:apps/web-game/src/dev/harness/types.ts:113:1:Boundary",
+    "toName": "Boundary",
+    "relation": "union-member",
+    "resolution": "resolved",
+    "file": "apps/web-game/src/dev/harness/types.ts",
+    "line": 239
+  },
+  {
+    "fromId": "ds:apps/web-game/src/dev/harness/types.ts:223:1:ScenarioSeed",
+    "toId": "ds:apps/web-game/src/dev/harness/types.ts:241:15:ScenarioSeed.completion",
+    "toName": "{\n    description: string;\n    met: (observation: Observation, context: Scenario",
+    "relation": "field-type",
+    "resolution": "resolved",
+    "file": "apps/web-game/src/dev/harness/types.ts",
+    "line": 241
+  },
+  {
+    "fromId": "ds:apps/web-game/src/dev/harness/types.ts:241:15:ScenarioSeed.completion",
+    "toId": "ds:apps/web-game/src/dev/harness/types.ts:95:1:Observation",
+    "toName": "Observation",
+    "relation": "field-type",
+    "resolution": "resolved",
+    "file": "apps/web-game/src/dev/harness/types.ts",
+    "line": 243
+  },
+  {
+    "fromId": "ds:apps/web-game/src/dev/harness/types.ts:241:15:ScenarioSeed.completion",
+    "toId": "ds:apps/web-game/src/dev/harness/types.ts:147:1:ScenarioContext",
+    "toName": "ScenarioContext",
+    "relation": "field-type",
+    "resolution": "resolved",
+    "file": "apps/web-game/src/dev/harness/types.ts",
+    "line": 243
+  },
+  {
+    "fromId": "ds:apps/web-game/src/dev/harness/types.ts:223:1:ScenarioSeed",
+    "toId": "ds:apps/web-game/src/dev/harness/types.ts:180:1:Assertion",
+    "toName": "Assertion",
+    "relation": "field-type",
+    "resolution": "resolved",
+    "file": "apps/web-game/src/dev/harness/types.ts",
+    "line": 245
+  },
+  {
+    "fromId": "ds:apps/web-game/src/presentation/models/parts.ts:10:1:ModelContext",
+    "toId": null,
+    "toName": "Scene",
+    "relation": "field-type",
+    "resolution": "external",
+    "file": "apps/web-game/src/presentation/models/parts.ts",
+    "line": 11
+  },
+  {
+    "fromId": "ds:apps/web-game/src/presentation/models/parts.ts:10:1:ModelContext",
+    "toId": null,
+    "toName": "StandardMaterial",
+    "relation": "field-type",
+    "resolution": "external",
+    "file": "apps/web-game/src/presentation/models/parts.ts",
+    "line": 12
+  },
+  {
+    "fromId": "ds:apps/web-game/src/presentation/models/parts.ts:10:1:ModelContext",
+    "toId": null,
+    "toName": "AbstractMesh",
+    "relation": "field-type",
+    "resolution": "external",
+    "file": "apps/web-game/src/presentation/models/parts.ts",
+    "line": 13
+  },
+  {
+    "fromId": "ds:apps/web-game/src/presentation/models/stored-piles.ts:11:1:LivePile",
+    "toId": null,
+    "toName": "Mesh",
+    "relation": "field-type",
+    "resolution": "external",
+    "file": "apps/web-game/src/presentation/models/stored-piles.ts",
+    "line": 16
+  },
+  {
+    "fromId": "ds:apps/web-game/src/presentation/models/stored-piles.ts:144:1:PrototypePart",
+    "toId": null,
+    "toName": "Mesh",
+    "relation": "field-type",
+    "resolution": "external",
+    "file": "apps/web-game/src/presentation/models/stored-piles.ts",
+    "line": 147
+  }
+]
