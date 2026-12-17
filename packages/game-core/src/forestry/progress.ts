@@ -10,7 +10,8 @@ import {
   reservationFor,
 } from '../logistics/inbound-queue';
 import { acceptingSlots, chooseStorage } from '../logistics/storage-target';
-import { bestApproach, cellKey } from '../logistics/approach';
+import { approachDoor, bestApproach, cellKey } from '../logistics/approach';
+import { freeToAssign, walkKeepsDestination } from '../life/query';
 import { holdsProductionLoad } from '../production/progress';
 import { clearQueuedPath, setDestination } from '../resident/commands';
 import { stopAt } from '../resident/move';
@@ -237,7 +238,7 @@ function stepTowardSite(state: GameState, resident: Resident, task: ForestryTask
   const walker = findResident(reserved, resident.id) ?? resident;
 
   if (!idleOn(walker, approach)) {
-    if (walker.status !== 'idle') {
+    if (walkKeepsDestination(walker, approach)) {
       return reserved;
     }
 
@@ -431,7 +432,7 @@ function stepHaul(state: GameState, resident: Resident, task: ForestryTask): Gam
   const walker = findResident(reserved, resident.id) ?? resident;
 
   if (!idleOn(walker, approach)) {
-    if (walker.status !== 'idle') {
+    if (walkKeepsDestination(walker, approach)) {
       return reserved;
     }
 
@@ -499,7 +500,7 @@ function stepTowardStorage(
   }
 
   if (!idleOn(resident, task.approach)) {
-    if (resident.status !== 'idle') {
+    if (walkKeepsDestination(resident, task.approach)) {
       return state;
     }
 
@@ -557,12 +558,7 @@ function seekStorage(
   const reservedApproach =
     reserved === undefined || reserved === null
       ? null
-      : bestApproach(
-          state,
-          resident.cell,
-          reserved.cells,
-          new Set(reserved.cells.map((cell) => cellKey(cell.x, cell.y))),
-        );
+      : approachDoor(state, resident.cell, reserved);
 
   if (reservation !== undefined && reservedApproach !== null) {
     return walkForestryLoad(state, resident, task, carry, {
@@ -699,7 +695,7 @@ function nextWorker(state: GameState): string | null {
 function workerReady(state: GameState, residentId: string): boolean {
   const resident = findResident(state, residentId);
 
-  if (resident === undefined || resident.status !== 'idle') {
+  if (resident === undefined || !freeToAssign(state, resident)) {
     return false;
   }
 

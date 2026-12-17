@@ -2,7 +2,7 @@ import { growthClock } from '../time/growth';
 import { holdsForestryWork } from '../forestry/query';
 import { absoluteGameMinute } from '../food/sources';
 import { holdsMealTask } from '../food/progress';
-import { bestApproach, cellKey } from '../logistics/approach';
+import { approachDoor, bestApproach, cellKey } from '../logistics/approach';
 import { inboundAssignmentBlocked } from '../logistics/inbound-priority';
 import {
   claimInboundCapacity,
@@ -17,6 +17,8 @@ import type { Resident } from '../resident/types';
 import { commitInboundStorage } from '../economy/commands';
 import type { GameState } from '../time/types';
 import type { GridCoord } from '../world/types';
+import { freeToAssign, walkKeepsDestination } from '../life/query';
+import { canWork } from '../population/life';
 import { cropsEnabled, fieldYieldQuantity } from './query';
 import type { FarmPlot, FieldYield, HarvestCarry, PlotTask } from './types';
 
@@ -192,7 +194,7 @@ function stepTowardPlot(state: GameState, resident: Resident, task: PlotTask): G
   const walker = findResident(reserved, resident.id) ?? resident;
 
   if (!idleOn(walker, approach)) {
-    if (walker.status !== 'idle') {
+    if (walkKeepsDestination(walker, approach)) {
       return reserved;
     }
 
@@ -371,7 +373,7 @@ function stepTowardStorage(
   }
 
   if (!idleOn(resident, task.approach)) {
-    if (resident.status !== 'idle') {
+    if (walkKeepsDestination(resident, task.approach)) {
       return state;
     }
 
@@ -435,15 +437,7 @@ function seekStorage(
   const finished = state.construction.facilities.find(
     (facility) => facility.id === reservation.destinationFacilityId,
   );
-  const approach =
-    finished === undefined
-      ? null
-      : bestApproach(
-          state,
-          resident.cell,
-          finished.cells,
-          new Set(finished.cells.map((cell) => cellKey(cell.x, cell.y))),
-        );
+  const approach = finished === undefined ? null : approachDoor(state, resident.cell, finished);
 
   if (approach === null) {
     return putTask(state, {
@@ -556,7 +550,7 @@ function nextWorker(state: GameState): string | null {
 function workerReady(state: GameState, residentId: string): boolean {
   const resident = findResident(state, residentId);
 
-  if (resident === undefined || resident.status !== 'idle') {
+  if (resident === undefined || !canWork(state, residentId) || !freeToAssign(state, resident)) {
     return false;
   }
 

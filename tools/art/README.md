@@ -27,7 +27,7 @@ pnpm art:preview adult-male
 
 `art:smoke`는 임시 큐브, 구체, 정면 마커를 만듭니다. `.blend`, `.glb`, 미리보기 PNG 세 장, JSON 보고서를 저장합니다. 다시 실행하면 이 스모크 파일만 다시 만듭니다. 스모크 테스트가 만들지 않은 `.blend`는 덮어쓰지 않습니다.
 
-`art:open`은 `assets/source/characters/<id>/<id>.blend`를 Blender GUI에서 엽니다. 인자로 `adult-male`을 넘기거나, 그 `.blend` 경로를 넘겨도 됩니다. 실행 파일은 `art:check`와 같이 `BLENDER_EXE`, PATH, 설치 폴더 순서로 찾습니다.
+`art:open`은 `assets/source/characters/base/<id>/<id>.blend`를 Blender GUI에서 엽니다. 인자로 `adult-male`을 넘기거나, 그 `.blend` 경로를 넘겨도 됩니다. 실행 파일은 `art:check`와 같이 `BLENDER_EXE`, PATH, 설치 폴더 순서로 찾습니다.
 
 `art:preview`는 `tools/art/output/<id>`를 Windows 탐색기에서 엽니다. `<id>`는 `adult-female`, `child`처럼 같은 경로로 추가되는 캐릭터에도 그대로 씁니다. 두 명령 모두 모델을 다시 만들지 않습니다.
 
@@ -70,7 +70,7 @@ pnpm art:preview adult-male
 
 시작할 때는 다음만 합니다.
 
-1. `assets/source/characters/<id>/<id>.blend`를 만듭니다.
+1. `assets/source/characters/base/<id>/<id>.blend`를 만듭니다.
 2. 단위, 축, 원점, 재질은 `tools/art/ART-BIBLE.md`를 따릅니다.
 3. `assets/exported/characters/<id>/<id>.glb`로 내보냅니다.
 4. 게임 안의 자리표시 캐릭터는 연동 단계까지 바꾸지 않습니다.

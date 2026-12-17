@@ -44,6 +44,10 @@ export type ResidentLayout = {
   yaw: number | null;
   progress: number;
   moving: boolean;
+  /** Omitted layouts keep the walk/idle choice that `moving` already describes. */
+  pose?: 'hidden' | 'walk' | 'idle' | 'outdoor-sleep';
+  /** Set when a workplace visit has changed the resident's clothes. */
+  outfit?: string;
 };
 
 export type Selection =
@@ -265,6 +269,7 @@ export function layoutResidents(
   residents: readonly ResidentView[],
   cellSize: number,
   roads: readonly { x: number; y: number }[],
+  outfits: ReadonlyMap<string, string> = new Map(),
 ): ResidentLayout[] {
   return residents.map((resident) => {
     const from = gridToWorld(resident.x, resident.y, cellSize);
@@ -287,6 +292,8 @@ export function layoutResidents(
       yaw: moving ? facingYaw(nextX - resident.x, nextY - resident.y) : null,
       progress,
       moving,
+      pose: resident.pose,
+      outfit: outfits.get(resident.id),
     };
   });
 }

@@ -15,6 +15,10 @@ import manUrl from '../../../../../assets/exported/characters/man/man.glb?url';
 import womanUrl from '../../../../../assets/exported/characters/woman/woman.glb?url';
 import childUrl from '../../../../../assets/exported/characters/child/child.glb?url';
 
+import sleepMan from '../../../../../assets/exported/characters/man/sleep-man.glb?url';
+import sleepWoman from '../../../../../assets/exported/characters/woman/sleep-woman.glb?url';
+import sleepChild from '../../../../../assets/exported/characters/child/sleep-child.glb?url';
+
 import type { ResidentFigure } from './resident-figure';
 
 const URLS: Record<ResidentFigure, string> = {
@@ -23,7 +27,20 @@ const URLS: Record<ResidentFigure, string> = {
   child: childUrl,
 };
 
+const sleepUrls = { man: sleepMan, woman: sleepWoman, child: sleepChild };
+
+const workUrls = Object.entries(
+  import.meta.glob<string>('../../../../../assets/exported/characters/outfits/*.glb', {
+    eager: true,
+    query: '?url',
+    import: 'default',
+  }),
+).map(([path, url]) => [path.split('/').pop()!.slice(0, -4), url] as const);
+
+const workModels = new WeakMap<Scene, Map<string, AssetContainer>>();
+
 type Template = {
+  sleep: AssetContainer;
   container: AssetContainer;
   height: number;
 };
@@ -32,13 +49,76 @@ type ResidentMotion = {
   entries: InstantiatedEntries;
   idle: AnimationGroup;
   walk: AnimationGroup;
-  current: 'idle' | 'walk' | null;
+  figure: ResidentFigure;
+  sleeper?: InstantiatedEntries;
+  log?: Node;
+  carry?: AnimationGroup;
+  moving: boolean;
+  carrying: boolean;
+  current: Appearance['animation'] | null;
+  props: Map<string, Node>;
+  clips: Map<string, AnimationGroup>;
+  prop?: Appearance['heldProp'];
 };
+
+const requested = new WeakMap<Scene, Set<string>>();
+export function readyWorkwear(scene: Scene, figure: ResidentFigure, outfit?: string) {
+  if (!outfit || figure === 'child') return;
+  const key = outfit + '-' + figure;
+  const models = workModels.get(scene);
+  if (models?.has(key)) return outfit;
+  const url = workUrls.find(([id]) => id === key)?.[1];
+  const seen = requested.get(scene);
+  if (!url || !models || !seen || seen.has(key)) return;
+  seen.add(key);
+  void SceneLoader.LoadAssetContainerAsync('', url, scene)
+    .then((container) => {
+      if (
+        scene.isDisposed ||
+        !hasClip(container.animationGroups, 'idle') ||
+        !hasClip(container.animationGroups, 'walk')
+      ) {
+        container.dispose();
+        return;
+      }
+      for (const g of container.animationGroups) g.stop();
+      models.set(key, container);
+    })
+    .catch((error) => console.warn('Workwear unavailable', key, error));
+}
 
 const templates = new Map<ResidentFigure, Template>();
 
 /** Load the three resident GLBs once. Feet stay at local y = 0 and the face is +Z. */
 export async function loadResidentFigures(scene: Scene): Promise<void> {
+  const demo = import.meta.env.DEV
+    ? new URLSearchParams(location.search).get('showcaseVillage')
+    : null;
+  const models = new Map<string, AssetContainer>();
+  workModels.set(scene, models);
+  requested.set(scene, new Set());
+  if (demo === '5' || demo === '6' || demo === '7') {
+    await Promise.all(
+      workUrls
+        .filter(([key]) => demo !== '5' || /^(builder|lumberjack)-/.test(key))
+        .map(async ([key, url]) => {
+          try {
+            const container = await SceneLoader.LoadAssetContainerAsync('', url, scene);
+            for (const group of container.animationGroups) group.stop();
+            if (
+              !hasClip(container.animationGroups, 'idle') ||
+              !hasClip(container.animationGroups, 'walk')
+            ) {
+              container.dispose();
+              return;
+            }
+            models.set(key, container);
+          } catch (error) {
+            console.warn('Using base resident for', key, error);
+          }
+        }),
+    );
+  }
   const figures = Object.keys(URLS) as ResidentFigure[];
 
   for (const figure of figures) {
@@ -71,7 +151,9 @@ export async function loadResidentFigures(scene: Scene): Promise<void> {
     }
 
     container.removeAllFromScene();
-    templates.set(figure, { container, height });
+    const sleep = await SceneLoader.LoadAssetContainerAsync('', sleepUrls[figure], scene);
+    for (const group of sleep.animationGroups) group.stop();
+    templates.set(figure, { container, height, sleep });
   }
 }
 
@@ -84,11 +166,11 @@ export function attachResidentFigure(
   figure: ResidentFigure,
   cast: (mesh: AbstractMesh) => void,
 ): void {
-  const entries = template(figure).container.instantiateModelsToScene(
-    (name) => `${parent.name}/${name}`,
-    false,
-    { doNotInstantiate: true },
-  );
+  const key = parent.metadata?.outfit + '-' + figure;
+  const source = workModels.get(parent.getScene())?.get(key) ?? template(figure).container;
+  const entries = source.instantiateModelsToScene((name) => `${parent.name}/${name}`, false, {
+    doNotInstantiate: true,
+  });
 
   for (const node of entries.rootNodes) {
     node.parent = parent;
@@ -104,38 +186,112 @@ export function attachResidentFigure(
     }
   }
 
+  const log = entries.rootNodes
+    .flatMap((node) => node.getDescendants())
+    .find((node) => node.name.endsWith('/carried-log'));
+  for (const node of entries.rootNodes.flatMap((node) => node.getDescendants())) {
+    if (node.name.includes('/carried-')) node.setEnabled(false);
+  }
   const motion: ResidentMotion = {
+    props: new Map(
+      entries.rootNodes
+        .flatMap((n) => n.getDescendants())
+        .filter((n) => n.name.includes('/carried-'))
+        .map((n) => [n.name.split('/carried-').pop()!, n]),
+    ),
+    clips: new Map(entries.animationGroups.map((g) => [clipName(g), g])),
+    log,
+    carry: entries.animationGroups.find((group) => clipName(group) === 'carry-walk'),
+    moving: false,
+    carrying: false,
     entries,
     idle: clip(entries.animationGroups, 'idle'),
     walk: clip(entries.animationGroups, 'walk'),
+    figure,
     current: null,
   };
   parent.metadata = { ...parent.metadata, motion };
   playResidentMotion(parent, false);
 }
 
-/** Idle while standing. Walk while the resident is moving. Each figure has its own clip. */
-export function playResidentMotion(root: TransformNode, moving: boolean): void {
+export function setCarriedLog(root: TransformNode, active: boolean): boolean {
+  const motion = root.metadata?.motion as ResidentMotion | undefined;
+  if (!motion?.log || !motion.carry) return false;
+  if (motion.carrying !== active) {
+    motion.carrying = active;
+    playResidentMotion(root, motion.moving, motion.current === 'outdoor-sleep');
+  }
+  return active;
+}
+
+export function playResidentMotion(root: TransformNode, moving: boolean, sleeping = false): void {
   const motion = root.metadata?.motion as ResidentMotion | undefined;
 
   if (motion === undefined) {
     return;
   }
 
-  const next = moving ? 'walk' : 'idle';
+  motion.moving = moving;
+  const activity = root.metadata?.activity as
+    Pick<Appearance, 'animation' | 'heldProp'> | undefined;
+  const work = activity && motion.clips.has(activity.animation) && !moving ? activity : undefined;
+  const next = sleeping
+    ? 'outdoor-sleep'
+    : motion.carrying
+      ? 'carry-walk'
+      : moving
+        ? 'walk'
+        : (work?.animation ?? 'idle');
+  const prop =
+    next === 'carry-walk' ? 'log' : next === 'outdoor-sleep' ? null : (work?.heldProp ?? null);
+  if (motion.prop !== prop) {
+    for (const [name, node] of motion.props) node.setEnabled(name === prop);
+    motion.prop = prop;
+  }
 
   if (motion.current === next) {
+    if (next === 'carry-walk' && motion.carry) motion.carry.speedRatio = moving ? 1 : 0;
     return;
   }
 
+  if (motion.current) motion.clips.get(motion.current)?.stop();
   motion.current = next;
+  motion.log?.setEnabled(next === 'carry-walk');
+  motion.carry?.stop();
   motion.idle.stop();
   motion.walk.stop();
-  motion[next].start(true);
+  if (next === 'outdoor-sleep' && !motion.sleeper) {
+    motion.sleeper = template(motion.figure).sleep.instantiateModelsToScene(
+      (name) => `${root.name}/${name}`,
+      false,
+      { doNotInstantiate: true },
+    );
+    for (const node of motion.sleeper.rootNodes) {
+      node.parent = root;
+    }
+    for (const mesh of root.getChildMeshes(false)) {
+      if (mesh.name.includes('/sleep-z-')) {
+        mesh.rotationQuaternion = null;
+        mesh.rotation.setAll(0);
+        mesh.billboardMode = Mesh.BILLBOARDMODE_ALL;
+      }
+    }
+  }
+  for (const node of motion.entries.rootNodes) node.setEnabled(!sleeping);
+  if (motion.sleeper) {
+    for (const node of motion.sleeper.rootNodes) node.setEnabled(sleeping);
+    for (const group of motion.sleeper.animationGroups) {
+      if (sleeping) group.start(true);
+      else group.stop();
+    }
+  }
+  if (next === 'carry-walk') motion.carry?.start(true, moving ? 1 : 0);
+  else if (next !== 'outdoor-sleep') motion.clips.get(next)?.start(true);
 }
 
 export function disposeResidentFigure(root: TransformNode): void {
   const motion = root.metadata?.motion as ResidentMotion | undefined;
+  motion?.sleeper?.dispose();
   motion?.entries.dispose();
 }
 
@@ -181,4 +337,75 @@ function template(figure: ResidentFigure): Template {
   }
 
   return found;
+}
+
+export type WorkRole = 'builder' | 'lumberjack' | 'sawmill' | 'farmer' | 'quarry-worker';
+export type Appearance = {
+  figure: ResidentFigure;
+  outfit: WorkRole | null;
+  animation:
+    | 'idle'
+    | 'walk'
+    | 'outdoor-sleep'
+    | 'carry-walk'
+    | 'pick-up'
+    | 'put-down'
+    | 'hammer'
+    | 'mine-rock'
+    | 'chop-tree'
+    | 'sawmill-work'
+    | 'sow-seeds'
+    | 'harvest-with-sickle'
+    | 'eat-berry';
+  heldProp:
+    'hammer' | 'pickaxe' | 'log' | 'plank' | 'seed-bag' | 'axe' | 'sickle' | 'berries' | null;
+};
+
+/** Sample an independent resident at normalized time, including paused/replayed inspections. */
+export function sampleAppearance(root: TransformNode, state: Appearance, phase: number) {
+  const { figure, outfit, animation, heldProp } = state;
+  if (figure === 'child' && outfit) throw new Error('Child cannot wear an adult uniform');
+  if (
+    !root.metadata?.motion ||
+    root.metadata.figure !== figure ||
+    root.metadata.outfit !== outfit
+  ) {
+    disposeResidentFigure(root);
+    root.metadata = { figure, outfit };
+    attachResidentFigure(root, figure, () => {});
+    const motion = root.metadata.motion as ResidentMotion;
+    root.metadata.props = new Map(
+      motion.entries.rootNodes
+        .flatMap((n) => n.getDescendants())
+        .filter((n) => n.name.includes('/carried-'))
+        .map((n) => [n.name.split('/carried-').pop(), n]),
+    );
+  }
+  const motion = root.metadata.motion as ResidentMotion;
+  const sleeping = animation === 'outdoor-sleep';
+  if (root.metadata.action !== animation) {
+    for (const group of motion.entries.animationGroups) group.stop();
+    motion.current = null;
+    playResidentMotion(root, animation === 'walk', sleeping);
+    const groups = sleeping
+      ? motion.sleeper!.animationGroups
+      : motion.entries.animationGroups.filter((g) => clipName(g) === animation);
+    if (!groups.length) throw new Error('Missing ' + figure + ' ' + outfit + ' ' + animation);
+    if (!sleeping) for (const g of motion.entries.animationGroups) g.stop();
+    for (const g of groups) {
+      g.start(true);
+      g.pause();
+    }
+    root.metadata.groups = groups;
+    root.metadata.action = animation;
+    root.metadata.prop = undefined;
+  }
+  if (root.metadata.prop !== heldProp) {
+    const props = root.metadata.props as Map<string, Node>;
+    if (heldProp && !props.has(heldProp)) throw new Error('Missing prop ' + heldProp);
+    for (const [name, node] of props) node.setEnabled(name === heldProp);
+    root.metadata.prop = heldProp;
+  }
+  for (const g of root.metadata.groups as AnimationGroup[])
+    g.goToFrame(g.from + (g.to - g.from) * phase);
 }

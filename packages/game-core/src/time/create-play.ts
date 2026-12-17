@@ -24,6 +24,7 @@ import { copyConstructionCatalog } from '../construction/requirements';
 import { copyGatheringCatalog, copyInitialSources, createLogistics } from '../logistics/commands';
 import type { LaborDefinition, LaborEligibilityRecord } from '../labor/types';
 import { assignHomes, validateHousingCatalog } from '../housing/assign';
+import { initialLife } from '../life/advance';
 import { validatePopulationSettings } from '../population/life';
 import { createResidents } from '../resident/create-residents';
 import { assertExactStepDurations } from '../resident/duration';
@@ -169,6 +170,19 @@ function copyStage(definition: StageDefinition, speeds: readonly number[]): Stag
     maxBirthsPerJudgment: definition.maxBirthsPerJudgment,
     cropCatalog,
     treeCatalog,
+    ...(definition.lifeSeed === undefined ? {} : { lifeSeed: definition.lifeSeed }),
+    ...(definition.lifeEarlyReturnPermille === undefined
+      ? {}
+      : { lifeEarlyReturnPermille: definition.lifeEarlyReturnPermille }),
+    ...(definition.lifeWanderRadius === undefined
+      ? {}
+      : { lifeWanderRadius: definition.lifeWanderRadius }),
+    ...(definition.lifeWanderWaitMinutes === undefined
+      ? {}
+      : { lifeWanderWaitMinutes: definition.lifeWanderWaitMinutes }),
+    ...(definition.lifeFoodResearchMinutes === undefined
+      ? {}
+      : { lifeFoodResearchMinutes: definition.lifeFoodResearchMinutes }),
     residents: Object.freeze(
       definition.residents.map((resident) =>
         Object.freeze({
@@ -237,6 +251,7 @@ export function createPlay(definition: StageDefinition, options: { playId: strin
       stage.initialMinuteOfDay,
     ),
     nextResidentSerial: 1,
+    life: { residents: [] },
     time: {
       day: stage.initialDay,
       minuteOfDay: stage.initialMinuteOfDay,
@@ -259,5 +274,6 @@ export function createPlay(definition: StageDefinition, options: { playId: strin
     state = stored.state;
   }
 
-  return assignHomes(state);
+  state = assignHomes(state);
+  return { ...state, life: initialLife(state.residents) };
 }

@@ -60,7 +60,7 @@ export const seedHou001: ScenarioSeed = {
         { id: 'storage-1', kind: 'storage', anchor: { x: 8, y: 8 }, rotation: 0 },
       ],
       residents: [
-        { id: HOUSED, x: 3, y: 2 },
+        { id: HOUSED, x: 2, y: 1 },
         { id: 'resident-2', x: 14, y: 14 },
       ],
       resourceCatalog: [

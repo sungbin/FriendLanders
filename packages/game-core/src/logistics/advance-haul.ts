@@ -1,5 +1,7 @@
 import { commitInboundStorage } from '../economy/commands';
+import { freeToAssign, walkKeepsDestination } from '../life/query';
 import { clearQueuedPath, setDestination } from '../resident/commands';
+import { stopAt } from '../resident/move';
 import type { Resident } from '../resident/types';
 import { unitsPerTick } from '../time/scale';
 import type { GameState, StageDefinition } from '../time/types';
@@ -8,7 +10,7 @@ import { holdsPlotWork } from '../agriculture/query';
 import { holdsForestryWork } from '../forestry/query';
 import { holdsMealTask } from '../food/progress';
 import { holdsProductionLoad } from '../production/progress';
-import { bestApproach, cellKey } from './approach';
+import { approachDoor, bestApproach, cellKey } from './approach';
 import {
   claimInboundCapacity,
   issueHaulTaskId,
@@ -97,7 +99,18 @@ function stepResidentHaul(
   }
 
   if (activity?.phase === 'to-source') {
-    return stepTowardSource(state, resident, activity);
+    const alreadyThere =
+      resident.status === 'moving' &&
+      resident.cell.x === activity.approach.x &&
+      resident.cell.y === activity.approach.y;
+    const walked = stepTowardSource(state, resident, activity);
+    const arrived = findActivity(walked, residentId);
+
+    if (alreadyThere && arrived?.phase === 'gathering') {
+      return stepGathering(walked, residentId, arrived, elapsedUnits, elapsedFraction);
+    }
+
+    return walked;
   }
 
   if (activity?.phase === 'gathering') {
@@ -135,7 +148,23 @@ function stepTowardSource(
   activity: GatherActivity,
 ): GameState {
   if (!idleOn(resident, activity.approach)) {
-    if (resident.status !== 'idle') {
+    if (
+      resident.status === 'moving' &&
+      resident.cell.x === activity.approach.x &&
+      resident.cell.y === activity.approach.y
+    ) {
+      const index = state.residents.findIndex((item) => item.id === resident.id);
+      const parked = {
+        ...state,
+        residents: state.residents.map((item, itemIndex) =>
+          itemIndex === index ? stopAt(item, item.cell.x, item.cell.y) : item,
+        ),
+      };
+      const standing = parked.residents[index];
+      return standing === undefined ? parked : stepTowardSource(parked, standing, activity);
+    }
+
+    if (walkKeepsDestination(resident, activity.approach)) {
       return state;
     }
 
@@ -195,7 +224,7 @@ function stepTowardStorage(
   }
 
   if (!idleOn(resident, activity.approach)) {
-    if (resident.status !== 'idle') {
+    if (walkKeepsDestination(resident, activity.approach)) {
       return state;
     }
 
@@ -219,7 +248,7 @@ function stepTowardStorage(
 
 function startGather(state: GameState, resident: Resident): GameState {
   if (
-    resident.status !== 'idle' ||
+    !freeToAssign(state, resident) ||
     findCarry(state, resident.id) !== undefined ||
     holdsConstructionLoad(state, resident.id) ||
     holdsProductionLoad(state, resident.id) ||
@@ -417,15 +446,7 @@ function walkToReservedStorage(
   const finished = state.construction.facilities.find(
     (facility) => facility.id === activity.storageId,
   );
-  const approach =
-    finished === undefined
-      ? null
-      : bestApproach(
-          state,
-          resident.cell,
-          finished.cells,
-          new Set(finished.cells.map((cell) => cellKey(cell.x, cell.y))),
-        );
+  const approach = finished === undefined ? null : approachDoor(state, resident.cell, finished);
 
   if (approach === null) {
     return putActivity(state, {
@@ -739,7 +760,7 @@ function freeGatherWorker(state: GameState, facilityId: string): string | null {
 
     if (
       resident === undefined ||
-      resident.status !== 'idle' ||
+      !freeToAssign(state, resident) ||
       findActivity(state, residentId) !== undefined ||
       findCarry(state, residentId) !== undefined ||
       holdsPlotWork(state, residentId) ||

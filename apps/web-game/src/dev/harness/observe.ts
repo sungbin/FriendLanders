@@ -1,4 +1,11 @@
-import { checkLogisticsInvariants, dayPhase, homeApproach, lifeStage } from 'game-core';
+import {
+  checkLogisticsInvariants,
+  dayPhase,
+  homeApproach,
+  lifeStage,
+  residentActivity,
+  residentPose,
+} from 'game-core';
 import type { GameState } from 'game-core';
 
 import type { Boundary, ClockView, Observation } from './types';
@@ -31,6 +38,8 @@ export function observeState(state: GameState): Observation {
     })),
     residents: state.residents.map((resident) => {
       const approach = homeApproach(state, resident.id);
+      const destination = resident.path[resident.path.length - 1] ?? resident.nextCell;
+      const food = state.food.residents.find((item) => item.residentId === resident.id);
       return {
         id: resident.id,
         sex: resident.sex,
@@ -43,6 +52,11 @@ export function observeState(state: GameState): Observation {
         status: resident.status,
         homeApproachX: approach?.x ?? null,
         homeApproachY: approach?.y ?? null,
+        activity: residentActivity(state, resident),
+        pose: residentPose(state, resident),
+        destinationX: destination?.x ?? null,
+        destinationY: destination?.y ?? null,
+        hungry: food !== undefined && absolute >= food.hungryAt,
       };
     }),
     hauls: state.logistics.hauls.map((haul) => {
@@ -102,6 +116,7 @@ export function observeState(state: GameState): Observation {
       })),
     ),
     violationIds: checkLogisticsInvariants(state).map((violation) => violation.id),
+    presentation: null,
   };
 }
 
@@ -118,6 +133,14 @@ export function cloneObservation(observation: Observation): Observation {
     deaths: observation.deaths.map((death) => ({ ...death })),
     assignments: observation.assignments.map((assignment) => ({ ...assignment })),
     violationIds: [...observation.violationIds],
+    presentation:
+      observation.presentation === null
+        ? null
+        : {
+            rendered: observation.presentation.rendered,
+            pickable: observation.presentation.pickable,
+            animations: observation.presentation.animations.map((item) => ({ ...item })),
+          },
   };
 }
 

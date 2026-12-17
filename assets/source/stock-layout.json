@@ -1,0 +1,236 @@
+{
+  "tiers": [
+    "tier-01",
+    "tier-02",
+    "tier-03",
+    "tier-04"
+  ],
+  "models": {
+    "log": "resources/stacks/log-stack/log-stack.blend",
+    "plank": "resources/stacks/plank-stack/plank-stack.blend",
+    "stone": "resources/stacks/stone-stack/stone-stack.blend",
+    "wheat": "resources/stacks/wheat-stack/wheat-stack.blend",
+    "carrot": "resources/stacks/carrot-crate/carrot-crate.blend",
+    "apple": "resources/stacks/apple-crate/apple-crate.blend"
+  },
+  "buildings": {
+    "lumbercamp": {
+      "root": "test-gather",
+      "slots": {
+        "output-log": {
+          "xyz": [
+            -0.04,
+            -1.62,
+            0.035
+          ],
+          "scale": 0.99
+        }
+      },
+      "points": {
+        "pickup-point": {
+          "xyz": [
+            -0.04,
+            -2.53,
+            0
+          ],
+          "yaw": 3.1415927410125732
+        }
+      }
+    },
+    "sawmill": {
+      "root": "test-mill",
+      "slots": {
+        "input-log": {
+          "xyz": [
+            -0.12,
+            1.16,
+            0.035
+          ],
+          "scale": 0.97
+        },
+        "output-plank": {
+          "xyz": [
+            1.28,
+            -1.52,
+            0.035
+          ],
+          "scale": 0.84
+        }
+      },
+      "points": {
+        "pickup-point": {
+          "xyz": [
+            1.28,
+            -2.45,
+            0
+          ],
+          "yaw": 3.1415927410125732
+        },
+        "dropoff-point": {
+          "xyz": [
+            -0.12,
+            2.46,
+            0
+          ],
+          "yaw": 0.0
+        }
+      }
+    },
+    "builders-workshop": {
+      "root": "builders-workshop",
+      "slots": {
+        "input-plank": {
+          "xyz": [
+            0.04,
+            -1.51,
+            0.035
+          ],
+          "scale": 0.51
+        },
+        "input-stone": {
+          "xyz": [
+            0.78,
+            -1.51,
+            0.035
+          ],
+          "scale": 0.51
+        }
+      },
+      "points": {
+        "dropoff-point": {
+          "xyz": [
+            0.42,
+            -2.43,
+            0
+          ],
+          "yaw": 3.1415927410125732
+        }
+      }
+    },
+    "farm": {
+      "root": "farm",
+      "slots": {
+        "output-wheat": {
+          "xyz": [
+            1.72,
+            -1.61,
+            0.035
+          ],
+          "scale": 0.73
+        },
+        "output-carrot": {
+          "xyz": [
+            2.69,
+            -1.61,
+            0.035
+          ],
+          "scale": 0.73
+        }
+      },
+      "points": {
+        "pickup-point": {
+          "xyz": [
+            2.2,
+            -2.46,
+            0
+          ],
+          "yaw": 3.1415927410125732
+        }
+      }
+    },
+    "storage": {
+      "root": "storage",
+      "slots": {
+        "stored-log": {
+          "xyz": [
+            -0.43,
+            -1.04,
+            0.035
+          ],
+          "scale": 0.699
+        },
+        "stored-plank": {
+          "xyz": [
+            0.35000000000000003,
+            -1.04,
+            0.035
+          ],
+          "scale": 0.699
+        },
+        "stored-stone": {
+          "xyz": [
+            1.1300000000000001,
+            -1.04,
+            0.035
+          ],
+          "scale": 0.699
+        },
+        "stored-wheat": {
+          "xyz": [
+            -0.43,
+            -1.846,
+            0.035
+          ],
+          "scale": 0.699
+        },
+        "stored-carrot": {
+          "xyz": [
+            0.35000000000000003,
+            -1.846,
+            0.035
+          ],
+          "scale": 0.699
+        },
+        "stored-apple": {
+          "xyz": [
+            1.1300000000000001,
+            -1.846,
+            0.035
+          ],
+          "scale": 0.699
+        }
+      },
+      "points": {
+        "pickup-point": {
+          "xyz": [
+            0.82,
+            -2.56,
+            0
+          ],
+          "yaw": 3.1415927410125732
+        },
+        "dropoff-point": {
+          "xyz": [
+            -0.36,
+            -2.56,
+            0
+          ],
+          "yaw": 3.1415927410125732
+        }
+      }
+    },
+    "quarry": {
+      "root": "quarry",
+      "slots": {
+        "output-stone": {
+          "xyz": [
+            0.61,
+            -1.57,
+            0.035
+          ],
+          "scale": 1.14
+        }
+      },
+      "points": {
+        "pickup-point": {
+          "xyz": [
+            0.61,
+            -2.55,
+            0
+          ],
+          "yaw": 3.1415927410125732
+        }
+      }
+    }
+  }
+}

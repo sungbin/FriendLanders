@@ -149,7 +149,10 @@ export type { DayPhase } from './labor/schedule';
 export { canWork, lifeStage } from './population/life';
 export type { LifeStage } from './population/life';
 export { homeApproach } from './housing/assign';
-export { advance } from './time/advance';
+export { residentActivity, residentPose } from './life/query';
+export type { LifeActivity, LifePose, LifeState, ResidentLife } from './life/types';
+export { LIFE_DEFAULTS } from './life/settings';
+export { advance, realMillisecondsUntil } from './time/advance';
 export { pause, resume, setSpeed } from './time/commands';
 export { createPlay } from './time/create-play';
 export { formatClock, queryTime } from './time/query';
@@ -165,7 +168,7 @@ export type {
   TimeState,
   TimeView,
 } from './time/types';
-export { footprintCells, inspectCell, rotateOffset } from './world/grid';
+export { doorFrontCells, footprintCells, inspectCell, rotateOffset } from './world/grid';
 export { PLAYER_FACILITY_KIND } from './world/mvp-world';
 export { isWalkable, queryWorld } from './world/query';
 export type { CellView, WorldView } from './world/query';

@@ -138,7 +138,7 @@ def grain(x,y,z,s=1):
    leaf('grain' if j%2==0 else 'cut',x+sign*.042*s,y,z+j*.067*s,.084*s,.153*s,sign*.55)
  leaf('grain',x,y,z+.298*s,.089*s,.171*s,0)
 def carrot(x,y,z,s=1):
- o=obj('Carrot','rust',(x,y,z+.21*s),(.206*s,.206*s,.42*s),3,.028);o.rotation_euler.x=pi
+ o=obj('carrot','rust',(x,y,z+.21*s),(.206*s,.206*s,.42*s),3,.028);o.rotation_euler.x=pi
  ball('rust',x,y,z+.398*s,.205*s,.204*s,.115*s,'Shoulder')
  for j in [-1,0,1]:leaf('leaf' if j else 'fern',x+.069*j*s,y,z+.526*s,.086*s,.25*s,j*.53)
 def farm(n):
@@ -189,9 +189,9 @@ def resource(n):
   for s in [-1,1]:leaf('white',.035*s,-.196,.226,.064,.143,s*.52)
 
 sets={
-'Nature':{'Trees':'pine-sapling pine fruit-sapling fruit fruit-ripe stump log-pile','Forests':'timber'},
-'Farming':{'Fields':'field-empty field-tilled field-watered','Crops/Wheat':'wheat-sprout wheat-growing wheat-mature','Crops/Carrot':'carrot-sprout carrot-growing carrot-mature'},
-'Resources':{'Raw':'log stone iron-ore','Food':'apple wheat carrot','Processed':'plank brick flour'}}
+'nature':{'trees':'pine-sapling pine fruit-sapling fruit fruit-ripe stump log-pile','forests':'timber'},
+'farming':{'fields':'field-empty field-tilled field-watered','crops/wheat':'wheat-sprout wheat-growing wheat-mature','crops/carrot':'carrot-sprout carrot-growing carrot-mature'},
+'resources':{'raw':'log stone iron-ore','food':'apple wheat carrot','processed':'plank brick flour'}}
 import zipfile
 out=[]
 for category,folders in sets.items():
@@ -201,13 +201,13 @@ for category,folders in sets.items():
   for n in ns.split():
    init()
    C=b.data.collections.new(n);S.collection.children.link(C);R=None;R=group(n)
-   {'Nature':nature,'Farming':farm,'Resources':resource}[category](n)
+   {'nature':nature,'farming':farm,'resources':resource}[category](n)
    b.context.view_layer.update()
    vv=[o.matrix_world@v.co for o in C.objects if o.type=='MESH' for v in o.data.vertices]
    bottom=min(v.z for v in vv)
    for o in R.children:o.location.z-=bottom
    H=max(v.z for v in vv)-bottom;W=max(max(abs(v.x),abs(v.y)) for v in vv)*2
-   if category!='Resources':
+   if category!='resources':
     R['tiles']=[2,2] if n=='timber' else [1,1]
     assert W< (4.801 if n=='timber' else 2.401),(n,W)
    R['asset_id']=n
@@ -216,7 +216,7 @@ for category,folders in sets.items():
    path=os.path.join(D,n+'.blend');files.append((n,path,H,W));out.append(path)
  init()
  D=os.path.join(ROOT,category)
- cols=4 if category=='Nature' else 3
+ cols=4 if category=='nature' else 3
  rows=len(files)//cols
  angle=.59
  span=3.36*cols
@@ -227,8 +227,8 @@ for category,folders in sets.items():
   c=dst.collections[0];assert c and c.objects.get(n)
   o=b.data.objects.new(n+' display',None);S.collection.objects.link(o);o.instance_type='COLLECTION';o.instance_collection=c
   scale=min(2.02/W,2.29/H)
-  if category=='Nature' and n!='timber':scale=min(scale,.73 if n!='stump' and n!='log-pile' else 1.38)
-  if category=='Farming' and not n.startswith('field'):scale=min(scale,2.45)
+  if category=='nature' and n!='timber':scale=min(scale,.73 if n!='stump' and n!='log-pile' else 1.38)
+  if category=='farming' and not n.startswith('field'):scale=min(scale,2.45)
   if n in ['plank','log']:o.rotation_euler.z=.88
   elif n not in ['fruit','fruit-ripe']:o.rotation_euler.z=.285
   o.scale=(scale,)*3

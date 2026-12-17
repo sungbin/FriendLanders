@@ -41,7 +41,7 @@ function stage(overrides: Partial<StageDefinition> = {}): StageDefinition {
       { id: 'pantry-1', kind: 'pantry', anchor: { x: 4, y: 2 }, rotation: 0 },
       { id: 'storage-1', kind: 'storage', anchor: { x: 0, y: 2 }, rotation: 0 },
     ],
-    residents: [{ id: 'resident-1', x: 4, y: 3 }],
+    residents: [{ id: 'resident-1', x: 4, y: 1 }],
     resourceCatalog: [
       { id: 'food', unitVolume: 1 },
       { id: 'ration', unitVolume: 1 },
@@ -133,7 +133,7 @@ describe('resident food', () => {
       play(
         stage({
           initialOutputBuffer: [],
-          residents: [{ id: 'resident-1', x: 2, y: 2 }],
+          residents: [{ id: 'resident-1', x: 1, y: 1 }],
         }),
       ),
       8 * 60,
@@ -159,7 +159,7 @@ describe('resident food', () => {
       ],
       foodCatalog: [{ resourceId: 'food', satietyGameMinutes: 2 }],
       residents: [
-        { id: 'resident-1', x: 1, y: 2 },
+        { id: 'resident-1', x: 0, y: 1 },
         { id: 'resident-2', x: 3, y: 2 },
       ],
     });
@@ -191,7 +191,7 @@ describe('resident food', () => {
           foodCatalog: [{ resourceId: 'food', satietyGameMinutes: 2 }],
           residents: [
             { id: 'resident-2', x: 1, y: 2 },
-            { id: 'resident-1', x: 0, y: 3 },
+            { id: 'resident-1', x: 0, y: 1 },
           ],
         }),
       ),
@@ -322,7 +322,7 @@ describe('resident food', () => {
     const started = at(
       play(
         stage({
-          residents: [{ id: 'hero-1', x: 4, y: 3 }],
+          residents: [{ id: 'hero-1', x: 4, y: 1 }],
           initialLaborEligibility: [{ residentId: 'hero-1', eligible: true }],
         }),
       ),
@@ -362,7 +362,7 @@ describe('resident food', () => {
     expect(dead.residents).toEqual([]);
     expect(dead.logistics.carries).toEqual([]);
     expect(dead.economy.recoveries).toEqual([
-      expect.objectContaining({ resourceId: 'stone', quantity: 1, x: 4, y: 3 }),
+      expect.objectContaining({ resourceId: 'stone', quantity: 1, x: 4, y: 1 }),
     ]);
     expect(totalQuantity(dead, 'stone')).toBe(1);
     const next = advance(dead, 2_500).state;

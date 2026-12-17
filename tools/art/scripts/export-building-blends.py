@@ -13,18 +13,25 @@ from mathutils import Vector
 
 ROOT = Path(__file__).resolve().parents[3]
 BUILDINGS = (
-    ("simple-facility", "simple-facility", "simple-facility.blend", "simple-facility"),
+    ("simple-facility", "houses", "house.blend", "simple-facility"),
     (
         "simple-facility-construction",
-        "simple-facility",
-        "simple-facility-construction.blend",
+        "houses",
+        "house-construction.blend",
         "simple-facility-construction",
     ),
     ("builders-workshop", "builders-workshop", "builders-workshop.blend", "builders-workshop"),
     ("storage", "storage", "storage.blend", "storage"),
-    ("test-gather", "test-gather", "test-gather.blend", "test-gather"),
-    ("test-mill", "test-mill", "test-mill.blend", "test-mill"),
+    ("test-gather", "lumbercamp", "lumbercamp.blend", "test-gather"),
+    ("test-mill", "sawmill", "sawmill.blend", "test-mill"),
 )
+
+
+def glb_node_names(path: Path) -> set[str]:
+    data = path.read_bytes()
+    length = int.from_bytes(data[12:16], "little")
+    document = json.loads(data[20 : 20 + length])
+    return {node.get("name", "") for node in document.get("nodes", [])}
 
 
 def enable_gltf() -> None:
@@ -106,14 +113,28 @@ def export_glb(path: Path, objects: list[bpy.types.Object]) -> None:
     if "export_yup" in properties:
         kwargs["export_yup"] = True
 
+    # Applying transforms drops childless empties and the door hinge animation.
     if "export_apply" in properties:
-        kwargs["export_apply"] = True
+        kwargs["export_apply"] = False
 
     if "export_cameras" in properties:
         kwargs["export_cameras"] = False
 
     if "export_lights" in properties:
         kwargs["export_lights"] = False
+
+    if "export_animations" in properties:
+        kwargs["export_animations"] = True
+
+    mode = rna.get("export_animation_mode")
+
+    if mode is not None and "ACTIONS" in {item.identifier for item in mode.enum_items}:
+        kwargs["export_animation_mode"] = "ACTIONS"
+
+    types = rna.get("export_object_types")
+
+    if types is not None:
+        kwargs["export_object_types"] = {"MESH", "EMPTY", "ARMATURE"}
 
     path.parent.mkdir(parents=True, exist_ok=True)
     bpy.ops.export_scene.gltf(**kwargs)
@@ -137,6 +158,19 @@ def export_building(building_id: str, folder: str, filename: str, root_name: str
     objects = hierarchy(root)
     measured = mesh_bounds(objects)
     export_glb(target, objects)
+    names = glb_node_names(target)
+    required = {
+        "simple-facility": ["door-hinge", "Entrance"],
+        "test-gather": ["output-log", "pickup-point"],
+        "test-mill": ["input-log", "output-plank", "pickup-point", "dropoff-point"],
+        "storage": ["stored-log", "stored-plank", "stored-stone", "pickup-point", "dropoff-point"],
+        "builders-workshop": ["input-plank", "input-stone", "dropoff-point"],
+    }.get(building_id, [])
+    missing = [name for name in required if name not in names]
+
+    if missing:
+        raise RuntimeError(f"{building_id} GLB is missing {missing}. Found {sorted(names)}")
+
     return {
         "id": building_id,
         "source": filename,

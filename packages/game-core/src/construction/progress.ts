@@ -2,11 +2,12 @@ import { assignHomes } from '../housing/assign';
 import { consumeStored } from '../economy/commands';
 import { createStorageSlots } from '../economy/create-economy';
 import { createFacilityLabor } from '../labor/commands';
-import { bestApproach, cellKey } from '../logistics/approach';
+import { approachDoor } from '../logistics/approach';
 import { holdsPlotWork } from '../agriculture/query';
 import { holdsForestryWork } from '../forestry/query';
 import { holdsMealTask } from '../food/progress';
 import { holdsProductionLoad } from '../production/progress';
+import { walkKeepsDestination } from '../life/query';
 import { setDestination } from '../resident/commands';
 import type { Resident } from '../resident/types';
 import { unitsPerTick } from '../time/scale';
@@ -106,7 +107,7 @@ function stepTowardStorage(
   task: ConstructionTask,
 ): GameState {
   if (!idleOn(resident, task.approach)) {
-    if (resident.status !== 'idle') {
+    if (walkKeepsDestination(resident, task.approach)) {
       return state;
     }
 
@@ -169,21 +170,14 @@ function stepTowardSite(
   }
 
   const approach =
-    task?.phase === 'to-site'
-      ? task.approach
-      : bestApproach(
-          state,
-          resident.cell,
-          order.cells,
-          new Set(order.cells.map((cell) => cellKey(cell.x, cell.y))),
-        )?.cell;
+    task?.phase === 'to-site' ? task.approach : approachDoor(state, resident.cell, order)?.cell;
 
   if (approach === undefined) {
     return state;
   }
 
   if (!idleOn(resident, approach)) {
-    if (resident.status !== 'idle' && task?.phase === 'to-site') {
+    if (walkKeepsDestination(resident, approach)) {
       return state;
     }
 
@@ -384,12 +378,7 @@ function chooseStockedStorage(
       continue;
     }
 
-    const approach = bestApproach(
-      state,
-      resident.cell,
-      finished.cells,
-      new Set(finished.cells.map((cell) => cellKey(cell.x, cell.y))),
-    );
+    const approach = approachDoor(state, resident.cell, finished);
 
     if (approach === null) {
       continue;
@@ -445,14 +434,12 @@ function firstUnmet(state: GameState, order: ConstructionOrder): string | null {
 }
 
 function builderAtSite(state: GameState, order: ConstructionOrder): boolean {
-  const blocked = new Set(order.cells.map((cell) => cellKey(cell.x, cell.y)));
-
   return state.residents.some((resident) => {
     if (!isBuilder(state, resident.id) || resident.status !== 'idle') {
       return false;
     }
 
-    const approach = bestApproach(state, resident.cell, order.cells, blocked);
+    const approach = approachDoor(state, resident.cell, order);
     return approach !== null && approach.cost === 0n;
   });
 }

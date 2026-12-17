@@ -1,10 +1,55 @@
 {
-  "scenario_count": 33,
-  "new_tc_count_in_existing_index": 95,
-  "distinct_legacy_tc_references": 52,
-  "unmapped_scenarios": [],
-  "broken_markdown_links": [],
-  "changed_existing_specification_files": 0,
-  "source_execution_performed": false,
-  "git_performed": false
+  "baseline": "previously distributed spec bundles through plan-1.5-work-storage-food delta; not current local repo",
+  "changed_spec_files": 8,
+  "modified_feature_rows": 5,
+  "modified_UR_rows": 8,
+  "modified_SR_rows": 7,
+  "definition_id_rows_preserved": true,
+  "modified_UR_SR_reference_columns_preserved": true,
+  "git_apply_check": true,
+  "applied_files_match": true,
+  "local_repo_pnpm_verify": "not run",
+  "SCN_TC_implementation": "not performed",
+  "files": [
+    {
+      "path": "specifications/01-domain-analysis/cat-02-in-game-foundation.md",
+      "base_sha256": "24e3728ce2afc736e0325a93f573412f9c7a5c8a1e3857d2bd577cbceae65011",
+      "new_sha256": "f616dfacf76a70fbac054e2ed6d93032f8bcdfd26ca21fa34fce3c479ab5e3e5"
+    },
+    {
+      "path": "specifications/01-domain-analysis/cat-03-gameplay-simulation.md",
+      "base_sha256": "4074830fccae7c43c03e7b9333ac2ef3a35a979615d8efba580c6dc5c95ede83",
+      "new_sha256": "d8d8ba506e3a2fc82782da4f2dbcdd64f1fe415d7e8fd810ef15081f85af9719"
+    },
+    {
+      "path": "specifications/02-user-requirements/cat-02-user-requirements.md",
+      "base_sha256": "b8f31f79a8be10fc974ece94ae91ec1c8973d886caf4969afde0f0b47f689e84",
+      "new_sha256": "dfae704322da61f703d2768b23aa4f20dcb17fc9912847ae75f203ebf8c092a3"
+    },
+    {
+      "path": "specifications/02-user-requirements/cat-03-a-user-requirements.md",
+      "base_sha256": "87f13a8007c6f4e075801b509b655112382f329ee8d0fc99e3a11f1cdefd5117",
+      "new_sha256": "fda8c27b876cb286b69a049113a520512399f76d4887f45f24af3f3af4b06dd3"
+    },
+    {
+      "path": "specifications/02-user-requirements/cat-03-b-user-requirements.md",
+      "base_sha256": "bd8975b9d770b8090f4216078d3a4ceb6f033a04e8fe640bbe49171b492c3410",
+      "new_sha256": "258fef5c974d9425ebaf2c37d2ed206d7eb9e52f9655d6a9faf1da8fb3eb8fc2"
+    },
+    {
+      "path": "specifications/03-system-requirements/cat-02-system-requirements.md",
+      "base_sha256": "5e1dffdf52afb73031569ab515e0aea58b30209f8b149d0939053f53b3046ca0",
+      "new_sha256": "1be88464aa081f876b108a01d93f2433d2567640d33bb6d935fdf349afbb6158"
+    },
+    {
+      "path": "specifications/03-system-requirements/cat-03-operations-system-requirements.md",
+      "base_sha256": "a4a5610f47973bc1aa9df270a42eb743e58922dd4d8319bab42467345fbc70f5",
+      "new_sha256": "cdafdb75a84b2fe81c30ab61197dbaa4859195c50df3da472a6d4be96a11fdbe"
+    },
+    {
+      "path": "specifications/reviews/plan-1.5-rock-quarry-forestry-revision.md",
+      "base_sha256": null,
+      "new_sha256": "b53627fa01bfe46cc2b0cf24156c708fdeac08414800bdfaa3af75ec996e568e"
+    }
+  ]
 }

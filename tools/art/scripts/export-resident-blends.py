@@ -13,9 +13,9 @@ from mathutils import Vector
 
 ROOT = Path(__file__).resolve().parents[3]
 CHARACTERS = (
-    ("man", "man_animated", "Man"),
-    ("woman", "woman_animated", "Woman"),
-    ("child", "child_animated", "Child"),
+    ("man", "man-animated", "Man"),
+    ("woman", "woman-animated", "Woman"),
+    ("child", "child-animated", "Child"),
 )
 
 
@@ -167,7 +167,7 @@ def face_y(objects: list[bpy.types.Object]) -> float | None:
 
 
 def export_character(figure: str, folder: str, root_name: str) -> dict[str, object]:
-    source = ROOT / "assets" / "source" / "characters" / folder / f"{folder}.blend"
+    source = ROOT / "assets" / "source" / "characters" / "base" / figure / f"{folder}.blend"
     target = ROOT / "assets" / "exported" / "characters" / figure / f"{figure}.glb"
     bpy.ops.wm.open_mainfile(filepath=str(source))
     root = bpy.data.objects.get(root_name)

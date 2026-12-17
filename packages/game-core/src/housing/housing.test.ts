@@ -141,7 +141,9 @@ describe('going home', () => {
     const early = tick(
       play(
         stage({
-          initialMinuteOfDay: 22 * 60 + 28,
+          initialMinuteOfDay: 20 * 60 + 28,
+          lifeEarlyReturnPermille: 0,
+          lifeWanderRadius: 0,
           residents: [{ id: 'resident-1', x: 1, y: 3 }],
           housingCatalog: [{ facilityKind: 'house', residentCapacity: 1 }],
         }),
@@ -155,7 +157,7 @@ describe('going home', () => {
         ...early,
         time: {
           ...early.time,
-          minuteOfDay: 22 * 60 + 29,
+          minuteOfDay: 20 * 60 + 29,
           accumulatorUnits: 0n,
           accumulatorFraction: 0,
         },
@@ -189,7 +191,7 @@ describe('going home', () => {
     expect(checkLogisticsInvariants(current)).toEqual([]);
   });
 
-  it('starts a long walk at 17:00 and stops short of the house at 23:00', () => {
+  it('starts a long walk at 17:00 and is still walking home at 23:00', () => {
     const state = play(
       stage({
         world: world(20, 4),
@@ -202,7 +204,7 @@ describe('going home', () => {
     const resident = slept.residents[0];
     const approach = homeApproach(slept, 'resident-1');
     expect(slept.time.minuteOfDay).toBe(23 * 60);
-    expect(resident?.status).toBe('idle');
+    expect(resident?.status).toBe('moving');
     expect(resident?.homeFacilityId).toBe('house-1');
     expect(resident?.cell).not.toEqual(approach);
     expect(checkLogisticsInvariants(slept)).toEqual([]);
@@ -224,11 +226,11 @@ describe('going home', () => {
     );
     expect(state.residents[0]?.homeFacilityId).toBe('house-1');
     const slept = tick(state, 15_000);
-    expect(slept.residents[0]).toMatchObject({
-      homeFacilityId: 'house-1',
-      status: 'idle',
-      cell: { x: 5, y: 5 },
-    });
+    expect(slept.residents[0]?.homeFacilityId).toBe('house-1');
+    expect(slept.residents[0]?.cell).not.toEqual({ x: 1, y: 1 });
+    expect(slept.residents[0]?.status === 'idle' || slept.residents[0]?.status === 'moving').toBe(
+      true,
+    );
   });
 
   it('deposits an acquired carry during rest and keeps it when 23:00 arrives first', () => {

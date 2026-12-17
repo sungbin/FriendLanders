@@ -11,6 +11,7 @@ import {
 import '@babylonjs/loaders/glTF';
 
 import type { EntityLayout } from '../world-layout';
+import { attachBuildingStacks } from './stack-assets';
 
 import workshopUrl from '../../../../../assets/exported/buildings/builders-workshop/builders-workshop.glb?url';
 import constructionUrl from '../../../../../assets/exported/buildings/simple-facility-construction/simple-facility-construction.glb?url';
@@ -104,6 +105,13 @@ export function attachBuildingModel(
     node.parent = pivot;
     node.setEnabled(true);
   }
+
+  for (const group of entries.animationGroups) {
+    group.stop();
+    group.goToFrame(group.from);
+  }
+
+  attachBuildingStacks(pivot);
 
   for (const mesh of pivot.getChildMeshes(false)) {
     mesh.isPickable = false;

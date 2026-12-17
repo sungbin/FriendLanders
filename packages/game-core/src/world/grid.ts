@@ -27,6 +27,58 @@ export function rotateOffset(dx: number, dy: number, rotation: Rotation): GridCo
   }
 }
 
+/** Inverse of rotateOffset. A door-edge cell has local y 0. */
+export function unrotateOffset(dx: number, dy: number, rotation: Rotation): GridCoord {
+  switch (rotation) {
+    case 0:
+      return { x: dx, y: dy };
+    case 90:
+      return { x: -dy, y: dx };
+    case 180:
+      return { x: -dx, y: -dy };
+    case 270:
+      return { x: dy, y: -dx };
+    default: {
+      const unknown: never = rotation;
+      return unknown;
+    }
+  }
+}
+
+/**
+ * Cells directly outside the door.
+ * The authored entrance is the building's local south edge, before placement rotation.
+ */
+export function doorFrontCells(
+  anchor: GridCoord,
+  rotation: Rotation,
+  cells: readonly GridCoord[],
+): GridCoord[] {
+  const outward = rotateOffset(0, -1, rotation);
+  const fronts: GridCoord[] = [];
+  const seen = new Set<string>();
+
+  for (const cell of cells) {
+    const local = unrotateOffset(cell.x - anchor.x, cell.y - anchor.y, rotation);
+
+    if (local.y !== 0) {
+      continue;
+    }
+
+    const front = { x: cell.x + outward.x, y: cell.y + outward.y };
+    const key = `${front.x}:${front.y}`;
+
+    if (seen.has(key)) {
+      continue;
+    }
+
+    seen.add(key);
+    fronts.push(front);
+  }
+
+  return fronts;
+}
+
 /** Unrotated offsets run dx inside each dy, and always include (0, 0). */
 export function footprintCells(
   anchor: GridCoord,

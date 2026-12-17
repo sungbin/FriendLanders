@@ -1,3 +1,4 @@
+import { MVP_STAGE } from 'game-core';
 import { describe, expect, it } from 'vitest';
 
 import { agricultureScenarioStage } from '../dev/agriculture-scenario';
@@ -15,6 +16,30 @@ describe('GameSession clock control (SR-01-001, SR-01-002, SR-01-003, SIM-V02, S
 
     session.onFrame(6_000, true);
     expect(session.query().label).toBe('Day 1 02:24');
+  });
+
+  it('stops a 4x frame on 08:00 instead of running past the checkpoint', () => {
+    const session = GameSession.newPlay('stop-0800', {
+      ...MVP_STAGE,
+      initialMinuteOfDay: 7 * 60 + 58,
+    });
+    session.onFrame(0, true);
+    expect(session.setSpeed(0, 4).ok).toBe(true);
+
+    const open = GameSession.newPlay('open-0800', {
+      ...MVP_STAGE,
+      initialMinuteOfDay: 7 * 60 + 58,
+    });
+    open.onFrame(0, true);
+    expect(open.setSpeed(0, 4).ok).toBe(true);
+    open.onFrame(1_000, true);
+
+    const reached = session.onFrame(1_000, true, { day: 1, minuteOfDay: 8 * 60 });
+
+    expect(reached).toBe(true);
+    expect(session.readState().time.day).toBe(1);
+    expect(session.readState().time.minuteOfDay).toBe(8 * 60);
+    expect(open.readState().time.minuteOfDay).toBeGreaterThan(8 * 60);
   });
 
   it('does not catch up hidden time or change a user pause when the tab is hidden', () => {
@@ -214,13 +239,11 @@ describe('GameSession clock control (SR-01-001, SR-01-002, SR-01-003, SIM-V02, S
     expect(session.harvestAgriculture('plot-1')).toMatchObject({ ok: true });
     expect(session.canHarvestAgriculture('plot-1')).toBe(false);
     session.resume(time);
-    time += 80;
-    session.onFrame(time, true);
-    time += 80;
-    session.onFrame(time, true);
-    time += 1;
-    session.pause(time);
-    session.onFrame(time + 5_000, true);
+
+    for (let step = 0; step < 120 && session.queryCarries().length === 0; step += 1) {
+      time += 500;
+      session.onFrame(time, true);
+    }
 
     expect(session.queryCarries()).toEqual([
       { residentId: 'resident-1', resourceId: 'food', quantity: 1 },

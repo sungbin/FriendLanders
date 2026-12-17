@@ -7,10 +7,11 @@ import {
   releaseHaulInbound,
   reservationFor,
 } from '../logistics/inbound-queue';
+import { freeToAssign, walkKeepsDestination } from '../life/query';
 import { holdsPlotWork } from '../agriculture/query';
 import { holdsForestryWork } from '../forestry/query';
 import { holdsMealTask } from '../food/progress';
-import { bestApproach, cellKey } from '../logistics/approach';
+import { approachDoor } from '../logistics/approach';
 import { clearQueuedPath, setDestination } from '../resident/commands';
 import type { Resident } from '../resident/types';
 import { unitsPerTick } from '../time/scale';
@@ -207,12 +208,7 @@ function walkToFacility(
     return state;
   }
 
-  const approach = bestApproach(
-    state,
-    resident.cell,
-    facility.cells,
-    new Set(facility.cells.map((cell) => cellKey(cell.x, cell.y))),
-  );
+  const approach = approachDoor(state, resident.cell, facility);
 
   if (approach === null) {
     return state;
@@ -248,7 +244,7 @@ function walkToFacility(
 
 function stepInputPickup(state: GameState, resident: Resident, task: ProductionTask): GameState {
   if (!idleOn(resident, task.approach)) {
-    if (resident.status !== 'idle') {
+    if (walkKeepsDestination(resident, task.approach)) {
       return state;
     }
 
@@ -301,19 +297,14 @@ function deliverInput(state: GameState, resident: Resident, carry: ProductionCar
     return state;
   }
 
-  const approach = bestApproach(
-    state,
-    resident.cell,
-    facility.cells,
-    new Set(facility.cells.map((cell) => cellKey(cell.x, cell.y))),
-  );
+  const approach = approachDoor(state, resident.cell, facility);
 
   if (approach === null) {
     return state;
   }
 
   if (!idleOn(resident, approach.cell)) {
-    if (resident.status !== 'idle') {
+    if (walkKeepsDestination(resident, approach.cell)) {
       return putTask(state, inputDeliveryTask(resident.id, carry, approach.cell));
     }
 
@@ -363,7 +354,7 @@ function placeInput(state: GameState, residentId: string, carry: ProductionCarry
 
 function stepOutputPickup(state: GameState, resident: Resident, task: ProductionTask): GameState {
   if (!idleOn(resident, task.approach)) {
-    if (resident.status !== 'idle') {
+    if (walkKeepsDestination(resident, task.approach)) {
       return state;
     }
 
@@ -434,15 +425,7 @@ function deliverOutput(
   const finished = state.construction.facilities.find(
     (facility) => facility.id === reservation.destinationFacilityId,
   );
-  const approach =
-    finished === undefined
-      ? null
-      : bestApproach(
-          state,
-          resident.cell,
-          finished.cells,
-          new Set(finished.cells.map((cell) => cellKey(cell.x, cell.y))),
-        );
+  const approach = finished === undefined ? null : approachDoor(state, resident.cell, finished);
 
   if (approach === null) {
     return putTask(state, {
@@ -452,7 +435,7 @@ function deliverOutput(
   }
 
   if (!idleOn(resident, approach.cell)) {
-    if (resident.status !== 'idle') {
+    if (walkKeepsDestination(resident, approach.cell)) {
       return putTask(state, {
         ...task,
         storageId: reservation.destinationFacilityId,
@@ -724,12 +707,7 @@ function chooseStockedStorage(
       continue;
     }
 
-    const approach = bestApproach(
-      state,
-      resident.cell,
-      finished.cells,
-      new Set(finished.cells.map((cell) => cellKey(cell.x, cell.y))),
-    );
+    const approach = approachDoor(state, resident.cell, finished);
 
     if (approach === null) {
       continue;
@@ -778,14 +756,12 @@ function producerAtFacility(state: GameState, facilityId: string): boolean {
     return false;
   }
 
-  const blocked = new Set(facility.cells.map((cell) => cellKey(cell.x, cell.y)));
-
   return state.residents.some((resident) => {
     if (!isProducer(state, resident.id, facilityId) || resident.status !== 'idle') {
       return false;
     }
 
-    const approach = bestApproach(state, resident.cell, facility.cells, blocked);
+    const approach = approachDoor(state, resident.cell, facility);
     return approach !== null && approach.cost === 0n;
   });
 }
@@ -941,7 +917,7 @@ function freeProducer(state: GameState, facilityId: string): string | null {
 
     if (
       !assigned ||
-      resident.status !== 'idle' ||
+      !freeToAssign(state, resident) ||
       findTask(state, resident.id) !== undefined ||
       findCarry(state, resident.id) !== undefined ||
       holdsMealTask(state, resident.id) ||

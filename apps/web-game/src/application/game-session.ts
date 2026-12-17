@@ -33,6 +33,7 @@ import {
   queryResidents,
   queryTime,
   queryWorld,
+  realMillisecondsUntil,
   totalQuantity,
   resume,
   setSpeed,
@@ -553,24 +554,39 @@ export class GameSession {
     return result;
   }
 
-  onFrame(nowMs: number, visible: boolean): void {
+  onFrame(nowMs: number, visible: boolean, stopAt?: { day: number; minuteOfDay: number }): boolean {
     if (!visible) {
       this.acceptingTime = false;
       this.baselineMs = null;
-      return;
+      return false;
     }
 
     if (!Number.isFinite(nowMs)) {
-      return;
+      return false;
     }
 
     this.acceptingTime = true;
     const sample = nextClockSample(this.baselineMs, nowMs, true);
     this.baselineMs = sample.baselineMs;
 
-    if (sample.deltaMs !== null) {
-      this.applyAdvance(sample.deltaMs);
+    if (sample.deltaMs === null) {
+      return false;
     }
+
+    let deltaMs = sample.deltaMs;
+    let reachedStop = false;
+
+    if (stopAt) {
+      const cap = realMillisecondsUntil(this.state, stopAt.day, stopAt.minuteOfDay);
+
+      if (cap !== null && deltaMs >= cap) {
+        deltaMs = cap;
+        reachedStop = true;
+      }
+    }
+
+    this.applyAdvance(deltaMs);
+    return reachedStop;
   }
 
   readState(): GameState {

@@ -1,5 +1,7 @@
 # 08. Implementation Plan — main
 
+> 2026-12-18 변경: 기존 P2-01-B의 필수 시설 버퍼 경유 정책은 폐기하고 P1.5-03-B의 가장 가까운 적격 저장 정책으로 대체한다. 아래 역사적 P2-01-B 설명은 구현 계약이 아니다. Plan 2의 나머지 기능 및 검증 범위는 유지한다.
+
 상태: 시설 버퍼 개정 / Plan 1 진행 중. 기준선 및 기존 구현의 실제 실행 결과는 Cursor 보고·저장소에서 확인한다. 이 명세 개정 자체는 신규 코드 실행이나 Git 변경을 수행하지 않았다.
 
 ## 1. 계획의 경계
@@ -11,12 +13,12 @@
 
 Plan 1 종료 상태는 "기존 MVP의 현행 main 호환 기준점"이지 전체 main의 제품 완성이 아니다. Plan 1에서 기존 기능이 명세와 일치하지 않으면 기존 행동/결함/신규 기능을 분류한다. 기존 기능의 회귀나 현행 명세와 충돌하는 영웅 예외는 Plan 1에서 처리한다. 없었던 기능 자체는 Plan 2로 넘긴다. Plan 2 착수 전에 사용자가 Plan 1의 실제 UI를 확인하고 경계를 승인한다.
 
-| 계획 | 문서 | 종료 목표 |
-| --- | --- | --- |
-| Plan 1 | [plan-1-mvp-reintegration.md](plan-1-mvp-reintegration.md) | 기존 MVP 수준의 작동하는 앱, Core 및 Harness 복원; 신규 전문가 기능 없음 |
-| Plan 1.5 | [plan-1.5-gameplay-visual-enhancement.md](plan-1.5-gameplay-visual-enhancement.md) | 자율 운영, 농장 중심 농업, 시각화, 조작 및 HUD 개선 |
-| Plan 2 | [plan-2-product-development.md](plan-2-product-development.md) | 신규 단일 도시 기능과 전체 플레이 완결; 이후 미래 범위 순차 상세화 |
-| 공통 | [scenario-plan-map.md](scenario-plan-map.md) | 기존 33개 SCN 및 151개 TC 활용(기존 147 + 버퍼 개정 4); 검증 범위와 담당 단계 구분 |
+| 계획     | 문서                                                                               | 종료 목표                                                                          |
+| -------- | ---------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| Plan 1   | [plan-1-mvp-reintegration.md](plan-1-mvp-reintegration.md)                         | 기존 MVP 수준의 작동하는 앱, Core 및 Harness 복원; 신규 전문가 기능 없음           |
+| Plan 1.5 | [plan-1.5-gameplay-visual-enhancement.md](plan-1.5-gameplay-visual-enhancement.md) | 자율 운영, 농장 중심 농업, 시각화, 조작 및 HUD 개선                                |
+| Plan 2   | [plan-2-product-development.md](plan-2-product-development.md)                     | 신규 단일 도시 기능과 전체 플레이 완결; 이후 미래 범위 순차 상세화                 |
+| 공통     | [scenario-plan-map.md](scenario-plan-map.md)                                       | 기존 33개 SCN 및 151개 TC 활용(기존 147 + 버퍼 개정 4); 검증 범위와 담당 단계 구분 |
 
 시설 버퍼 개정은 기존 MVP 복원 범위를 늘리지 않는다. P1-04~07은 이전 정책의 회귀를 기록하고 새 산출·운반 분리 조건은 Not Run으로 둔다. P2-01에서 먼저 버퍼 정책을 구현·검증한 후 전문가 계측(P2-03)과 저장(P2-06)을 진행한다. 이미 통과한 이전 TC 증거는 폐기하지 않되 새 정책의 PASS로 승계하지 않는다.
 

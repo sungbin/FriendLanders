@@ -83,4 +83,14 @@ export const MVP_STAGE: StageDefinition = Object.freeze({
   maxBirthsPerJudgment: 1,
   cropCatalog: Object.freeze([]),
   treeCatalog: Object.freeze([]),
+  /**
+   * Provisional. Not a product balance.
+   * 400/1000 leave at 17:00 so a fixed seed can show both early sleep and wandering.
+   * Radius 4, wait 12 game minutes, food search gap 30 game minutes.
+   */
+  lifeSeed: 1,
+  lifeEarlyReturnPermille: 400,
+  lifeWanderRadius: 4,
+  lifeWanderWaitMinutes: 12,
+  lifeFoodResearchMinutes: 30,
 });

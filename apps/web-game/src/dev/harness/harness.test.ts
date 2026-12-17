@@ -77,6 +77,7 @@ function blank(absolute: number, paused = false): Observation {
     deaths: [],
     assignments: [],
     violationIds: [],
+    presentation: null,
   };
 }
 
@@ -97,7 +98,28 @@ describe('scenario gate', () => {
   it('lists unique seed ids', () => {
     const ids = listSeeds().map((seed) => seed.id);
     expect(new Set(ids).size).toBe(ids.length);
-    expect(ids).toEqual(['SEED-LOG-001', 'SEED-LOG-002', 'SEED-HOU-001', 'SEED-POP-001']);
+    expect(ids).toEqual([
+      'SEED-LOG-001',
+      'SEED-LOG-002',
+      'SEED-HOU-001',
+      'SEED-POP-001',
+      'SEED-LIFE-001',
+      'SEED-AUTO-001',
+      'SEED-AUTO-002',
+      'SEED-AUTO-003',
+      'SEED-AUTO-004',
+      'SEED-AUTO-005',
+      'SEED-AUTO-006',
+      'SEED-SLEEP-001',
+      'SEED-SLEEP-002',
+      'SEED-SLEEP-003',
+      'SEED-SLEEP-004',
+      'SEED-SLEEP-005',
+      'SEED-SLEEP-006',
+      'SEED-SLEEP-007',
+      'SEED-SLEEP-008',
+      'SEED-SLEEP-009',
+    ]);
   });
 });
 
@@ -180,6 +202,11 @@ describe('runner judgments', () => {
         x: 1,
         y: 1,
         status: 'idle',
+        activity: 'idle',
+        pose: 'idle',
+        destinationX: null,
+        destinationY: null,
+        hungry: false,
         homeApproachX: null,
         homeApproachY: null,
       },
@@ -247,6 +274,11 @@ describe('runner judgments', () => {
         x: 1,
         y: 1,
         status: 'idle',
+        activity: 'idle',
+        pose: 'idle',
+        destinationX: null,
+        destinationY: null,
+        hungry: false,
         homeApproachX: null,
         homeApproachY: null,
       },
@@ -295,6 +327,11 @@ describe('runner judgments', () => {
         x: 1,
         y: 1,
         status: 'idle',
+        activity: 'idle',
+        pose: 'idle',
+        destinationX: null,
+        destinationY: null,
+        hungry: false,
         homeApproachX: null,
         homeApproachY: null,
       },

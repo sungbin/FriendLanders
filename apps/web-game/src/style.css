@@ -100,6 +100,27 @@ textarea {
   cursor: default;
 }
 
+.stock-lines {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 0;
+  list-style: none;
+}
+
+.stock-meter {
+  height: 8px;
+  border-radius: 999px;
+  background: #f3eadb;
+  overflow: hidden;
+}
+
+.stock-meter > span {
+  display: block;
+  height: 100%;
+  background: #d9843b;
+}
+
 .status-chip {
   align-self: flex-start;
   margin: 0;

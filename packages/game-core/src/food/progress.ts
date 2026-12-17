@@ -1,6 +1,6 @@
 import { consumeStored } from '../economy/commands';
 import { recoverResidentLoads } from '../logistics/recover';
-import { bestApproach, cellKey } from '../logistics/approach';
+import { approachDoor } from '../logistics/approach';
 import { setDestination } from '../resident/commands';
 import { stepDurationUnits } from '../resident/duration';
 import { stopAt } from '../resident/move';
@@ -283,7 +283,7 @@ function chooseSource(
       continue;
     }
 
-    const approach = approachOf(state, resident.cell, facility.cells);
+    const approach = approachDoor(state, resident.cell, facility);
 
     if (approach === null) {
       continue;
@@ -321,7 +321,7 @@ function chooseSource(
       continue;
     }
 
-    const approach = approachOf(state, resident.cell, facility.cells);
+    const approach = approachDoor(state, resident.cell, facility);
 
     if (approach === null) {
       continue;
@@ -492,10 +492,6 @@ function isFood(state: GameState, resourceId: string): boolean {
 
 function finishedFacility(state: GameState, facilityId: string) {
   return state.construction.facilities.find((facility) => facility.id === facilityId);
-}
-
-function approachOf(state: GameState, from: GridCoord, cells: readonly GridCoord[]) {
-  return bestApproach(state, from, cells, new Set(cells.map((cell) => cellKey(cell.x, cell.y))));
 }
 
 function residentIds(state: GameState): string[] {

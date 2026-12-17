@@ -2,7 +2,7 @@ import { inboundCapacity } from '../economy/commands';
 import type { Resident } from '../resident/types';
 import type { GameState } from '../time/types';
 import type { GridCoord } from '../world/types';
-import { bestApproach, cellKey } from './approach';
+import { approachDoor } from './approach';
 
 export type StorageChoice = {
   facilityId: string;
@@ -37,12 +37,7 @@ export function chooseStorage(
       continue;
     }
 
-    const approach = bestApproach(
-      state,
-      resident.cell,
-      finished.cells,
-      new Set(finished.cells.map((cell) => cellKey(cell.x, cell.y))),
-    );
+    const approach = approachDoor(state, resident.cell, finished);
 
     if (approach === null) {
       continue;

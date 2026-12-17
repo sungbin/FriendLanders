@@ -1,4 +1,5 @@
 import type { CommandResult, GameState, StageDefinition } from '../time/types';
+import { freeToAssign } from '../life/query';
 import { mirrorHaulOccupant } from './inbound-queue';
 import type {
   GatheringDefinition,
@@ -131,7 +132,7 @@ export function reassignHaulWorker(
 
   const other = state.logistics.activities.find((item) => item.residentId === residentId);
   const busy =
-    resident.status !== 'idle' ||
+    !freeToAssign(state, resident) ||
     state.logistics.carries.some((carry) => carry.residentId === residentId) ||
     (other !== undefined && other.phase !== 'awaiting-capacity');
 

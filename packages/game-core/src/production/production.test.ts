@@ -46,7 +46,7 @@ function stage(overrides: Partial<StageDefinition> = {}): StageDefinition {
       { id: 'mill-1', kind: 'test-mill', anchor: { x: 0, y: 0 }, rotation: 0 },
       { id: 'storage-1', kind: 'storage', anchor: { x: 4, y: 2 }, rotation: 0 },
     ],
-    residents: [{ id: 'resident-1', x: 4, y: 3 }],
+    residents: [{ id: 'resident-1', x: 4, y: 1 }],
     resourceCatalog: [
       { id: 'wood', unitVolume: 1 },
       { id: 'plank', unitVolume: 1 },
@@ -247,8 +247,8 @@ describe('production completion and output', () => {
   it('ticks a facility once even when two workers are present', () => {
     const definition = stage({
       residents: [
-        { id: 'resident-2', x: 5, y: 2 },
-        { id: 'resident-1', x: 4, y: 3 },
+        { id: 'resident-2', x: 8, y: 8 },
+        { id: 'resident-1', x: 4, y: 1 },
       ],
       initialLaborEligibility: [
         { residentId: 'resident-1', eligible: true },
@@ -292,8 +292,8 @@ describe('production completion and output', () => {
         { id: 'storage-1', kind: 'storage', anchor: { x: 4, y: 2 }, rotation: 0 },
       ],
       residents: [
-        { id: 'resident-2', x: 5, y: 2 },
-        { id: 'resident-1', x: 4, y: 3 },
+        { id: 'resident-2', x: 4, y: 1 },
+        { id: 'resident-1', x: 4, y: 1 },
       ],
       initialLaborEligibility: [
         { residentId: 'resident-1', eligible: true },
@@ -332,7 +332,7 @@ describe('production completion and output', () => {
   it('lets an assigned resident produce at the same pace and ignores an unassigned resident', () => {
     const definition = stage({
       residents: [
-        { id: 'hero-1', x: 4, y: 3 },
+        { id: 'hero-1', x: 4, y: 1 },
         { id: 'resident-1', x: 1, y: 1 },
       ],
       initialLaborEligibility: [{ residentId: 'hero-1', eligible: true }],
@@ -383,6 +383,7 @@ describe('production completion and output', () => {
       initialSources: [
         { id: 'tree-1', x: 4, y: 4, kind: 'timber', resourceId: 'wood', quantity: 2 },
       ],
+      residents: [{ id: 'resident-1', x: 4, y: 3 }],
     });
     const carrying = tick(tick(accepted(setWorkerTarget(play(definition), 'gather-1', 1)), 1), 42);
     expect(carrying.logistics.carries).toHaveLength(1);

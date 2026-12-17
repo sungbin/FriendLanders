@@ -1,3 +1,4 @@
+import { freeToAssign } from '../life/query';
 import { inboundCapacity } from '../economy/commands';
 import type { Resident } from '../resident/types';
 import type { GameState } from '../time/types';
@@ -420,7 +421,7 @@ function staffedAt(state: GameState, residentId: string, facilityId: string): bo
 function openWorker(state: GameState, residentId: string): boolean {
   const resident = state.residents.find((item) => item.id === residentId);
 
-  if (resident === undefined || resident.status !== 'idle') {
+  if (resident === undefined || !freeToAssign(state, resident)) {
     return false;
   }
 

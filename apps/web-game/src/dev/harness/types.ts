@@ -29,6 +29,12 @@ export type ResidentView = {
   status: 'idle' | 'moving';
   homeApproachX: number | null;
   homeApproachY: number | null;
+  activity:
+    'indoor-sleep' | 'outdoor-sleep' | 'returning' | 'wandering' | 'working' | 'eating' | 'idle';
+  pose: 'hidden' | 'walk' | 'idle' | 'outdoor-sleep';
+  destinationX: number | null;
+  destinationY: number | null;
+  hungry: boolean;
 };
 
 export type HaulView = {
@@ -104,6 +110,15 @@ export type Observation = {
   deaths: DeathView[];
   assignments: AssignmentView[];
   violationIds: string[];
+  /**
+   * Mesh counts. Null means the renderer was not asked.
+   * Do not fill this from Core sleep.
+   */
+  presentation: {
+    rendered: number;
+    pickable: number;
+    animations: { id: string; clip: string }[];
+  } | null;
 };
 
 /**

@@ -408,7 +408,7 @@ describe('agriculture loop', () => {
       ],
       facilityCatalog: [{ kind: 'storage', width: 1, depth: 1, rotationAllowed: false }],
       initialFacilities: [
-        { id: 'storage-1', kind: 'storage', anchor: { x: 3, y: 3 }, rotation: 0 },
+        { id: 'storage-1', kind: 'storage', anchor: { x: 2, y: 4 }, rotation: 0 },
       ],
       storageCatalog: [
         {
@@ -441,7 +441,7 @@ describe('agriculture loop', () => {
       ],
       facilityCatalog: [{ kind: 'storage', width: 1, depth: 1, rotationAllowed: false }],
       initialFacilities: [
-        { id: 'storage-1', kind: 'storage', anchor: { x: 3, y: 3 }, rotation: 0 },
+        { id: 'storage-1', kind: 'storage', anchor: { x: 2, y: 4 }, rotation: 0 },
       ],
       storageCatalog: [
         {

@@ -1,3 +1,4 @@
+import { freeToAssign } from '../life/query';
 import type { GameState } from '../time/types';
 import { inboundAssignmentBlocked } from './inbound-priority';
 import { assignHaulResident, reservationFor } from './inbound-queue';
@@ -117,7 +118,7 @@ function freeWorker(state: GameState): string | null {
 function workerFree(state: GameState, residentId: string): boolean {
   const resident = state.residents.find((item) => item.id === residentId);
 
-  if (resident === undefined || resident.status !== 'idle') {
+  if (resident === undefined || !freeToAssign(state, resident)) {
     return false;
   }
 

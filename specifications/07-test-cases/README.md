@@ -58,7 +58,9 @@
 | SCN-07-02 | [개발 Harness 회귀 및 제품 모드 격리](07-playthrough.md)           | FIX-07-02   | 3          | —                                                                                                                                                                                                      |
 | SCN-07-03 | [직접 플레이 품질 평가](07-playthrough.md)                         | FIX-07-03   | 2          | —                                                                                                                                                                                                      |
 
-[기존 FG-09 테스트 원문 이관본](fg-09-inbound-storage.md) · [실행 결과 기록 안내](execution-record.md)
+[기존 FG-09 테스트 원문 이관본](fg-09-inbound-storage.md) · [P1.5 주민 생활 TC](p15-resident-life.md) · [실행 결과 기록 안내](execution-record.md)
+
+P1.5 주민 생활 TC 21개는 모두 Not Run이다. 기존 TC ID와 기대 결과는 바꾸지 않았다.
 
 ## 범위 및 검증
 

@@ -1,3 +1,4 @@
+import type { Activity } from './resident-work';
 import {
   Color3,
   HighlightLayer,
@@ -26,6 +27,8 @@ import { attachStructure } from './models/facility-model';
 import { attachNatural } from './models/natural-marker';
 import { type ModelContext } from './models/parts';
 import {
+  setCarriedLog,
+  readyWorkwear,
   attachResidentFigure,
   disposeResidentFigure,
   playResidentMotion,
@@ -34,6 +37,8 @@ import {
 import { buildResident, type ResidentFigure } from './models/resident-figure';
 import { attachRoad } from './models/road-tile';
 import { releasePile, syncSlotPiles, type LivePile } from './models/stored-piles';
+import { applyBuildingStock } from './models/stack-assets';
+import type { BuildingStock } from './stock/building-stock';
 import { slotStacks, type StoredSlotQuantity } from './resource-visual';
 import { PALETTE, PREVIEW_ALPHA } from './palette';
 import {
@@ -95,6 +100,8 @@ export class WorldRenderer {
   private readonly nextRing: AbstractMesh;
   private readonly destination: TransformNode;
   private roads: readonly { x: number; y: number }[] = [];
+  private activities: ReadonlyMap<string, Activity> = new Map();
+  private outfits: ReadonlyMap<string, string> = new Map();
   private cellSize = 1;
   private chrome: SceneChrome = IDLE_CHROME;
   private readonly slotPiles = new Map<string, LivePile>();
@@ -138,7 +145,7 @@ export class WorldRenderer {
     this.cellSize = view.cellSize;
     this.chrome = chrome;
     this.syncEntities(layoutPlaced(view));
-    this.syncResidents(layoutResidents(residents, view.cellSize, view.roads));
+    this.syncResidents(layoutResidents(residents, view.cellSize, view.roads, this.outfits));
     this.syncPreview(view, preview);
     this.syncHover(chrome.hovered);
     this.syncPin(chrome.pinned);
@@ -148,9 +155,16 @@ export class WorldRenderer {
     this.applyHighlight();
   }
 
-  updateResidents(residents: readonly ResidentView[], cellSize: number): void {
+  updateResidents(
+    residents: readonly ResidentView[],
+    cellSize: number,
+    outfits: ReadonlyMap<string, string> = new Map(),
+    activities: ReadonlyMap<string, Activity> = new Map(),
+  ): void {
     this.cellSize = cellSize;
-    this.syncResidents(layoutResidents(residents, cellSize, this.roads));
+    this.outfits = outfits;
+    this.activities = activities;
+    this.syncResidents(layoutResidents(residents, cellSize, this.roads, outfits));
     this.syncNext(residents);
   }
 
@@ -346,7 +360,17 @@ export class WorldRenderer {
       });
     }
 
+    const logs = new Set(
+      carries
+        .filter((item) => item.quantity > 0 && item.resourceId === 'wood')
+        .map((item) => 'resident:' + item.residentId),
+    );
+    const carriedByRig = new Set<string>();
+    for (const [name, root] of this.residents) {
+      if (setCarriedLog(root, logs.has(name))) carriedByRig.add(name);
+    }
     for (const carry of carries) {
+      if (carry.resourceId === 'wood' && carriedByRig.has('resident:' + carry.residentId)) continue;
       goods.push({
         key: `carry:${carry.residentId}`,
         resourceId: carry.resourceId,
@@ -362,6 +386,19 @@ export class WorldRenderer {
     syncHeldGoods(this.context(true), goods, this.heldTokens, (mesh) => {
       this.releaseMesh(mesh);
     });
+  }
+
+  /** Show the authored stack tier for each building. Empty slots stay hidden. */
+  updateBuildingStock(reports: readonly BuildingStock[]): void {
+    for (const [name, entity] of this.entities) {
+      if (!name.startsWith('facility:')) {
+        continue;
+      }
+
+      const facilityId = name.slice('facility:'.length);
+      const report = reports.find((item) => item.facilityId === facilityId);
+      applyBuildingStock(entity.node, report?.lines ?? []);
+    }
   }
 
   /** Draw each occupied slot on its own facility. Unchanged piles keep their meshes. */
@@ -450,6 +487,7 @@ export class WorldRenderer {
       let root = this.residents.get(layout.name);
 
       const figure = this.figureOf(layout.id);
+      const outfit = readyWorkwear(this.scene, figure, layout.outfit);
 
       if (root === undefined || root.metadata?.figure !== figure) {
         if (root !== undefined) {
@@ -458,7 +496,7 @@ export class WorldRenderer {
 
         root = buildResident(this.context(true), layout.name, residentFigureHeight(figure));
         root.rotation.y = Math.PI;
-        root.metadata = { figure };
+        root.metadata = { figure, outfit };
         attachResidentFigure(root, figure, this.context(true).cast);
         this.residents.set(layout.name, root);
       }
@@ -469,8 +507,74 @@ export class WorldRenderer {
         root.rotation.y = layout.yaw;
       }
 
-      playResidentMotion(root, layout.moving);
+      const pose = layout.pose ?? (layout.moving ? 'walk' : 'idle');
+      if (root.metadata?.outfit !== outfit) {
+        for (const child of root.getChildMeshes(false)) {
+          if (!child.name.startsWith(root.name + '/')) continue;
+          this.shadows.removeShadowCaster(child);
+          if (child.getClassName() === 'Mesh') this.highlight.removeMesh(child as Mesh);
+        }
+        disposeResidentFigure(root);
+        root.metadata = { ...root.metadata, outfit };
+        attachResidentFigure(root, figure, this.context(true).cast);
+      }
+      root.metadata.activity = pose === 'idle' ? this.activities.get(layout.id) : undefined;
+      this.applyPresence(root, pose);
     }
+  }
+
+  /**
+   * Mesh, shadow, and picking follow the pose. Indoor sleep disables them.
+   */
+  private applyPresence(root: Mesh, pose: 'hidden' | 'walk' | 'idle' | 'outdoor-sleep'): void {
+    const hidden = pose === 'hidden';
+    root.setEnabled(!hidden);
+    root.isPickable = !hidden;
+    playResidentMotion(root, pose === 'walk', pose === 'outdoor-sleep');
+    root.metadata = {
+      ...(root.metadata ?? {}),
+      presence: pose,
+    };
+
+    for (const mesh of root.getChildMeshes(false)) {
+      mesh.isPickable = false;
+
+      if (hidden || !mesh.isEnabled() || mesh.name.includes('/sleep-z-')) {
+        this.shadows.removeShadowCaster(mesh);
+        this.highlight.removeMesh(mesh as Mesh);
+      } else {
+        this.shadows.addShadowCaster(mesh);
+      }
+    }
+  }
+
+  /** Counts taken from the meshes. Callers must not copy these from Core sleep. */
+  readPresence(): {
+    rendered: number;
+    pickable: number;
+    animations: { id: string; clip: string }[];
+  } {
+    const animations: { id: string; clip: string }[] = [];
+    let rendered = 0;
+    let pickable = 0;
+
+    for (const [name, root] of this.residents) {
+      const id = name.startsWith('resident:') ? name.slice('resident:'.length) : name;
+      const enabled = root.isEnabled();
+      const clip = typeof root.metadata?.presence === 'string' ? root.metadata.presence : 'idle';
+
+      if (enabled) {
+        rendered += 1;
+      }
+
+      if (enabled && root.isPickable) {
+        pickable += 1;
+      }
+
+      animations.push({ id, clip });
+    }
+
+    return { rendered, pickable, animations };
   }
 
   private syncPreview(view: WorldView, preview: BuildPreview | null): void {
@@ -622,7 +726,7 @@ export class WorldRenderer {
     if (this.chrome.residentId !== null) {
       const resident = this.residents.get(`resident:${this.chrome.residentId}`);
 
-      if (resident !== undefined) {
+      if (resident !== undefined && resident.isEnabled()) {
         this.highlightNode(resident);
       }
     }

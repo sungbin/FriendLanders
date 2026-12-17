@@ -45,20 +45,15 @@ export function mountBuildHud(handlers: {
   const tools = document.createElement('div');
   tools.id = 'build-tools';
   const select = toolButton('build-select', '선택', 'utility');
-  const move = toolButton('build-move', '이동', 'utility');
   const rotate = toolButton('build-rotate', '방향', 'utility');
   select.addEventListener('click', () => {
     setDock(null);
     handlers.onMode('select');
   });
-  move.addEventListener('click', () => {
-    setDock(null);
-    handlers.onMode('move');
-  });
   rotate.addEventListener('click', () => {
     handlers.onRotate();
   });
-  tools.append(select, move, rotate);
+  tools.append(select, rotate);
 
   const dock = document.createElement('div');
   dock.id = 'build-dock';
@@ -143,7 +138,6 @@ export function mountBuildHud(handlers: {
         'aria-pressed',
         view.mode === 'select' && current === null ? 'true' : 'false',
       );
-      move.setAttribute('aria-pressed', view.mode === 'move' ? 'true' : 'false');
       rotate.disabled = view.mode !== 'facility';
       rotate.textContent = '';
       rotate.append(

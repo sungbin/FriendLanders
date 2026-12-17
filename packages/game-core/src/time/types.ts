@@ -35,6 +35,7 @@ import type {
 } from '../food/types';
 import type { ProductionDefinition, ProductionProgress } from '../production/types';
 import type { HousingDefinition } from '../housing/types';
+import type { LifeState } from '../life/types';
 import type { MovementRejection, Resident, ResidentDefinition } from '../resident/types';
 import type { WorldDefinition, WorldState } from '../world/types';
 
@@ -104,6 +105,19 @@ export type StageDefinition = {
   maxBirthsPerJudgment: number;
   cropCatalog: readonly CropDefinition[];
   treeCatalog: readonly TreeDefinition[];
+  /**
+   * Provisional life tuning. These are not product balance.
+   * Omitted values use the defaults in `lifeSettings`.
+   */
+  lifeSeed?: number;
+  /** 0–1000. Share of housed residents who may go home at 17:00. */
+  lifeEarlyReturnPermille?: number;
+  /** Chebyshev radius of an autonomous destination. */
+  lifeWanderRadius?: number;
+  /** Game minutes to stand after a wander arrival. */
+  lifeWanderWaitMinutes?: number;
+  /** Game minutes before another food search after a miss. The food supply mark still applies. */
+  lifeFoodResearchMinutes?: number;
 };
 
 export type TimeState = {
@@ -133,6 +147,7 @@ export type GameState = {
   forestry: ForestryState;
   /** Next serial for a resident born during play. */
   nextResidentSerial: number;
+  life: LifeState;
 };
 
 export type CommandFailure =

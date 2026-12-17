@@ -2,7 +2,7 @@ import { advanceAgriculture } from '../agriculture/progress';
 import { advanceForestry, releaseForMeals } from '../forestry/progress';
 import { advanceConstruction, continueConstructionCarries } from '../construction/progress';
 import { settleFoodSlice, soonestMealDelay } from '../food/progress';
-import { departHome, stopHomeWalkers } from '../housing/depart';
+import { settleLife, yieldWanderToWork } from '../life/advance';
 import { rebalanceLabor } from '../labor/commands';
 import { dayPhase, releaseRestOccupancy, suspendForSleep } from '../labor/schedule';
 import { grantGrownEligibility, judgePopulation } from '../population/judge';
@@ -16,7 +16,7 @@ import { checkLogisticsInvariants } from '../logistics/invariants';
 import { assignInboundWorkers } from '../logistics/schedule-inbound';
 import { advanceProduction, continueProductionCarries } from '../production/progress';
 import { moveResidents } from '../resident/move';
-import { addUnits, gameMillisecondsToUnits, unitsPerTick } from './scale';
+import { addUnits, gameMillisecondsToUnits, UNITS_PER_MILLISECOND, unitsPerTick } from './scale';
 import type { AdvanceResult, GameState, TimeBoundary, TimeBoundaryKind, TimeState } from './types';
 
 type Moment = { units: bigint; fraction: number };
@@ -81,8 +81,10 @@ export function advance(state: GameState, deltaMs: number): AdvanceResult {
 
     const phaseBefore = dayPhase(current.stage, current.time.minuteOfDay);
 
-    if (phaseBefore === 'rest') {
-      current = departHome(current);
+    if (phaseBefore !== 'work') {
+      current = settleLife(current, true);
+    } else {
+      current = settleLife(current, false);
     }
 
     const boundary = unitsUntilScheduleBoundary(current, tickUnits);
@@ -97,6 +99,22 @@ export function advance(state: GameState, deltaMs: number): AdvanceResult {
     if (delay !== null && earlier(delay, cut)) {
       cut = delay;
       slice = 'open';
+    }
+
+    // Rest and sleep settle every game minute so a long frame still reaches the same
+    // pose at 23:00, 00:00, and 08:00. Work stays one slice so a haul is not restarted.
+    if (phaseBefore !== 'work') {
+      const minuteCap = unitsForMinutes(
+        1,
+        current.time.accumulatorUnits,
+        current.time.accumulatorFraction,
+        tickUnits,
+      );
+
+      if (earlier(minuteCap, cut)) {
+        cut = minuteCap;
+        slice = 'open';
+      }
     }
 
     if (!isPositive(cut)) {
@@ -125,9 +143,11 @@ export function advance(state: GameState, deltaMs: number): AdvanceResult {
     }
 
     if (phaseAfter === 'sleep') {
-      current = stopHomeWalkers(suspendForSleep(current));
+      current = settleLife(suspendForSleep(current), false);
     } else if (phaseAfter === 'rest') {
-      current = departHome(continueDeposits(releaseRestOccupancy(current)));
+      current = settleLife(continueDeposits(releaseRestOccupancy(current)), true);
+    } else if (phaseAfter === 'work') {
+      current = settleLife(current, false);
     }
 
     const foodSlice = slice === '08:00' || slice === '23:00' ? slice : 'open';
@@ -140,15 +160,17 @@ export function advance(state: GameState, deltaMs: number): AdvanceResult {
 
   const worked = labor.units > 0n || labor.fraction > 0;
   current = sawOffDuty
-    ? applyLaborModules(current, labor.units, labor.fraction, worked)
-    : applyLaborModules(current, converted.units, converted.fraction, true);
+    ? applyLaborModules(yieldWanderToWork(current), labor.units, labor.fraction, worked)
+    : applyLaborModules(yieldWanderToWork(current), converted.units, converted.fraction, true);
 
   const phase = dayPhase(current.stage, current.time.minuteOfDay);
 
   if (phase === 'rest') {
-    current = departHome(continueDeposits(releaseRestOccupancy(current)));
+    current = settleLife(continueDeposits(releaseRestOccupancy(current)), true);
   } else if (phase === 'sleep') {
-    current = stopHomeWalkers(suspendForSleep(current));
+    current = settleLife(suspendForSleep(current), false);
+  } else {
+    current = settleLife(current, true);
   }
 
   const finished = current;
@@ -240,6 +262,36 @@ function unitsUntilScheduleBoundary(
       tickUnits,
     ),
   };
+}
+
+export function realMillisecondsUntil(
+  state: GameState,
+  day: number,
+  minuteOfDay: number,
+): number | null {
+  if (!Number.isSafeInteger(day) || !Number.isSafeInteger(minuteOfDay)) {
+    return null;
+  }
+
+  if (minuteOfDay < 0 || minuteOfDay >= 1_440 || state.time.speed <= 0) {
+    return null;
+  }
+
+  const ahead = day * 1_440 + minuteOfDay - (state.time.day * 1_440 + state.time.minuteOfDay);
+
+  if (ahead <= 0) {
+    return null;
+  }
+
+  const moment = unitsForMinutes(
+    ahead,
+    state.time.accumulatorUnits,
+    state.time.accumulatorFraction,
+    unitsPerTick(state.stage.realSecondsPerDay, state.stage.ticksPerDay),
+  );
+  const gameMs = (Number(moment.units) + moment.fraction + 0.5) / Number(UNITS_PER_MILLISECOND);
+
+  return gameMs / state.time.speed;
 }
 
 function minutesUntil(minuteOfDay: number, target: number): number {

@@ -1,3 +1,5 @@
+import { residentPose } from '../life/query';
+import type { LifePose } from '../life/types';
 import type { GameState } from '../time/types';
 import type { Resident, ResidentStatus } from './types';
 
@@ -9,6 +11,7 @@ export type ResidentView = {
   nextY: number | null;
   progress: number;
   status: ResidentStatus;
+  pose: LifePose;
 };
 
 export function queryResidents(state: GameState): readonly ResidentView[] {
@@ -20,6 +23,7 @@ export function queryResidents(state: GameState): readonly ResidentView[] {
     nextY: resident.nextCell === null ? null : resident.nextCell.y,
     progress: movementProgress(resident),
     status: resident.status,
+    pose: residentPose(state, resident),
   }));
 }
 

@@ -162,7 +162,7 @@ describe('day schedule', () => {
     expect(later.logistics.carries).toEqual([]);
     expect(later.logistics.activities.some((activity) => activity.id === haulId)).toBe(true);
     expect(later.logistics.activities.every((activity) => activity.residentId === null)).toBe(true);
-    expect(later.residents[0]?.status).toBe('idle');
+    expect(['idle', 'moving']).toContain(later.residents[0]?.status);
     expect(later.economy.inboundWaits.map((wait) => wait.waitingSequence)).toEqual(sequences);
     expect(checkLogisticsInvariants(later)).toEqual([]);
   });

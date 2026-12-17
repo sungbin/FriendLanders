@@ -1,5 +1,5 @@
 # Opens a character source in Blender, or its preview folder in Explorer.
-# Character ids use assets/source/characters/<id>/<id>.blend and
+# Character ids use assets/source/characters/base/<id>/<id>.blend and
 # tools/art/output/<id>. Example: adult-male, adult-female, child.
 param(
     [Parameter(Position = 0)]
@@ -25,7 +25,7 @@ function Resolve-CharacterId {
 
     $normalized = ($trimmed -replace '\\', '/').TrimEnd('/')
 
-    if ($normalized -match '(?:^|/)characters/([a-z0-9]+(?:-[a-z0-9]+)*)(?:/[^/]+\.blend)?$') {
+    if ($normalized -match '(?:^|/)characters/(?:base/)?([a-z0-9]+(?:-[a-z0-9]+)*)(?:/[^/]+\.blend)?$') {
         return $Matches[1]
     }
 
@@ -40,6 +40,7 @@ if (-not $Id) {
     Fail "Character id is required. Example: pnpm art:$Action adult-male"
 }
 
+$originalId = $Id
 $resolvedId = Resolve-CharacterId $Id
 
 if (-not $resolvedId) {
@@ -49,7 +50,8 @@ if (-not $resolvedId) {
 $Id = $resolvedId
 
 $root = (Resolve-Path (Join-Path $PSScriptRoot "..\..")).Path
-$blend = Join-Path $root "assets\source\characters\$Id\$Id.blend"
+$blend = Join-Path $root "assets\source\characters\base\$Id\$Id.blend"
+if ($originalId -match '\.blend$' -and (Test-Path -LiteralPath $originalId -PathType Leaf)) { $blend = (Resolve-Path -LiteralPath $originalId).Path }
 $preview = Join-Path $root "tools\art\output\$Id"
 
 if ($Action -eq "preview") {

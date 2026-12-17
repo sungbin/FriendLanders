@@ -1,8 +1,9 @@
 import { stepDurationUnits } from '../resident/duration';
 import { findPath } from '../resident/path';
 import type { GameState } from '../time/types';
+import { doorFrontCells } from '../world/grid';
 import { isWalkable } from '../world/query';
-import type { GridCoord } from '../world/types';
+import type { GridCoord, Rotation } from '../world/types';
 
 const NEIGHBORS = [
   { dx: 1, dy: 0 },
@@ -15,6 +16,73 @@ export type Approach = {
   cell: GridCoord;
   cost: bigint;
 };
+
+type DoorSite = {
+  anchor: GridCoord;
+  rotation: Rotation;
+  cells: readonly GridCoord[];
+};
+
+/** Walk to the door side. If every door cell is blocked, use the nearest open side. */
+export function approachDoor(state: GameState, from: GridCoord, site: DoorSite): Approach | null {
+  const door = cheapestReachable(
+    state,
+    from,
+    doorFrontCells(site.anchor, site.rotation, site.cells),
+  );
+
+  if (door !== null) {
+    return door;
+  }
+
+  return bestApproach(
+    state,
+    from,
+    site.cells,
+    new Set(site.cells.map((cell) => cellKey(cell.x, cell.y))),
+  );
+}
+
+function cheapestReachable(
+  state: GameState,
+  from: GridCoord,
+  candidates: readonly GridCoord[],
+): Approach | null {
+  let best: Approach | null = null;
+
+  for (const cell of candidates) {
+    if (!isWalkable(state, cell)) {
+      continue;
+    }
+
+    if (from.x === cell.x && from.y === cell.y) {
+      return { cell, cost: 0n };
+    }
+
+    const path = findPath(state, from, cell);
+
+    if (path === null) {
+      continue;
+    }
+
+    let cost = 0n;
+
+    for (const step of path) {
+      cost += stepDurationUnits(state, step.x, step.y);
+    }
+
+    if (
+      best === null ||
+      cost < best.cost ||
+      (cost === best.cost &&
+        (cell.x < best.cell.x || (cell.x === best.cell.x && cell.y < best.cell.y)))
+    ) {
+      best = { cell, cost };
+    }
+  }
+
+  return best;
+}
 
 /** Orthogonal neighbor outside the blocked cells, preferring the cheapest existing path. */
 export function bestApproach(

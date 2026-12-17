@@ -15,22 +15,22 @@ ROOT = Path(__file__).resolve().parents[3]
 
 # id, path under assets/source, root empty name
 PROPS = (
-    ("pine-sapling", "Nature/Trees/pine-sapling.blend", "pine-sapling"),
-    ("pine", "Nature/Trees/pine.blend", "pine"),
-    ("fruit-sapling", "Nature/Trees/fruit-sapling.blend", "fruit-sapling"),
-    ("fruit", "Nature/Trees/fruit.blend", "fruit"),
-    ("fruit-ripe", "Nature/Trees/fruit-ripe.blend", "fruit-ripe"),
-    ("log-pile", "Nature/Trees/log-pile.blend", "log-pile"),
-    ("timber", "Nature/Forests/timber.blend", "timber"),
-    ("field-tilled", "Farming/Fields/field-tilled.blend", "field-tilled"),
-    ("wheat-sprout", "Farming/Crops/Wheat/wheat-sprout.blend", "wheat-sprout"),
-    ("wheat-growing", "Farming/Crops/Wheat/wheat-growing.blend", "wheat-growing"),
-    ("wheat-mature", "Farming/Crops/Wheat/wheat-mature.blend", "wheat-mature"),
-    ("wheat", "Resources/Food/wheat.blend", "wheat"),
-    ("apple", "Resources/Food/apple.blend", "apple"),
-    ("log", "Resources/Raw/log.blend", "log"),
-    ("stone", "Resources/Raw/stone.blend", "stone"),
-    ("plank", "Resources/Processed/plank.blend", "plank"),
+    ("pine-sapling", "nature/trees/pine-sapling.blend", "pine-sapling"),
+    ("pine", "nature/trees/pine.blend", "pine"),
+    ("fruit-sapling", "nature/trees/fruit-sapling.blend", "fruit-sapling"),
+    ("fruit", "nature/trees/fruit.blend", "fruit"),
+    ("fruit-ripe", "nature/trees/fruit-ripe.blend", "fruit-ripe"),
+    ("log-pile", "nature/trees/log-pile.blend", "log-pile"),
+    ("timber", "nature/forests/timber.blend", "timber"),
+    ("field-tilled", "farming/fields/field-tilled.blend", "field-tilled"),
+    ("wheat-sprout", "farming/crops/wheat/wheat-sprout.blend", "wheat-sprout"),
+    ("wheat-growing", "farming/crops/wheat/wheat-growing.blend", "wheat-growing"),
+    ("wheat-mature", "farming/crops/wheat/wheat-mature.blend", "wheat-mature"),
+    ("wheat", "resources/food/wheat.blend", "wheat"),
+    ("apple", "resources/food/apple.blend", "apple"),
+    ("log", "resources/raw/log.blend", "log"),
+    ("stone", "resources/raw/stone.blend", "stone"),
+    ("plank", "resources/processed/plank.blend", "plank"),
 )
 
 

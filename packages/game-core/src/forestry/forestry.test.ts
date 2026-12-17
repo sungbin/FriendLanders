@@ -515,7 +515,7 @@ describe('forestry loop', () => {
       mealQuantity: 1,
       residents: [
         { id: 'hero-1', x: 2, y: 3 },
-        { id: 'resident-1', x: 2, y: 5 },
+        { id: 'resident-1', x: 2, y: 3 },
       ],
       initialFood: [
         { residentId: 'resident-1', hungryAt: 8 * 60, lastMealAt: 8 * 60 },

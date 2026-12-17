@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { advance } from './advance';
+import { advance, realMillisecondsUntil } from './advance';
 import { pause, resume, setSpeed } from './commands';
 import { createPlay } from './create-play';
 import { queryTime } from './query';
@@ -354,6 +354,40 @@ describe('pause, resume, and speed (SR-01-002, SR-01-003, SR-01-005, SIM-V02)', 
       expect(queryTime(held.state).label).toBe('Day 1 00:24');
       expect(queryTime(held.state).paused).toBe(true);
     }
+  });
+});
+
+describe('checkpoint cap', () => {
+  it('reports the real milliseconds that land a 4x step on 08:00', () => {
+    const opened = setSpeed(play({ ...MVP_STAGE, initialMinuteOfDay: 7 * 60 + 58 }), 4);
+
+    expect(opened.ok).toBe(true);
+
+    if (!opened.ok) {
+      return;
+    }
+
+    const cap = realMillisecondsUntil(opened.state, 1, 8 * 60);
+    expect(cap).not.toBeNull();
+
+    if (cap === null) {
+      return;
+    }
+
+    const capped = advance(opened.state, cap);
+    const open = advance(opened.state, 1_000);
+
+    expect(capped.ok).toBe(true);
+    expect(open.ok).toBe(true);
+
+    if (!capped.ok || !open.ok) {
+      return;
+    }
+
+    expect(capped.state.time.day).toBe(1);
+    expect(capped.state.time.minuteOfDay).toBe(8 * 60);
+    expect(capped.boundaries.map((boundary) => boundary.kind)).toContain('08:00');
+    expect(open.state.time.minuteOfDay).toBeGreaterThan(8 * 60);
   });
 });
 

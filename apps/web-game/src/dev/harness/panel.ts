@@ -24,6 +24,12 @@ export type HarnessActions = {
   step: () => void;
   reset: () => void;
   speeds: readonly number[];
+  /** Mesh counts. Omit when no renderer is open. Core sleep must not fill this. */
+  presence?: () => {
+    rendered: number;
+    pickable: number;
+    animations: { id: string; clip: string }[];
+  };
 };
 
 export class ScenarioPanel {
@@ -49,7 +55,8 @@ export class ScenarioPanel {
     }
 
     const wasFrozen = this.runner.view().frozen;
-    this.runner.noteState(this.actions.read());
+    const presence = this.actions.presence?.() ?? null;
+    this.runner.noteState(this.actions.read(), presence);
     const view = this.runner.view();
     if (view.requestPause || (view.frozen && !wasFrozen)) {
       this.actions.pause();
@@ -237,11 +244,35 @@ export class ScenarioPanel {
       return block;
     }
 
+    const counts = {
+      'indoor-sleep': 0,
+      'outdoor-sleep': 0,
+      returning: 0,
+      wandering: 0,
+      working: 0,
+      eating: 0,
+      idle: 0,
+      hungry: 0,
+    };
+
+    for (const resident of observation.residents) {
+      counts[resident.activity] += 1;
+
+      if (resident.hungry) {
+        counts.hungry += 1;
+      }
+    }
+
+    const view = observation.presentation;
     const lines = [
+      `Core indoor ${counts['indoor-sleep']} outdoor ${counts['outdoor-sleep']} return ${counts.returning} wander ${counts.wandering} work ${counts.working} eat ${counts.eating} idle ${counts.idle} hungry ${counts.hungry} pop ${observation.residents.length}`,
+      view === null
+        ? 'View rendered — pickable — (renderer not attached; Core sleep is not a substitute)'
+        : `View rendered ${view.rendered} pickable ${view.pickable}`,
       'Residents',
       ...observation.residents.map(
         (resident) =>
-          `${resident.id} ${resident.stage} ${resident.status} ${resident.x},${resident.y} home ${resident.homeFacilityId ?? '—'}`,
+          `${resident.id} ${resident.stage} ${resident.activity} ${resident.status} ${resident.x},${resident.y} -> ${resident.destinationX ?? '—'},${resident.destinationY ?? '—'} home ${resident.homeFacilityId ?? '—'}`,
       ),
       'Hauls',
       ...observation.hauls.map(

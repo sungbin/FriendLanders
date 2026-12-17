@@ -69,5 +69,15 @@ export function queryWorld(state: GameState): WorldView {
 
 export function isWalkable(state: GameState, cell: GridCoord): boolean {
   const inspected = inspectCell(state.world, state.construction, cell.x, cell.y);
-  return inspected.inBounds && inspected.walkable;
+
+  if (!inspected.inBounds || !inspected.walkable) {
+    return false;
+  }
+
+  const covered = (occupied: GridCoord): boolean => occupied.x === cell.x && occupied.y === cell.y;
+
+  return (
+    !state.construction.facilities.some((facility) => facility.cells.some(covered)) &&
+    !state.construction.orders.some((order) => order.cells.some(covered))
+  );
 }

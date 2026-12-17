@@ -12,7 +12,7 @@ const rows = JSON.parse(
     'utf8',
   ),
 );
-test('semantic relations: 30 F-F, 16 UR-UR; 242 refines edges remain unchanged', () => {
+test('semantic relations: 30 F-F, 16 UR-UR; 248 refines edges remain unchanged', () => {
   const m = attachRelations(base(), root);
   assert.equal(m.semanticRelations.length, 46);
   assert.equal(m.semanticRelations.filter((r) => r.source.startsWith('F-')).length, 30);
@@ -20,7 +20,7 @@ test('semantic relations: 30 F-F, 16 UR-UR; 242 refines edges remain unchanged',
   assert.ok(
     ['REL-055', 'REL-056', 'REL-057'].every((id) => m.semanticRelations.some((r) => r.id === id)),
   );
-  assert.equal(m.stats.edges, 242);
+  assert.equal(m.stats.edges, 248);
   assert.equal(m.stats.coveredFeatures, 88);
   assert.equal(m.stats.errors, 0);
 });

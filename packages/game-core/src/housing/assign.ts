@@ -1,4 +1,4 @@
-import { bestApproach, cellKey } from '../logistics/approach';
+import { approachDoor } from '../logistics/approach';
 import type { GameState } from '../time/types';
 import type { GridCoord } from '../world/types';
 import type { HousingDefinition } from './types';
@@ -92,8 +92,7 @@ export function homeApproach(state: GameState, residentId: string): GridCoord | 
     return null;
   }
 
-  const blocked = new Set(house.cells.map((cell) => cellKey(cell.x, cell.y)));
-  return bestApproach(state, resident.cell, house.cells, blocked)?.cell ?? null;
+  return approachDoor(state, resident.cell, house)?.cell ?? null;
 }
 
 export function validateHousingCatalog(catalog: readonly HousingDefinition[], seed: number): void {

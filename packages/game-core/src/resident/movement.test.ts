@@ -275,7 +275,7 @@ describe('pathfinding', () => {
     expect(baseStepUnits(slower.stage)).toBe(base * 2n);
   });
 
-  it('passes facilities because occupancy is not a movement obstacle', () => {
+  it('walks around a building instead of through its footprint', () => {
     const built = placeFacility(play(movementStage(openWorld(4, 2), [{ id: 'a', x: 0, y: 0 }])), {
       kind: 'simple-facility',
       anchor: { x: 1, y: 0 },
@@ -289,8 +289,10 @@ describe('pathfinding', () => {
 
     const state = command(built.state, 'a', { x: 3, y: 0 });
     expect(routeOf(resident(state, 'a'))).toEqual([
-      { x: 1, y: 0 },
-      { x: 2, y: 0 },
+      { x: 0, y: 1 },
+      { x: 1, y: 1 },
+      { x: 2, y: 1 },
+      { x: 3, y: 1 },
       { x: 3, y: 0 },
     ]);
   });

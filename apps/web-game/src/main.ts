@@ -1,3 +1,4 @@
+import { residentWork } from './presentation/resident-work';
 import './style.css';
 
 import {
@@ -50,6 +51,22 @@ import {
   SHOWCASE_VILLAGE_ID,
   showcaseVillageStage,
 } from './dev/showcase-village';
+import {
+  morningOutfits,
+  MORNING_VIEW_TARGET,
+  prepareShowcaseMorning,
+  SHOWCASE_MORNING_ID,
+  showcaseMorningStage,
+  steerShowcaseMorning,
+} from './dev/showcase-morning';
+import {
+  prepareShowcaseWork,
+  SHOWCASE_WORK_ID,
+  showcaseWorkStage,
+  steerShowcaseWork,
+  WORK_VIEW_TARGET,
+  workOutfits,
+} from './dev/showcase-work';
 import type { ScenarioPanel } from './dev/harness/panel';
 import type { ScenarioSeed } from './dev/harness/types';
 import { mountBuildHud, type BuildHudView } from './presentation/build-hud';
@@ -61,6 +78,8 @@ import { mountForestryPanel } from './presentation/forestry-panel';
 import { mountStorageReservationPanel } from './presentation/storage-reservation-panel';
 import { mountFoodPanel } from './presentation/food-panel';
 import { mountProductionPanel } from './presentation/production-panel';
+import { buildingStock, type BuildingStock } from './presentation/stock/building-stock';
+import { mountStockPanel } from './presentation/stock/stock-panel';
 import {
   createMapCamera,
   lowAnglePose,
@@ -72,6 +91,7 @@ import { PlacementController } from './presentation/placement-controller';
 import { mountResourceHud } from './presentation/resource-hud';
 import { mountTimeHud } from './presentation/time-hud';
 import { loadBuildingModels } from './presentation/models/building-assets';
+import { loadStackModels } from './presentation/models/stack-assets';
 import { loadPropModels } from './presentation/models/prop-assets';
 import { loadResidentFigures } from './presentation/models/resident-assets';
 import { PALETTE } from './presentation/palette';
@@ -86,6 +106,16 @@ async function boot(): Promise<void> {
     return;
   }
 
+  if (new URLSearchParams(location.search).get('showcaseVillage') === '8') {
+    const { startVillageEight } = await import('./dev/showcase-eight');
+    await startVillageEight();
+    return;
+  }
+  if (new URLSearchParams(location.search).get('showcaseVillage') === '6') {
+    const { startVillageSix } = await import('./dev/showcase-six');
+    await startVillageSix();
+    return;
+  }
   const { resolveScenario } = await import('./dev/harness/gate');
   const scenarioBoot = resolveScenario(window.location.search, true);
 
@@ -135,9 +165,17 @@ async function startGame(seed: ScenarioSeed | null): Promise<void> {
     session.replaceState(prepareShowcaseResources(session.readState()));
     session.pause(performance.now());
   }
+  if (opening.stageId === SHOWCASE_WORK_ID) {
+    session.replaceState(prepareShowcaseWork(session.readState()));
+  }
+  if (opening.stageId === SHOWCASE_MORNING_ID) {
+    session.replaceState(prepareShowcaseMorning(session.readState()));
+  }
   const world = session.queryWorld();
   const galleryView = opening.stageId === SHOWCASE_GALLERY_ID;
   const resourceView = opening.stageId === SHOWCASE_RESOURCE_ID;
+  const workView = opening.stageId === SHOWCASE_WORK_ID;
+  const morningView = opening.stageId === SHOWCASE_MORNING_ID;
   const rig = createMapCamera(
     scene,
     canvas,
@@ -156,7 +194,11 @@ async function startGame(seed: ScenarioSeed | null): Promise<void> {
               ...villagePose(RESOURCE_VIEW_TARGET.x, RESOURCE_VIEW_TARGET.z),
               viewHeight: RESOURCE_VIEW_HEIGHT,
             }
-          : undefined,
+          : workView
+            ? { ...villagePose(WORK_VIEW_TARGET.x, WORK_VIEW_TARGET.z), viewHeight: 9 }
+            : morningView
+              ? { ...villagePose(MORNING_VIEW_TARGET.x, MORNING_VIEW_TARGET.z), viewHeight: 11 }
+              : undefined,
   );
   const camera = rig.camera;
   const fill = new HemisphericLight('fill', new Vector3(0, 1, 0), scene);
@@ -181,6 +223,7 @@ async function startGame(seed: ScenarioSeed | null): Promise<void> {
 
   await loadResidentFigures(scene);
   await loadBuildingModels(scene);
+  await loadStackModels(scene);
   await loadPropModels(scene);
   const renderer = new WorldRenderer(scene, world, shadows, session.queryResidents(), (id) =>
     session.queryResidentFigure(id),
@@ -221,6 +264,9 @@ async function startGame(seed: ScenarioSeed | null): Promise<void> {
   });
   const constructionList = mountConstructionList();
   const productionPanel = mountProductionPanel((facilityId) => session.queryProduction(facilityId));
+  const stockPanel = mountStockPanel((facilityId) =>
+    buildingStock(session.readState(), facilityId),
+  );
   const agriculturePanel = mountAgriculturePanel({
     enabled: () => session.hasCrops(),
     crop: () => session.queryCrop(),
@@ -267,6 +313,7 @@ async function startGame(seed: ScenarioSeed | null): Promise<void> {
     });
     constructionList.update(orders);
     productionPanel.select(view.facilityId);
+    stockPanel.select(view.facilityId);
     foodPanel.select(view.residentId);
     agriculturePanel.selectCell(view.selectedCell);
     forestryPanel.selectCell(view.selectedCell);
@@ -305,6 +352,7 @@ async function startGame(seed: ScenarioSeed | null): Promise<void> {
     'build-readout',
     'construction-list',
     'production-panel',
+    'stock-panel',
     'labor-panel',
     'agriculture-panel',
     'forestry-panel',
@@ -327,6 +375,7 @@ async function startGame(seed: ScenarioSeed | null): Promise<void> {
   village.update(openingVillage);
   resources.setPopulation(openingVillage.population);
   renderer.updateStoredGoods(session.queryStoredSlots());
+  renderer.updateBuildingStock(stockReports(session.readState()));
   renderer.updateGatherGoods(session.queryGatherSources(), session.queryCarries());
 
   document.addEventListener('visibilitychange', () => {
@@ -361,6 +410,7 @@ async function startGame(seed: ScenarioSeed | null): Promise<void> {
           mountHarness();
         },
         speeds: opening.speeds,
+        presence: () => renderer.readPresence(),
       });
     });
   }
@@ -383,24 +433,77 @@ async function startGame(seed: ScenarioSeed | null): Promise<void> {
     });
   }
 
+  const lifeStops =
+    import.meta.env.DEV && new URLSearchParams(window.location.search).get('lifeStops') === '1';
+  const lifeStopped = new Set<string>();
+  let lifeCursor: { day: number; minute: number } | null = null;
+
   engine.runRenderLoop(() => {
     rig.update(engine.getDeltaTime());
     syncCameraPanel();
-    session.onFrame(performance.now(), document.visibilityState === 'visible');
-    harness?.observe();
+
+    if (opening.stageId === SHOWCASE_WORK_ID) {
+      const steered = steerShowcaseWork(session.readState());
+
+      if (steered !== session.readState()) {
+        session.replaceState(steered);
+      }
+    }
+
+    if (opening.stageId === SHOWCASE_MORNING_ID) {
+      const steered = steerShowcaseMorning(session.readState());
+
+      if (steered !== session.readState()) {
+        session.replaceState(steered);
+      }
+    }
+
+    const now = performance.now();
+    const reachedLifeStop = session.onFrame(
+      now,
+      document.visibilityState === 'visible',
+      nextLifeStop(session),
+    );
+
+    if (lifeStops) {
+      const clock = session.readState().time;
+      const key = `${clock.day}:${clock.minuteOfDay}`;
+
+      if (
+        !clock.paused &&
+        (reachedLifeStop || lifeMarkCrossed(lifeCursor, clock.day, clock.minuteOfDay)) &&
+        !lifeStopped.has(key)
+      ) {
+        lifeStopped.add(key);
+        session.pause(now);
+      }
+
+      lifeCursor = { day: clock.day, minute: clock.minuteOfDay };
+    }
     hud.update(session.query());
     resources.update(session.queryResources());
     const summary = session.queryVillage();
     village.update(summary);
     resources.setPopulation(summary.population);
     renderer.syncPlaced(session.queryWorld());
-    renderer.updateResidents(session.queryResidents(), world.cellSize);
+    const look = residentWork(
+      session.readState(),
+      workView ? workOutfits() : morningView ? morningOutfits() : undefined,
+    );
+    renderer.updateResidents(
+      session.queryResidents(),
+      world.cellSize,
+      look.outfits,
+      look.activities,
+    );
     renderer.updateStoredGoods(session.queryStoredSlots());
+    renderer.updateBuildingStock(stockReports(session.readState()));
     renderer.updateGatherGoods(session.queryGatherSources(), session.queryCarries());
     renderer.updateConstruction(session.queryConstructionOrders(), session.querySiteGoods());
     renderer.updateProduction(session.queryProductionGoods());
     constructionList.update(session.queryConstructionOrders());
     productionPanel.refresh();
+    stockPanel.refresh();
     foodPanel.refresh();
     agriculturePanel.refresh();
     forestryPanel.refresh();
@@ -430,12 +533,59 @@ async function startGame(seed: ScenarioSeed | null): Promise<void> {
     );
     const current = session.queryWorld();
     clampCameraTarget(camera.target, current.width, current.height, current.cellSize);
+    harness?.observe();
     scene.render();
   });
 
   window.addEventListener('resize', () => {
     engine.resize();
   });
+
+  const LIFE_STOPS = [0, 8 * 60, 21 * 60, 23 * 60];
+
+  function nextLifeStop(session: GameSession): { day: number; minuteOfDay: number } | undefined {
+    if (!lifeStops || session.readState().time.paused) {
+      return undefined;
+    }
+
+    const clock = session.readState().time;
+    const upcoming = LIFE_STOPS.find((minute) => minute > clock.minuteOfDay);
+
+    if (upcoming !== undefined) {
+      return { day: clock.day, minuteOfDay: upcoming };
+    }
+
+    return { day: clock.day + 1, minuteOfDay: LIFE_STOPS[0] ?? 0 };
+  }
+
+  function lifeMarkCrossed(
+    previous: { day: number; minute: number } | null,
+    day: number,
+    minute: number,
+  ): boolean {
+    if (previous === null) {
+      return LIFE_STOPS.includes(minute);
+    }
+
+    const start = previous.day * 1_440 + previous.minute;
+    const end = day * 1_440 + minute;
+
+    if (end <= start) {
+      return false;
+    }
+
+    for (let cursorDay = previous.day; cursorDay <= day; cursorDay += 1) {
+      for (const mark of LIFE_STOPS) {
+        const absolute = cursorDay * 1_440 + mark;
+
+        if (absolute > start && absolute <= end) {
+          return true;
+        }
+      }
+    }
+
+    return false;
+  }
 
   function applyLabor(
     facilityId: string,
@@ -519,6 +669,42 @@ async function startGame(seed: ScenarioSeed | null): Promise<void> {
       return showcaseResourceStage();
     }
 
+    if (import.meta.env.DEV && params.get('showcaseVillage') === '5') {
+      return showcaseWorkStage();
+    }
+
+    if (import.meta.env.DEV && params.get('showcaseVillage') === '7') {
+      return showcaseMorningStage();
+    }
+
     return MVP_STAGE;
   }
+}
+
+function stockReports(state: ReturnType<GameSession['readState']>): BuildingStock[] {
+  const ids = new Set<string>();
+
+  for (const facility of state.economy.storage) {
+    ids.add(facility.facilityId);
+  }
+
+  for (const stock of state.production?.inputStock ?? []) {
+    ids.add(stock.facilityId);
+  }
+
+  for (const stock of state.production?.outputBuffer ?? []) {
+    ids.add(stock.facilityId);
+  }
+
+  const reports: BuildingStock[] = [];
+
+  for (const id of ids) {
+    const report = buildingStock(state, id);
+
+    if (report !== null) {
+      reports.push(report);
+    }
+  }
+
+  return reports;
 }

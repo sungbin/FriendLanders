@@ -22,13 +22,13 @@ const run = (fn) =>
     sources.map((s) => ({ ...s, text: fn(s.text) })),
   );
 const has = (m, code) => m.issues.some((i) => i.code === code);
-test('CAT-02: sixteen SRs, thirty-seven links, all seven CORE FG-01 URs; existing F–UR unchanged', () => {
+test('CAT-02: eighteen SRs, forty-one links, all seven CORE FG-01 URs; existing F–UR unchanged', () => {
   const m = attachSR(base, cat02Sources);
   assert.deepEqual(m.edges, base.edges);
   assert.deepEqual(m.stats, base.stats);
-  assert.equal(m.srStats.activeSR, 16);
-  assert.equal(m.srStats.edges, 36);
-  assert.equal(m.srStats.linkedCoreUR, 28);
+  assert.equal(m.srStats.activeSR, 18);
+  assert.equal(m.srStats.edges, 41);
+  assert.equal(m.srStats.linkedCoreUR, 31);
   assert.equal(
     new Set(m.srEdges.filter((e) => e.target.startsWith('UR-01-')).map((e) => e.target)).size,
     7,
@@ -80,7 +80,7 @@ test('duplicated references and unsupported status detected', () => {
 test('priority conflict warns without altering existing F–UR counts', () => {
   const m = run((s) => s.replace(/\| UR-01-001\s+\| CORE/, '| UR-01-001 | DEFERRED'));
   assert.ok(has(m, 'SR_PRIORITY_CONFLICT'));
-  assert.equal(m.stats.edges, 242);
+  assert.equal(m.stats.edges, 248);
 });
 test('unlinked CORE UR warning only for explicitly reviewed FG', () => {
   const strip = (s) => s.replace(/^\| SR-01-006 .*\n/m, '');
@@ -158,7 +158,7 @@ test('all CAT-02 CORE URs are linked; no CAT-02 DEFERRED or withdrawn UR is link
   const groups = new Set(['FG-01', 'FG-02', 'FG-14', 'FG-16']);
   const urs = base.nodes.filter((n) => n.type === 'UR' && groups.has(n.group));
   const core = urs.filter((n) => !n.withdrawn && n.priority === 'CORE');
-  assert.equal(core.length, 22);
+  assert.equal(core.length, 24);
   for (const u of core) assert.ok(links.has(u.id), u.id);
   for (const u of urs.filter((n) => n.withdrawn || n.priority === 'DEFERRED'))
     assert.ok(!links.has(u.id), u.id);
@@ -181,16 +181,16 @@ test('cross-FG foundation references are explicit and retain existing source dat
   assert.deepEqual(m.edges, base.edges);
 });
 
-test('CAT-03 core city operations: 42 SRs cover all 91 CORE URs across six FGs', () => {
+test('CAT-03 core city operations: 43 SRs cover all 94 CORE URs across six FGs', () => {
   const m = attachSR(base, operationsSources);
   const groups = new Set(['FG-03', 'FG-04', 'FG-06', 'FG-07', 'FG-08', 'FG-09']);
   const core = base.nodes.filter(
     (n) => n.type === 'UR' && !n.withdrawn && groups.has(n.group) && n.priority === 'CORE',
   );
   const linked = new Set(m.srEdges.map((e) => e.target));
-  assert.equal(core.length, 91);
-  assert.equal(m.srStats.activeSR, 42);
-  assert.equal(m.srStats.edges, 160);
+  assert.equal(core.length, 94);
+  assert.equal(m.srStats.activeSR, 43);
+  assert.equal(m.srStats.edges, 170);
   for (const u of core) assert.ok(linked.has(u.id), `${u.id} is not linked`);
   for (const id of ['UR-03-007', 'UR-06-009', 'UR-09-007', 'UR-09-008'])
     assert.ok(!linked.has(id), `${id} is DEFERRED`);
@@ -198,16 +198,16 @@ test('CAT-03 core city operations: 42 SRs cover all 91 CORE URs across six FGs',
   assert.equal(m.stats.errors, 0);
 });
 
-test('CAT-03 resident simulation: 22 SRs cover all 42 CORE URs across FG-05/10/11', () => {
+test('CAT-03 resident simulation: 23 SRs cover all 43 CORE URs across FG-05/10/11', () => {
   const m = attachSR(base, residentSources);
   const groups = new Set(['FG-05', 'FG-10', 'FG-11']);
   const core = base.nodes.filter(
     (n) => n.type === 'UR' && !n.withdrawn && groups.has(n.group) && n.priority === 'CORE',
   );
   const linked = new Set(m.srEdges.map((e) => e.target));
-  assert.equal(core.length, 42);
-  assert.equal(m.srStats.activeSR, 22);
-  assert.equal(m.srStats.edges, 48);
+  assert.equal(core.length, 43);
+  assert.equal(m.srStats.activeSR, 23);
+  assert.equal(m.srStats.edges, 55);
   for (const u of core) assert.ok(linked.has(u.id), `${u.id} is not linked`);
   for (const id of ['UR-10-016', 'UR-11-007']) assert.ok(!linked.has(id), `${id} is DEFERRED`);
   assert.ok(m.srEdges.some((e) => e.source === 'SR-10-002' && e.target === 'UR-09-017'));
@@ -247,10 +247,10 @@ test('FG-20 expertise: 15 SRs cover all 16 CORE URs, including the new decisions
 
 test('all SR sources combine without changing the original F–UR graph', () => {
   const m = attachSR(base, sources);
-  assert.equal(m.srStats.activeSR, 108);
-  assert.equal(m.srStats.edges, 301);
-  assert.equal(m.srStats.linkedUR, 191);
-  assert.equal(m.srStats.linkedCoreUR, 191);
+  assert.equal(m.srStats.activeSR, 112);
+  assert.equal(m.srStats.edges, 323);
+  assert.equal(m.srStats.linkedUR, 197);
+  assert.equal(m.srStats.linkedCoreUR, 197);
   assert.deepEqual(
     m.nodes.filter((n) => n.type !== 'SR'),
     base.nodes,

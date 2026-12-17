@@ -151,6 +151,10 @@ describe('birth', () => {
             { id: 'house-1', kind: 'house', anchor: { x: 1, y: 1 }, rotation: 0 },
           ],
           housingCatalog: [{ facilityKind: 'house', residentCapacity: 1 }],
+          residents: [
+            { id: 'woman', x: 2, y: 0, sex: 'female' },
+            { id: 'man', x: 3, y: 0, sex: 'male' },
+          ],
         }),
       ),
       3_000,
@@ -159,9 +163,13 @@ describe('birth', () => {
       'house-1',
     );
     expect(full.residents.find((resident) => resident.id === 'born-1')?.homeFacilityId).toBeNull();
+    expect(full.residents.find((resident) => resident.id === 'woman')?.cell).toEqual({
+      x: 1,
+      y: 0,
+    });
     expect(full.residents.find((resident) => resident.id === 'born-1')?.cell).toEqual({
-      x: 2,
-      y: 2,
+      x: 1,
+      y: 0,
     });
   });
 

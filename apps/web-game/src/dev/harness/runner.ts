@@ -99,8 +99,8 @@ export class ScenarioRunner {
     return this.disposed;
   }
 
-  noteState(state: GameState): void {
-    this.note(observeState(state));
+  noteState(state: GameState, presentation: Observation['presentation'] = null): void {
+    this.note({ ...observeState(state), presentation });
   }
 
   note(observation: Observation): void {
