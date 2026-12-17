@@ -11,7 +11,7 @@
     "lint:fix": "eslint . --fix",
     "format": "prettier . --write",
     "format:check": "prettier . --check",
-    "typecheck": "pnpm --filter web-game exec tsc --noEmit",
+    "typecheck": "pnpm --filter web-game exec tsc --noEmit && tsc --noEmit -p packages/game-core/tsconfig.json",
     "check": "pnpm lint && pnpm format:check && pnpm typecheck",
     "test": "vitest run",
     "test:watch": "vitest",

@@ -1,0 +1,165 @@
+import type {
+  ConstructionProgress,
+  ConstructionRequirement,
+  ConstructionState,
+  FacilityDefinition,
+  InitialFacilityPlacement,
+  PlacementRejection,
+} from '../construction/types';
+import type {
+  EconomyRejection,
+  EconomyState,
+  InitialStorageStock,
+  ResourceDefinition,
+  StorageFacilityDefinition,
+} from '../economy/types';
+import type {
+  LaborDefinition,
+  LaborEligibilityRecord,
+  LaborRejection,
+  LaborState,
+} from '../labor/types';
+import type {
+  GatheringDefinition,
+  InitialGatherSource,
+  LogisticsRejection,
+  LogisticsState,
+} from '../logistics/types';
+import type { AgricultureRejection, AgricultureState, CropDefinition } from '../agriculture/types';
+import type { ForestryRejection, ForestryState, TreeDefinition } from '../forestry/types';
+import type {
+  FoodDefinition,
+  FoodState,
+  InitialFoodState,
+  InitialOutputStock,
+} from '../food/types';
+import type { ProductionDefinition, ProductionProgress } from '../production/types';
+import type { HousingDefinition } from '../housing/types';
+import type { MovementRejection, Resident, ResidentDefinition } from '../resident/types';
+import type { WorldDefinition, WorldState } from '../world/types';
+
+export type TimeBoundaryKind = '08:00' | '17:00' | '23:00' | '00:00';
+
+export type TimeBoundary = {
+  kind: TimeBoundaryKind;
+  day: number;
+  minuteOfDay: number;
+};
+
+export type StageDefinition = {
+  stageId: string;
+  realSecondsPerDay: number;
+  ticksPerDay: number;
+  speeds: readonly number[];
+  world: WorldDefinition;
+  facilityCatalog: readonly FacilityDefinition[];
+  initialFacilities: readonly InitialFacilityPlacement[];
+  roadSpeedMultiplier: number;
+  /** Game minutes to enter one cell that has no road. */
+  gameMinutesPerCell: number;
+  residents: readonly ResidentDefinition[];
+  cityId: string;
+  resourceCatalog: readonly ResourceDefinition[];
+  storageCatalog: readonly StorageFacilityDefinition[];
+  initialStorage: readonly InitialStorageStock[];
+  laborCatalog: readonly LaborDefinition[];
+  initialLaborEligibility: readonly LaborEligibilityRecord[];
+  gatheringCatalog: readonly GatheringDefinition[];
+  initialSources: readonly InitialGatherSource[];
+  constructionCatalog: readonly ConstructionRequirement[];
+  productionCatalog: readonly ProductionDefinition[];
+  foodCatalog: readonly FoodDefinition[];
+  /** Units eaten in one successful intake. Zero disables meals. Provisional, not a product rule. */
+  mealQuantity: number;
+  initialFood: readonly InitialFoodState[];
+  initialOutputBuffer: readonly InitialOutputStock[];
+  initialDay: number;
+  initialMinuteOfDay: number;
+  /**
+   * Approved day schedule in minutes from midnight.
+   * Work is the half-open interval from start to end.
+   * Sleep may cross midnight when start is later than end.
+   */
+  workStartMinute: number;
+  workEndMinute: number;
+  sleepStartMinute: number;
+  sleepEndMinute: number;
+  /** Completed housing kinds and how many residents each can hold. */
+  housingCatalog: readonly HousingDefinition[];
+  /** Reproducible choice among houses with room. Not a distribution rule. */
+  housingSeed: number;
+  /**
+   * Age bounds in game minutes. Omitted births at minute 0 stay adult
+   * until `elderlyAtMinute`. These are stage settings, not a product lifespan.
+   */
+  adultAtMinute: number;
+  elderlyAtMinute: number;
+  /** Reproducible birth and aging rolls. Not a distribution rule. */
+  populationSeed: number;
+  /** Daily birth chance before the adult sex ratio. Zero disables birth. */
+  birthChancePerDay: number;
+  /** Daily aging death chance for an elderly resident. Zero disables it. */
+  agingDeathChancePerDay: number;
+  /** Cap on births at one judgment. A scene value, not a product limit. */
+  maxBirthsPerJudgment: number;
+  cropCatalog: readonly CropDefinition[];
+  treeCatalog: readonly TreeDefinition[];
+};
+
+export type TimeState = {
+  day: number;
+  minuteOfDay: number;
+  paused: boolean;
+  speed: number;
+  accumulatorUnits: bigint;
+  accumulatorFraction: number;
+};
+
+export type GameState = {
+  playId: string;
+  stageId: string;
+  stage: StageDefinition;
+  time: TimeState;
+  world: WorldState;
+  construction: ConstructionState;
+  residents: readonly Resident[];
+  economy: EconomyState;
+  labor: LaborState;
+  logistics: LogisticsState;
+  constructionProgress: ConstructionProgress;
+  production: ProductionProgress;
+  food: FoodState;
+  agriculture: AgricultureState;
+  forestry: ForestryState;
+  /** Next serial for a resident born during play. */
+  nextResidentSerial: number;
+};
+
+export type CommandFailure =
+  | 'invalid-speed'
+  | 'unsupported-speed'
+  | PlacementRejection
+  | MovementRejection
+  | EconomyRejection
+  | LaborRejection
+  | LogisticsRejection
+  | AgricultureRejection
+  | ForestryRejection;
+
+export type CommandResult =
+  { ok: true; state: GameState } | { ok: false; state: GameState; reason: CommandFailure };
+
+export type AdvanceResult =
+  | { ok: true; state: GameState; boundaries: readonly TimeBoundary[] }
+  | { ok: false; state: GameState; boundaries: readonly []; reason: 'invalid-delta' };
+
+export type TimeView = {
+  day: number;
+  minuteOfDay: number;
+  hour: number;
+  minute: number;
+  label: string;
+  paused: boolean;
+  speed: number;
+  speeds: readonly number[];
+};

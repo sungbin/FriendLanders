@@ -1,0 +1,263 @@
+import type { FacilityDefinition, InitialFacilityPlacement } from '../construction/types';
+import { createEconomy } from '../economy/create-economy';
+import { storeResource } from '../economy/commands';
+import type {
+  InitialStorageStock,
+  ResourceDefinition,
+  StorageFacilityDefinition,
+} from '../economy/types';
+import { copyLaborCatalog, createInitialLabor } from '../labor/create-labor';
+import { emptyConstructionProgress } from '../construction/types';
+import { emptyProductionProgress } from '../production/types';
+import { copyProductionCatalog } from '../production/requirements';
+import { emptyAgricultureState } from '../agriculture/types';
+import { copyCropCatalog } from '../agriculture/query';
+import { emptyForestryState } from '../forestry/types';
+import { copyTreeCatalog } from '../forestry/query';
+import {
+  copyFoodCatalog,
+  copyInitialFood,
+  copyInitialOutput,
+  createFoodState,
+} from '../food/sources';
+import { copyConstructionCatalog } from '../construction/requirements';
+import { copyGatheringCatalog, copyInitialSources, createLogistics } from '../logistics/commands';
+import type { LaborDefinition, LaborEligibilityRecord } from '../labor/types';
+import { assignHomes, validateHousingCatalog } from '../housing/assign';
+import { validatePopulationSettings } from '../population/life';
+import { createResidents } from '../resident/create-residents';
+import { assertExactStepDurations } from '../resident/duration';
+import { createInitialWorld } from '../world/create-world';
+import type { WorldDefinition } from '../world/types';
+import { unitsPerTick } from './scale';
+import type { GameState, StageDefinition } from './types';
+
+function copyStage(definition: StageDefinition, speeds: readonly number[]): StageDefinition {
+  const world: WorldDefinition = {
+    width: definition.world.width,
+    height: definition.world.height,
+    cellSize: definition.world.cellSize,
+    terrain: Object.freeze(definition.world.terrain.map((cell) => ({ ...cell }))),
+    naturalElements: Object.freeze(
+      definition.world.naturalElements.map((element) => ({ ...element })),
+    ),
+  };
+  const facilityCatalog: readonly FacilityDefinition[] = Object.freeze(
+    definition.facilityCatalog.map((facility) => ({ ...facility })),
+  );
+  const initialFacilities: readonly InitialFacilityPlacement[] = Object.freeze(
+    definition.initialFacilities.map((facility) => ({
+      ...facility,
+      anchor: { ...facility.anchor },
+    })),
+  );
+  const resourceCatalog: readonly ResourceDefinition[] = Object.freeze(
+    definition.resourceCatalog.map((resource) =>
+      Object.freeze({ id: resource.id, unitVolume: resource.unitVolume }),
+    ),
+  );
+  const storageCatalog: readonly StorageFacilityDefinition[] = Object.freeze(
+    definition.storageCatalog.map((storage) =>
+      Object.freeze({
+        facilityKind: storage.facilityKind,
+        slotCount: storage.slotCount,
+        slotCapacityVolume: storage.slotCapacityVolume,
+        allowedResourceIds: Object.freeze([...storage.allowedResourceIds]),
+      }),
+    ),
+  );
+  const initialStorage: readonly InitialStorageStock[] = Object.freeze(
+    definition.initialStorage.map((stock) =>
+      Object.freeze({
+        facilityId: stock.facilityId,
+        slotId: stock.slotId,
+        resourceId: stock.resourceId,
+        quantity: stock.quantity,
+      }),
+    ),
+  );
+  const laborCatalog: readonly LaborDefinition[] = copyLaborCatalog(definition.laborCatalog);
+  const initialLaborEligibility: readonly LaborEligibilityRecord[] = Object.freeze(
+    definition.initialLaborEligibility.map((record) =>
+      Object.freeze({ residentId: record.residentId, eligible: record.eligible }),
+    ),
+  );
+  const gatheringCatalog = copyGatheringCatalog(definition);
+  const initialSources = copyInitialSources(definition);
+  const constructionCatalog = copyConstructionCatalog(definition);
+  const productionCatalog = copyProductionCatalog(definition);
+  const foodCatalog = copyFoodCatalog(definition);
+  const initialFood = copyInitialFood(definition);
+  const initialOutputBuffer = copyInitialOutput(definition);
+  const cropCatalog = copyCropCatalog(definition);
+  const treeCatalog = copyTreeCatalog(definition);
+
+  if (!Number.isSafeInteger(definition.mealQuantity) || definition.mealQuantity < 0) {
+    throw new RangeError('Meal quantity must be a non-negative safe integer.');
+  }
+
+  if (!Number.isSafeInteger(definition.initialDay) || definition.initialDay < 1) {
+    throw new RangeError('Initial day must be a positive safe integer.');
+  }
+
+  if (
+    !Number.isSafeInteger(definition.initialMinuteOfDay) ||
+    definition.initialMinuteOfDay < 0 ||
+    definition.initialMinuteOfDay >= definition.ticksPerDay
+  ) {
+    throw new RangeError('Initial minute must lie inside the stage day.');
+  }
+
+  for (const minute of [
+    definition.workStartMinute,
+    definition.workEndMinute,
+    definition.sleepStartMinute,
+    definition.sleepEndMinute,
+  ]) {
+    if (!Number.isSafeInteger(minute) || minute < 0 || minute >= definition.ticksPerDay) {
+      throw new RangeError('Schedule minutes must lie inside the stage day.');
+    }
+  }
+
+  validateHousingCatalog(definition.housingCatalog, definition.housingSeed);
+  validatePopulationSettings(definition);
+
+  return {
+    stageId: definition.stageId,
+    realSecondsPerDay: definition.realSecondsPerDay,
+    ticksPerDay: definition.ticksPerDay,
+    speeds: Object.freeze(speeds),
+    world,
+    facilityCatalog,
+    initialFacilities,
+    roadSpeedMultiplier: definition.roadSpeedMultiplier,
+    gameMinutesPerCell: definition.gameMinutesPerCell,
+    cityId: definition.cityId,
+    resourceCatalog,
+    storageCatalog,
+    initialStorage,
+    laborCatalog,
+    initialLaborEligibility,
+    gatheringCatalog,
+    initialSources,
+    constructionCatalog,
+    productionCatalog,
+    foodCatalog,
+    mealQuantity: definition.mealQuantity,
+    initialFood,
+    initialOutputBuffer,
+    initialDay: definition.initialDay,
+    initialMinuteOfDay: definition.initialMinuteOfDay,
+    workStartMinute: definition.workStartMinute,
+    workEndMinute: definition.workEndMinute,
+    sleepStartMinute: definition.sleepStartMinute,
+    sleepEndMinute: definition.sleepEndMinute,
+    housingCatalog: Object.freeze(
+      definition.housingCatalog.map((item) =>
+        Object.freeze({
+          facilityKind: item.facilityKind,
+          residentCapacity: item.residentCapacity,
+        }),
+      ),
+    ),
+    housingSeed: definition.housingSeed,
+    adultAtMinute: definition.adultAtMinute,
+    elderlyAtMinute: definition.elderlyAtMinute,
+    populationSeed: definition.populationSeed,
+    birthChancePerDay: definition.birthChancePerDay,
+    agingDeathChancePerDay: definition.agingDeathChancePerDay,
+    maxBirthsPerJudgment: definition.maxBirthsPerJudgment,
+    cropCatalog,
+    treeCatalog,
+    residents: Object.freeze(
+      definition.residents.map((resident) =>
+        Object.freeze({
+          id: resident.id,
+          x: resident.x,
+          y: resident.y,
+          ...(resident.sex === undefined ? {} : { sex: resident.sex }),
+          ...(resident.bornAtMinute === undefined ? {} : { bornAtMinute: resident.bornAtMinute }),
+        }),
+      ),
+    ),
+  };
+}
+
+export function createPlay(definition: StageDefinition, options: { playId: string }): GameState {
+  if (options.playId.trim() === '') {
+    throw new RangeError('playId is required.');
+  }
+
+  if (definition.stageId.trim() === '') {
+    throw new RangeError('stageId is required.');
+  }
+
+  const speeds = [...definition.speeds];
+
+  if (
+    speeds.length === 0 ||
+    speeds.some((speed) => !Number.isFinite(speed) || speed <= 0) ||
+    new Set(speeds).size !== speeds.length
+  ) {
+    throw new RangeError('Stage speeds must be unique positive finite numbers.');
+  }
+
+  if (!speeds.includes(1)) {
+    throw new RangeError('Stage speeds must include 1.');
+  }
+
+  unitsPerTick(definition.realSecondsPerDay, definition.ticksPerDay);
+
+  const stage = copyStage(definition, speeds);
+  const initial = createInitialWorld(stage);
+  assertExactStepDurations(stage);
+  const labor = createInitialLabor(stage, initial.construction.facilities);
+
+  let state: GameState = {
+    playId: options.playId,
+    stageId: definition.stageId,
+    stage,
+    world: initial.world,
+    construction: initial.construction,
+    residents: createResidents(stage, initial.world),
+    economy: createEconomy(stage, initial.construction.facilities),
+    labor,
+    logistics: createLogistics(stage),
+    constructionProgress: emptyConstructionProgress(),
+    production: {
+      ...emptyProductionProgress(),
+      outputBuffer: stage.initialOutputBuffer.map((stock) => ({ ...stock })),
+    },
+    agriculture: emptyAgricultureState(),
+    forestry: emptyForestryState(),
+    food: createFoodState(
+      stage,
+      stage.residents.map((resident) => resident.id),
+      stage.initialDay,
+      stage.initialMinuteOfDay,
+    ),
+    nextResidentSerial: 1,
+    time: {
+      day: stage.initialDay,
+      minuteOfDay: stage.initialMinuteOfDay,
+      paused: false,
+      speed: 1,
+      accumulatorUnits: 0n,
+      accumulatorFraction: 0,
+    },
+  };
+
+  for (const stock of stage.initialStorage) {
+    const stored = storeResource(state, stock);
+
+    if (!stored.ok) {
+      throw new RangeError(
+        `Initial storage for ${stock.facilityId} was rejected (${stored.reason}).`,
+      );
+    }
+
+    state = stored.state;
+  }
+
+  return assignHomes(state);
+}

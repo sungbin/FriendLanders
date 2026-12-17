@@ -5,7 +5,7 @@
 - Main status: 설계 재사용; 통합 후 재검증 필요. 아래 구현/Pass 기록은 MVP의 과거 증거이며 현재 main의 검증 결과가 아니다.
 - Historical status (MVP): The harness reads the MVP core. It does not change product rules, TC status, or the time algorithm.
 - Code: `apps/web-game/src/dev/harness`
-- Catalog: [09-test-scenarios/README.md](../09-test-scenarios/README.md)
+- Catalog: 09-test-scenarios/README.md (기존 MVP 카탈로그; 09 단계에서 이관)
 
 ## 1. 범위
 
@@ -22,8 +22,8 @@ Runner는 Babylon을 쓰지 않는다. Vitest가 같은 판정기를 호출한�
 - 공통 이벤트 버스가 없다.
 - `advance()`는 물류 불변조건이 깨지면 상태를 반환하지 않고 던진다. 라이브 실행의 ALWAYS는 위반 목록이 비어 있는 상태만 본다. 위반 FAIL은 합성 관찰로 검증한다.
 - 채집 운반의 `HaulRecord.acquired`는 획득 시 true가 되지 않는다. 적재는 해당 주민의 carry 증가로 본다.
-- 주민에게 수면 플래그가 없다. 수면은 시계의 sleep 단계와 주택 접근 칸에 idle인 상태로 본다.
-- 귀가 출발은 23:00 도착을 역산한다. 경로가 설정된 그 분은 걷지 않고, 23:00 경계의 advance는 진행 중인 마지막 칸을 완료하지 않은 채 멈춘다. 그래서 역산 이동만으로 "주택 접근 칸에 도착한 수면"을 관찰하지 못한다. SEED-HOU-001은 주민을 접근 칸에서 시작시킨다.
+- 기존 MVP에는 주민 수면 플래그가 없다. 과거 Seed는 시계 sleep 단계와 주택 접근 칸 idle로 수면을 관찰했다. 개정 후에는 야간 단계만으로 수면을 판정하지 않고 실제 귀가 중/도착 후 수면을 구분해 관찰한다.
+- 기존 MVP의 23:00 역산 귀가에는 마지막 칸 중단 문제가 있었다. P1-06 보고에 따르면 휴식 내 도착 가능 경로는 1게임분 조기 출발로 수정되었다. 늦은 귀가는 P2-01에서 검증한다. SEED-HOU-001은 주민을 접근 칸에서 시작시키므로 실제 귀가를 증명하지 않는다.
 - 한 프레임의 `advance()`가 여러 게임분을 포함할 수 있다. 운반 단계는 advance마다 하나다. 프레임 크기가 게임 결과를 바꾸면 그것은 기존 시간 분할의 한계로 기록하고, 시간 알고리즘은 바꾸지 않는다.
 
 ## 3. 판정
@@ -52,4 +52,4 @@ Resume, Pause, Step, 1x, 2x, 4x, Reset, 시나리오 선택, JSON 내보내기. 
 
 ## 6. main 통합 시 검증
 
-기존 Runner와 관찰 경계, 대상 ID 기반 판정, 개발 전용 gate를 유지한다. 전문가 시나리오는 주민 ID·분야별 누적 시간, 자격, 도시별 인원과 효과 조회를 관찰하도록 필요한 범위에서만 확장한다. 실제 작업 시간은 업무 구간에서 관찰하고 프레임 전후 상태만으로 지나간 사건을 추측하지 않는다. 기능별 Seed·Assertion 구현은 [09 카탈로그](../09-test-scenarios/README.md)에서 필요한 시나리오만 코드 통합 시 추가한다. 기존 장면 URL, 자동 Pause, Reset, JSON 내보내기 동작은 회귀 확인한다. 제품 모드에 하네스가 열리지 않아야 한다.
+기존 Runner와 관찰 경계, 대상 ID 기반 판정, 개발 전용 gate를 유지한다. 전문가 시나리오는 주민 ID·분야별 누적 시간, 자격, 도시별 인원과 효과 조회를 관찰하도록 필요한 범위에서만 확장한다. 실제 작업 시간은 업무 구간에서 관찰하고 프레임 전후 상태만으로 지나간 사건을 추측하지 않는다. 기능별 Seed·Assertion 작성은 09 단계로 이월한다. 기존 장면 URL, 자동 Pause, Reset, JSON 내보내기 동작은 회귀 확인한다. 제품 모드에 하네스가 열리지 않아야 한다.

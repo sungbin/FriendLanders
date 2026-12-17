@@ -1,0 +1,582 @@
+import {
+  advance,
+  canBuildFacility,
+  canPlaceRoad,
+  consumeStored,
+  createPlay,
+  inboundCapacity,
+  MVP_STAGE,
+  pause,
+  PLAYER_FACILITY_KIND,
+  queryConstructionOrders,
+  fellTree,
+  pickFruit,
+  plantTree,
+  playerSetDestination,
+  queryForestryCell,
+  queryForestryYields,
+  queryTrees,
+  harvestCrop,
+  queryAgricultureCell,
+  queryDeceased,
+  queryFoodResident,
+  queryPlots,
+  queryProductionSite,
+  registerPlot,
+  sowCrop,
+  placeFacility,
+  placeRoad,
+  queryFacilityLabor,
+  queryLaborQueue,
+  queryResidents,
+  queryTime,
+  queryWorld,
+  totalQuantity,
+  resume,
+  setSpeed,
+  setWorkerTarget as commitWorkerTarget,
+} from 'game-core';
+import type {
+  CommandResult,
+  FacilityCheck,
+  FacilityPlacementRequest,
+  GameState,
+  GridCoord,
+  ResidentView,
+  RoadCheck,
+  ConstructionOrderView,
+  AgricultureCellView,
+  ForestryCellView,
+  DeceasedResidentView,
+  FoodResidentView,
+  PlotView,
+  TreeDefinition,
+  TreeView,
+  ProductionSiteView,
+  StageDefinition,
+  TimeView,
+  WorldView,
+} from 'game-core';
+
+import { nextClockSample } from '../infrastructure/frame-clock';
+import type { LaborPanelSource } from '../presentation/labor-panel';
+
+type AppliedCommand = CommandResult & { changed: boolean };
+
+export class GameSession {
+  private state: GameState;
+  private baselineMs: number | null = null;
+  private acceptingTime = false;
+
+  private constructor(state: GameState) {
+    this.state = state;
+  }
+
+  static newPlay(playId: string, stage: StageDefinition = MVP_STAGE): GameSession {
+    return new GameSession(createPlay(stage, { playId }));
+  }
+
+  query(): TimeView {
+    return queryTime(this.state);
+  }
+
+  queryWorld(): WorldView {
+    return queryWorld(this.state);
+  }
+
+  queryResidents(): readonly ResidentView[] {
+    return queryResidents(this.state);
+  }
+
+  queryResources(): readonly { id: string; quantity: number }[] {
+    return this.state.stage.resourceCatalog.map((resource) => ({
+      id: resource.id,
+      quantity: totalQuantity(this.state, resource.id),
+    }));
+  }
+
+  queryLabor(facilityId: string): LaborPanelSource {
+    const labor = queryFacilityLabor(this.state, facilityId);
+
+    if (labor === null) {
+      return null;
+    }
+
+    const kind =
+      this.state.construction.facilities.find((facility) => facility.id === facilityId)?.kind ?? '';
+
+    return {
+      facilityId,
+      facilityKind: kind,
+      generalTarget: labor.generalTarget,
+      assignedIds: labor.generalAssignedIds,
+      shortage: labor.shortage,
+      availableCount: labor.availableGeneralCount,
+      queue: queryLaborQueue(this.state)
+        .filter((request) => request.facilityId === facilityId)
+        .map((request) => ({ sequence: request.sequence, seats: request.seats })),
+    };
+  }
+
+  setWorkerTarget(facilityId: string, targetCount: number): AppliedCommand {
+    return this.apply(commitWorkerTarget(this.state, facilityId, targetCount));
+  }
+
+  storageReservationEnabled(): boolean {
+    return (
+      this.state.stage.stageId === 'dev-storage-reservation' ||
+      this.state.stage.stageId === 'dev-forestry-scenario' ||
+      this.state.stage.stageId === 'dev-logistics-lifecycle' ||
+      this.state.stage.stageId === 'dev-forestry-roomy' ||
+      this.state.stage.stageId === 'dev-work-schedule' ||
+      this.state.stage.stageId === 'dev-housing-scenario' ||
+      this.state.stage.stageId === 'dev-population-scenario' ||
+      this.state.stage.stageId.startsWith('dev-seed-')
+    );
+  }
+
+  queryStorageReservation(): {
+    slots: readonly {
+      slotId: string;
+      resourceId: string | null;
+      quantity: number;
+      capacityVolume: number;
+      storedVolume: number;
+      reservedIncomingVolume: number;
+      availableIncomingVolume: number;
+    }[];
+    hauls: readonly {
+      residentId: string | null;
+      phase: string;
+      status: string;
+      carrying: boolean;
+      haulTaskId: string | null;
+      queueSequence: number | null;
+      resourceId: string | null;
+      quantity: number | null;
+      reservationId: string | null;
+    }[];
+  } {
+    const slots = this.state.economy.storage.flatMap((facility) =>
+      facility.slots.map((slot) => {
+        const volume = inboundCapacity(this.state, facility.facilityId, slot.id);
+        return {
+          slotId: slot.id,
+          resourceId: slot.resourceId,
+          quantity: slot.quantity,
+          capacityVolume: slot.capacityVolume,
+          storedVolume: volume?.storedVolume ?? 0,
+          reservedIncomingVolume: volume?.reservedIncomingVolume ?? 0,
+          availableIncomingVolume: volume?.availableIncomingVolume ?? 0,
+        };
+      }),
+    );
+    const haulIds = [
+      ...this.state.economy.inboundWaits.map((wait) => wait.haulTaskId),
+      ...this.state.economy.inboundReservations.map((reservation) => reservation.haulTaskId),
+    ];
+    const hauls = [...new Set(haulIds)].map((haulTaskId) => {
+      const reservation = this.state.economy.inboundReservations.find(
+        (item) => item.haulTaskId === haulTaskId,
+      );
+      const wait = this.state.economy.inboundWaits.find((item) => item.haulTaskId === haulTaskId);
+      const residentId =
+        this.state.logistics.hauls.find((haul) => haul.id === haulTaskId)?.residentId ??
+        this.state.logistics.activities.find((activity) => activity.id === haulTaskId)
+          ?.residentId ??
+        this.state.logistics.recoveryHauls.find((haul) => haul.id === haulTaskId)?.residentId ??
+        this.state.forestry.tasks.find((task) => task.id === haulTaskId)?.residentId ??
+        this.state.production.tasks.find((task) => task.id === haulTaskId)?.residentId ??
+        this.state.agriculture.tasks.find((task) => task.haulTaskId === haulTaskId)?.residentId ??
+        null;
+      const carry =
+        residentId === null
+          ? undefined
+          : (this.state.logistics.carries.find((item) => item.residentId === residentId) ??
+            this.state.forestry.carries.find((item) => item.residentId === residentId));
+      const status = carry
+        ? 'Carrying'
+        : reservation
+          ? 'Inbound capacity reserved'
+          : 'Waiting for storage';
+      return {
+        residentId,
+        phase: wait ? 'queued' : 'reserved',
+        status,
+        carrying: carry !== undefined,
+        haulTaskId,
+        queueSequence: wait?.waitingSequence ?? null,
+        resourceId: carry?.resourceId ?? reservation?.resourceId ?? wait?.resourceId ?? null,
+        quantity: carry?.quantity ?? reservation?.quantity ?? wait?.quantity ?? null,
+        reservationId: reservation?.reservationId ?? null,
+      };
+    });
+    return { slots, hauls };
+  }
+
+  freeOneStoredUnit(): boolean {
+    for (const facility of this.state.economy.storage) {
+      for (const slot of facility.slots) {
+        if (slot.quantity <= 0 || slot.resourceId === null) {
+          continue;
+        }
+
+        const freed = consumeStored(this.state, {
+          facilityId: facility.facilityId,
+          slotId: slot.id,
+          resourceId: slot.resourceId,
+          quantity: 1,
+        });
+
+        if (freed.ok) {
+          this.state = freed.state;
+          return true;
+        }
+      }
+    }
+
+    return false;
+  }
+
+  queryGatherSources(): readonly { id: string; resourceId: string; quantity: number }[] {
+    return this.state.logistics.sources.map((source) => ({
+      id: source.id,
+      resourceId: source.resourceId,
+      quantity: source.quantity,
+    }));
+  }
+
+  queryCarries(): readonly { residentId: string; resourceId: string; quantity: number }[] {
+    return [
+      ...this.state.logistics.carries.map((carry) => ({
+        residentId: carry.residentId,
+        resourceId: carry.resourceId,
+        quantity: carry.quantity,
+      })),
+      ...this.state.constructionProgress.carries.map((carry) => ({
+        residentId: carry.residentId,
+        resourceId: carry.resourceId,
+        quantity: carry.quantity,
+      })),
+      ...this.state.production.carries.map((carry) => ({
+        residentId: carry.residentId,
+        resourceId: carry.resourceId,
+        quantity: carry.quantity,
+      })),
+      ...this.state.agriculture.carries.map((carry) => ({
+        residentId: carry.residentId,
+        resourceId: carry.resourceId,
+        quantity: carry.quantity,
+      })),
+      ...this.state.forestry.carries.map((carry) => ({
+        residentId: carry.residentId,
+        resourceId: carry.resourceId,
+        quantity: carry.quantity,
+      })),
+    ];
+  }
+
+  queryProduction(facilityId: string): ProductionSiteView | null {
+    return queryProductionSite(this.state, facilityId);
+  }
+
+  queryFood(residentId: string): FoodResidentView | null {
+    return queryFoodResident(this.state, residentId);
+  }
+
+  queryFoodResidents(): readonly FoodResidentView[] {
+    return this.state.food.residents
+      .map((food) => queryFoodResident(this.state, food.residentId))
+      .filter((view): view is FoodResidentView => view !== null);
+  }
+
+  queryDeceasedResidents(): readonly DeceasedResidentView[] {
+    return queryDeceased(this.state);
+  }
+
+  hasCrops(): boolean {
+    return this.state.stage.cropCatalog.length > 0;
+  }
+
+  queryCropId(): string | null {
+    return this.state.stage.cropCatalog[0]?.cropId ?? null;
+  }
+
+  queryCrop(): {
+    cropId: string;
+    resourceId: string;
+    growthGameMinutes: number;
+    yieldQuantity: number;
+  } | null {
+    return this.state.stage.cropCatalog[0] ?? null;
+  }
+
+  /** True when the current crop command would be accepted. The check is the command itself. */
+  canSowAgriculture(plotId: string): boolean {
+    const cropId = this.queryCropId();
+    return cropId !== null && sowCrop(this.state, { plotId, cropId }).ok;
+  }
+
+  /** True when the harvest command would be accepted. The check is the command itself. */
+  canHarvestAgriculture(plotId: string): boolean {
+    return harvestCrop(this.state, plotId).ok;
+  }
+
+  queryAgriculturePlots(): readonly PlotView[] {
+    return queryPlots(this.state);
+  }
+
+  queryAgricultureAt(x: number, y: number): AgricultureCellView {
+    return queryAgricultureCell(this.state, x, y);
+  }
+
+  registerAgriculturePlot(x: number, y: number): { ok: boolean; reason?: string } {
+    const plotId = `plot-${this.state.agriculture.plots.length + 1}`;
+    const applied = this.apply(registerPlot(this.state, { plotId, x, y }));
+    return applied.ok ? { ok: true } : { ok: false, reason: applied.reason };
+  }
+
+  sowAgriculture(plotId: string): { ok: boolean; reason?: string } {
+    const cropId = this.queryCropId();
+
+    if (cropId === null) {
+      return { ok: false, reason: 'crops-disabled' };
+    }
+
+    const applied = this.apply(sowCrop(this.state, { plotId, cropId }));
+    return applied.ok ? { ok: true } : { ok: false, reason: applied.reason };
+  }
+
+  harvestAgriculture(plotId: string): { ok: boolean; reason?: string } {
+    const applied = this.apply(harvestCrop(this.state, plotId));
+    return applied.ok ? { ok: true } : { ok: false, reason: applied.reason };
+  }
+
+  hasTrees(): boolean {
+    return this.state.stage.treeCatalog.length > 0;
+  }
+
+  queryTreeCatalog(): readonly TreeDefinition[] {
+    return this.state.stage.treeCatalog;
+  }
+
+  queryForestryTrees(): readonly TreeView[] {
+    return queryTrees(this.state);
+  }
+
+  queryForestryPiles(): readonly {
+    id: string;
+    x: number;
+    y: number;
+    resourceId: string;
+    quantity: number;
+  }[] {
+    return queryForestryYields(this.state);
+  }
+
+  queryForestryAt(x: number, y: number): ForestryCellView {
+    return queryForestryCell(this.state, x, y);
+  }
+
+  canPlantForestry(x: number, y: number, speciesId: string): boolean {
+    return plantTree(this.state, { x, y, speciesId }).ok;
+  }
+
+  canFellForestry(treeId: string): boolean {
+    return fellTree(this.state, treeId).ok;
+  }
+
+  canPickForestry(treeId: string): boolean {
+    return pickFruit(this.state, treeId).ok;
+  }
+
+  plantForestry(x: number, y: number, speciesId: string): { ok: boolean; reason?: string } {
+    const applied = this.apply(plantTree(this.state, { x, y, speciesId }));
+    return applied.ok ? { ok: true } : { ok: false, reason: applied.reason };
+  }
+
+  fellForestry(treeId: string): { ok: boolean; reason?: string } {
+    const applied = this.apply(fellTree(this.state, treeId));
+    return applied.ok ? { ok: true } : { ok: false, reason: applied.reason };
+  }
+
+  pickForestry(treeId: string): { ok: boolean; reason?: string } {
+    const applied = this.apply(pickFruit(this.state, treeId));
+    return applied.ok ? { ok: true } : { ok: false, reason: applied.reason };
+  }
+
+  queryProductionGoods(): readonly {
+    facilityId: string;
+    resourceId: string;
+    quantity: number;
+    role: 'input' | 'output';
+  }[] {
+    return [
+      ...this.state.production.inputStock.map((stock) => ({
+        facilityId: stock.facilityId,
+        resourceId: stock.resourceId,
+        quantity: stock.quantity,
+        role: 'input' as const,
+      })),
+      ...this.state.production.outputBuffer.map((stock) => ({
+        facilityId: stock.facilityId,
+        resourceId: stock.resourceId,
+        quantity: stock.quantity,
+        role: 'output' as const,
+      })),
+    ];
+  }
+
+  queryConstructionOrders(): readonly ConstructionOrderView[] {
+    return queryConstructionOrders(this.state);
+  }
+
+  querySiteGoods(): readonly { orderId: string; resourceId: string; quantity: number }[] {
+    return this.state.constructionProgress.siteStock.map((stock) => ({
+      orderId: stock.orderId,
+      resourceId: stock.resourceId,
+      quantity: stock.quantity,
+    }));
+  }
+
+  queryPlacementKind(): string {
+    return this.state.stage.constructionCatalog[0]?.facilityKind ?? PLAYER_FACILITY_KIND;
+  }
+
+  queryStoredSlots(): readonly {
+    facilityId: string;
+    slotId: string;
+    resourceId: string | null;
+    quantity: number;
+  }[] {
+    return this.state.economy.storage.flatMap((facility) =>
+      facility.slots.map((slot) => ({
+        facilityId: facility.facilityId,
+        slotId: slot.id,
+        resourceId: slot.resourceId,
+        quantity: slot.quantity,
+      })),
+    );
+  }
+
+  previewFacility(request: FacilityPlacementRequest): FacilityCheck {
+    return canBuildFacility(this.state, request);
+  }
+
+  previewRoad(cell: GridCoord): RoadCheck {
+    return canPlaceRoad(this.state, cell);
+  }
+
+  placeFacility(request: FacilityPlacementRequest): CommandResult {
+    const result = placeFacility(this.state, request);
+    this.state = result.state;
+    return result;
+  }
+
+  placeRoad(cell: GridCoord): CommandResult {
+    const result = placeRoad(this.state, cell);
+    this.state = result.state;
+    return result;
+  }
+
+  setDestination(residentId: string, cell: GridCoord): CommandResult {
+    const result = playerSetDestination(this.state, residentId, cell);
+    this.state = result.state;
+    return result;
+  }
+
+  onFrame(nowMs: number, visible: boolean): void {
+    if (!visible) {
+      this.acceptingTime = false;
+      this.baselineMs = null;
+      return;
+    }
+
+    if (!Number.isFinite(nowMs)) {
+      return;
+    }
+
+    this.acceptingTime = true;
+    const sample = nextClockSample(this.baselineMs, nowMs, true);
+    this.baselineMs = sample.baselineMs;
+
+    if (sample.deltaMs !== null) {
+      this.applyAdvance(sample.deltaMs);
+    }
+  }
+
+  readState(): GameState {
+    return this.state;
+  }
+
+  /** Replaces the session with the state returned by a core command. */
+  replaceState(state: GameState): void {
+    this.state = state;
+  }
+
+  /**
+   * One core advance of one game minute, then the previous pause flag.
+   * The clock step is one advance, so a haul phase is not collapsed inside the step.
+   */
+  stepOneGameMinute(nowMs: number): void {
+    this.flush(nowMs);
+    const wasPaused = this.state.time.paused;
+
+    if (wasPaused) {
+      this.state = resume(this.state).state;
+    }
+
+    const deltaMs = 41.66666666666667 / this.state.time.speed;
+    this.applyAdvance(deltaMs);
+
+    if (wasPaused) {
+      this.state = pause(this.state).state;
+    }
+
+    this.baselineMs = Number.isFinite(nowMs) ? nowMs : null;
+  }
+
+  pause(nowMs: number): void {
+    this.flush(nowMs);
+    this.state = pause(this.state).state;
+  }
+
+  resume(nowMs: number): void {
+    this.state = resume(this.state).state;
+    this.baselineMs = this.acceptingTime && Number.isFinite(nowMs) ? nowMs : null;
+  }
+
+  setSpeed(nowMs: number, speed: number): CommandResult {
+    this.flush(nowMs);
+    const result = setSpeed(this.state, speed);
+    this.state = result.state;
+    return result;
+  }
+
+  private flush(nowMs: number): void {
+    if (!this.acceptingTime || !Number.isFinite(nowMs) || this.baselineMs === null) {
+      return;
+    }
+
+    const deltaMs = nowMs - this.baselineMs;
+    this.baselineMs = nowMs;
+
+    if (Number.isFinite(deltaMs) && deltaMs >= 0) {
+      this.applyAdvance(deltaMs);
+    }
+  }
+
+  private apply(result: CommandResult): AppliedCommand {
+    const changed = result.state !== this.state;
+    this.state = result.state;
+    return { ...result, changed };
+  }
+
+  private applyAdvance(deltaMs: number): void {
+    const result = advance(this.state, deltaMs);
+
+    if (result.ok) {
+      this.state = result.state;
+    }
+  }
+}

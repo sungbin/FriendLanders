@@ -1,0 +1,797 @@
+import { commitInboundStorage } from '../economy/commands';
+import { clearQueuedPath, setDestination } from '../resident/commands';
+import type { Resident } from '../resident/types';
+import { unitsPerTick } from '../time/scale';
+import type { GameState, StageDefinition } from '../time/types';
+import type { GridCoord } from '../world/types';
+import { holdsPlotWork } from '../agriculture/query';
+import { holdsForestryWork } from '../forestry/query';
+import { holdsMealTask } from '../food/progress';
+import { holdsProductionLoad } from '../production/progress';
+import { bestApproach, cellKey } from './approach';
+import {
+  claimInboundCapacity,
+  issueHaulTaskId,
+  promoteInboundWaits,
+  releaseHaulInbound,
+  mirrorHaulOccupant,
+  reservationFor,
+} from './inbound-queue';
+import { inboundAssignmentBlocked } from './inbound-priority';
+import { acceptingSlots, chooseStorage } from './storage-target';
+import type { Carry, GatherActivity, GatheringDefinition, LogisticsState } from './types';
+
+export { acceptingSlots, chooseStorage };
+
+/**
+ * Provisional implementation values, not product rules.
+ * One unit per completion, one load at a time, and one game minute of gathering.
+ */
+export const GATHER_QUANTITY = 1;
+
+type Moment = {
+  units: bigint;
+  fraction: number;
+};
+
+export function gatherDurationUnits(stage: StageDefinition): bigint {
+  return unitsPerTick(stage.realSecondsPerDay, stage.ticksPerDay);
+}
+
+export function advanceHaul(
+  state: GameState,
+  elapsedUnits: bigint,
+  elapsedFraction: number,
+  assignNew = true,
+): GameState {
+  const ids = state.residents
+    .map((resident) => resident.id)
+    .sort((left, right) => {
+      if (left < right) {
+        return -1;
+      }
+
+      if (left > right) {
+        return 1;
+      }
+
+      return 0;
+    });
+  let current = assignNew
+    ? attachWaitingHauls(dropUnstaffedWaits(promoteInboundWaits(releaseOrphanWaits(state))))
+    : state;
+
+  for (const residentId of ids) {
+    if (!assignNew && findCarry(current, residentId) === undefined) {
+      continue;
+    }
+
+    current = stepResidentHaul(current, residentId, elapsedUnits, elapsedFraction);
+  }
+
+  return current;
+}
+
+function stepResidentHaul(
+  state: GameState,
+  residentId: string,
+  elapsedUnits: bigint,
+  elapsedFraction: number,
+): GameState {
+  const resident = findResident(state, residentId);
+
+  if (resident === undefined) {
+    return state;
+  }
+
+  const activity = findActivity(state, residentId);
+
+  if (
+    activity !== undefined &&
+    (activity.phase === 'to-source' ||
+      activity.phase === 'gathering' ||
+      activity.phase === 'awaiting-capacity') &&
+    !stillAssigned(state, residentId, activity.laborFacilityId)
+  ) {
+    return dropActivity(state, residentId);
+  }
+
+  if (activity?.phase === 'to-source') {
+    return stepTowardSource(state, resident, activity);
+  }
+
+  if (activity?.phase === 'gathering') {
+    return stepGathering(state, residentId, activity, elapsedUnits, elapsedFraction);
+  }
+
+  if (activity?.phase === 'to-storage') {
+    return stepTowardStorage(state, resident, activity);
+  }
+
+  if (activity?.phase === 'awaiting-storage') {
+    const carry = findCarry(state, residentId);
+
+    if (carry === undefined) {
+      return dropActivity(state, residentId);
+    }
+
+    return walkToReservedStorage(state, resident, activity, carry);
+  }
+
+  if (activity?.phase === 'awaiting-capacity') {
+    return resumeReservedGather(state, resident, activity);
+  }
+
+  if (findCarry(state, residentId) !== undefined) {
+    return state;
+  }
+
+  return startGather(state, resident);
+}
+
+function stepTowardSource(
+  state: GameState,
+  resident: Resident,
+  activity: GatherActivity,
+): GameState {
+  if (!idleOn(resident, activity.approach)) {
+    if (resident.status !== 'idle') {
+      return state;
+    }
+
+    const walked = setDestination(state, resident.id, activity.approach);
+    return walked.ok ? walked.state : state;
+  }
+
+  return putActivity(state, {
+    ...activity,
+    phase: 'gathering',
+    remainingUnits: gatherDurationUnits(state.stage),
+    remainingFraction: 0,
+  });
+}
+
+function stepGathering(
+  state: GameState,
+  residentId: string,
+  activity: GatherActivity,
+  elapsedUnits: bigint,
+  elapsedFraction: number,
+): GameState {
+  const left = subtract(
+    activity.remainingUnits,
+    activity.remainingFraction,
+    elapsedUnits,
+    elapsedFraction,
+  );
+
+  if (left.units > 0n || (left.units === 0n && left.fraction > 0)) {
+    return putActivity(state, {
+      ...activity,
+      remainingUnits: left.units,
+      remainingFraction: left.fraction,
+    });
+  }
+
+  const taken = take(state, residentId, activity);
+
+  if (findActivity(taken, residentId) === undefined && findCarry(taken, residentId) === undefined) {
+    const resident = findResident(taken, residentId);
+    return resident === undefined ? taken : startGather(taken, resident);
+  }
+
+  return taken;
+}
+
+function stepTowardStorage(
+  state: GameState,
+  resident: Resident,
+  activity: GatherActivity,
+): GameState {
+  const carry = findCarry(state, resident.id);
+
+  if (carry === undefined || activity.storageId === null) {
+    return dropActivity(state, resident.id);
+  }
+
+  if (!idleOn(resident, activity.approach)) {
+    if (resident.status !== 'idle') {
+      return state;
+    }
+
+    const walked = setDestination(state, resident.id, activity.approach);
+    return walked.ok ? walked.state : state;
+  }
+
+  const deposited = deposit(state, activity, carry);
+
+  if (deposited !== null) {
+    return finishDelivery(deposited, resident.id);
+  }
+
+  return putActivity(state, {
+    ...activity,
+    phase: 'awaiting-storage',
+    remainingUnits: 0n,
+    remainingFraction: 0,
+  });
+}
+
+function startGather(state: GameState, resident: Resident): GameState {
+  if (
+    resident.status !== 'idle' ||
+    findCarry(state, resident.id) !== undefined ||
+    holdsConstructionLoad(state, resident.id) ||
+    holdsProductionLoad(state, resident.id) ||
+    holdsMealTask(state, resident.id) ||
+    holdsPlotWork(state, resident.id) ||
+    holdsForestryWork(state, resident.id)
+  ) {
+    return state;
+  }
+
+  if (findActivity(state, resident.id) !== undefined) {
+    return state;
+  }
+
+  const post = assignedPost(state, resident.id);
+
+  if (post === null) {
+    return state;
+  }
+
+  const source = chooseSource(state, resident, post.definitions);
+
+  if (source === null) {
+    return state;
+  }
+
+  const resourceId = state.logistics.sources.find(
+    (item) => item.id === source.sourceId,
+  )?.resourceId;
+
+  if (resourceId === undefined) {
+    return state;
+  }
+
+  const labor = state.labor.facilities.find((item) => item.facilityId === post.facilityId);
+  const assignedCount = labor === undefined ? 0 : labor.generalAssignedIds.length;
+  const haulCount = state.logistics.activities.filter(
+    (activity) => activity.laborFacilityId === post.facilityId,
+  ).length;
+  const resourceWaiting = state.economy.inboundWaits.some(
+    (wait) =>
+      wait.resourceId === resourceId && reservationFor(state, wait.haulTaskId) === undefined,
+  );
+
+  if (resourceWaiting && haulCount >= assignedCount) {
+    return state;
+  }
+
+  const issued = issueHaulTaskId(state);
+  const claimed = claimInboundCapacity(issued.state, {
+    haulTaskId: issued.haulTaskId,
+    resourceId,
+    quantity: GATHER_QUANTITY,
+    resident,
+  });
+  const reservation = claimed.reservation;
+
+  if (reservation === null) {
+    return putActivity(claimed.state, {
+      id: issued.haulTaskId,
+      residentId: null,
+      laborFacilityId: post.facilityId,
+      phase: 'awaiting-capacity',
+      sourceId: source.sourceId,
+      storageId: null,
+      slotId: null,
+      approach: source.cell,
+      remainingUnits: 0n,
+      remainingFraction: 0,
+    });
+  }
+
+  const walked = setDestination(claimed.state, resident.id, source.cell);
+
+  if (!walked.ok) {
+    return releaseHaulInbound(claimed.state, issued.haulTaskId);
+  }
+
+  const arrived = idleOnResident(walked.state, resident.id, source.cell);
+
+  return putActivity(walked.state, {
+    id: issued.haulTaskId,
+    residentId: resident.id,
+    laborFacilityId: post.facilityId,
+    phase: arrived ? 'gathering' : 'to-source',
+    sourceId: source.sourceId,
+    storageId: reservation.destinationFacilityId,
+    slotId: reservation.destinationSlotId,
+    approach: source.cell,
+    remainingUnits: arrived ? gatherDurationUnits(walked.state.stage) : 0n,
+    remainingFraction: 0,
+  });
+}
+
+function resumeReservedGather(
+  state: GameState,
+  resident: Resident,
+  activity: GatherActivity,
+): GameState {
+  const source = state.logistics.sources.find((item) => item.id === activity.sourceId);
+  const reservation = reservationFor(state, activity.id);
+
+  if (
+    source === undefined ||
+    source.quantity < GATHER_QUANTITY ||
+    reservation === undefined ||
+    reservation.resourceId !== source.resourceId
+  ) {
+    if (reservation === undefined && source !== undefined && source.quantity >= GATHER_QUANTITY) {
+      const resourceId = source.resourceId;
+      const claimed = claimInboundCapacity(state, {
+        haulTaskId: activity.id,
+        resourceId,
+        quantity: GATHER_QUANTITY,
+        resident,
+      });
+
+      if (claimed.reservation === null) {
+        const cleared = clearQueuedPath(claimed.state, resident.id);
+        return putActivity(cleared, { ...activity, residentId: null });
+      }
+
+      const updated = claimed.state.logistics.activities.find(
+        (item) => item.id === activity.id,
+      ) ?? {
+        ...activity,
+        storageId: claimed.reservation.destinationFacilityId,
+        slotId: claimed.reservation.destinationSlotId,
+      };
+      return resumeReservedGather(claimed.state, resident, updated);
+    }
+
+    return dropActivity(state, resident.id);
+  }
+
+  const walked = setDestination(state, resident.id, activity.approach);
+
+  if (!walked.ok) {
+    return state;
+  }
+
+  const arrived = idleOnResident(walked.state, resident.id, activity.approach);
+
+  return putActivity(walked.state, {
+    ...activity,
+    phase: arrived ? 'gathering' : 'to-source',
+    storageId: reservation.destinationFacilityId,
+    slotId: reservation.destinationSlotId,
+    remainingUnits: arrived ? gatherDurationUnits(walked.state.stage) : 0n,
+    remainingFraction: 0,
+  });
+}
+
+function take(state: GameState, residentId: string, activity: GatherActivity): GameState {
+  const reservation = reservationFor(state, activity.id);
+  const source = state.logistics.sources.find((item) => item.id === activity.sourceId);
+
+  if (
+    reservation === undefined ||
+    source === undefined ||
+    source.quantity < reservation.quantity ||
+    source.resourceId !== reservation.resourceId
+  ) {
+    return dropActivity(state, residentId);
+  }
+
+  const sources = state.logistics.sources.map((item) =>
+    item.id === source.id ? { ...item, quantity: item.quantity - reservation.quantity } : item,
+  );
+  const carries = [
+    ...state.logistics.carries.filter((item) => item.residentId !== residentId),
+    { residentId, resourceId: source.resourceId, quantity: reservation.quantity },
+  ];
+  const carried = withLogistics(state, { ...state.logistics, sources, carries });
+  const resident = findResident(carried, residentId);
+  const carry = findCarry(carried, residentId);
+
+  if (resident === undefined || carry === undefined || activity.storageId === null) {
+    return dropActivity(carried, residentId);
+  }
+
+  return walkToReservedStorage(carried, resident, activity, carry);
+}
+
+function walkToReservedStorage(
+  state: GameState,
+  resident: Resident,
+  activity: GatherActivity,
+  carry: Carry,
+): GameState {
+  if (activity.storageId === null) {
+    return putActivity(state, { ...activity, phase: 'awaiting-storage' });
+  }
+
+  const finished = state.construction.facilities.find(
+    (facility) => facility.id === activity.storageId,
+  );
+  const approach =
+    finished === undefined
+      ? null
+      : bestApproach(
+          state,
+          resident.cell,
+          finished.cells,
+          new Set(finished.cells.map((cell) => cellKey(cell.x, cell.y))),
+        );
+
+  if (approach === null) {
+    return putActivity(state, {
+      ...activity,
+      phase: 'awaiting-storage',
+      remainingUnits: 0n,
+      remainingFraction: 0,
+    });
+  }
+
+  if (idleOn(resident, approach.cell)) {
+    const deposited = deposit(state, activity, carry);
+    return deposited === null
+      ? putActivity(state, { ...activity, phase: 'awaiting-storage' })
+      : finishDelivery(deposited, resident.id);
+  }
+
+  const walked = setDestination(state, resident.id, approach.cell);
+
+  if (!walked.ok) {
+    return putActivity(state, { ...activity, phase: 'awaiting-storage' });
+  }
+
+  return putActivity(walked.state, {
+    ...activity,
+    phase: 'to-storage',
+    approach: approach.cell,
+    remainingUnits: 0n,
+    remainingFraction: 0,
+  });
+}
+
+function finishDelivery(state: GameState, residentId: string): GameState {
+  const activity = findActivity(state, residentId);
+  const released = activity === undefined ? state : releaseHaulInbound(state, activity.id);
+  const cleared = withLogistics(released, {
+    ...released.logistics,
+    carries: released.logistics.carries.filter((item) => item.residentId !== residentId),
+    activities: released.logistics.activities.filter((item) => item.residentId !== residentId),
+  });
+  const resident = findResident(cleared, residentId);
+  return resident === undefined ? cleared : startGather(cleared, resident);
+}
+
+function deposit(state: GameState, activity: GatherActivity, carry: Carry): GameState | null {
+  const reservation = reservationFor(state, activity.id);
+
+  if (
+    reservation === undefined ||
+    reservation.destinationFacilityId !== activity.storageId ||
+    reservation.destinationSlotId !== activity.slotId ||
+    reservation.resourceId !== carry.resourceId ||
+    reservation.quantity !== carry.quantity
+  ) {
+    return null;
+  }
+
+  const committed = commitInboundStorage(state, {
+    reservationId: reservation.reservationId,
+    haulTaskId: activity.id,
+    quantity: carry.quantity,
+  });
+
+  return committed.ok ? committed.state : null;
+}
+
+function chooseSource(
+  state: GameState,
+  resident: Resident,
+  definitions: readonly GatheringDefinition[],
+): { sourceId: string; cell: GridCoord; cost: bigint } | null {
+  let best: { sourceId: string; cell: GridCoord; cost: bigint } | null = null;
+
+  for (const source of state.logistics.sources) {
+    if (source.quantity < GATHER_QUANTITY) {
+      continue;
+    }
+
+    const matches = definitions.some(
+      (definition) =>
+        definition.resourceId === source.resourceId && definition.naturalKind === source.kind,
+    );
+
+    if (!matches) {
+      continue;
+    }
+
+    const approach = bestApproach(
+      state,
+      resident.cell,
+      [{ x: source.x, y: source.y }],
+      new Set([cellKey(source.x, source.y)]),
+    );
+
+    if (approach === null) {
+      continue;
+    }
+
+    if (
+      best === null ||
+      approach.cost < best.cost ||
+      (approach.cost === best.cost && source.id < best.sourceId)
+    ) {
+      best = { sourceId: source.id, cell: approach.cell, cost: approach.cost };
+    }
+  }
+
+  return best;
+}
+
+function assignedPost(
+  state: GameState,
+  residentId: string,
+): { facilityId: string; definitions: readonly GatheringDefinition[] } | null {
+  for (const facility of state.labor.facilities) {
+    const assigned = facility.generalAssignedIds.includes(residentId);
+
+    if (!assigned) {
+      continue;
+    }
+
+    const definitions = definitionsFor(state, facility.facilityId);
+
+    if (definitions.length === 0) {
+      continue;
+    }
+
+    return { facilityId: facility.facilityId, definitions };
+  }
+
+  return null;
+}
+
+function definitionsFor(state: GameState, facilityId: string): readonly GatheringDefinition[] {
+  const site = state.construction.facilities.find((facility) => facility.id === facilityId);
+
+  if (site === undefined) {
+    return [];
+  }
+
+  return state.stage.gatheringCatalog.filter((definition) => definition.facilityKind === site.kind);
+}
+
+function stillAssigned(state: GameState, residentId: string, facilityId: string): boolean {
+  const facility = state.labor.facilities.find((item) => item.facilityId === facilityId);
+
+  if (facility === undefined) {
+    return false;
+  }
+
+  return facility.generalAssignedIds.includes(residentId);
+}
+
+function findResident(state: GameState, residentId: string): Resident | undefined {
+  return state.residents.find((resident) => resident.id === residentId);
+}
+
+function findActivity(state: GameState, residentId: string): GatherActivity | undefined {
+  return state.logistics.activities.find((activity) => activity.residentId === residentId);
+}
+
+function findCarry(state: GameState, residentId: string): Carry | undefined {
+  return state.logistics.carries.find((carry) => carry.residentId === residentId);
+}
+
+function idleOn(resident: Resident, cell: GridCoord): boolean {
+  return resident.status === 'idle' && resident.cell.x === cell.x && resident.cell.y === cell.y;
+}
+
+function idleOnResident(state: GameState, residentId: string, cell: GridCoord): boolean {
+  return idleOnResidentState(findResident(state, residentId), cell);
+}
+
+function idleOnResidentState(resident: Resident | undefined, cell: GridCoord): boolean {
+  return resident !== undefined && idleOn(resident, cell);
+}
+
+function withLogistics(state: GameState, logistics: LogisticsState): GameState {
+  return { ...state, logistics };
+}
+
+function putActivity(state: GameState, activity: GatherActivity): GameState {
+  const written = withLogistics(state, {
+    ...state.logistics,
+    activities: [
+      ...state.logistics.activities.filter(
+        (item) =>
+          item.id !== activity.id &&
+          (activity.residentId === null || item.residentId !== activity.residentId),
+      ),
+      activity,
+    ],
+  });
+
+  return mirrorHaulOccupant(written, activity.id, activity.residentId);
+}
+
+function releaseOrphanWaits(state: GameState): GameState {
+  let current = state;
+
+  for (const wait of state.economy.inboundWaits) {
+    if (haulExists(current, wait.haulTaskId)) {
+      continue;
+    }
+
+    current = releaseHaulInbound(current, wait.haulTaskId);
+  }
+
+  for (const reservation of current.economy.inboundReservations) {
+    if (haulExists(current, reservation.haulTaskId)) {
+      continue;
+    }
+
+    current = releaseHaulInbound(current, reservation.haulTaskId);
+  }
+
+  return current;
+}
+
+function haulExists(state: GameState, haulTaskId: string): boolean {
+  return (
+    state.logistics.activities.some((activity) => activity.id === haulTaskId) ||
+    state.forestry.tasks.some((task) => task.id === haulTaskId) ||
+    state.agriculture.tasks.some((task) => task.haulTaskId === haulTaskId) ||
+    state.production.tasks.some((task) => task.id === haulTaskId) ||
+    state.logistics.recoveryHauls.some((haul) => haul.id === haulTaskId)
+  );
+}
+
+function dropUnstaffedWaits(state: GameState): GameState {
+  let current = state;
+
+  for (const activity of state.logistics.activities) {
+    if (activity.phase !== 'awaiting-capacity' || activity.residentId !== null) {
+      continue;
+    }
+
+    const facility = current.labor.facilities.find(
+      (item) => item.facilityId === activity.laborFacilityId,
+    );
+    const staffed = facility !== undefined && facility.generalAssignedIds.length > 0;
+
+    if (staffed) {
+      continue;
+    }
+
+    const released = releaseHaulInbound(current, activity.id);
+    current = withLogistics(released, {
+      ...released.logistics,
+      activities: released.logistics.activities.filter((item) => item.id !== activity.id),
+    });
+  }
+
+  return current;
+}
+
+function attachWaitingHauls(state: GameState): GameState {
+  const waiting = state.logistics.activities
+    .filter((activity) => activity.residentId === null && activity.phase === 'awaiting-capacity')
+    .sort((left, right) => waitSequence(state, left.id) - waitSequence(state, right.id));
+  let current = state;
+
+  for (const activity of waiting) {
+    const latest = current.logistics.activities.find((item) => item.id === activity.id);
+
+    if (
+      latest === undefined ||
+      latest.residentId !== null ||
+      gatherWaitingForSpace(current, latest)
+    ) {
+      continue;
+    }
+
+    const workerId = freeGatherWorker(current, latest.laborFacilityId);
+
+    if (workerId === null) {
+      continue;
+    }
+
+    current = putActivity(current, { ...latest, residentId: workerId });
+  }
+
+  return current;
+}
+
+function waitSequence(state: GameState, haulTaskId: string): number {
+  return (
+    state.economy.inboundWaits.find((item) => item.haulTaskId === haulTaskId)?.waitingSequence ?? 0
+  );
+}
+
+function gatherWaitingForSpace(state: GameState, activity: GatherActivity): boolean {
+  const wait = state.economy.inboundWaits.find((item) => item.haulTaskId === activity.id);
+
+  if (wait === undefined || reservationFor(state, activity.id) !== undefined) {
+    return false;
+  }
+
+  return inboundAssignmentBlocked(state, activity.id);
+}
+
+function freeGatherWorker(state: GameState, facilityId: string): string | null {
+  const facility = state.labor.facilities.find((item) => item.facilityId === facilityId);
+
+  if (facility === undefined) {
+    return null;
+  }
+
+  for (const residentId of facility.generalAssignedIds) {
+    const resident = findResident(state, residentId);
+
+    if (
+      resident === undefined ||
+      resident.status !== 'idle' ||
+      findActivity(state, residentId) !== undefined ||
+      findCarry(state, residentId) !== undefined ||
+      holdsPlotWork(state, residentId) ||
+      holdsForestryWork(state, residentId) ||
+      holdsMealTask(state, residentId) ||
+      holdsProductionLoad(state, residentId) ||
+      holdsConstructionLoad(state, residentId)
+    ) {
+      continue;
+    }
+
+    return residentId;
+  }
+
+  return null;
+}
+
+function dropActivity(state: GameState, residentId: string): GameState {
+  const activity = findActivity(state, residentId);
+  const released = activity === undefined ? state : releaseHaulInbound(state, activity.id);
+
+  return withLogistics(released, {
+    ...released.logistics,
+    activities: released.logistics.activities.filter((item) => item.residentId !== residentId),
+  });
+}
+
+function subtract(
+  haveUnits: bigint,
+  haveFraction: number,
+  subUnits: bigint,
+  subFraction: number,
+): Moment {
+  let units = haveUnits - subUnits;
+  let fraction = haveFraction - subFraction;
+
+  if (fraction < 0) {
+    units -= 1n;
+    fraction += 1;
+  }
+
+  if (fraction >= 1) {
+    units += 1n;
+    fraction -= 1;
+  }
+
+  return { units, fraction };
+}
+
+function holdsConstructionLoad(state: GameState, residentId: string): boolean {
+  return (
+    state.constructionProgress.carries.some((carry) => carry.residentId === residentId) ||
+    state.constructionProgress.tasks.some((task) => task.residentId === residentId)
+  );
+}

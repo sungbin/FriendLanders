@@ -1,12 +1,12 @@
 # 07. Test Cases — 시나리오 기반 검증 명세
 
-상태: Draft / 미실행. 작업 순서는 06 Architecture → 09 Test Scenarios → 07 Test Cases → 08 Implementation Plan이다. 기존 01~06 및 09의 제품 요구사항과 시나리오를 변경하지 않는다.
+상태: Draft / 미실행. 작업 순서는 06 Architecture → 09 Test Scenarios → 07 Test Cases → 08 Implementation Plan이다. 시설 버퍼 개정분은 관련 기존 ID를 유지하고 4개 TC를 추가한다. 이전 정책의 실행 증거와 개정된 기대 결과를 구분한다.
 
 ## 선택한 작성 수준
 
 실행 가능한 JSON/YAML Seed를 미리 정의하지 않는다. 아직 확정되지 않은 `GameState`, 업무 계측, 저장 포맷에 테스트 정의가 결합될 위험이 크다. 대신 각 SCN에 공통 논리 Seed recipe(`FIX-xx-yy`)를 두고 개별 TC의 Condition(Given/When) → Expected Output(Then)을 기록한다. 구체 숫자는 테스트 데이터이며 제품 밸런스가 아니다. Core 테스트에 브라우저 Seed를 강제하지 않는다. 기존 Seed는 구현 이관 후 부분 회귀로 재사용한다.
 
-- 신규 TC 95개, 기존 FG-09 TC 52개, 시나리오 33개, 논리 recipe 33개. 모든 신규/이관 TC는 Not Run. 기존 MVP Pass는 역사 증거다.
+- 신규 TC 99개, 기존 FG-09 TC 52개, 시나리오 33개, 논리 recipe 33개. 모든 신규/이관 TC는 Not Run. 기존 MVP Pass는 역사 증거다.
 - 신규 ID `TC-SCN-xx-yy-nn`은 시나리오와 연결되며 기존 `TC-A01` 등 및 기술 제약 `TC-001`과 충돌하지 않는다. 재사용 TC ID는 그대로 유지한다.
 - 각 TC의 Condition은 공통 recipe의 독립 변형에서 실행한다. 전 TC 결과를 넘기지 않는다. 테스트 데이터 생성은 허용하나 제품 동작의 증명은 실제 Core 명령/시간/조회 경로로 한다. 임의 불가능 상태로 정상 경로를 대신하지 않는다.
 - 기존 테스트를 구현할 때 실제 동일 범위가 있으면 해당 TC에 연결한다. 새 파일/테스트 개수를 맞추기 위해 중복 구현하지 않는다. 여러 condition 변형은 parameterized test 가능.
@@ -30,13 +30,13 @@
 | SCN-02-01 | [노동 배정과 충원 대기](02-city-operations.md)                     | FIX-02-01   | 4          | TC-E06                                                                                                                                                                                                 |
 | SCN-02-02 | [건설 지시부터 완공까지](02-city-operations.md)                    | FIX-02-02   | 5          | —                                                                                                                                                                                                      |
 | SCN-02-03 | [취소·철거·도로 제거](02-city-operations.md)                       | FIX-02-03   | 3          | —                                                                                                                                                                                                      |
-| SCN-02-04 | [채집에서 입고까지](02-city-operations.md)                         | FIX-02-04   | 2          | TC-A01, TC-A02, TC-A03, TC-A04, TC-A05, TC-A06, TC-A07, TC-A08, TC-B01, TC-B06, TC-C02, TC-D01, TC-D02, TC-D03, TC-D04, TC-D05, TC-D06, TC-S01, TC-E01, TC-E03, TC-E04, TC-E05, TC-E09, TC-S06, TC-S07 |
+| SCN-02-04 | [채집에서 입고까지](02-city-operations.md)                         | FIX-02-04   | 4          | TC-A01, TC-A02, TC-A03, TC-A04, TC-A05, TC-A06, TC-A07, TC-A08, TC-B01, TC-B06, TC-C02, TC-D01, TC-D02, TC-D03, TC-D04, TC-D05, TC-D06, TC-S01, TC-E01, TC-E03, TC-E04, TC-E05, TC-E09, TC-S06, TC-S07 |
 | SCN-02-05 | [저장 부족·FIFO·작업 재개](02-city-operations.md)                  | FIX-02-05   | 2          | TC-A02, TC-A03, TC-A04, TC-A06, TC-A08, TC-B02, TC-B03, TC-B04, TC-B05, TC-S01, TC-S02, TC-S05, TC-S08, TC-R01                                                                                         |
 | SCN-02-06 | [운반 중단·취소·인계와 원자성](02-city-operations.md)              | FIX-02-06   | 1          | TC-C01, TC-C02, TC-C03, TC-C04, TC-C05, TC-C06, TC-D01, TC-D02, TC-D03, TC-D04, TC-D05, TC-D06, TC-S03, TC-S04, TC-E07, TC-R01, TC-S07                                                                 |
-| SCN-02-07 | [운반 중 사망과 회수](02-city-operations.md)                       | FIX-02-07   | 1          | TC-C07, TC-R02, TC-C08, TC-C09                                                                                                                                                                         |
+| SCN-02-07 | [운반 중 사망과 회수](02-city-operations.md)                       | FIX-02-07   | 2          | TC-C07, TC-R02, TC-C08, TC-C09                                                                                                                                                                         |
 | SCN-03-01 | [원료 공급·생산·완성품 입고](03-production-and-residents.md)       | FIX-03-01   | 3          | TC-B07, TC-E08                                                                                                                                                                                         |
 | SCN-03-02 | [농업 순환](03-production-and-residents.md)                        | FIX-03-02   | 2          | TC-B08                                                                                                                                                                                                 |
-| SCN-03-03 | [임업·벌목·열매 순환](03-production-and-residents.md)              | FIX-03-03   | 2          | TC-B09                                                                                                                                                                                                 |
+| SCN-03-03 | [임업·벌목·열매 순환](03-production-and-residents.md)              | FIX-03-03   | 3          | TC-B09                                                                                                                                                                                                 |
 | SCN-03-04 | [식량 탐색·섭취·기아 방지](03-production-and-residents.md)         | FIX-03-04   | 4          | TC-F01                                                                                                                                                                                                 |
 | SCN-03-05 | [주택 배정·일과·귀가 및 수면](03-production-and-residents.md)      | FIX-03-05   | 4          | —                                                                                                                                                                                                      |
 | SCN-03-06 | [출산·성장·노동 진입](03-production-and-residents.md)              | FIX-03-06   | 3          | —                                                                                                                                                                                                      |

@@ -1,0 +1,185 @@
+import type { CommandResult, GameState, StageDefinition } from '../time/types';
+import { mirrorHaulOccupant } from './inbound-queue';
+import type {
+  GatheringDefinition,
+  GatherSource,
+  InitialGatherSource,
+  LogisticsState,
+} from './types';
+
+function requireText(value: string, label: string): void {
+  if (value.trim() === '') {
+    throw new RangeError(`${label} is required.`);
+  }
+}
+
+function copyDefinitions(stage: StageDefinition): readonly GatheringDefinition[] {
+  const resources = new Set(stage.resourceCatalog.map((resource) => resource.id));
+  const seen = new Set<string>();
+
+  return Object.freeze(
+    stage.gatheringCatalog.map((definition) => {
+      requireText(definition.facilityKind, 'Gathering facility kind');
+      requireText(definition.resourceId, 'Gathering resource id');
+      requireText(definition.naturalKind, 'Gathering natural kind');
+
+      if (!resources.has(definition.resourceId)) {
+        throw new RangeError('Gathering definitions must refer to defined resources.');
+      }
+
+      const key = `${definition.facilityKind}\0${definition.resourceId}\0${definition.naturalKind}`;
+
+      if (seen.has(key)) {
+        throw new RangeError('Gathering definitions must be unique.');
+      }
+
+      seen.add(key);
+      return Object.freeze({
+        facilityKind: definition.facilityKind,
+        resourceId: definition.resourceId,
+        naturalKind: definition.naturalKind,
+      });
+    }),
+  );
+}
+
+function copySources(stage: StageDefinition): readonly GatherSource[] {
+  const resources = new Set(stage.resourceCatalog.map((resource) => resource.id));
+  const seen = new Set<string>();
+
+  return Object.freeze(
+    stage.initialSources.map((source) => {
+      requireText(source.id, 'Gather source id');
+      requireText(source.kind, 'Gather source kind');
+      requireText(source.resourceId, 'Gather source resource id');
+
+      if (seen.has(source.id)) {
+        throw new RangeError('Gather source ids must be unique.');
+      }
+
+      if (!resources.has(source.resourceId)) {
+        throw new RangeError('Gather sources must refer to defined resources.');
+      }
+
+      if (
+        !Number.isSafeInteger(source.x) ||
+        !Number.isSafeInteger(source.y) ||
+        !Number.isSafeInteger(source.quantity) ||
+        source.quantity < 0
+      ) {
+        throw new RangeError('Gather source coordinates and quantity must be safe integers.');
+      }
+
+      seen.add(source.id);
+      const copied: GatherSource = {
+        id: source.id,
+        x: source.x,
+        y: source.y,
+        kind: source.kind,
+        resourceId: source.resourceId,
+        quantity: source.quantity,
+      };
+      return Object.freeze(copied);
+    }),
+  );
+}
+
+export function copyGatheringCatalog(stage: StageDefinition): readonly GatheringDefinition[] {
+  return copyDefinitions(stage);
+}
+
+export function copyInitialSources(stage: StageDefinition): readonly InitialGatherSource[] {
+  return copySources(stage).map((source) =>
+    Object.freeze({
+      id: source.id,
+      x: source.x,
+      y: source.y,
+      kind: source.kind,
+      resourceId: source.resourceId,
+      quantity: source.quantity,
+    }),
+  );
+}
+
+export function createLogistics(stage: StageDefinition): LogisticsState {
+  return {
+    sources: copySources(stage),
+    carries: [],
+    activities: [],
+    hauls: [],
+    recoveryHauls: [],
+    nextHaulSerial: 1,
+  };
+}
+
+/** Moves one haul to another resident. The haul id and its inbound hold stay. */
+export function reassignHaulWorker(
+  state: GameState,
+  haulTaskId: string,
+  residentId: string,
+): CommandResult {
+  const activity = state.logistics.activities.find((item) => item.id === haulTaskId);
+  const resident = state.residents.find((item) => item.id === residentId);
+
+  if (activity === undefined || resident === undefined) {
+    return { ok: false, state, reason: 'unknown-haul' };
+  }
+
+  if (activity.residentId === residentId) {
+    return { ok: true, state };
+  }
+
+  const other = state.logistics.activities.find((item) => item.residentId === residentId);
+  const busy =
+    resident.status !== 'idle' ||
+    state.logistics.carries.some((carry) => carry.residentId === residentId) ||
+    (other !== undefined && other.phase !== 'awaiting-capacity');
+
+  if (busy) {
+    return { ok: false, state, reason: 'resident-unavailable' };
+  }
+
+  if (other !== undefined) {
+    const swapped: GameState = {
+      ...state,
+      logistics: {
+        ...state.logistics,
+        activities: state.logistics.activities.map((item) => {
+          if (item.id === haulTaskId) {
+            return { ...item, residentId };
+          }
+
+          if (item.id === other.id) {
+            return { ...item, residentId: activity.residentId };
+          }
+
+          return item;
+        }),
+      },
+    };
+
+    return {
+      ok: true,
+      state: mirrorHaulOccupant(
+        mirrorHaulOccupant(swapped, haulTaskId, residentId),
+        other.id,
+        activity.residentId,
+      ),
+    };
+  }
+
+  const moved: GameState = {
+    ...state,
+    logistics: {
+      ...state.logistics,
+      carries: state.logistics.carries.map((carry) =>
+        carry.residentId === activity.residentId ? { ...carry, residentId } : carry,
+      ),
+      activities: state.logistics.activities.map((item) =>
+        item.id === haulTaskId ? { ...item, residentId } : item,
+      ),
+    },
+  };
+
+  return { ok: true, state: mirrorHaulOccupant(moved, haulTaskId, residentId) };
+}
