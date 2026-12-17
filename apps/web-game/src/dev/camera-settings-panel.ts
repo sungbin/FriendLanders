@@ -97,6 +97,8 @@ export function mountCameraSettings(
     copy,
   );
   document.body.append(root);
+  root.dataset['collapsed'] = 'true';
+  hide.textContent = 'Camera';
   hide.addEventListener('click', () => {
     const collapsed = root.dataset.collapsed === 'true';
     root.dataset.collapsed = collapsed ? 'false' : 'true';

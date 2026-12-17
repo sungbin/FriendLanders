@@ -2,6 +2,7 @@ import {
   advance,
   canBuildFacility,
   canPlaceRoad,
+  canWork,
   consumeStored,
   createPlay,
   inboundCapacity,
@@ -65,6 +66,17 @@ import { residentFigure, type ResidentFigure } from '../presentation/models/resi
 
 type AppliedCommand = CommandResult & { changed: boolean };
 
+export type VillageStatus = {
+  population: number;
+  adults: number;
+  children: number;
+  elderly: number;
+  hungry: number;
+  assigned: number;
+  unassigned: number;
+  workable: number;
+};
+
 export class GameSession {
   private state: GameState;
   private baselineMs: number | null = null;
@@ -105,6 +117,50 @@ export class GameSession {
       id: resource.id,
       quantity: totalQuantity(this.state, resource.id),
     }));
+  }
+
+  /** Living residents, hunger, and general labor. Presentation only. */
+  queryVillage(): VillageStatus {
+    let adults = 0;
+    let children = 0;
+    let elderly = 0;
+
+    for (const resident of this.state.residents) {
+      const stage = lifeStage(this.state, resident);
+
+      if (stage === 'child') {
+        children += 1;
+      } else if (stage === 'elderly') {
+        elderly += 1;
+      } else {
+        adults += 1;
+      }
+    }
+
+    const assignedIds = new Set(
+      this.state.labor.facilities.flatMap((facility) => [...facility.generalAssignedIds]),
+    );
+    const firstFacility = this.state.labor.facilities[0];
+    const unassigned =
+      firstFacility === undefined
+        ? this.state.residents.filter(
+            (resident) => canWork(this.state, resident.id) && !assignedIds.has(resident.id),
+          ).length
+        : (queryFacilityLabor(this.state, firstFacility.facilityId)?.availableGeneralCount ?? 0);
+    const hungry = this.queryFoodResidents().filter(
+      (resident) => resident.status !== 'satiated',
+    ).length;
+
+    return {
+      population: this.state.residents.length,
+      adults,
+      children,
+      elderly,
+      hungry,
+      assigned: assignedIds.size,
+      unassigned,
+      workable: assignedIds.size + unassigned,
+    };
   }
 
   queryLabor(facilityId: string): LaborPanelSource {

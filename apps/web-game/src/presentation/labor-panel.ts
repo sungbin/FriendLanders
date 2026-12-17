@@ -1,3 +1,5 @@
+import { sheetHeader, stopMapInput } from './sheet';
+
 export type LaborPanelSource = {
   facilityId: string;
   facilityKind: string;
@@ -97,6 +99,7 @@ export function mountLaborPanel(handlers: {
 } {
   const root = document.createElement('section');
   root.id = 'labor-panel';
+  root.className = 'sheet';
   root.hidden = true;
 
   const facility = document.createElement('p');
@@ -135,6 +138,7 @@ export function mountLaborPanel(handlers: {
   notice.id = 'labor-notice';
 
   root.append(
+    sheetHeader('일손'),
     facility,
     kind,
     status,
@@ -148,12 +152,7 @@ export function mountLaborPanel(handlers: {
     notice,
   );
   document.body.append(root);
-
-  for (const type of ['pointerdown', 'pointerup', 'pointermove', 'wheel', 'click', 'contextmenu']) {
-    root.addEventListener(type, (event) => {
-      event.stopPropagation();
-    });
-  }
+  stopMapInput(root);
 
   let currentId: string | null = null;
   let currentTarget = 0;
@@ -191,12 +190,12 @@ export function mountLaborPanel(handlers: {
       currentTarget = labor?.generalTarget ?? 0;
       facility.textContent = model.facilityId;
       kind.textContent = model.kind;
-      status.textContent = model.status;
-      target.textContent = model.target;
-      assigned.textContent = model.assigned;
-      shortage.textContent = model.shortage;
+      status.textContent = laborStatusKorean(model.status);
+      target.textContent = `목표 ${labor?.generalTarget ?? 0}명`;
+      assigned.textContent = `배정 ${labor?.assignedIds.length ?? 0}명`;
+      shortage.textContent = `부족 ${labor?.shortage ?? 0}명`;
       shortage.className = model.shortageMarked ? 'is-short' : '';
-      available.textContent = model.available;
+      available.textContent = `가능 ${labor?.availableCount ?? 0}명`;
       decrease.disabled = !model.decreaseEnabled;
       notice.textContent = '';
       replaceResidents(residents, model.residents);
@@ -208,6 +207,22 @@ export function mountLaborPanel(handlers: {
   };
 }
 
+function laborStatusKorean(status: string): string {
+  if (status === 'Unstaffed') {
+    return '일손 없음';
+  }
+
+  if (status === 'Short') {
+    return '일손 부족';
+  }
+
+  if (status === 'Staffed') {
+    return '배치됨';
+  }
+
+  return status;
+}
+
 function replaceResidents(
   list: HTMLElement,
   residents: readonly { id: string; status: string }[],
@@ -216,7 +231,7 @@ function replaceResidents(
 
   for (const resident of residents) {
     const item = document.createElement('li');
-    item.textContent = `${resident.id} ${resident.status}`;
+    item.textContent = `${resident.id} 배정`;
     list.append(item);
   }
 }
@@ -230,7 +245,7 @@ function replaceQueue(queue: HTMLElement, model: LaborPanelState): void {
   }
 
   const heading = document.createElement('p');
-  heading.textContent = 'Waiting';
+  heading.textContent = '대기';
   queue.append(heading);
 
   for (const request of model.queue) {

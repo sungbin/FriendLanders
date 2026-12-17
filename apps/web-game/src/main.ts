@@ -53,6 +53,7 @@ import {
 import type { ScenarioPanel } from './dev/harness/panel';
 import type { ScenarioSeed } from './dev/harness/types';
 import { mountBuildHud, type BuildHudView } from './presentation/build-hud';
+import { mountVillageStatus } from './presentation/village-status';
 import { constructionSelection, mountConstructionList } from './presentation/construction-list';
 import { laborCommandNotice, mountLaborPanel } from './presentation/labor-panel';
 import { mountAgriculturePanel } from './presentation/agriculture-panel';
@@ -210,6 +211,13 @@ async function startGame(seed: ScenarioSeed | null): Promise<void> {
     onRotate: () => {
       placement.rotate();
     },
+    onDock: (category) => {
+      if (category === null) {
+        delete document.body.dataset['dock'];
+      } else {
+        document.body.dataset['dock'] = category;
+      }
+    },
   });
   const constructionList = mountConstructionList();
   const productionPanel = mountProductionPanel((facilityId) => session.queryProduction(facilityId));
@@ -289,8 +297,35 @@ async function startGame(seed: ScenarioSeed | null): Promise<void> {
   });
 
   const resources = mountResourceHud();
+  const village = mountVillageStatus();
+  const inspector = document.createElement('div');
+  inspector.id = 'inspector';
+
+  for (const id of [
+    'build-readout',
+    'construction-list',
+    'production-panel',
+    'labor-panel',
+    'agriculture-panel',
+    'forestry-panel',
+    'storage-reservation-panel',
+  ]) {
+    const node = document.getElementById(id);
+
+    if (node !== null) {
+      inspector.append(node);
+    }
+  }
+
+  document.body.append(inspector);
+  document.addEventListener('ui-dock-close', () => {
+    buildHud.closeDock();
+  });
   hud.update(session.query());
   resources.update(session.queryResources());
+  const openingVillage = session.queryVillage();
+  village.update(openingVillage);
+  resources.setPopulation(openingVillage.population);
   renderer.updateStoredGoods(session.queryStoredSlots());
   renderer.updateGatherGoods(session.queryGatherSources(), session.queryCarries());
 
@@ -298,6 +333,9 @@ async function startGame(seed: ScenarioSeed | null): Promise<void> {
     session.onFrame(performance.now(), document.visibilityState === 'visible');
     hud.update(session.query());
     resources.update(session.queryResources());
+    const hiddenSummary = session.queryVillage();
+    village.update(hiddenSummary);
+    resources.setPopulation(hiddenSummary.population);
     renderer.updateGatherGoods(session.queryGatherSources(), session.queryCarries());
   });
 
@@ -352,6 +390,9 @@ async function startGame(seed: ScenarioSeed | null): Promise<void> {
     harness?.observe();
     hud.update(session.query());
     resources.update(session.queryResources());
+    const summary = session.queryVillage();
+    village.update(summary);
+    resources.setPopulation(summary.population);
     renderer.syncPlaced(session.queryWorld());
     renderer.updateResidents(session.queryResidents(), world.cellSize);
     renderer.updateStoredGoods(session.queryStoredSlots());

@@ -1,19 +1,22 @@
 import type { ProductionSiteView } from 'game-core';
 
+import { sheetHeader, sheetLine, stopMapInput } from './sheet';
+
 export function mountProductionPanel(read: (facilityId: string) => ProductionSiteView | null): {
   select: (facilityId: string | null) => void;
   refresh: () => void;
 } {
   const root = document.createElement('section');
   root.id = 'production-panel';
-  root.hidden = true;
+  root.className = 'sheet';
   document.body.append(root);
+  stopMapInput(root);
   let facilityId: string | null = null;
   let signature = '';
 
   const refresh = (): void => {
     const view = facilityId === null ? null : read(facilityId);
-    root.hidden = view === null;
+    root.hidden = false;
     const next = JSON.stringify(view);
 
     if (next === signature) {
@@ -21,9 +24,10 @@ export function mountProductionPanel(read: (facilityId: string) => ProductionSit
     }
 
     signature = next;
-    root.replaceChildren();
+    root.replaceChildren(sheetHeader('생산'));
 
     if (view === null) {
+      root.append(sheetLine('생산 시설을 선택하세요.'));
       return;
     }
 
@@ -31,15 +35,13 @@ export function mountProductionPanel(read: (facilityId: string) => ProductionSit
       view.kind,
       view.jobId,
       view.reason,
-      `${view.inputResourceId} ${view.inputDelivered}/${view.inputRequired} carrying ${view.inputCarrying}`,
-      `Progress ${Math.round(view.progress * 100)}%`,
-      `${view.outputResourceId} ${view.outputStored}/${view.outputCapacity} carrying ${view.outputCarrying}`,
+      `재료 ${view.inputResourceId} ${view.inputDelivered}/${view.inputRequired}`,
+      `진행 ${Math.round(view.progress * 100)}%`,
+      `생산 ${view.outputResourceId} ${view.outputStored}/${view.outputCapacity}`,
     ];
 
     for (const line of lines) {
-      const row = document.createElement('p');
-      row.textContent = line;
-      root.append(row);
+      root.append(sheetLine(line));
     }
   };
 

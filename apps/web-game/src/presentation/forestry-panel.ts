@@ -1,5 +1,7 @@
 import type { ForestryCellView, TreeDefinition } from 'game-core';
 
+import { sheetHeader, stopMapInput } from './sheet';
+
 export function mountForestryPanel(actions: {
   enabled: () => boolean;
   species: () => readonly TreeDefinition[];
@@ -13,8 +15,10 @@ export function mountForestryPanel(actions: {
 }): { selectCell: (cell: { x: number; y: number } | null) => void; refresh: () => void } {
   const root = document.createElement('section');
   root.id = 'forestry-panel';
+  root.className = 'sheet';
   root.hidden = true;
   document.body.append(root);
+  stopMapInput(root);
   let cell: { x: number; y: number } | null = null;
   let notice = '';
   let signature = '';
@@ -41,15 +45,15 @@ export function mountForestryPanel(actions: {
     }
 
     signature = next;
-    root.replaceChildren();
-    addLine(root, 'Forestry');
-    addLine(root, `Cell ${cell.x}, ${cell.y}`);
+    root.replaceChildren(sheetHeader('숲'));
+    addLine(root, `칸 ${cell.x}, ${cell.y}`);
     addLine(root, looked.reason);
 
     for (const species of catalog) {
       const button = document.createElement('button');
       button.type = 'button';
-      button.textContent = `Plant ${species.speciesId}`;
+      button.className = 'sheet-action';
+      button.textContent = `${species.speciesId} 심기`;
       button.disabled = !actions.canPlant(cell.x, cell.y, species.speciesId);
       button.addEventListener('click', () => {
         if (cell === null) {
@@ -57,7 +61,7 @@ export function mountForestryPanel(actions: {
         }
 
         const result = actions.plant(cell.x, cell.y, species.speciesId);
-        notice = result.ok ? 'Plant ordered' : (result.reason ?? 'Rejected');
+        notice = result.ok ? '심기를 시작했습니다.' : (result.reason ?? '지금은 할 수 없습니다.');
         signature = '';
         refresh();
       });
@@ -65,7 +69,7 @@ export function mountForestryPanel(actions: {
     }
 
     if (tree === null) {
-      addLine(root, 'No tree');
+      addLine(root, '나무가 없습니다.');
     } else {
       addLine(root, `Tree ${tree.treeId}`);
       addLine(root, tree.speciesId);
@@ -106,7 +110,8 @@ export function mountForestryPanel(actions: {
 
     const fell = document.createElement('button');
     fell.type = 'button';
-    fell.textContent = 'Fell';
+    fell.className = 'sheet-action';
+    fell.textContent = '벌목';
     fell.disabled = tree === null || !actions.canFell(tree.treeId);
     fell.addEventListener('click', () => {
       if (tree === null) {
@@ -114,7 +119,7 @@ export function mountForestryPanel(actions: {
       }
 
       const result = actions.fell(tree.treeId);
-      notice = result.ok ? 'Felling ordered' : (result.reason ?? 'Rejected');
+      notice = result.ok ? '벌목을 시작했습니다.' : (result.reason ?? '지금은 할 수 없습니다.');
       signature = '';
       refresh();
     });
@@ -122,7 +127,8 @@ export function mountForestryPanel(actions: {
 
     const pick = document.createElement('button');
     pick.type = 'button';
-    pick.textContent = 'Pick fruit';
+    pick.className = 'sheet-action';
+    pick.textContent = '열매 수확';
     pick.disabled = tree === null || !actions.canPick(tree.treeId);
     pick.addEventListener('click', () => {
       if (tree === null) {
@@ -130,7 +136,9 @@ export function mountForestryPanel(actions: {
       }
 
       const result = actions.pick(tree.treeId);
-      notice = result.ok ? 'Fruit harvest ordered' : (result.reason ?? 'Rejected');
+      notice = result.ok
+        ? '열매 수확을 시작했습니다.'
+        : (result.reason ?? '지금은 할 수 없습니다.');
       signature = '';
       refresh();
     });

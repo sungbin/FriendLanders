@@ -1,3 +1,5 @@
+import { sheetHeader, sheetLine, stopMapInput } from './sheet';
+
 export type StorageReservationSlotView = {
   slotId: string;
   resourceId: string | null;
@@ -32,63 +34,80 @@ export function mountStorageReservationPanel(actions: {
 }): { refresh: () => void } {
   const root = document.createElement('section');
   root.id = 'storage-reservation-panel';
-  root.hidden = true;
+  root.className = 'sheet';
   document.body.append(root);
+  stopMapInput(root);
   let signature = '';
 
   const refresh = (): void => {
-    if (!actions.enabled()) {
-      root.hidden = true;
-      return;
-    }
-
     root.hidden = false;
     const view = actions.inspect();
-    const next = JSON.stringify(view);
+    const next = JSON.stringify({ view, free: actions.enabled() });
 
     if (next === signature) {
       return;
     }
 
     signature = next;
-    root.replaceChildren();
-    addLine(root, 'Inbound reservation');
+    root.replaceChildren(sheetHeader('저장'));
 
-    for (const slot of view.slots) {
-      addLine(root, slot.slotId);
-      addLine(root, `Kind ${slot.resourceId ?? 'empty'} x${slot.quantity}`);
-      addLine(root, `Capacity ${slot.capacityVolume}`);
-      addLine(root, `Stored volume ${slot.storedVolume}`);
-      addLine(root, `Reserved volume ${slot.reservedIncomingVolume}`);
-      addLine(root, `Open volume ${slot.availableIncomingVolume}`);
+    const occupied = view.slots.filter((slot) => slot.resourceId !== null && slot.quantity > 0);
+
+    if (occupied.length === 0) {
+      root.append(sheetLine('보관 중인 자원이 없습니다.'));
+    }
+
+    for (const slot of occupied) {
+      const row = document.createElement('p');
+      row.className = 'stat-row';
+      const name = document.createElement('span');
+      name.textContent = storedLabel(slot.resourceId ?? '');
+      const count = document.createElement('strong');
+      count.textContent = String(slot.quantity);
+      row.append(name, count);
+      root.append(row);
     }
 
     for (const haul of view.hauls) {
-      addLine(root, `${haul.residentId} ${haul.status}`);
-      addLine(root, `Haul ${haul.haulTaskId ?? 'none'} worker ${haul.residentId}`);
-      addLine(root, `Queue ${haul.queueSequence ?? 'none'} phase ${haul.phase}`);
-      addLine(
-        root,
-        `Resource ${haul.resourceId ?? 'none'} x${haul.quantity ?? 0} hold ${haul.reservationId ?? 'none'}`,
-      );
+      const who = haul.residentId ?? '주민 대기';
+      const goods =
+        haul.resourceId === null ? '' : ` · ${storedLabel(haul.resourceId)} ${haul.quantity ?? 0}`;
+      root.append(sheetLine(`${who}${goods}`));
     }
 
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.textContent = 'Free one stored unit';
-    button.addEventListener('click', () => {
-      actions.freeStored();
-      signature = '';
-      refresh();
-    });
-    root.append(button);
+    if (actions.enabled()) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'sheet-action';
+      button.textContent = '보관 하나 비우기';
+      button.addEventListener('click', () => {
+        actions.freeStored();
+        signature = '';
+        refresh();
+      });
+      root.append(button);
+    }
   };
 
   return { refresh };
 }
 
-function addLine(root: HTMLElement, text: string): void {
-  const line = document.createElement('p');
-  line.textContent = text;
-  root.append(line);
+function storedLabel(id: string): string {
+  if (id === 'wood') {
+    return '목재';
+  }
+
+  if (id === 'stone') {
+    return '석재';
+  }
+
+  if (id === 'food') {
+    return '식량';
+  }
+
+  if (id === 'plank') {
+    return '판자';
+  }
+
+  return id;
 }

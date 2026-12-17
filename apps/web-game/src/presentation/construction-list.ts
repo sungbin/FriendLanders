@@ -1,5 +1,7 @@
 import type { ConstructionOrderView } from 'game-core';
 
+import { sheetHeader, sheetLine } from './sheet';
+
 export function constructionSelection(
   selection: string,
   orderId: string | null,
@@ -29,13 +31,13 @@ export function mountConstructionList(): {
 } {
   const root = document.createElement('section');
   root.id = 'construction-list';
-  root.hidden = true;
+  root.className = 'sheet';
   document.body.append(root);
   let signature = '';
 
   return {
     update(orders: readonly ConstructionOrderView[]): void {
-      root.hidden = orders.length === 0;
+      root.hidden = false;
       const next = JSON.stringify(orders);
 
       if (next === signature) {
@@ -43,22 +45,21 @@ export function mountConstructionList(): {
       }
 
       signature = next;
-      root.replaceChildren();
+      root.replaceChildren(sheetHeader('건설'));
 
       if (orders.length === 0) {
+        root.append(sheetLine('진행 중인 건설이 없습니다.'));
         return;
       }
-      const title = document.createElement('p');
-      title.textContent = 'Construction';
-      root.append(title);
 
       for (const order of orders) {
-        const row = document.createElement('p');
         const need = order.lines
           .map((line) => `${line.resourceId} ${line.delivered}/${line.required}`)
           .join(', ');
-        row.textContent = `${order.sequence}. ${order.kind} ${order.status} ${need}`;
-        root.append(row);
+        const progress = order.status === 'building' ? ` ${Math.round(order.progress * 100)}%` : '';
+        root.append(
+          sheetLine(`${order.sequence}. ${order.kind} ${order.status}${progress} ${need}`),
+        );
       }
     },
   };

@@ -231,3 +231,15 @@ describe('GameSession clock control (SR-01-001, SR-01-002, SR-01-003, SIM-V02, S
     expect(plot?.phase).toBe('empty');
   });
 });
+
+describe('village summary', () => {
+  it('counts living residents and splits workable people from children', () => {
+    const session = GameSession.newPlay('play-village');
+    const summary = session.queryVillage();
+
+    expect(summary.population).toBe(session.queryResidents().length);
+    expect(summary.adults + summary.children + summary.elderly).toBe(summary.population);
+    expect(summary.assigned + summary.unassigned).toBe(summary.workable);
+    expect(summary.hungry).toBeGreaterThanOrEqual(0);
+  });
+});
