@@ -1,16 +1,10 @@
 {
   "scenario_count": 33,
-  "recipe_count": 33,
-  "new_test_cases": 95,
-  "legacy_test_cases": 52,
-  "total_test_cases": 147,
-  "active_sr_count": 108,
-  "direct_sr_references": 108,
-  "unreferenced_sr": [],
-  "invalid_requirements": [],
-  "duplicate_case_ids": 0,
-  "all_scenarios_have_cases": true,
-  "executed": 0,
-  "legacy_original_sha256": "8b68d20a348fc3e315298409306632832df0d874a77506780483d98cb06c36fb",
-  "scope": "Static ID and explicit reference checks only; no semantic/execution coverage claim."
+  "new_tc_count_in_existing_index": 95,
+  "distinct_legacy_tc_references": 52,
+  "unmapped_scenarios": [],
+  "broken_markdown_links": [],
+  "changed_existing_specification_files": 0,
+  "source_execution_performed": false,
+  "git_performed": false
 }

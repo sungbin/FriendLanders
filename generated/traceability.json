@@ -70,7 +70,7 @@
       "id": "F-15-01",
       "group": "FG-15",
       "path": "01-domain-analysis/cat-01-session-progression.md",
-      "line": 38,
+      "line": 37,
       "type": "F",
       "name": "저장",
       "description": "자동 저장 전용; 매 게임일 00:00에 한 번만 저장; 최초·정지·종료 추가 저장 없음"
@@ -79,7 +79,7 @@
       "id": "F-15-02",
       "group": "FG-15",
       "path": "01-domain-analysis/cat-01-session-progression.md",
-      "line": 39,
+      "line": 38,
       "type": "F",
       "name": "불러오기",
       "description": "유효한 최신 자동 저장만 복원; 과거 복원 금지; 실패 시 저장 즉시 폐기"
@@ -88,7 +88,7 @@
       "id": "F-15-03",
       "group": "FG-15",
       "path": "01-domain-analysis/cat-01-session-progression.md",
-      "line": 40,
+      "line": 39,
       "type": "F",
       "name": "이어하기",
       "description": "각 스테이지의 최신 저장을 최대 하나씩 독립 보존(RV-008)"
@@ -97,7 +97,7 @@
       "id": "F-15-04",
       "group": "FG-15",
       "path": "01-domain-analysis/cat-01-session-progression.md",
-      "line": 41,
+      "line": 40,
       "type": "F",
       "name": "재도전",
       "description": "실패 또는 진행 포기 후 초기 상태에서 재도전; 동일 스테이지 기존 저장 삭제 전 확인"
@@ -106,7 +106,7 @@
       "id": "F-15-05",
       "group": "FG-15",
       "path": "01-domain-analysis/cat-01-session-progression.md",
-      "line": 42,
+      "line": 41,
       "type": "F",
       "name": "캠페인 클리어 기록 보존",
       "description": "본문에서 도출한 Feature 후보: 새 플레이에서도 캠페인 클리어 기록 유지"
@@ -115,7 +115,7 @@
       "id": "F-15-06",
       "group": "FG-15",
       "path": "01-domain-analysis/cat-01-session-progression.md",
-      "line": 43,
+      "line": 42,
       "type": "F",
       "name": "플레이 상태 범위 관리",
       "description": "본문에서 도출한 Feature 후보: 새 플레이의 초기 상태 및 동일 플레이의 일관된 상태 복원 범위"

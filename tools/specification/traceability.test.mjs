@@ -44,7 +44,9 @@ test('missing reference', () =>
     has(build(change(1, (s) => s.replace('F-13-02 | CORE', ' | CORE'))), 'MISSING_FEATURE'),
   ));
 test('invalid priority', () =>
-  assert.ok(has(build(change(1, (s) => s.replace('| CORE |', '| HIGH |'))), 'INVALID_PRIORITY')));
+  assert.ok(
+    has(build(change(1, (s) => s.replace(/\| CORE\s+\|/, '| HIGH |'))), 'INVALID_PRIORITY'),
+  ));
 test('duplicate reference', () =>
   assert.ok(
     has(

@@ -8,31 +8,31 @@
 
 정적 분석 summary: 소스 파일 122개, 함수 939개, 데이터 구조 280개, 호출 간선 4,021개(해결 1,952개). 분석 대상은 `packages/game-core/src` 및 `apps/web-game/src`; 테스트 제외. 실행하지 않은 AST/TypeChecker 결과로 동작이나 호출 순서 전체를 증명할 수 없다. `module-dependencies.json`에서 분석 범위의 Core → 앱으로 해결된 import 및 Core의 external import 표기는 0건이다. 미해결 참조, 외부 API 직접 사용 및 런타임 효과까지 배제했다는 뜻은 아니다. main의 현재 샘플과 MVP 구현을 구분한다.
 
-| 확인 대상 | 정적 근거 (경로는 분석 당시) | 판단 |
-| --- | --- | --- |
-| Core와 앱 경계 | `modules.json`, `module-dependencies.json`; `packages/game-core/src`, `apps/web-game/src/application/game-session.ts`, `presentation/`, `infrastructure/frame-clock.ts` | 기존 패키지 구조 재사용; 새로운 Core 설계 불필요 |
-| 실행 조율 | `game-session.ts` `onFrame`(528), `applyAdvance`(615); `time/advance.ts` `advance`(43), `applyLaborModules`(181) | 기존 명령·실행 경계 유지; 시간 분할 회귀 검증 |
-| 상태 | `data-structures.json`: `time/types.ts` GameState, StageDefinition, TimeState | 평면 필드 구조 유지, 별도 CityState 래퍼 강제하지 않음 |
-| 물류 | `logistics/inbound-priority.ts`, `inbound-queue.ts`, `schedule-inbound.ts`, `invariants.ts`; `assignInboundWorkers`, `checkLogisticsInvariants` | 예약·FIFO·검증 경계 재사용, 기존 한계 회귀 확인 |
-| 생애주기 및 숙련 변경 | `population/life.ts` `isHero`(63), `adultSexCounts`(67); `population/judge.ts` `grantGrownEligibility`(27); `food/progress.ts` `endResident` → `recoverResidentLoads` | 기존 예외 제거, 사망 정리 유지, 숙련 상태 추가 |
-| 기존 개발용 Harness | `apps/web-game/src/dev/harness/`의 runner, observe, gate, panel, seeds 및 registry | [09 카탈로그](../09-test-scenarios/README.md)에서 재사용, 제품 동작과 분리 |
-| 저장 | 상태 타입의 bigint 및 `GameSession` state 교체 경계 확인; 저장/복원 전용 구현은 확인되지 않음 | 저장 설계는 후보로 유지, 원본 확인 후 구현 |
+| 확인 대상             | 정적 근거 (경로는 분석 당시)                                                                                                                                            | 판단                                                                       |
+| --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| Core와 앱 경계        | `modules.json`, `module-dependencies.json`; `packages/game-core/src`, `apps/web-game/src/application/game-session.ts`, `presentation/`, `infrastructure/frame-clock.ts` | 기존 패키지 구조 재사용; 새로운 Core 설계 불필요                           |
+| 실행 조율             | `game-session.ts` `onFrame`(528), `applyAdvance`(615); `time/advance.ts` `advance`(43), `applyLaborModules`(181)                                                        | 기존 명령·실행 경계 유지; 시간 분할 회귀 검증                              |
+| 상태                  | `data-structures.json`: `time/types.ts` GameState, StageDefinition, TimeState                                                                                           | 평면 필드 구조 유지, 별도 CityState 래퍼 강제하지 않음                     |
+| 물류                  | `logistics/inbound-priority.ts`, `inbound-queue.ts`, `schedule-inbound.ts`, `invariants.ts`; `assignInboundWorkers`, `checkLogisticsInvariants`                         | 예약·FIFO·검증 경계 재사용, 기존 한계 회귀 확인                            |
+| 생애주기 및 숙련 변경 | `population/life.ts` `isHero`(63), `adultSexCounts`(67); `population/judge.ts` `grantGrownEligibility`(27); `food/progress.ts` `endResident` → `recoverResidentLoads`   | 기존 예외 제거, 사망 정리 유지, 숙련 상태 추가                             |
+| 기존 개발용 Harness   | `apps/web-game/src/dev/harness/`의 runner, observe, gate, panel, seeds 및 registry                                                                                      | [09 카탈로그](../09-test-scenarios/README.md)에서 재사용, 제품 동작과 분리 |
+| 저장                  | 상태 타입의 bigint 및 `GameSession` state 교체 경계 확인; 저장/복원 전용 구현은 확인되지 않음                                                                           | 저장 설계는 후보로 유지, 원본 확인 후 구현                                 |
 
 파일 위치·함수명·줄 번호는 정적 분석 자료(`functions.json`, `call-edges.json`, `data-structures.json`, `modules.json`)의 근거다. 실제 최신 코드와 차이가 있으면 실제 소스를 우선 확인한다.
 
 ## 2. 기존 기능의 변경 영향
 
-| 영역 | 조치 | 확인할 구체적 대상 |
-| --- | --- | --- |
-| 월드·격자·경로·건설 | 재사용 우선 | world/, resident/path.ts, construction/; 배치/도로/이동 회귀 |
-| 경제·물류 | 재사용 우선 | EconomyState, LogisticsState, HaulRecord 및 기존 INV/TR/LIVE; 버프 때문에 예약·수량을 중복 변경하지 않음 |
-| 노동 | 변경 | labor/types.ts의 FacilityLaborState.generalTarget/generalAssignedIds/assignedHeroIds, labor/commands.ts의 assignHero/unassignHero, create-labor.ts의 copyAcquiredHeroes/copyHeroCatalog; 일반 배정·충원 규칙 보존 |
-| 주민·인구·식사 | 변경 및 회귀 | population/life.ts, population/judge.ts의 isHero 호출; 식사·노화·사망 처리의 실제 예외 검색, 사망 시 회수 유지 |
-| 초기 상태와 설정 | 변경 | time/types.ts의 acquiredHeroes, heroCatalog, initialAcquiredHeroes 및 time/create-play.ts의 복사·초기화 경계; dev seed의 기존 초기 영웅 데이터 정리 |
-| 전문가·도시 효과 | 신규 | 실제 업무 시간의 공급 경계, 분야별 숙련 상태, 자격 및 효과 조회; [전문가 설계](expertise-and-city-buffs.md) |
-| UI | 변경 및 재사용 | GameSession.queryLabor/assignHero/unassignHero, presentation/labor-panel.ts의 LaborHeroRow 및 replaceHeroes; 기존 노동 UI 유지, 전문 정보 표시 추가 |
-| 세션·저장·미션 | 원본 확인 후 상세화 | 기존 구현이 확인되지 않은 영역은 완료로 분류하지 않음; [저장 설계](persistence-and-restoration.md) |
-| 복수 도시·도시 간 연결 | 후속 | 제품 UR/SR 유지; 이번에 구현하거나 임의의 추가 추상화를 넣지 않음 |
+| 영역                   | 조치                | 확인할 구체적 대상                                                                                                                                                                                                |
+| ---------------------- | ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 월드·격자·경로·건설    | 재사용 우선         | world/, resident/path.ts, construction/; 배치/도로/이동 회귀                                                                                                                                                      |
+| 경제·물류              | 재사용 우선         | EconomyState, LogisticsState, HaulRecord 및 기존 INV/TR/LIVE; 버프 때문에 예약·수량을 중복 변경하지 않음                                                                                                          |
+| 노동                   | 변경                | labor/types.ts의 FacilityLaborState.generalTarget/generalAssignedIds/assignedHeroIds, labor/commands.ts의 assignHero/unassignHero, create-labor.ts의 copyAcquiredHeroes/copyHeroCatalog; 일반 배정·충원 규칙 보존 |
+| 주민·인구·식사         | 변경 및 회귀        | population/life.ts, population/judge.ts의 isHero 호출; 식사·노화·사망 처리의 실제 예외 검색, 사망 시 회수 유지                                                                                                    |
+| 초기 상태와 설정       | 변경                | time/types.ts의 acquiredHeroes, heroCatalog, initialAcquiredHeroes 및 time/create-play.ts의 복사·초기화 경계; dev seed의 기존 초기 영웅 데이터 정리                                                               |
+| 전문가·도시 효과       | 신규                | 실제 업무 시간의 공급 경계, 분야별 숙련 상태, 자격 및 효과 조회; [전문가 설계](expertise-and-city-buffs.md)                                                                                                       |
+| UI                     | 변경 및 재사용      | GameSession.queryLabor/assignHero/unassignHero, presentation/labor-panel.ts의 LaborHeroRow 및 replaceHeroes; 기존 노동 UI 유지, 전문 정보 표시 추가                                                               |
+| 세션·저장·미션         | 원본 확인 후 상세화 | 기존 구현이 확인되지 않은 영역은 완료로 분류하지 않음; [저장 설계](persistence-and-restoration.md)                                                                                                                |
+| 복수 도시·도시 간 연결 | 후속                | 제품 UR/SR 유지; 이번에 구현하거나 임의의 추가 추상화를 넣지 않음                                                                                                                                                 |
 
 영웅·포고는 철회된 기능의 영향 분석용 이름이다. 새 전문가 시스템으로 기존 영웅 ID나 특화 예외를 그대로 이전하지 않는다. 정적 자료에서 별도의 포고 구현이 확인되지 않으므로 삭제할 코드가 실제로 있는지는 원본 검색으로 확인한다.
 
