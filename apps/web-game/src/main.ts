@@ -92,7 +92,7 @@ import { mountResourceHud } from './presentation/resource-hud';
 import { mountTimeHud } from './presentation/time-hud';
 import { loadBuildingModels } from './presentation/models/building-assets';
 import { loadStackModels } from './presentation/models/stack-assets';
-import { loadPropModels } from './presentation/models/prop-assets';
+import { loadPropModels, loadNurseryModels } from './presentation/models/prop-assets';
 import { loadResidentFigures } from './presentation/models/resident-assets';
 import { PALETTE } from './presentation/palette';
 import { clampCameraTarget } from './presentation/world-layout';
@@ -100,6 +100,10 @@ import { WorldRenderer } from './presentation/world-view';
 
 void boot();
 
+import { tenStage, prepareTen, TEN, advanceTen } from './dev/showcase-ten';
+import { mountTen } from './dev/ten-panel';
+import { mountTown } from './presentation/town';
+import { townStage } from './application/town';
 async function boot(): Promise<void> {
   if (!import.meta.env.DEV) {
     await startGame(null);
@@ -171,6 +175,28 @@ async function startGame(seed: ScenarioSeed | null): Promise<void> {
   if (opening.stageId === SHOWCASE_MORNING_ID) {
     session.replaceState(prepareShowcaseMorning(session.readState()));
   }
+  const ten = opening.stageId === TEN;
+  if (ten) {
+    session.replaceState(prepareTen(session.readState()));
+    session.scenarioAdvance = advanceTen;
+    session.pause(performance.now());
+  }
+  const nine = opening.stageId === 'village-nine';
+  const shiftTest =
+    nine && ['male', 'female'].includes(new URLSearchParams(location.search).get('shift') ?? '');
+  if (nine) {
+    session.replaceState(prepareShowcaseMorning(session.readState()));
+    for (const x of [2, 4, 6])
+      session.placeFacility({ kind: 'simple-facility', anchor: { x, y: 9 }, rotation: 0 });
+    if (shiftTest) {
+      for (const post of ['quarry-1', 'forestry-office-1', 'camp-1', 'mill-1'])
+        session.setWorkerTarget(post, 1);
+      session.plantForestry(14, 3, 'pine');
+    } else session.setWorkerTarget('camp-1', 1);
+    session.pause(performance.now());
+  }
+  if ((nine && !shiftTest) || opening.stageId === MVP_STAGE.stageId)
+    session.setWorkerTarget('workshop-1', 1);
   const world = session.queryWorld();
   const galleryView = opening.stageId === SHOWCASE_GALLERY_ID;
   const resourceView = opening.stageId === SHOWCASE_RESOURCE_ID;
@@ -196,8 +222,11 @@ async function startGame(seed: ScenarioSeed | null): Promise<void> {
             }
           : workView
             ? { ...villagePose(WORK_VIEW_TARGET.x, WORK_VIEW_TARGET.z), viewHeight: 9 }
-            : morningView
-              ? { ...villagePose(MORNING_VIEW_TARGET.x, MORNING_VIEW_TARGET.z), viewHeight: 11 }
+            : morningView || nine || ten
+              ? {
+                  ...villagePose(MORNING_VIEW_TARGET.x, MORNING_VIEW_TARGET.z),
+                  viewHeight: nine || ten ? 13 : 11,
+                }
               : undefined,
   );
   const camera = rig.camera;
@@ -225,19 +254,21 @@ async function startGame(seed: ScenarioSeed | null): Promise<void> {
   await loadBuildingModels(scene);
   await loadStackModels(scene);
   await loadPropModels(scene);
+  if (ten) await loadNurseryModels(scene);
   const renderer = new WorldRenderer(scene, world, shadows, session.queryResidents(), (id) =>
     session.queryResidentFigure(id),
   );
   let publishHud: (view: BuildHudView) => void = () => {};
+  let buildKind = session.queryPlacementKind();
   const placement = new PlacementController(
     scene,
     {
       queryWorld: () => session.queryWorld(),
       previewFacility: (anchor, rotation) =>
-        session.previewFacility({ kind: session.queryPlacementKind(), anchor, rotation }),
+        session.previewFacility({ kind: buildKind, anchor, rotation }),
       previewRoad: (cell) => session.previewRoad(cell),
       placeFacility: (anchor, rotation) =>
-        session.placeFacility({ kind: session.queryPlacementKind(), anchor, rotation }),
+        session.placeFacility({ kind: buildKind, anchor, rotation }),
       placeRoad: (cell) => session.placeRoad(cell),
       queryResidents: () => session.queryResidents(),
       setDestination: (residentId, cell) => session.setDestination(residentId, cell),
@@ -306,6 +337,10 @@ async function startGame(seed: ScenarioSeed | null): Promise<void> {
     },
   });
   publishHud = (view) => {
+    if (placement.managed) {
+      canvas.dataset['notice'] = view.notice;
+      return;
+    }
     const orders = session.queryConstructionOrders();
     buildHud.update({
       ...view,
@@ -385,6 +420,7 @@ async function startGame(seed: ScenarioSeed | null): Promise<void> {
     const hiddenSummary = session.queryVillage();
     village.update(hiddenSummary);
     resources.setPopulation(hiddenSummary.population);
+    if (ten) renderer.updateNursery(session.readState());
     renderer.updateGatherGoods(session.queryGatherSources(), session.queryCarries());
   });
 
@@ -433,6 +469,20 @@ async function startGame(seed: ScenarioSeed | null): Promise<void> {
     });
   }
 
+  const town =
+    seed === null && (ten || nine || opening.stageId === MVP_STAGE.stageId)
+      ? mountTown(
+          scene,
+          canvas,
+          () => session,
+          placement,
+          (k) => {
+            buildKind = k;
+          },
+        )
+      : null;
+  if (town) placement.managed = true;
+  const updateTen = ten ? mountTen(() => session) : null;
   const lifeStops =
     import.meta.env.DEV && new URLSearchParams(window.location.search).get('lifeStops') === '1';
   const lifeStopped = new Set<string>();
@@ -496,8 +546,10 @@ async function startGame(seed: ScenarioSeed | null): Promise<void> {
       look.outfits,
       look.activities,
     );
+
     renderer.updateStoredGoods(session.queryStoredSlots());
     renderer.updateBuildingStock(stockReports(session.readState()));
+    if (ten) renderer.updateNursery(session.readState());
     renderer.updateGatherGoods(session.queryGatherSources(), session.queryCarries());
     renderer.updateConstruction(session.queryConstructionOrders(), session.querySiteGoods());
     renderer.updateProduction(session.queryProductionGoods());
@@ -529,11 +581,17 @@ async function startGame(seed: ScenarioSeed | null): Promise<void> {
         fruitReady: tree.fruitReady,
         fruitResourceId: tree.fruitResourceId,
       })),
-      session.queryForestryPiles(),
+      [
+        ...session.queryForestryPiles(),
+        ...session.queryRecoveries().map((goods) => ({ ...goods, id: 'recovery:' + goods.id })),
+      ],
+      session.queryPlantReservations(),
     );
     const current = session.queryWorld();
     clampCameraTarget(camera.target, current.width, current.height, current.cellSize);
     harness?.observe();
+    town?.();
+    updateTen?.();
     scene.render();
   });
 
@@ -677,7 +735,21 @@ async function startGame(seed: ScenarioSeed | null): Promise<void> {
       return showcaseMorningStage();
     }
 
-    return MVP_STAGE;
+    if (import.meta.env.DEV && params.get('showcaseVillage') === '10') return tenStage();
+    if (import.meta.env.DEV && params.get('showcaseVillage') === '9') {
+      const stage = townStage(showcaseMorningStage(), true);
+      const shift = params.get('shift');
+      if (shift !== 'male' && shift !== 'female') return stage;
+      return {
+        ...stage,
+        initialLaborEligibility: stage.initialLaborEligibility.map((e) => ({
+          ...e,
+          eligible: e.eligible && stage.residents.find((r) => r.id === e.residentId)?.sex === shift,
+        })),
+        initialFood: stage.initialFood.map((x) => ({ ...x, hungryAt: 1920 })),
+      };
+    }
+    return townStage(MVP_STAGE, false);
   }
 }
 

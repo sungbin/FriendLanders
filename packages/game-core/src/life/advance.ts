@@ -1,3 +1,4 @@
+import { hasActiveUnit } from '../behavior/ownership';
 import { edibleSupply } from '../food/sources';
 import { homeApproach } from '../housing/assign';
 import { doorFrontCells } from '../world/grid';
@@ -71,6 +72,17 @@ function decide(
   }
 
   if (isCarrying(state, resident.id) || holdsWork(state, resident.id)) {
+    return record.kind === 'none'
+      ? null
+      : { state, record: { ...record, kind: 'none', waitUntil: null } };
+  }
+
+  if (
+    hasActiveUnit(state, resident.id) ||
+    state.food.tasks.some((t) => t.residentId === resident.id) ||
+    state.commutes?.some((t) => t.id === resident.id) ||
+    state.uniformReturns?.some((item) => item.id === resident.id)
+  ) {
     return record.kind === 'none'
       ? null
       : { state, record: { ...record, kind: 'none', waitUntil: null } };
@@ -177,7 +189,8 @@ function enterNight(
     };
   }
 
-  const approach = homeApproach(state, resident.id);
+  if (record.kind === 'return' && resident.status === 'moving') return null;
+  const { approach } = homeRoute(state, resident);
   const door = arrivedDoor(state, resident);
 
   if (door !== null && resident.status === 'idle') {
@@ -195,6 +208,32 @@ function enterNight(
   return sendHome(state, resident, record, approach);
 }
 
+// A rest minute changes the clock, but rarely the route. Cache only the last
+// approach and length per immutable resident, never a mutable path or GameState.
+type HomeRoute = {
+  stage: GameState['stage'];
+  world: GameState['world'];
+  construction: GameState['construction'];
+  approach: GridCoord | null;
+  length: number | null;
+};
+const homeRoutes = new WeakMap<Resident, HomeRoute>();
+function homeRoute(state: GameState, resident: Resident): HomeRoute {
+  const { world, construction, stage } = state;
+  const entry = homeRoutes.get(resident);
+  if (
+    entry &&
+    entry.stage === stage &&
+    entry.world === world &&
+    entry.construction === construction
+  )
+    return entry;
+  const approach = homeApproach(state, resident.id);
+  const length = approach ? (findPath(state, resident.cell, approach)?.length ?? null) : null;
+  const result = { stage, world, construction, approach, length };
+  homeRoutes.set(resident, result);
+  return result;
+}
 function headHome(
   state: GameState,
   resident: Resident,
@@ -205,7 +244,8 @@ function headHome(
     return null;
   }
 
-  const approach = homeApproach(state, resident.id);
+  if (record.kind === 'return' && resident.status === 'moving') return null;
+  const { approach, length } = homeRoute(state, resident);
   const door = arrivedDoor(state, resident);
 
   if (door !== null && resident.status === 'idle') {
@@ -225,11 +265,10 @@ function headHome(
   }
 
   const chosen = chooseEarly(state, resident.id, record);
-  const path = findPath(state, resident.cell, approach);
   const due =
     force ||
     chosen.earlyHome ||
-    (path !== null && state.time.minuteOfDay >= departureMinute(state, path.length));
+    (length !== null && state.time.minuteOfDay >= departureMinute(state, length));
 
   if (!due) {
     return chosen.record === record ? null : { state, record: chosen.record };
@@ -531,7 +570,8 @@ function place(state: GameState, resident: Resident, cell: GridCoord): GameState
 }
 
 function headsHome(state: GameState, resident: Resident): boolean {
-  const approach = homeApproach(state, resident.id);
+  if (resident.status !== 'moving') return false;
+  const { approach } = homeRoute(state, resident);
   return approach !== null && headsTo(resident, approach);
 }
 
@@ -598,4 +638,18 @@ export function yieldWanderToWork(state: GameState): GameState {
 
 export function lifeKind(state: GameState, residentId: string): LifeKind {
   return state.life.residents.find((record) => record.residentId === residentId)?.kind ?? 'none';
+}
+
+export function nextHomeDeparture(state: GameState): number | null {
+  let soonest: number | null = null;
+  for (const resident of state.residents) {
+    if (!resident.homeFacilityId || resident.status !== 'idle') continue;
+    const record = state.life.residents.find((l) => l.residentId === resident.id);
+    if (record?.kind === 'indoor-sleep' || record?.kind === 'outdoor-sleep') continue;
+    const { length } = homeRoute(state, resident);
+    if (length === null) continue;
+    const delay = departureMinute(state, length) - state.time.minuteOfDay;
+    if (delay > 0 && (soonest === null || delay < soonest)) soonest = delay;
+  }
+  return soonest;
 }

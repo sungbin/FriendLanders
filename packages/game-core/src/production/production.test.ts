@@ -1,3 +1,5 @@
+import { advanceProduction } from './progress';
+import { until } from '../behavior/test-until';
 import { describe, expect, it } from 'vitest';
 
 import { consumeStored } from '../economy/commands';
@@ -102,6 +104,12 @@ function tick(state: GameState, deltaMs: number): GameState {
   return stepped.state;
 }
 
+// Inspect the output before the next Decision can reserve and pick it up.
+function finishCycle(state: GameState) {
+  const running = until(state, (s) => s.production.work.length > 0);
+  const work = running.production.work[0]!;
+  return advanceProduction(running, work.remainingUnits, work.remainingFraction, false);
+}
 function staffed(definition: StageDefinition = stage()): GameState {
   return accepted(setWorkerTarget(play(definition), 'mill-1', 1));
 }
@@ -132,6 +140,26 @@ describe('production catalog and supply', () => {
     expect(totalQuantity(waited, 'plank')).toBe(0);
   });
 
+  it('recovers a WU-07 input exactly once if the mill disappears in transit', () => {
+    const loaded = tick(staffed(), 1);
+    expect(loaded.behavior?.activeUnits).toContainEqual(
+      expect.objectContaining({ kind: 'wu-07', targetId: 'mill-1', phase: 'to-dest' }),
+    );
+    const lost = tick(
+      {
+        ...loaded,
+        construction: {
+          ...loaded.construction,
+          facilities: loaded.construction.facilities.filter((f) => f.id !== 'mill-1'),
+        },
+      },
+      1,
+    );
+    expect(lost.production.carries).toHaveLength(0);
+    expect(lost.production.inputStock).toHaveLength(0);
+    expect(lost.economy.recoveries).toHaveLength(1);
+    expect(totalQuantity(tick(lost, 1), 'wood')).toBe(2);
+  });
   it('keeps the total steady while wood moves from storage to the mill', () => {
     const picked = tick(staffed(), 1);
     expect(picked.production.carries).toEqual([
@@ -148,7 +176,7 @@ describe('production catalog and supply', () => {
     expect(availableForNewSupply(picked, 'wood')).toBe(1);
     expect(unmetInput(picked, 'mill-1', 'wood')).toBe(0);
 
-    const delivered = tick(picked, 20_000);
+    const delivered = until(picked, (s) => s.production.inputStock.length > 0);
     expect(delivered.production.carries).toEqual([]);
     expect(delivered.production.inputStock).toEqual([
       { facilityId: 'mill-1', resourceId: 'wood', quantity: 1 },
@@ -161,9 +189,9 @@ describe('production catalog and supply', () => {
 
 describe('production completion and output', () => {
   it('consumes wood and creates one plank, then stores that plank without changing its total', () => {
-    const delivered = tick(tick(staffed(), 1), 20_000);
+    const delivered = until(staffed(), (s) => s.production.work.length > 0, 1);
     expect(delivered.production.work[0]?.remainingUnits).toBeGreaterThan(0n);
-    const made = tick(delivered, 42);
+    const made = finishCycle(delivered);
     expect(made.production.work).toEqual([]);
     expect(totalQuantity(made, 'wood')).toBe(1);
     expect(totalQuantity(made, 'plank')).toBe(1);
@@ -189,20 +217,23 @@ describe('production completion and output', () => {
       carried.economy.inboundReservations[0]?.quantity,
     );
 
-    const stored = tick(carried, 20_000);
-    expect(stored.production.carries).toEqual([]);
+    const stored = until(carried, (s) => storedQuantity(s, 'plank') === 1);
+    // The next input haul can start in the same slice as the plank deposit.
+    expect(stored.production.carries.filter((c) => c.direction === 'output')).toEqual([]);
+    expect(totalQuantity(stored, 'wood')).toBe(1);
+    expect(stored.economy.inboundReservations.some((r) => r.resourceId === 'plank')).toBe(false);
     expect(storedQuantity(stored, 'plank')).toBe(1);
     expect(totalQuantity(stored, 'plank')).toBe(1);
     expect(availableForNewSupply(stored, 'plank')).toBe(1);
   });
 
   it('pauses production while the output buffer is full and resumes after the plank is stored', () => {
-    const made = tick(tick(tick(staffed(), 1), 20_000), 42);
+    const made = finishCycle(staffed());
     expect(made.production.outputBuffer).toHaveLength(1);
     const held = tick(made, 1);
     expect(held.production.work).toEqual([]);
     expect(totalQuantity(held, 'plank')).toBe(1);
-    const resumed = tick(held, 20_000);
+    const resumed = until(held, (s) => storedQuantity(s, 'plank') === 1);
     expect(storedQuantity(resumed, 'plank')).toBe(1);
     expect(resumed.production.outputBuffer).toEqual([]);
   });
@@ -216,8 +247,11 @@ describe('production completion and output', () => {
         ],
       }),
     );
-    const made = tick(tick(tick(full, 1), 20_000), 42);
-    const waiting = tick(tick(made, 1), 20_000);
+    const made = tick(
+      until(full, (s) => s.production.work.length > 0, 1),
+      42,
+    );
+    const waiting = until(made, (s) => s.economy.inboundWaits.length === 1);
     expect(storedQuantity(waiting, 'plank')).toBe(0);
     expect(totalQuantity(waiting, 'plank')).toBe(1);
     expect(waiting.production.carries).toEqual([]);
@@ -237,7 +271,7 @@ describe('production completion and output', () => {
     let deposited = opened;
 
     for (let step = 0; step < 6 && storedQuantity(deposited, 'plank') === 0; step += 1) {
-      deposited = tick(deposited, 20_000);
+      deposited = until(deposited, (s) => storedQuantity(s, 'plank') === 1);
     }
 
     expect(storedQuantity(deposited, 'plank')).toBe(1);
@@ -257,7 +291,7 @@ describe('production completion and output', () => {
     });
     const both = accepted(setWorkerTarget(play(definition), 'mill-1', 2));
     const supplied = {
-      ...tick(tick(both, 1), 20_000),
+      ...until(both, (s) => s.production.inputStock.length > 0),
     };
     expect(supplied.production.inputStock).toEqual([
       { facilityId: 'mill-1', resourceId: 'wood', quantity: 1 },
@@ -320,7 +354,7 @@ describe('production completion and output', () => {
   });
 
   it('follows game time and stops while paused', () => {
-    const delivered = tick(tick(staffed(), 1), 20_000);
+    const delivered = until(staffed(), (s) => s.production.work.length > 0, 1);
     const duration = delivered.production.work[0]?.remainingUnits;
     const held = tick(accepted(pause(delivered)), 10_000);
     expect(held.production.work[0]?.remainingUnits).toBe(duration);
@@ -341,8 +375,14 @@ describe('production completion and output', () => {
     const assigned = accepted(setWorkerTarget(play(definition), 'mill-1', 1));
     const picked = tick(assigned, 1);
     expect(picked.production.carries[0]?.residentId).toBe('hero-1');
-    const heroDone = tick(tick(picked, 20_000), 42);
-    const generalDone = tick(tick(tick(staffed(), 1), 20_000), 42);
+    const heroDone = tick(
+      until(picked, (s) => s.production.inputStock.length > 0),
+      42,
+    );
+    const generalDone = tick(
+      until(staffed(), (s) => s.production.work.length > 0, 1),
+      42,
+    );
     expect(totalQuantity(heroDone, 'plank')).toBe(totalQuantity(generalDone, 'plank'));
   });
 
@@ -351,8 +391,9 @@ describe('production completion and output', () => {
     expect(walking.production.tasks[0]?.phase).toBe('to-storage');
     expect(walking.production.carries).toEqual([]);
     const released = tick(accepted(setWorkerTarget(walking, 'mill-1', 0)), 5_000);
-    expect(released.production.tasks).toEqual([]);
-    expect(storedQuantity(released, 'wood')).toBe(2);
+    // FL-REQ-WORK-UNIT v0.2 I1. The walk to storage keeps its execution right.
+    expect(released.labor.facilities[0]?.generalAssignedIds).toEqual([]);
+    expect(totalQuantity(released, 'wood')).toBe(2);
 
     const carrying = tick(staffed(), 1);
     const delivered = tick(accepted(setWorkerTarget(carrying, 'mill-1', 0)), 20_000);

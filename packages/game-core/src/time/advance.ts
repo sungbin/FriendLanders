@@ -1,20 +1,15 @@
-import { advanceAgriculture } from '../agriculture/progress';
-import { advanceForestry, releaseForMeals } from '../forestry/progress';
-import { advanceConstruction, continueConstructionCarries } from '../construction/progress';
+import { pruneBlocks } from '../behavior/fingerprint';
+import { runWorkFrame } from '../work/frame';
+import { checkWorkInvariants } from '../behavior/invariants';
+import { clock as workClock, crossing, exitStart } from '../labor/workplace';
+import { queueShiftClockOut, stampSessions } from '../behavior/session';
+import { soonestResidentArrival, soonestRunningLabor } from '../behavior/slice';
 import { settleFoodSlice, soonestMealDelay } from '../food/progress';
-import { settleLife, yieldWanderToWork } from '../life/advance';
-import { rebalanceLabor } from '../labor/commands';
+import { settleLife, nextHomeDeparture } from '../life/advance';
 import { dayPhase, releaseRestOccupancy, suspendForSleep } from '../labor/schedule';
-import { grantGrownEligibility, judgePopulation } from '../population/judge';
-import {
-  advanceRecovery,
-  continueRecoveryDeposits,
-  queueRecoveryWaits,
-} from '../logistics/advance-recovery';
-import { advanceHaul } from '../logistics/advance-haul';
+import { judgePopulation } from '../population/judge';
 import { checkLogisticsInvariants } from '../logistics/invariants';
-import { assignInboundWorkers } from '../logistics/schedule-inbound';
-import { advanceProduction, continueProductionCarries } from '../production/progress';
+
 import { moveResidents } from '../resident/move';
 import { addUnits, gameMillisecondsToUnits, UNITS_PER_MILLISECOND, unitsPerTick } from './scale';
 import type { AdvanceResult, GameState, TimeBoundary, TimeBoundaryKind, TimeState } from './types';
@@ -58,27 +53,27 @@ export function advance(state: GameState, deltaMs: number): AdvanceResult {
 
   const tickUnits = unitsPerTick(state.stage.realSecondsPerDay, state.stage.ticksPerDay);
   const boundaries: TimeBoundary[] = [];
-  let current = settleFoodSlice(releaseForMeals(state), 'open');
+  let current = settleFoodSlice(state, 'open');
   let budget: Moment = { units: converted.units, fraction: converted.fraction };
-  let labor: Moment = { units: 0n, fraction: 0 };
-  let sawOffDuty = dayPhase(current.stage, current.time.minuteOfDay) !== 'work';
-  let guard = 0;
+  let zeroTimePasses = 0;
 
-  while (isPositive(budget) && guard < 10_000) {
-    guard += 1;
+  // Bound only transitions that consume no time. A long legitimate advance
+  // may contain many thousands of arrivals or minute boundaries.
+  while (isPositive(budget)) {
     const delay = soonestMealDelay(current);
 
     if (delay !== null && !isPositive(delay)) {
       const settled = settleFoodSlice(current, 'open');
 
-      if (settled === current) {
-        break;
+      if (settled === current || ++zeroTimePasses > 10000) {
+        throw new Error('Meal transition did not consume time or settle');
       }
 
       current = settled;
       continue;
     }
 
+    zeroTimePasses = 0;
     const phaseBefore = dayPhase(current.stage, current.time.minuteOfDay);
 
     if (phaseBefore !== 'work') {
@@ -86,6 +81,8 @@ export function advance(state: GameState, deltaMs: number): AdvanceResult {
     } else {
       current = settleLife(current, false);
     }
+
+    current = runWorkFrame(queueShiftClockOut(current), 0n, 0, 'open');
 
     const boundary = unitsUntilScheduleBoundary(current, tickUnits);
     let cut = budget;
@@ -101,9 +98,66 @@ export function advance(state: GameState, deltaMs: number): AdvanceResult {
       slice = 'open';
     }
 
-    // Rest and sleep settle every game minute so a long frame still reaches the same
-    // pose at 23:00, 00:00, and 08:00. Work stays one slice so a haul is not restarted.
-    if (phaseBefore !== 'work') {
+    const arrival = soonestResidentArrival(current);
+    if (arrival !== null && earlier(arrival, cut)) {
+      cut = arrival;
+      slice = 'open';
+    }
+
+    const running = soonestRunningLabor(current);
+    if (running !== null && earlier(running, cut)) {
+      cut = running;
+      slice = 'open';
+    }
+
+    const now = workClock(current);
+    function event(at: number) {
+      if (at <= now) return;
+      const duration = unitsForMinutes(
+        at - now,
+        current.time.accumulatorUnits,
+        current.time.accumulatorFraction,
+        tickUnits,
+      );
+      if (earlier(duration, cut)) {
+        cut = duration;
+        slice = 'open';
+      }
+    }
+    for (const meal of current.food.residents) event(meal.hungryAt);
+    for (const pot of current.nursery?.pots ?? []) {
+      if (pot.phase === 'growing' && pot.sownAt !== null) {
+        const species = current.stage.treeCatalog.find((c) => c.speciesId === pot.speciesId);
+        if (species) event(pot.sownAt + species.growthGameMinutes);
+      }
+    }
+    for (const v of current.workplaceVisits ?? []) {
+      if (v.ready) continue;
+      for (const t of [crossing, exitStart, exitStart + crossing]) event(v.entered + t);
+    }
+    for (const p of current.agriculture.plots) {
+      if (p.phase === 'growing' && p.sownAt !== null)
+        event(
+          p.sownAt +
+            (current.stage.cropCatalog.find((c) => c.cropId === p.cropId)?.growthGameMinutes ?? 0),
+        );
+    }
+    for (const t of current.forestry.trees) {
+      if (t.phase === 'growing')
+        event(
+          t.plantedAt +
+            (current.stage.treeCatalog.find((c) => c.speciesId === t.speciesId)
+              ?.growthGameMinutes ?? 0),
+        );
+      if (t.fruitReadyAt !== null) event(t.fruitReadyAt);
+    }
+    // Sleeping residents and stationary villages only need real deadlines.
+    // Wander decisions still have a per-minute cadence.
+    if (phaseBefore === 'rest' && current.stage.lifeWanderRadius === 0) {
+      const due = nextHomeDeparture(current);
+      if (due !== null) event(now + due);
+    }
+    if (phaseBefore === 'rest' && current.stage.lifeWanderRadius !== 0) {
       const minuteCap = unitsForMinutes(
         1,
         current.time.accumulatorUnits,
@@ -118,7 +172,7 @@ export function advance(state: GameState, deltaMs: number): AdvanceResult {
     }
 
     if (!isPositive(cut)) {
-      break;
+      throw new Error('Non-positive simulation slice');
     }
 
     const clock = advanceClock(current.time, cut, tickUnits);
@@ -129,23 +183,18 @@ export function advance(state: GameState, deltaMs: number): AdvanceResult {
     };
     boundaries.push(...clock.boundaries);
     budget = subtractMoment(budget.units, budget.fraction, cut.units, cut.fraction);
-
-    if (phaseBefore === 'work') {
-      labor = addMoment(labor, cut);
-    } else {
-      sawOffDuty = true;
-    }
+    current = runWorkFrame(current, cut.units, cut.fraction, 'progress');
 
     const phaseAfter = dayPhase(current.stage, current.time.minuteOfDay);
 
     if (phaseAfter !== 'work') {
-      sawOffDuty = true;
+      current = queueShiftClockOut(current);
     }
 
     if (phaseAfter === 'sleep') {
       current = settleLife(suspendForSleep(current), false);
     } else if (phaseAfter === 'rest') {
-      current = settleLife(continueDeposits(releaseRestOccupancy(current)), true);
+      current = settleLife(releaseRestOccupancy(current), true);
     } else if (phaseAfter === 'work') {
       current = settleLife(current, false);
     }
@@ -158,23 +207,27 @@ export function advance(state: GameState, deltaMs: number): AdvanceResult {
     }
   }
 
-  const worked = labor.units > 0n || labor.fraction > 0;
-  current = sawOffDuty
-    ? applyLaborModules(yieldWanderToWork(current), labor.units, labor.fraction, worked)
-    : applyLaborModules(yieldWanderToWork(current), converted.units, converted.fraction, true);
+  if (dayPhase(current.stage, current.time.minuteOfDay) !== 'work') {
+    current = runWorkFrame(queueShiftClockOut(current), 0n, 0, 'settle');
+  }
 
   const phase = dayPhase(current.stage, current.time.minuteOfDay);
 
   if (phase === 'rest') {
-    current = settleLife(continueDeposits(releaseRestOccupancy(current)), true);
+    current = settleLife(releaseRestOccupancy(current), true);
   } else if (phase === 'sleep') {
     current = settleLife(suspendForSleep(current), false);
   } else {
     current = settleLife(current, true);
   }
 
-  const finished = current;
+  const finished = stampSessions(pruneBlocks(current));
   const violations = checkLogisticsInvariants(finished);
+  const workViolations = checkWorkInvariants(finished);
+
+  if (workViolations.length > 0) {
+    throw new Error(workViolations[0] ?? 'work invariant');
+  }
 
   if (violations.length > 0) {
     const first = violations[0];
@@ -182,57 +235,6 @@ export function advance(state: GameState, deltaMs: number): AdvanceResult {
   }
 
   return { ok: true, state: finished, boundaries };
-}
-
-function openLabor(state: GameState): GameState {
-  const granted = grantGrownEligibility(state);
-  const balanced = rebalanceLabor(granted);
-  return balanced.ok ? balanced.state : granted;
-}
-
-function continueDeposits(state: GameState): GameState {
-  return continueRecoveryDeposits(
-    continueProductionCarries(
-      continueConstructionCarries(
-        advanceAgriculture(advanceForestry(advanceHaul(state, 0n, 0, false), false), false),
-      ),
-    ),
-  );
-}
-
-function applyLaborModules(
-  state: GameState,
-  elapsedUnits: bigint,
-  elapsedFraction: number,
-  onDuty: boolean,
-): GameState {
-  const ready = dayPhase(state.stage, state.time.minuteOfDay) === 'work' ? openLabor(state) : state;
-
-  if (!onDuty) {
-    return advanceAgriculture(advanceForestry(ready, false), false);
-  }
-
-  return advanceRecovery(
-    advanceForestry(
-      advanceAgriculture(
-        advanceProduction(
-          advanceConstruction(
-            advanceHaul(
-              assignInboundWorkers(queueRecoveryWaits(ready)),
-              elapsedUnits,
-              elapsedFraction,
-            ),
-            elapsedUnits,
-            elapsedFraction,
-          ),
-          elapsedUnits,
-          elapsedFraction,
-        ),
-        true,
-      ),
-      true,
-    ),
-  );
 }
 
 function unitsUntilScheduleBoundary(

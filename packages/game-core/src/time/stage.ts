@@ -15,8 +15,8 @@ export const MVP_STAGE: StageDefinition = Object.freeze({
   facilityCatalog: mvpFacilityCatalog(),
   initialFacilities: mvpInitialFacilities(),
   roadSpeedMultiplier: 2,
-  /** Provisional value. The movement rule reads this setting; 30 is not a final speed. */
-  gameMinutesPerCell: 30,
+  /** Provisional. One open-ground cell costs this many game minutes. Roads cost half. */
+  gameMinutesPerCell: 15,
   residents: mvpResidents(),
   cityId: 'mvp-city',
   /**

@@ -5,6 +5,7 @@ import {
   canWork,
   consumeStored,
   createPlay,
+  plantSeedling,
   inboundCapacity,
   MVP_STAGE,
   pause,
@@ -16,6 +17,7 @@ import {
   playerSetDestination,
   queryForestryCell,
   queryForestryYields,
+  queryPlantReservations as listPlantReservations,
   queryTrees,
   harvestCrop,
   lifeStage,
@@ -80,6 +82,7 @@ export type VillageStatus = {
 
 export class GameSession {
   private state: GameState;
+  scenarioAdvance?: (s: GameState, ms: number) => GameState;
   private baselineMs: number | null = null;
   private acceptingTime = false;
 
@@ -400,7 +403,9 @@ export class GameSession {
   }
 
   registerAgriculturePlot(x: number, y: number): { ok: boolean; reason?: string } {
-    const plotId = `plot-${this.state.agriculture.plots.length + 1}`;
+    let serial = this.state.agriculture.plots.length + 1;
+    while (this.state.agriculture.plots.some((p) => p.id === 'plot-' + serial)) serial++;
+    const plotId = 'plot-' + serial;
     const applied = this.apply(registerPlot(this.state, { plotId, x, y }));
     return applied.ok ? { ok: true } : { ok: false, reason: applied.reason };
   }
@@ -433,6 +438,31 @@ export class GameSession {
     return queryTrees(this.state);
   }
 
+  queryPlantReservations(): readonly { taskId: string; x: number; y: number }[] {
+    return [
+      ...listPlantReservations(this.state),
+      ...(this.state.nursery?.tasks ?? [])
+        .filter((t) => t.purpose === 'plant')
+        .map((t) => ({ taskId: t.id, x: t.x, y: t.y })),
+    ];
+  }
+
+  queryRecoveries(): readonly {
+    id: string;
+    x: number;
+    y: number;
+    resourceId: string;
+    quantity: number;
+  }[] {
+    return this.state.economy.recoveries.map((goods) => ({
+      id: goods.id,
+      x: goods.x,
+      y: goods.y,
+      resourceId: goods.resourceId,
+      quantity: goods.quantity,
+    }));
+  }
+
   queryForestryPiles(): readonly {
     id: string;
     x: number;
@@ -448,7 +478,19 @@ export class GameSession {
   }
 
   canPlantForestry(x: number, y: number, speciesId: string): boolean {
-    return plantTree(this.state, { x, y, speciesId }).ok;
+    return this.plantCommand(x, y, speciesId).ok;
+  }
+  private plantCommand(x: number, y: number, speciesId: string): CommandResult {
+    const state = this.state;
+    if (!state.nursery?.pots.length) return plantTree(state, { x, y, speciesId });
+    const pot = state.nursery.pots.find(
+      (p) =>
+        p.speciesId === speciesId &&
+        p.phase === 'ready' &&
+        !state.nursery?.tasks.some((t) => t.potId === p.id),
+    );
+    if (!pot) return { ok: false, state, reason: 'invalid-cell' };
+    return plantSeedling(state, pot.id, x, y);
   }
 
   canFellForestry(treeId: string): boolean {
@@ -460,7 +502,7 @@ export class GameSession {
   }
 
   plantForestry(x: number, y: number, speciesId: string): { ok: boolean; reason?: string } {
-    const applied = this.apply(plantTree(this.state, { x, y, speciesId }));
+    const applied = this.apply(this.plantCommand(x, y, speciesId));
     return applied.ok ? { ok: true } : { ok: false, reason: applied.reason };
   }
 
@@ -529,20 +571,34 @@ export class GameSession {
   }
 
   previewFacility(request: FacilityPlacementRequest): FacilityCheck {
-    return canBuildFacility(this.state, request);
+    const check = canBuildFacility(this.state, request);
+    if (
+      check.ok &&
+      check.cells.some((c) => this.state.agriculture.plots.some((p) => p.x === c.x && p.y === c.y))
+    )
+      return { ok: false, reason: 'occupied', cells: check.cells };
+    return check;
   }
 
   previewRoad(cell: GridCoord): RoadCheck {
+    if (this.state.agriculture.plots.some((p) => p.x === cell.x && p.y === cell.y))
+      return { ok: false, reason: 'occupied', cell };
     return canPlaceRoad(this.state, cell);
   }
 
   placeFacility(request: FacilityPlacementRequest): CommandResult {
+    const check = this.previewFacility(request);
+    if (!check.ok) return { ok: false, state: this.state, reason: check.reason };
     const result = placeFacility(this.state, request);
     this.state = result.state;
     return result;
   }
 
   placeRoad(cell: GridCoord): CommandResult {
+    const check = this.previewRoad(cell);
+    if (!check.ok) return { ok: false, state: this.state, reason: check.reason };
+    if (this.state.stage.facilityCatalog.some((f) => f.kind === 'road'))
+      return this.placeFacility({ kind: 'road', anchor: cell, rotation: 0 });
     const result = placeRoad(this.state, cell);
     this.state = result.state;
     return result;
@@ -657,6 +713,10 @@ export class GameSession {
   }
 
   private applyAdvance(deltaMs: number): void {
+    if (this.scenarioAdvance) {
+      this.state = this.scenarioAdvance(this.state, deltaMs);
+      return;
+    }
     const result = advance(this.state, deltaMs);
 
     if (result.ok) {

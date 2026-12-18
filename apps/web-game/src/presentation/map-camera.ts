@@ -484,8 +484,8 @@ export class MapCameraRig {
     const next = orbitDrag(
       this.camera.alpha,
       this.camera.beta,
-      deltaX,
-      deltaY,
+      -deltaX,
+      -deltaY,
       this.camera.lowerBetaLimit ?? this.camera.beta,
       this.camera.upperBetaLimit ?? this.camera.beta,
     );

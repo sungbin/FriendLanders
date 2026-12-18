@@ -1,3 +1,4 @@
+import { clock, crossing, exitStart } from '../labor/workplace';
 import { residentPose } from '../life/query';
 import type { LifePose } from '../life/types';
 import type { GameState } from '../time/types';
@@ -15,16 +16,43 @@ export type ResidentView = {
 };
 
 export function queryResidents(state: GameState): readonly ResidentView[] {
-  return state.residents.map((resident) => ({
-    id: resident.id,
-    x: resident.cell.x,
-    y: resident.cell.y,
-    nextX: resident.nextCell === null ? null : resident.nextCell.x,
-    nextY: resident.nextCell === null ? null : resident.nextCell.y,
-    progress: movementProgress(resident),
-    status: resident.status,
-    pose: residentPose(state, resident),
-  }));
+  return state.residents.map((resident): ResidentView => {
+    const v = state.workplaceVisits?.find((x) => x.id === resident.id && !x.ready);
+    if (
+      v &&
+      residentPose(state, resident) !== 'hidden' &&
+      resident.status === 'idle' &&
+      v.door.x === resident.cell.x &&
+      v.door.y === resident.cell.y
+    ) {
+      const t = clock(state) - v.entered;
+      const exiting = t >= exitStart;
+      const inside = t >= crossing && !exiting;
+      const from = exiting ? v.inside : v.door,
+        to = exiting ? v.door : v.inside;
+      if (t >= 0 && t < exitStart + crossing)
+        return {
+          id: resident.id,
+          x: from.x,
+          y: from.y,
+          nextX: to.x,
+          nextY: to.y,
+          progress: inside ? 1 : (exiting ? t - exitStart : t) / crossing,
+          status: 'moving',
+          pose: inside ? 'hidden' : 'walk',
+        };
+    }
+    return {
+      id: resident.id,
+      x: resident.cell.x,
+      y: resident.cell.y,
+      nextX: resident.nextCell === null ? null : resident.nextCell.x,
+      nextY: resident.nextCell === null ? null : resident.nextCell.y,
+      progress: movementProgress(resident),
+      status: resident.status,
+      pose: residentPose(state, resident),
+    };
+  });
 }
 
 export function movementProgress(resident: Resident): number {

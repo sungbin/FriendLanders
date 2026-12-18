@@ -27,6 +27,7 @@ import type {
 } from '../logistics/types';
 import type { AgricultureRejection, AgricultureState, CropDefinition } from '../agriculture/types';
 import type { ForestryRejection, ForestryState, TreeDefinition } from '../forestry/types';
+import type { NurseryState } from '../nursery/progress';
 import type {
   FoodDefinition,
   FoodState,
@@ -35,9 +36,10 @@ import type {
 } from '../food/types';
 import type { ProductionDefinition, ProductionProgress } from '../production/types';
 import type { HousingDefinition } from '../housing/types';
+import type { BehaviorState } from '../behavior/state';
 import type { LifeState } from '../life/types';
 import type { MovementRejection, Resident, ResidentDefinition } from '../resident/types';
-import type { WorldDefinition, WorldState } from '../world/types';
+import type { GridCoord, WorldDefinition, WorldState } from '../world/types';
 
 export type TimeBoundaryKind = '08:00' | '17:00' | '23:00' | '00:00';
 
@@ -48,6 +50,7 @@ export type TimeBoundary = {
 };
 
 export type StageDefinition = {
+  workplaceEntry?: boolean;
   stageId: string;
   realSecondsPerDay: number;
   ticksPerDay: number;
@@ -130,6 +133,18 @@ export type TimeState = {
 };
 
 export type GameState = {
+  /** Omitted until a session or work unit exists. */
+  behavior?: BehaviorState;
+  commutes?: readonly { id: string; facilityId: string }[];
+  uniformReturns?: readonly { id: string; facilityId: string }[];
+  workplaceVisits?: readonly {
+    id: string;
+    facilityId: string;
+    entered: number;
+    door: GridCoord;
+    inside: GridCoord;
+    ready: boolean;
+  }[];
   playId: string;
   stageId: string;
   stage: StageDefinition;
@@ -145,6 +160,8 @@ export type GameState = {
   food: FoodState;
   agriculture: AgricultureState;
   forestry: ForestryState;
+  /** Pots and seedlings. Absent until a pot is placed. Seedlings are not warehouse stock. */
+  nursery?: NurseryState;
   /** Next serial for a resident born during play. */
   nextResidentSerial: number;
   life: LifeState;

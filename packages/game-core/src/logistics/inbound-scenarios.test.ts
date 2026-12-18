@@ -1,3 +1,4 @@
+import { until } from '../behavior/test-until';
 import { describe, expect, it } from 'vitest';
 
 import { consumeStored, inboundCapacity } from '../economy/commands';
@@ -120,7 +121,7 @@ describe('inbound storage scenarios', () => {
     expect(reserved.logistics.carries).toEqual([]);
     expect(reserved.economy.inboundReservations).toHaveLength(1);
     expect(reserved.economy.inboundReservations[0]?.haulTaskId).toBe(
-      reserved.logistics.activities[0]?.id,
+      reserved.logistics.activities.find((a) => a.residentId === 'resident-1')?.id,
     );
     expect(remainingSourceQuantity(reserved, 'wood')).toBe(4);
     expect(slotHolds(reserved)).toEqual({ stored: 0, reserved: 1, open: 0 });
@@ -160,7 +161,7 @@ describe('inbound storage scenarios', () => {
     expect(opened.logistics.carries).toEqual([]);
 
     const waitingHaulId = opened.economy.inboundWaits[0]?.haulTaskId ?? '';
-    const again = tick(tick(tick(opened, 1), 20_000), 42);
+    const again = until(opened, (s) => s.logistics.carries.length === 1);
     expect(again.logistics.carries).toHaveLength(1);
     expect(again.logistics.carries[0]?.resourceId).toBe('wood');
     expect(again.logistics.carries[0]?.quantity).toBe(1);
@@ -211,15 +212,25 @@ describe('inbound storage scenarios', () => {
     expect(delivered.logistics.carries).toEqual([]);
   });
 
-  it('TC-S04 releases a reservation cancelled before pickup and keeps goods when deposit fails', () => {
+  it('TC-S04 keeps an open haul when the seat is cleared and keeps goods when deposit fails', () => {
     const reserved = tick(staffed(), 1);
-    const cleared = tick(accepted(setWorkerTarget(reserved, 'gather-1', 0)), 42);
-    expect(cleared.economy.inboundReservations).toEqual([]);
-    expect(cleared.logistics.carries).toEqual([]);
-    expect(remainingSourceQuantity(cleared, 'wood')).toBe(4);
+    const kept = tick(accepted(setWorkerTarget(reserved, 'gather-1', 0)), 42);
+    // FL-REQ-WORK-UNIT v0.2 I1. This is a seat change, not a user cancel.
+    expect(kept.logistics.carries.length + kept.economy.inboundReservations.length).toBeGreaterThan(
+      0,
+    );
+    expect(remainingSourceQuantity(kept, 'wood') + totalQuantity(kept, 'wood')).toBe(4);
 
-    const onlySecond = accepted(setLaborEligibility(cleared, 'resident-1', false));
-    const reservedBySecond = tick(accepted(setWorkerTarget(onlySecond, 'gather-1', 1)), 1);
+    const onlySecond = accepted(
+      setWorkerTarget(
+        accepted(
+          setLaborEligibility(createPlay(stage(), { playId: 'play-2' }), 'resident-1', false),
+        ),
+        'gather-1',
+        1,
+      ),
+    );
+    const reservedBySecond = tick(onlySecond, 1);
     expect(reservedBySecond.logistics.activities[0]?.residentId).toBe('resident-2');
     expect(reservedBySecond.economy.inboundReservations).toHaveLength(1);
     expect(remainingSourceQuantity(reservedBySecond, 'wood')).toBe(4);

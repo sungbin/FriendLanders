@@ -13,6 +13,10 @@ export function attachNatural(
   tint: string | null,
   alpha: number,
 ): void {
+  if (layout.kind === 'rock' && hasProp('rock')) {
+    attachProp(ctx, parent, 'rock', 0.88, TERRAIN_TOP);
+    return;
+  }
   if (layout.kind === 'timber' && hasProp('timber')) {
     attachProp(ctx, parent, 'timber', 0.95, TERRAIN_TOP);
     return;

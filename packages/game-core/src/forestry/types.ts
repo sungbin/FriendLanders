@@ -6,6 +6,9 @@ export type TreeDefinition = {
   growthGameMinutes: number;
   woodResourceId: string;
   woodQuantity: number;
+  /** Number of timed cuts required, independent of the pile quantity. */
+  cutsRequired?: number;
+  cutMinutes?: number;
   fruitResourceId: string | null;
   fruitQuantity: number;
   fruitRegenGameMinutes: number;
@@ -23,6 +26,8 @@ export type TreeInstance = {
   phase: TreePhase;
   /** Absolute minute when the next fruit harvest is allowed. Null when the species has no fruit. */
   fruitReadyAt: number | null;
+  /** Confirmed fell units. The tree remains until this reaches the required cut count. */
+  cuts?: number;
 };
 
 /** Goods sitting on a cell. This is not city stock. */
@@ -56,6 +61,7 @@ export type ForestryTask = {
   y: number;
   residentId: string | null;
   purpose: ForestryTaskPurpose;
+  cut?: { units: bigint; fraction: number };
   phase: ForestryTaskPhase;
   approach: GridCoord | null;
   speciesId: string | null;

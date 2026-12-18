@@ -57,6 +57,60 @@ export function trunkHeight(progress: number, mature: boolean): number {
   return 0.18 + 0.36 * clamped;
 }
 
+/** Ground mark for a planting reservation. The real sapling replaces it on arrival. */
+export function syncPlantReservation(ctx: ModelContext, parent: TransformNode): void {
+  addBox(
+    ctx,
+    'plant-reservation',
+    parent,
+    0.84,
+    0.04,
+    0.84,
+    0,
+    TERRAIN_TOP + 0.02,
+    0,
+    PALETTE.soil,
+    0.9,
+  );
+  addBox(
+    ctx,
+    'plant-reservation-edge',
+    parent,
+    0.9,
+    0.02,
+    0.9,
+    0,
+    TERRAIN_TOP + 0.045,
+    0,
+    PALETTE.sprout,
+    0.45,
+  );
+
+  if (hasProp('pine-sapling') && attachProp(ctx, parent, 'pine-sapling', 0.36, TERRAIN_TOP)) {
+    for (const mesh of parent.getChildMeshes(false)) {
+      if (!mesh.name.includes('plant-reservation')) {
+        mesh.visibility = 0.55;
+      }
+    }
+
+    return;
+  }
+
+  addBox(
+    ctx,
+    'plant-sprout',
+    parent,
+    0.08,
+    0.24,
+    0.08,
+    0,
+    TERRAIN_TOP + 0.16,
+    0,
+    PALETTE.leaf,
+    0.7,
+  );
+}
+
 export function syncTreeModel(ctx: ModelContext, parent: TransformNode, tree: TreeVisual): void {
   const model = treeProp(tree);
 

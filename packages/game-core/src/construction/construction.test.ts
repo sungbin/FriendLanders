@@ -1,3 +1,4 @@
+import { until } from '../behavior/test-until';
 import { describe, expect, it } from 'vitest';
 
 import { availableForNewSupply, storedQuantity, totalQuantity } from '../economy/query';
@@ -106,6 +107,105 @@ function ordered(state: GameState, kind = 'test-build', x = 4, y = 6): GameState
   return accepted(placeFacility(state, { kind, anchor: { x, y }, rotation: 0 }));
 }
 
+describe('demolition', () => {
+  it('walks a builder to the building and leaves its materials on that cell', () => {
+    const state = staffed(
+      stage({
+        initialFacilities: [
+          { id: 'workshop-1', kind: 'builders-workshop', anchor: { x: 0, y: 0 }, rotation: 0 },
+          { id: 'storage-1', kind: 'storage', anchor: { x: 4, y: 2 }, rotation: 0 },
+          { id: 'house-1', kind: 'test-build', anchor: { x: 6, y: 6 }, rotation: 0 },
+        ],
+        constructionCatalog: [{ facilityKind: 'test-build', resourceId: 'wood', quantity: 2 }],
+      }),
+    );
+    const before = totalQuantity(state, 'wood');
+    let current: GameState = {
+      ...state,
+      constructionProgress: {
+        ...state.constructionProgress,
+        demolitions: [
+          {
+            id: 'demolish:facility:house-1',
+            targetType: 'facility',
+            targetId: 'house-1',
+            x: 6,
+            y: 6,
+            residentId: null,
+          },
+        ],
+      },
+    };
+    const seen = new Set<string>();
+
+    for (
+      let step = 0;
+      step < 40 && current.construction.facilities.some((facility) => facility.id === 'house-1');
+      step += 1
+    ) {
+      const resident = current.residents[0];
+      if (resident) seen.add(`${resident.cell.x},${resident.cell.y}`);
+      current = tick(current, 1000);
+    }
+
+    expect(current.construction.facilities.some((facility) => facility.id === 'house-1')).toBe(
+      false,
+    );
+    expect(current.economy.recoveries).toEqual([
+      expect.objectContaining({ resourceId: 'wood', quantity: 2, x: 6, y: 6 }),
+    ]);
+    expect(totalQuantity(current, 'wood')).toBe(before + 2);
+    expect(seen.size).toBeGreaterThan(1);
+  });
+
+  it('drops only the materials already at an unfinished site', () => {
+    const placed = ordered(
+      staffed(
+        stage({
+          constructionCatalog: [{ facilityKind: 'test-build', resourceId: 'wood', quantity: 2 }],
+        }),
+      ),
+    );
+    const order = placed.construction.orders[0]!;
+    let current: GameState = {
+      ...placed,
+      constructionProgress: {
+        ...placed.constructionProgress,
+        siteStock: [{ orderId: order.id, resourceId: 'wood', quantity: 1 }],
+        demolitions: [
+          {
+            id: 'demolish:order:' + order.id,
+            targetType: 'order',
+            targetId: order.id,
+            x: order.anchor.x,
+            y: order.anchor.y,
+            residentId: null,
+          },
+        ],
+      },
+    };
+
+    for (
+      let step = 0;
+      step < 40 && current.construction.orders.some((item) => item.id === order.id);
+      step += 1
+    ) {
+      current = tick(current, 1000);
+    }
+
+    expect(current.construction.orders).toEqual([]);
+    expect(current.economy.recoveries).toEqual([
+      expect.objectContaining({
+        resourceId: 'wood',
+        quantity: 1,
+        x: order.anchor.x,
+        y: order.anchor.y,
+      }),
+    ]);
+    expect(totalQuantity(current, 'wood')).toBe(totalQuantity(placed, 'wood') + 1);
+  });
+});
+
 describe('construction placement and priority', () => {
   it('registers an order with no materials and still rejects a blocked cell', () => {
     const empty = staffed(
@@ -208,7 +308,12 @@ describe('construction haul and completion', () => {
     const workshop = placed.construction.facilities.find(
       (facility) => facility.id === 'workshop-1',
     );
-    const picked = tick(tick(placed, 1), 20_000);
+    const picked = until(
+      placed,
+      (s) =>
+        s.constructionProgress.carries.length ===
+        placed.labor.facilities[0]!.generalAssignedIds.length,
+    );
     expect(picked.constructionProgress.carries).toEqual([
       {
         residentId: 'resident-1',
@@ -221,7 +326,7 @@ describe('construction haul and completion', () => {
     expect(availableForNewSupply(picked, 'wood')).toBe(3);
     expect(unmetQuantity(picked, placed.construction.orders[0]?.id ?? '', 'wood')).toBe(0);
 
-    const delivered = tick(picked, 20_000);
+    const delivered = until(picked, (s) => s.constructionProgress.siteStock.length > 0);
     expect(delivered.constructionProgress.carries).toEqual([]);
     expect(delivered.constructionProgress.siteStock).toEqual([
       { orderId: placed.construction.orders[0]?.id, resourceId: 'wood', quantity: 1 },
@@ -267,7 +372,12 @@ describe('construction haul and completion', () => {
       constructionCatalog: [{ facilityKind: 'test-build', resourceId: 'wood', quantity: 2 }],
     });
     const placed = ordered(accepted(setWorkerTarget(play(definition), 'workshop-1', 2)));
-    const picked = tick(tick(placed, 1), 20_000);
+    const picked = until(
+      placed,
+      (s) =>
+        s.constructionProgress.carries.length ===
+        placed.labor.facilities[0]!.generalAssignedIds.length,
+    );
     expect(picked.constructionProgress.carries.map((carry) => carry.residentId).sort()).toEqual([
       'resident-1',
       'resident-2',
@@ -352,11 +462,11 @@ describe('construction haul and completion', () => {
     expect(started.constructionProgress.tasks[0]?.phase).toBe('to-storage');
     expect(started.constructionProgress.carries).toEqual([]);
     const released = tick(accepted(setWorkerTarget(started, 'workshop-1', 0)), 5_000);
-    expect(released.constructionProgress.tasks).toEqual([]);
-    expect(released.constructionProgress.carries).toEqual([]);
-    expect(storedQuantity(released, 'wood')).toBe(4);
+    // FL-REQ-WORK-UNIT v0.2 I1. Clearing the seat does not cancel the open haul.
+    expect(queryFacilityLabor(released, 'workshop-1')?.generalAssignedIds).toEqual([]);
+    expect(totalQuantity(released, 'wood')).toBe(4);
 
-    const carrying = tick(tick(ordered(staffed()), 1), 20_000);
+    const carrying = until(ordered(staffed()), (s) => s.constructionProgress.carries.length > 0);
     const unstaffed = accepted(setWorkerTarget(carrying, 'workshop-1', 0));
     const delivered = tick(unstaffed, 20_000);
     expect(delivered.constructionProgress.siteStock).toHaveLength(1);
@@ -375,13 +485,13 @@ describe('construction haul and completion', () => {
     const idle = ordered(play(definition));
     expect(tick(idle, 1).constructionProgress.tasks).toEqual([]);
     const assigned = ordered(accepted(setWorkerTarget(play(definition), 'workshop-1', 1)));
-    const picked = tick(tick(assigned, 1), 20_000);
+    const picked = until(assigned, (s) => s.constructionProgress.carries.length > 0);
     expect(picked.constructionProgress.carries[0]?.residentId).toBe('hero-1');
     expect(queryFacilityLabor(picked, 'workshop-1')?.generalAssignedIds).toEqual(['hero-1']);
   });
 
   it('holds the build timer while paused and follows game time at a new speed', () => {
-    const delivered = tick(tick(tick(ordered(staffed()), 1), 20_000), 20_000);
+    const delivered = until(ordered(staffed()), (s) => s.constructionProgress.work.length > 0);
     expect(delivered.constructionProgress.work[0]?.remainingUnits).toBeGreaterThan(0n);
     const duration = delivered.constructionProgress.work[0]?.remainingUnits;
     const held = tick(accepted(pause(delivered)), 10_000);

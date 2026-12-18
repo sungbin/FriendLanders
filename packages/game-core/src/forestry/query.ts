@@ -92,6 +92,10 @@ export function copyTreeCatalog(definition: StageDefinition): readonly TreeDefin
         throw new RangeError('Tree wood quantity must be a positive safe integer.');
       }
 
+      for (const value of [species.cutsRequired ?? 1, species.cutMinutes ?? 1]) {
+        if (!Number.isSafeInteger(value) || value <= 0)
+          throw new RangeError('Cut count and duration must be positive integers.');
+      }
       if (species.fruitResourceId === null) {
         if (species.fruitQuantity !== 0 || species.fruitRegenGameMinutes !== 0) {
           throw new RangeError('A species without fruit has no fruit quantity or regen.');
@@ -113,6 +117,8 @@ export function copyTreeCatalog(definition: StageDefinition): readonly TreeDefin
         growthGameMinutes: species.growthGameMinutes,
         woodResourceId: species.woodResourceId,
         woodQuantity: species.woodQuantity,
+        cutsRequired: species.cutsRequired ?? 1,
+        cutMinutes: species.cutMinutes ?? 1,
         fruitResourceId: species.fruitResourceId,
         fruitQuantity: species.fruitQuantity,
         fruitRegenGameMinutes: species.fruitRegenGameMinutes,
@@ -177,6 +183,13 @@ export function plantBlock(
     return 'gather-source';
   }
 
+  if (state.nursery?.pots.some((p) => p.x === x && p.y === y)) return 'occupied';
+  if (
+    state.nursery?.tasks.some(
+      (t) => t.id !== ignoreTaskId && t.purpose === 'plant' && t.x === x && t.y === y,
+    )
+  )
+    return 'occupied';
   if (state.agriculture.plots.some((plot) => plot.x === x && plot.y === y)) {
     return 'farm-plot';
   }
@@ -196,6 +209,15 @@ export function plantBlock(
   }
 
   return null;
+}
+
+/** Cells reserved for planting. The tree does not exist until a resident arrives. */
+export function queryPlantReservations(
+  state: GameState,
+): readonly { taskId: string; x: number; y: number }[] {
+  return state.forestry.tasks
+    .filter((task) => task.purpose === 'plant')
+    .map((task) => ({ taskId: task.id, x: task.x, y: task.y }));
 }
 
 export function queryTrees(state: GameState): readonly TreeView[] {

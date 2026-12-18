@@ -1,3 +1,5 @@
+import { newLaborAllowed } from '../behavior/policy';
+
 import { freeToAssign } from '../life/query';
 import type { GameState } from '../time/types';
 import { inboundAssignmentBlocked } from './inbound-priority';
@@ -118,11 +120,18 @@ function freeWorker(state: GameState): string | null {
 function workerFree(state: GameState, residentId: string): boolean {
   const resident = state.residents.find((item) => item.id === residentId);
 
-  if (resident === undefined || !freeToAssign(state, resident)) {
+  if (
+    resident === undefined ||
+    !freeToAssign(state, resident) ||
+    !newLaborAllowed(state, residentId)
+  ) {
     return false;
   }
 
-  if (state.labor.facilities.some((facility) => facility.generalAssignedIds.includes(residentId))) {
+  if (
+    state.uniformReturns?.some((r) => r.id === residentId) ||
+    state.labor.facilities.some((facility) => facility.generalAssignedIds.includes(residentId))
+  ) {
     return false;
   }
 

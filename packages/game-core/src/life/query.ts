@@ -100,7 +100,8 @@ export function holdsWork(state: GameState, residentId: string): boolean {
     state.forestry.tasks.some((task) => task.residentId === residentId) ||
     state.agriculture.tasks.some((task) => task.residentId === residentId) ||
     state.production.tasks.some((task) => task.residentId === residentId) ||
-    state.constructionProgress.tasks.some((task) => task.residentId === residentId)
+    state.constructionProgress.tasks.some((task) => task.residentId === residentId) ||
+    (state.nursery?.tasks.some((task) => task.residentId === residentId) ?? false)
   );
 }
 
@@ -110,6 +111,7 @@ export function isCarrying(state: GameState, residentId: string): boolean {
     state.forestry.carries.some((carry) => carry.residentId === residentId) ||
     state.agriculture.carries.some((carry) => carry.residentId === residentId) ||
     state.production.carries.some((carry) => carry.residentId === residentId) ||
-    state.constructionProgress.carries.some((carry) => carry.residentId === residentId)
+    state.constructionProgress.carries.some((carry) => carry.residentId === residentId) ||
+    (state.nursery?.carries.some((carry) => carry.residentId === residentId) ?? false)
   );
 }

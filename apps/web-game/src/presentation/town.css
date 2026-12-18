@@ -1,0 +1,158 @@
+body.town-play > :not(#town, #renderCanvas, script, style) {
+  display: none !important;
+}
+#town {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 50;
+  color: #393829;
+  font:
+    600 14px/1.5 'Malgun Gothic',
+    sans-serif;
+}
+#town [hidden],
+#town[hidden] {
+  display: none !important;
+}
+#town :is(header, footer, aside, .hint) {
+  position: absolute;
+  background: #fffaeafa;
+  box-shadow: 0 3px 14px #493a2329;
+  border: 1px solid #fffdf6;
+  border-radius: 15px;
+  padding: 7px;
+  pointer-events: auto;
+}
+#town :is(header, footer) {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+#town header {
+  top: 12px;
+  left: 14px;
+  right: 14px;
+}
+#town strong {
+  padding: 0 10px;
+}
+#town i {
+  flex: 1;
+}
+#town footer,
+#town .hint {
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: 16px;
+  width: max-content;
+  max-width: 94vw;
+}
+#town .hint {
+  bottom: 90px;
+  padding: 9px 16px;
+}
+#town aside {
+  top: 90px;
+  right: 16px;
+  width: min(260px, 80vw);
+  max-height: 60vh;
+  overflow: auto;
+  padding: 16px;
+  animation: arrive 0.16s ease-out;
+}
+@keyframes arrive {
+  from {
+    opacity: 0;
+    translate: 0 6px;
+  }
+}
+#town h2 {
+  margin: 4px 0 15px;
+  font-size: 18px;
+}
+#town aside.left {
+  left: 16px;
+  right: auto;
+}
+#town button {
+  pointer-events: auto;
+  cursor: pointer;
+  border: 0;
+  border-radius: 9px;
+  color: inherit;
+  background: #efe8d2;
+  font: inherit;
+  padding: 7px 11px;
+  margin: 1px;
+}
+#town button.on {
+  background: #285649;
+  color: white;
+}
+#town button.gold {
+  background: #ffd478;
+}
+#town button.danger {
+  background: #ae4132;
+  color: white;
+}
+#town button:hover {
+  background: #e9b958;
+  color: #342817;
+}
+#town .close {
+  float: right;
+}
+#town .pins > div {
+  position: absolute;
+  transform: translate(-50%, -100%);
+  white-space: nowrap;
+}
+#town .pins button {
+  font-size: 12px;
+  padding: 4px 8px;
+  box-shadow: 0 2px 5px #34281733;
+}
+#town .pins button.danger {
+  pointer-events: none;
+}
+#town .box {
+  position: absolute;
+  border: 2px solid #c13e32;
+  background: #ff4c422e;
+}
+@media (max-width: 800px) {
+  #town button {
+    padding: 5px;
+    font-size: 12px;
+  }
+  #town aside {
+    top: 110px;
+  }
+}
+
+#town .seats {
+  color: #147656;
+  font-size: 15px;
+  letter-spacing: 2px;
+  line-height: 1;
+}
+#town .missing {
+  display: inline-block;
+  margin-left: 6px;
+  background: #ffe0d7;
+  border: 1px solid #bc3327;
+  border-radius: 8px;
+  padding: 1px 4px;
+}
+#town .missing b {
+  color: #b81c12;
+  font-size: 16px;
+}
+
+#town .pins.pass button.danger {
+  pointer-events: none;
+}

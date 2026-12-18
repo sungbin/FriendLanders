@@ -265,13 +265,14 @@ describe('resident food', () => {
     );
     const night = advance(started, 2_500).state;
     expect(night.time.minuteOfDay).toBe(23 * 60);
+    // FL-REQ-WORK-UNIT v0.2 I1. A meal already walking finishes. Another meal does not start.
     expect(night.food.tasks).toEqual([]);
-    expect(totalQuantity(night, 'ration')).toBe(2);
+    expect(totalQuantity(night, 'ration')).toBe(1);
     expect(night.residents[0]?.status).toBe('idle');
 
     const later = advance(night, 2_500).state;
     expect(later.time.minuteOfDay).toBe(0);
-    expect(totalQuantity(later, 'ration')).toBe(2);
+    expect(totalQuantity(later, 'ration')).toBe(1);
     expect(queryDeceased(later)).toEqual([]);
   });
 
@@ -299,6 +300,52 @@ describe('resident food', () => {
     expect(morning.residents).toEqual([]);
     expect(queryDeceased(morning)).toEqual([{ residentId: 'resident-1', cause: 'starvation' }]);
     expect(queryFoodResident(morning, 'resident-1')).toBeNull();
+  });
+
+  it('AC-33 AC-34 stays hungry for less than three days and clears that count after eating', () => {
+    const unmet = at(
+      play(
+        stage({
+          initialOutputBuffer: [],
+          initialStorage: [],
+          initialDay: 4,
+          initialMinuteOfDay: 7 * 60 + 59,
+          initialFood: [{ residentId: 'resident-1', hungryAt: 0, lastMealAt: 8 * 60 }],
+        }),
+      ),
+      7 * 60 + 59,
+      4,
+    );
+    expect(advance(unmet, 1).state.residents).toHaveLength(1);
+    expect(advance(unmet, 42).state.residents).toEqual([]);
+
+    const served = at(
+      play(
+        stage({
+          initialOutputBuffer: [],
+          initialStorage: [
+            {
+              facilityId: 'storage-1',
+              slotId: 'storage-1:slot-1',
+              resourceId: 'food',
+              quantity: 1,
+            },
+          ],
+          residents: [{ id: 'resident-1', x: 0, y: 1 }],
+          initialDay: 3,
+          initialMinuteOfDay: 8 * 60,
+          initialFood: [{ residentId: 'resident-1', hungryAt: 0, lastMealAt: 8 * 60 }],
+        }),
+      ),
+      8 * 60,
+      3,
+    );
+    const eaten = advance(served, 1).state;
+    expect(queryFoodResident(eaten, 'resident-1')?.lastMealAt).toBeGreaterThan(8 * 60);
+    const cleared = advance(at(eaten, 7 * 60 + 59, 4), 42).state;
+    expect(cleared.time).toMatchObject({ day: 4, minuteOfDay: 8 * 60 });
+    expect(cleared.residents).toHaveLength(1);
+    expect(queryDeceased(cleared)).toEqual([]);
   });
 
   it('lets a recent meal survive the next 08:00 and then eat', () => {

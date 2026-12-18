@@ -1,3 +1,5 @@
+import { advanceAgriculture } from './progress';
+import { yieldWanderToWork } from '../life/advance';
 import { describe, expect, it } from 'vitest';
 
 import { placeFacility, placeRoad } from '../construction/commands';
@@ -283,7 +285,7 @@ describe('agriculture loop', () => {
     expect(queryPlot(mature, 'plot-1')?.phase).toBe('mature');
     const reserved = accepted(harvestCrop(mature, 'plot-1'));
     expect(harvestCrop(reserved, 'plot-1').state).toBe(reserved);
-    const field = advance(reserved, 1).state;
+    const field = advanceAgriculture(yieldWanderToWork(reserved));
     expect(fieldYieldQuantity(field, 'plot-1')).toBe(1);
     expect(totalQuantity(field, 'food')).toBe(0);
     expect(queryPlot(field, 'plot-1')?.plotId).toBe('plot-1');
@@ -424,7 +426,9 @@ describe('agriculture loop', () => {
     });
     const sown = sowAdjacent(at(play(definition), 8 * 60), 1);
     const mature = advance(sown, 42).state;
-    const stored = advance(advance(accepted(harvestCrop(mature, 'plot-1')), 1).state, 1).state;
+    const stored = advanceAgriculture(
+      advanceAgriculture(yieldWanderToWork(accepted(harvestCrop(mature, 'plot-1')))),
+    );
     expect(storedQuantity(stored, 'food')).toBe(1);
     expect(totalQuantity(stored, 'food')).toBe(1);
     const eaten = advance(stored, 1).state;
@@ -456,7 +460,7 @@ describe('agriculture loop', () => {
     const field = advance(advance(sown, 42).state, 1).state;
     const harvested = accepted(harvestCrop(field, 'plot-1'));
     expect(sowCrop(harvested, { plotId: 'plot-1', cropId: 'grain' }).state).toBe(harvested);
-    const onField = advance(harvested, 1).state;
+    const onField = advanceAgriculture(yieldWanderToWork(harvested));
     expect(sowCrop(onField, { plotId: 'plot-1', cropId: 'grain' }).state).toBe(onField);
     const stored = advance(onField, 1).state;
     expect(stored.agriculture.tasks).toEqual([]);

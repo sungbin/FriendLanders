@@ -1,3 +1,8 @@
+import bed0 from '../../../../../assets/exported/production/bed-empty.glb?url';
+import bed1 from '../../../../../assets/exported/production/bed-seeded.glb?url';
+import bed2 from '../../../../../assets/exported/production/bed-sprout.glb?url';
+import bed3 from '../../../../../assets/exported/production/bed-ready.glb?url';
+import bed4 from '../../../../../assets/exported/production/root-ball.glb?url';
 import {
   Matrix,
   Mesh,
@@ -10,6 +15,7 @@ import {
 } from '@babylonjs/core';
 import '@babylonjs/loaders/glTF';
 
+import rockUrl from '../../../../../assets/exported/nature/rocks/rock-small/rock-small.glb?url';
 import appleUrl from '../../../../../assets/exported/props/apple/apple.glb?url';
 import fruitRipeUrl from '../../../../../assets/exported/props/fruit-ripe/fruit-ripe.glb?url';
 import fruitSaplingUrl from '../../../../../assets/exported/props/fruit-sapling/fruit-sapling.glb?url';
@@ -39,6 +45,7 @@ const SCENERY: Record<string, string> = {
   'fruit-ripe': fruitRipeUrl,
   'log-pile': logPileUrl,
   timber: timberUrl,
+  rock: rockUrl,
   'field-tilled': fieldUrl,
   'wheat-sprout': wheatSproutUrl,
   'wheat-growing': wheatGrowingUrl,
@@ -138,4 +145,19 @@ function bakeResource(container: AssetContainer, target: number, yaw: number): M
 
   pivot.dispose();
   return baked;
+}
+
+export async function loadNurseryModels(scene: Scene) {
+  const models: Record<string, string> = {
+    'bed-empty': bed0,
+    'bed-seeded': bed1,
+    'bed-sprout': bed2,
+    'bed-ready': bed3,
+    'root-ball': bed4,
+  };
+  await Promise.all(
+    Object.entries(models).map(async ([name, url]) =>
+      registerProp(name, await loadContainer(scene, url)),
+    ),
+  );
 }

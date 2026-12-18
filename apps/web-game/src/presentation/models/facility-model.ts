@@ -273,6 +273,9 @@ function buildingModel(layout: EntityLayout): BuildingModel | null {
     layout.kind === 'builders-workshop' ||
     layout.kind === 'storage' ||
     layout.kind === 'test-gather' ||
+    layout.kind === 'farm' ||
+    layout.kind === 'quarry' ||
+    layout.kind === 'forestry-office' ||
     layout.kind === 'test-mill'
   ) {
     return layout.kind;

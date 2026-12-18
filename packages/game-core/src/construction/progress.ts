@@ -1,24 +1,39 @@
+import { runPostJobs } from '../work/jobs';
+import { deliverSupply, supplySource, withdraw } from '../logistics/supply';
+
+import { domainOwned } from '../behavior/ownership';
+import { syncJob, type TransportClaim } from '../work/transport';
+import { syncStation, stationOwner, mayOpenStation, untrackTarget } from '../work/station';
+import { orderCancelled } from './cancel';
+import { canStartNewUnit } from '../behavior/schedule';
 import { assignHomes } from '../housing/assign';
-import { consumeStored } from '../economy/commands';
+
 import { createStorageSlots } from '../economy/create-economy';
-import { createFacilityLabor } from '../labor/commands';
+import { createFacilityLabor, removeFacilityLabor } from '../labor/commands';
 import { approachDoor } from '../logistics/approach';
 import { holdsPlotWork } from '../agriculture/query';
 import { holdsForestryWork } from '../forestry/query';
 import { holdsMealTask } from '../food/progress';
 import { holdsProductionLoad } from '../production/progress';
 import { walkKeepsDestination } from '../life/query';
-import { setDestination } from '../resident/commands';
+import { clearQueuedPath, setDestination } from '../resident/commands';
 import type { Resident } from '../resident/types';
-import { unitsPerTick } from '../time/scale';
+
 import type { GameState } from '../time/types';
-import type { GridCoord } from '../world/types';
-import { activeOrder, siteIsSupplied, unmetQuantity, WORKSHOP_KIND } from './requirements';
+import type { GridCoord, Rotation } from '../world/types';
+import {
+  buildDurationUnits,
+  activeOrder,
+  siteIsSupplied,
+  unmetQuantity,
+  WORKSHOP_KIND,
+} from './requirements';
 import type {
   ConstructionCarry,
   ConstructionOrder,
   ConstructionProgress,
   ConstructionTask,
+  DemolitionJob,
   FacilityInstance,
 } from './types';
 
@@ -38,28 +53,49 @@ export function advanceConstruction(
   state: GameState,
   elapsedUnits: bigint,
   elapsedFraction: number,
+  assignNew = true,
 ): GameState {
-  const ids = state.residents
-    .map((resident) => resident.id)
-    .sort((left, right) => (left < right ? -1 : left > right ? 1 : 0));
-  let current = state;
-
-  for (const residentId of ids) {
-    current = stepBuilder(current, residentId);
-  }
-
-  return tickWork(current, elapsedUnits, elapsedFraction);
+  const current = runPostJobs(state, assignNew, constructionBusy, (s, id) =>
+    noteConstructionHaul(stepBuilder(s, id), id),
+  );
+  return noteBuildUnit(
+    tickWork(current, elapsedUnits, elapsedFraction),
+    elapsedUnits,
+    elapsedFraction,
+  );
 }
 
-/** Finishes a load already picked up. Does not start a new construction haul. */
-export function continueConstructionCarries(state: GameState): GameState {
-  let current = state;
+export function progressConstructionHaul(state: GameState, residentId: string): GameState {
+  return noteConstructionHaul(stepBuilder(state, residentId), residentId);
+}
 
-  for (const carry of state.constructionProgress.carries) {
-    current = stepBuilder(current, carry.residentId);
+export function constructionHaulClaim(state: GameState, residentId: string): TransportClaim | null {
+  const carry = state.constructionProgress.carries.find((item) => item.residentId === residentId);
+  const task = state.constructionProgress.tasks.find((item) => item.residentId === residentId);
+
+  if (carry === undefined && task?.phase !== 'to-storage') {
+    return null;
   }
 
-  return current;
+  return {
+    kind: 'wu-05',
+    residentId,
+    jobId: 'construction',
+    targetId: carry?.orderId ?? task?.orderId ?? residentId,
+    phase: carry === undefined ? 'to-source' : 'to-dest',
+  };
+}
+
+function noteConstructionHaul(state: GameState, residentId: string): GameState {
+  return syncJob(state, residentId, 'construction', constructionHaulClaim(state, residentId));
+}
+
+function constructionBusy(state: GameState, residentId: string): boolean {
+  return (
+    state.constructionProgress.tasks.some((task) => task.residentId === residentId) ||
+    state.constructionProgress.carries.some((carry) => carry.residentId === residentId) ||
+    demolitionsOf(state).some((job) => job.residentId === residentId)
+  );
 }
 
 function stepBuilder(state: GameState, residentId: string): GameState {
@@ -69,20 +105,22 @@ function stepBuilder(state: GameState, residentId: string): GameState {
     return state;
   }
 
+  const assigned = demolitionsOf(state).find((job) => job.residentId === residentId);
+
+  if (assigned !== undefined) {
+    return stepDemolition(state, resident, assigned);
+  }
+
   const carry = findConstructionCarry(state, residentId);
   const task = findTask(state, residentId);
   const gathering = holdsGatherLoad(state, residentId);
-
-  if (task !== undefined && carry === undefined && !isBuilder(state, residentId)) {
-    return dropTask(state, residentId);
-  }
 
   if (task?.phase === 'to-storage' && carry === undefined) {
     return stepTowardStorage(state, resident, task);
   }
 
   if (carry !== undefined) {
-    return stepTowardSite(state, resident, carry, task);
+    return stepTowardSite(state, resident, carry);
   }
 
   if (
@@ -93,9 +131,19 @@ function stepBuilder(state: GameState, residentId: string): GameState {
     holdsForestryWork(state, residentId) ||
     task !== undefined ||
     resident.status !== 'idle' ||
-    !isBuilder(state, residentId)
+    !isBuilder(state, residentId) ||
+    !canStartNewUnit(state)
   ) {
     return state;
+  }
+
+  const open = demolitionsOf(state).find((job) => job.residentId === null);
+
+  if (open !== undefined) {
+    return stepDemolition(claimDemolition(state, open, resident.id), resident, {
+      ...open,
+      residentId: resident.id,
+    });
   }
 
   return startHaul(state, resident);
@@ -154,72 +202,53 @@ function stepTowardStorage(
     return carried;
   }
 
-  return stepTowardSite(carried, mover, load, undefined);
+  return stepTowardSite(carried, mover, load);
 }
 
-function stepTowardSite(
-  state: GameState,
-  resident: Resident,
-  carry: ConstructionCarry,
-  task: ConstructionTask | undefined,
-): GameState {
-  const order = state.construction.orders.find((item) => item.id === carry.orderId);
-
-  if (order === undefined) {
-    return state;
-  }
-
-  const approach =
-    task?.phase === 'to-site' ? task.approach : approachDoor(state, resident.cell, order)?.cell;
-
-  if (approach === undefined) {
-    return state;
-  }
-
-  if (!idleOn(resident, approach)) {
-    if (walkKeepsDestination(resident, approach)) {
-      return state;
-    }
-
-    const walked = setDestination(state, resident.id, approach);
-
-    if (!walked.ok) {
-      return state;
-    }
-
-    const moved = findResident(walked.state, resident.id);
-
-    if (moved !== undefined && idleOn(moved, approach)) {
-      return deliver(walked.state, moved.id, carry);
-    }
-
-    return putTask(walked.state, {
-      residentId: resident.id,
-      orderId: carry.orderId,
-      resourceId: carry.resourceId,
-      phase: 'to-site',
-      storageId: null,
-      approach,
-    });
-  }
-
-  return deliver(state, resident.id, carry);
+function stepTowardSite(state: GameState, resident: Resident, carry: ConstructionCarry): GameState {
+  const site = state.construction.orders.find((o) => o.id === carry.orderId);
+  return deliverSupply(
+    state,
+    resident,
+    site,
+    (s, cell) =>
+      putTask(s, {
+        residentId: resident.id,
+        orderId: carry.orderId,
+        resourceId: carry.resourceId,
+        phase: 'to-site',
+        storageId: null,
+        approach: cell,
+      }),
+    (s) => deliver(s, resident.id, carry),
+  );
 }
 
 function startHaul(state: GameState, resident: Resident): GameState {
   const order = activeOrder(state);
 
-  if (order === null) {
+  if (order === null || orderCancelled(state, order.id)) {
     return state;
   }
 
+  if (order.kind === 'road' || siteIsSupplied(state, order)) {
+    const dest = approachDoor(state, resident.cell, order);
+    if (!dest || dest.cost === 0n) return state;
+    const walk = setDestination(state, resident.id, dest.cell);
+    return walk.ok ? walk.state : state;
+  }
   const resourceId = firstUnmet(state, order);
 
   if (resourceId === null) {
     return state;
   }
 
-  const storage = chooseStockedStorage(state, resident, resourceId);
+  const storage = supplySource(
+    state,
+    resident,
+    { kind: 'wu-05', targetId: order.id, resourceId, quantity: HAUL_QUANTITY },
+    unmetQuantity(state, order.id, resourceId),
+  );
 
   if (storage === null) {
     return state;
@@ -250,6 +279,10 @@ function startHaul(state: GameState, resident: Resident): GameState {
 }
 
 function deliver(state: GameState, residentId: string, carry: ConstructionCarry): GameState {
+  if (orderCancelled(state, carry.orderId)) {
+    return spillCancelledCarry(state, carry);
+  }
+
   const stock = state.constructionProgress.siteStock;
   const existing = stock.find(
     (item) => item.orderId === carry.orderId && item.resourceId === carry.resourceId,
@@ -271,10 +304,80 @@ function deliver(state: GameState, residentId: string, carry: ConstructionCarry)
   });
 }
 
+function noteBuildUnit(state: GameState, elapsedUnits: bigint, elapsedFraction: number): GameState {
+  for (const unit of state.behavior?.activeUnits ?? []) {
+    if (unit.kind === 'wu-06' && unit.targetId !== activeOrder(state)?.id)
+      state = untrackTarget(state, 'wu-06', unit.targetId);
+  }
+  const order = activeOrder(state);
+
+  if (order === null || orderCancelled(state, order.id) || !siteIsSupplied(state, order)) {
+    return order === null ? state : untrackTarget(state, 'wu-06', order.id);
+  }
+
+  const builderId = findSiteBuilder(state, order);
+  const work = state.constructionProgress.work.find((item) => item.orderId === order.id);
+
+  if (builderId === null || work === undefined) {
+    return untrackTarget(state, 'wu-06', order.id);
+  }
+
+  return syncStation(
+    state,
+    {
+      kind: 'wu-06',
+      residentId: builderId,
+      jobId: 'construction-build',
+      targetId: order.id,
+      phase: 'build',
+    },
+    work,
+    elapsedUnits,
+    elapsedFraction,
+  );
+}
+
+function spillCancelledCarry(state: GameState, carry: ConstructionCarry): GameState {
+  const resident = state.residents.find((item) => item.id === carry.residentId);
+  const serial = state.economy.nextRecoverySerial;
+
+  return {
+    ...clearQueuedPath(state, carry.residentId),
+    economy: {
+      ...state.economy,
+      nextRecoverySerial: serial + 1,
+      recoveries: [
+        ...state.economy.recoveries,
+        {
+          id: `recovery-${serial}`,
+          resourceId: carry.resourceId,
+          quantity: carry.quantity,
+          x: resident?.cell.x ?? 0,
+          y: resident?.cell.y ?? 0,
+        },
+      ],
+    },
+    constructionProgress: {
+      ...state.constructionProgress,
+      carries: state.constructionProgress.carries.filter(
+        (item) => item.residentId !== carry.residentId,
+      ),
+      tasks: state.constructionProgress.tasks.filter(
+        (item) => item.residentId !== carry.residentId,
+      ),
+    },
+  };
+}
+
 function tickWork(state: GameState, elapsedUnits: bigint, elapsedFraction: number): GameState {
   const order = activeOrder(state);
 
-  if (order === null || !siteIsSupplied(state, order) || !builderAtSite(state, order)) {
+  if (
+    order === null ||
+    orderCancelled(state, order.id) ||
+    !siteIsSupplied(state, order) ||
+    !builderAtSite(state, order)
+  ) {
     return state;
   }
 
@@ -287,7 +390,7 @@ function tickWork(state: GameState, elapsedUnits: bigint, elapsedFraction: numbe
         ...state.constructionProgress.work,
         {
           orderId: order.id,
-          remainingUnits: unitsPerTick(state.stage.realSecondsPerDay, state.stage.ticksPerDay),
+          remainingUnits: buildDurationUnits(state, order.kind),
           remainingFraction: 0,
         },
       ],
@@ -329,7 +432,18 @@ function completeOrder(state: GameState, order: ConstructionOrder): GameState {
       construction: {
         ...state.construction,
         orders: state.construction.orders.filter((item) => item.id !== order.id),
-        facilities: [...state.construction.facilities, facility],
+        facilities:
+          order.kind === 'road'
+            ? state.construction.facilities
+            : [...state.construction.facilities, facility],
+        roads:
+          order.kind === 'road'
+            ? [
+                ...state.construction.roads,
+                { id: 'road-' + state.construction.nextRoad, ...order.anchor },
+              ]
+            : state.construction.roads,
+        nextRoad: state.construction.nextRoad + Number(order.kind === 'road'),
       },
     },
     {
@@ -337,6 +451,7 @@ function completeOrder(state: GameState, order: ConstructionOrder): GameState {
       carries: state.constructionProgress.carries.filter((item) => item.orderId !== order.id),
       tasks: state.constructionProgress.tasks.filter((item) => item.orderId !== order.id),
       work: state.constructionProgress.work.filter((item) => item.orderId !== order.id),
+      demolitions: demolitionsOf(state),
     },
   );
   const definition = cleared.stage.storageCatalog.find((item) => item.facilityKind === order.kind);
@@ -358,68 +473,6 @@ function completeOrder(state: GameState, order: ConstructionOrder): GameState {
   return assignHomes(stored);
 }
 
-function chooseStockedStorage(
-  state: GameState,
-  resident: Resident,
-  resourceId: string,
-): { facilityId: string; cell: GridCoord; cost: bigint } | null {
-  let best: { facilityId: string; cell: GridCoord; cost: bigint } | null = null;
-
-  for (const storage of state.economy.storage) {
-    if (stockedSlot(state, storage.facilityId, resourceId) === null) {
-      continue;
-    }
-
-    const finished = state.construction.facilities.find(
-      (facility) => facility.id === storage.facilityId,
-    );
-
-    if (finished === undefined) {
-      continue;
-    }
-
-    const approach = approachDoor(state, resident.cell, finished);
-
-    if (approach === null) {
-      continue;
-    }
-
-    if (
-      best === null ||
-      approach.cost < best.cost ||
-      (approach.cost === best.cost && storage.facilityId < best.facilityId)
-    ) {
-      best = { facilityId: storage.facilityId, cell: approach.cell, cost: approach.cost };
-    }
-  }
-
-  return best;
-}
-
-function withdraw(
-  state: GameState,
-  facilityId: string,
-  resourceId: string,
-  quantity: number,
-): GameState | null {
-  const slotId = stockedSlot(state, facilityId, resourceId);
-
-  if (slotId === null) {
-    return null;
-  }
-
-  const consumed = consumeStored(state, { facilityId, slotId, resourceId, quantity });
-  return consumed.ok ? consumed.state : null;
-}
-
-function stockedSlot(state: GameState, facilityId: string, resourceId: string): string | null {
-  const storage = state.economy.storage.find((item) => item.facilityId === facilityId);
-  const slot = storage?.slots.find(
-    (item) => item.resourceId === resourceId && item.quantity >= HAUL_QUANTITY,
-  );
-  return slot?.id ?? null;
-}
-
 function firstUnmet(state: GameState, order: ConstructionOrder): string | null {
   for (const requirement of state.stage.constructionCatalog) {
     if (
@@ -433,15 +486,62 @@ function firstUnmet(state: GameState, order: ConstructionOrder): string | null {
   return null;
 }
 
+export function activeBuildRemaining(state: GameState): { units: bigint; fraction: number } | null {
+  const order = activeOrder(state);
+
+  if (order === null || !siteIsSupplied(state, order) || !builderAtSite(state, order)) {
+    return null;
+  }
+
+  const current = state.constructionProgress.work.find((item) => item.orderId === order.id);
+
+  if (current === undefined || (current.remainingUnits === 0n && current.remainingFraction === 0)) {
+    return null;
+  }
+
+  return { units: current.remainingUnits, fraction: current.remainingFraction };
+}
+
+function findSiteBuilder(state: GameState, order: ConstructionOrder): string | null {
+  const owner = stationOwner(state, 'wu-06', order.id);
+  if (owner && builderStandsAt(state, owner.residentId, order)) return owner.residentId;
+  const resident = state.residents.find(
+    (item) => builderStandsAt(state, item.id, order) && mayOpenStation(state, item.id),
+  );
+  return resident?.id ?? null;
+}
+
 function builderAtSite(state: GameState, order: ConstructionOrder): boolean {
-  return state.residents.some((resident) => {
-    if (!isBuilder(state, resident.id) || resident.status !== 'idle') {
+  return findSiteBuilder(state, order) !== null;
+}
+
+function builderStandsAt(state: GameState, residentId: string, order: ConstructionOrder): boolean {
+  const resident = state.residents.find((item) => item.id === residentId);
+
+  if (resident === undefined) {
+    return false;
+  }
+
+  if (!domainOwned(state, resident.id)) {
+    const unit = state.behavior?.activeUnits.find(
+      (item) => item.residentId === resident.id && item.commitState === 'pending',
+    );
+
+    if (unit?.kind !== 'wu-06' || unit.targetId !== order.id) {
       return false;
     }
+  }
 
-    const approach = approachDoor(state, resident.cell, order);
-    return approach !== null && approach.cost === 0n;
-  });
+  if (
+    (!isBuilder(state, resident.id) &&
+      stationOwner(state, 'wu-06', order.id)?.residentId !== resident.id) ||
+    resident.status !== 'idle'
+  ) {
+    return false;
+  }
+
+  const approach = approachDoor(state, resident.cell, order);
+  return approach !== null && approach.cost === 0n;
 }
 
 function isBuilder(state: GameState, residentId: string): boolean {
@@ -452,7 +552,13 @@ function isBuilder(state: GameState, residentId: string): boolean {
       continue;
     }
 
-    if (labor.generalAssignedIds.includes(residentId)) {
+    if (
+      labor.generalAssignedIds.includes(residentId) &&
+      (!state.workplaceVisits ||
+        state.workplaceVisits.some(
+          (v) => v.ready && v.id === residentId && v.facilityId === labor.facilityId,
+        ))
+    ) {
       return true;
     }
   }
@@ -484,6 +590,211 @@ function findConstructionCarry(
 
 function idleOn(resident: Resident, cell: GridCoord): boolean {
   return resident.status === 'idle' && resident.cell.x === cell.x && resident.cell.y === cell.y;
+}
+
+function demolitionsOf(state: GameState): readonly DemolitionJob[] {
+  return state.constructionProgress.demolitions ?? [];
+}
+
+function claimDemolition(state: GameState, job: DemolitionJob, residentId: string): GameState {
+  return withProgress(state, {
+    ...state.constructionProgress,
+    demolitions: demolitionsOf(state).map((item) =>
+      item.id === job.id ? { ...item, residentId } : item,
+    ),
+  });
+}
+
+function releaseDemolition(state: GameState, jobId: string): GameState {
+  return withProgress(state, {
+    ...state.constructionProgress,
+    demolitions: demolitionsOf(state).map((item) =>
+      item.id === jobId ? { ...item, residentId: null } : item,
+    ),
+  });
+}
+
+/** Walk an assigned builder to the site, then leave that site's materials on the ground. */
+function stepDemolition(state: GameState, resident: Resident, job: DemolitionJob): GameState {
+  if (
+    findConstructionCarry(state, resident.id) !== undefined ||
+    findTask(state, resident.id) !== undefined ||
+    !isBuilder(state, resident.id)
+  ) {
+    return releaseDemolition(state, job.id);
+  }
+
+  const site = demolitionSite(state, job);
+
+  if (site === null) {
+    return withProgress(state, {
+      ...state.constructionProgress,
+      demolitions: demolitionsOf(state).filter((item) => item.id !== job.id),
+    });
+  }
+
+  const approach = approachDoor(state, resident.cell, site)?.cell;
+
+  if (approach === undefined) {
+    return releaseDemolition(state, job.id);
+  }
+
+  if (!idleOn(resident, approach)) {
+    if (walkKeepsDestination(resident, approach)) {
+      return state;
+    }
+
+    const walked = setDestination(state, resident.id, approach);
+    return walked.ok ? walked.state : state;
+  }
+
+  return finishDemolition(state, job);
+}
+
+function demolitionSite(
+  state: GameState,
+  job: DemolitionJob,
+): { anchor: GridCoord; rotation: Rotation; cells: readonly GridCoord[] } | null {
+  if (job.targetType === 'facility') {
+    const facility = state.construction.facilities.find((item) => item.id === job.targetId);
+    return facility ?? null;
+  }
+
+  if (job.targetType === 'order') {
+    const order = state.construction.orders.find((item) => item.id === job.targetId);
+    return order ?? null;
+  }
+
+  const road = state.construction.roads.find((item) => item.id === job.targetId);
+  return road === undefined
+    ? null
+    : { anchor: { x: road.x, y: road.y }, rotation: 0, cells: [{ x: road.x, y: road.y }] };
+}
+
+function finishDemolition(state: GameState, job: DemolitionJob): GameState {
+  const loads: { resourceId: string; quantity: number; x: number; y: number }[] = [];
+
+  const push = (resourceId: string, quantity: number, x: number, y: number) => {
+    if (quantity > 0) loads.push({ resourceId, quantity, x, y });
+  };
+
+  let current = state;
+
+  if (job.targetType === 'order') {
+    for (const stock of current.constructionProgress.siteStock) {
+      if (stock.orderId === job.targetId) push(stock.resourceId, stock.quantity, job.x, job.y);
+    }
+
+    for (const carry of current.constructionProgress.carries) {
+      if (carry.orderId !== job.targetId) continue;
+      const carrier = findResident(current, carry.residentId);
+      push(carry.resourceId, carry.quantity, carrier?.cell.x ?? job.x, carrier?.cell.y ?? job.y);
+      current = clearQueuedPath(current, carry.residentId);
+    }
+
+    for (const task of current.constructionProgress.tasks) {
+      if (task.orderId === job.targetId) current = clearQueuedPath(current, task.residentId);
+    }
+
+    current = {
+      ...current,
+      construction: {
+        ...current.construction,
+        orders: current.construction.orders.filter((item) => item.id !== job.targetId),
+      },
+      constructionProgress: {
+        ...current.constructionProgress,
+        siteStock: current.constructionProgress.siteStock.filter(
+          (item) => item.orderId !== job.targetId,
+        ),
+        carries: current.constructionProgress.carries.filter(
+          (item) => item.orderId !== job.targetId,
+        ),
+        tasks: current.constructionProgress.tasks.filter((item) => item.orderId !== job.targetId),
+        work: current.constructionProgress.work.filter((item) => item.orderId !== job.targetId),
+      },
+    };
+  } else if (job.targetType === 'road') {
+    const road = current.construction.roads.find((item) => item.id === job.targetId);
+
+    if (road !== undefined) {
+      for (const cost of current.stage.constructionCatalog) {
+        if (cost.facilityKind === 'road') push(cost.resourceId, cost.quantity, road.x, road.y);
+      }
+    }
+
+    current = {
+      ...current,
+      construction: {
+        ...current.construction,
+        roads: current.construction.roads.filter((item) => item.id !== job.targetId),
+      },
+    };
+  } else {
+    const facility = current.construction.facilities.find((item) => item.id === job.targetId);
+
+    if (facility !== undefined) {
+      for (const cost of current.stage.constructionCatalog) {
+        if (cost.facilityKind === facility.kind)
+          push(cost.resourceId, cost.quantity, facility.anchor.x, facility.anchor.y);
+      }
+
+      const stored = current.economy.storage.find((item) => item.facilityId === facility.id);
+
+      for (const slot of stored?.slots ?? []) {
+        if (slot.resourceId !== null)
+          push(slot.resourceId, slot.quantity, facility.anchor.x, facility.anchor.y);
+      }
+    }
+
+    current = removeFacilityLabor(
+      {
+        ...current,
+        construction: {
+          ...current.construction,
+          facilities: current.construction.facilities.filter((item) => item.id !== job.targetId),
+        },
+        economy: {
+          ...current.economy,
+          storage: current.economy.storage.filter((item) => item.facilityId !== job.targetId),
+        },
+        ...(current.workplaceVisits
+          ? {
+              workplaceVisits: current.workplaceVisits.filter(
+                (visit) => visit.facilityId !== job.targetId,
+              ),
+            }
+          : {}),
+      },
+      job.targetId,
+    );
+    current = assignHomes(current);
+  }
+
+  let serial = current.economy.nextRecoverySerial;
+  const recoveries = [...current.economy.recoveries];
+
+  for (const load of loads) {
+    recoveries.push({
+      id: `recovery-${serial}`,
+      resourceId: load.resourceId,
+      quantity: load.quantity,
+      x: load.x,
+      y: load.y,
+    });
+    serial += 1;
+  }
+
+  return withProgress(
+    {
+      ...current,
+      economy: { ...current.economy, recoveries, nextRecoverySerial: serial },
+    },
+    {
+      ...current.constructionProgress,
+      demolitions: demolitionsOf(current).filter((item) => item.id !== job.id),
+    },
+  );
 }
 
 function withProgress(state: GameState, constructionProgress: ConstructionProgress): GameState {

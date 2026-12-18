@@ -1,4 +1,6 @@
 import { releaseHaulInbound } from './inbound-queue';
+import { releaseHaul } from '../work/transport';
+import { clearResidentWork } from '../work/station';
 import type { GameState } from '../time/types';
 import type { RecoverableGoods } from '../economy/types';
 
@@ -145,5 +147,29 @@ export function recoverResidentLoads(state: GameState, residentId: string): Game
     current = releaseHaulInbound(current, haulTaskId);
   }
 
-  return current;
+  return clearResidentWork(
+    returnSeedling(releaseHaul(current, residentId), residentId),
+    residentId,
+  );
+}
+
+function returnSeedling(state: GameState, residentId: string): GameState {
+  const carry = state.nursery?.carries.find((item) => item.residentId === residentId);
+
+  if (carry === undefined || state.nursery === undefined) {
+    return state;
+  }
+
+  return {
+    ...state,
+    nursery: {
+      ...state.nursery,
+      carries: state.nursery.carries.filter((item) => item.residentId !== residentId),
+      pots: state.nursery.pots.map((pot) =>
+        pot.id === carry.potId
+          ? { ...pot, phase: 'ready', speciesId: carry.speciesId, sownAt: null }
+          : pot,
+      ),
+    },
+  };
 }

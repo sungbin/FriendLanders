@@ -1,9 +1,9 @@
+import { hasActiveUnit } from '../behavior/ownership';
 import { consumeStored } from '../economy/commands';
 import { recoverResidentLoads } from '../logistics/recover';
 import { approachDoor } from '../logistics/approach';
 import { setDestination } from '../resident/commands';
 import { stepDurationUnits } from '../resident/duration';
-import { stopAt } from '../resident/move';
 import type { Resident } from '../resident/types';
 import { assignHomes } from '../housing/assign';
 import { holdsPlotWork } from '../agriculture/query';
@@ -54,19 +54,25 @@ export function soonestMealDelay(state: GameState): Moment | null {
 
 /**
  * `08:00` judges starvation before any meal at that minute.
- * `23:00` drops meal walks. `open` eats arrivals and may start another walk.
+ * `23:00` keeps active meal walks. `open` eats arrivals and may start another walk.
  */
 export function settleFoodSlice(state: GameState, slice: '08:00' | '23:00' | 'open'): GameState {
   if (!mealsEnabled(state.stage)) {
     return state;
   }
 
-  if (slice === '23:00' || !mealWindow(state.time.minuteOfDay)) {
-    return cancelMeals(state);
+  if (slice === '08:00') {
+    state = starve(state);
+    // Yesterday's missing path or empty slot is not a permanent ban.
+    for (const record of state.food.residents)
+      if (record.supplyMark !== null) state = clearMark(state, record.residentId);
   }
 
-  const judged = slice === '08:00' ? starve(state) : state;
-  return openMeals(judged);
+  if (slice === '23:00' || !mealWindow(state.time.minuteOfDay)) {
+    return continueOpenMeals(state);
+  }
+
+  return openMeals(state);
 }
 
 function openMeals(state: GameState): GameState {
@@ -93,7 +99,8 @@ function arriveMeal(state: GameState, residentId: string): GameState {
   }
 
   if (resident.cell.x !== task.approach.x || resident.cell.y !== task.approach.y) {
-    return retryOnce(state, residentId, task.facilityId);
+    // Displaced by another route. The original kitchen can still have food.
+    return retryOnce(state, residentId, null);
   }
 
   const eaten = consumeMeal(state, residentId, task);
@@ -105,7 +112,7 @@ function arriveMeal(state: GameState, residentId: string): GameState {
   return eaten;
 }
 
-function retryOnce(state: GameState, residentId: string, excluded: string): GameState {
+function retryOnce(state: GameState, residentId: string, excluded: string | null): GameState {
   const cleared = dropTask(clearMark(state, residentId), residentId);
   const resident = findResident(cleared, residentId);
 
@@ -130,7 +137,13 @@ function startMeal(state: GameState, residentId: string): GameState {
     return state;
   }
 
-  if (findTask(state, residentId) !== undefined || holdsWorkLoad(state, residentId)) {
+  if (
+    hasActiveUnit(state, residentId) ||
+    state.commutes?.some((t) => t.id === residentId) ||
+    state.uniformReturns?.some((t) => t.id === residentId) ||
+    findTask(state, residentId) !== undefined ||
+    holdsWorkLoad(state, residentId)
+  ) {
     return state;
   }
 
@@ -429,25 +442,26 @@ export function endResident(
   });
 }
 
-function cancelMeals(state: GameState): GameState {
-  if (state.food.tasks.length === 0) {
-    return state;
+function continueOpenMeals(state: GameState): GameState {
+  let current = state;
+
+  for (const id of residentIds(current)) {
+    if (findTask(current, id) === undefined) {
+      continue;
+    }
+
+    current = arriveMeal(current, id);
   }
 
-  const ids = new Set(state.food.tasks.map((task) => task.residentId));
-
-  return {
-    ...state,
-    residents: state.residents.map((resident) =>
-      ids.has(resident.id) && !holdsWorkLoad(state, resident.id)
-        ? stopAt(resident, resident.cell.x, resident.cell.y)
-        : resident,
-    ),
-    food: { ...state.food, tasks: [] },
-  };
+  return current;
 }
 
 function holdsWorkLoad(state: GameState, residentId: string): boolean {
+  if (
+    state.nursery?.tasks.some((t) => t.residentId === residentId) ||
+    state.logistics.recoveryHauls.some((t) => t.residentId === residentId)
+  )
+    return true;
   return (
     state.logistics.carries.some((carry) => carry.residentId === residentId) ||
     state.logistics.activities.some((activity) => activity.residentId === residentId) ||

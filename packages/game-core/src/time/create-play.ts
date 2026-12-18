@@ -228,6 +228,7 @@ export function createPlay(definition: StageDefinition, options: { playId: strin
   const labor = createInitialLabor(stage, initial.construction.facilities);
 
   let state: GameState = {
+    ...(definition.workplaceEntry ? { workplaceVisits: [] } : {}),
     playId: options.playId,
     stageId: definition.stageId,
     stage,

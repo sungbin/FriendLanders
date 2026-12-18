@@ -20,7 +20,13 @@ import storageUrl from '../../../../../assets/exported/buildings/storage/storage
 import gatherUrl from '../../../../../assets/exported/buildings/test-gather/test-gather.glb?url';
 import millUrl from '../../../../../assets/exported/buildings/test-mill/test-mill.glb?url';
 
+import quarryUrl from '../../../../../assets/exported/buildings/quarry/quarry.glb?url';
+import officeUrl from '../../../../../assets/exported/buildings/forestry-office/forestry-office.glb?url';
+import farmUrl from '../../../../../assets/exported/buildings/farm/farm.glb?url';
 export type BuildingModel =
+  | 'farm'
+  | 'quarry'
+  | 'forestry-office'
   | 'simple-facility'
   | 'simple-facility-construction'
   | 'builders-workshop'
@@ -32,7 +38,10 @@ const URLS: Record<BuildingModel, string> = {
   'simple-facility': houseUrl,
   'simple-facility-construction': constructionUrl,
   'builders-workshop': workshopUrl,
+  farm: farmUrl,
   storage: storageUrl,
+  quarry: quarryUrl,
+  'forestry-office': officeUrl,
   'test-gather': gatherUrl,
   'test-mill': millUrl,
 };
@@ -44,7 +53,10 @@ const FOOTPRINT: Record<BuildingModel, { width: number; depth: number }> = {
   'simple-facility': { width: 1, depth: 1 },
   'simple-facility-construction': { width: 1, depth: 1 },
   'builders-workshop': { width: 2, depth: 2 },
+  farm: { width: 2, depth: 2 },
   storage: { width: 2, depth: 2 },
+  quarry: { width: 2, depth: 2 },
+  'forestry-office': { width: 2, depth: 3 },
   'test-gather': { width: 2, depth: 2 },
   'test-mill': { width: 2, depth: 2 },
 };

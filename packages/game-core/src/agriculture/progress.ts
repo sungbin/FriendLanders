@@ -1,3 +1,7 @@
+import { newLaborAllowed } from '../behavior/policy';
+import { executeJobs } from '../work/jobs';
+import { syncJob, type TransportClaim } from '../work/transport';
+import { trackUnit, untrackUnit } from '../work/station';
 import { growthClock } from '../time/growth';
 import { holdsForestryWork } from '../forestry/query';
 import { absoluteGameMinute } from '../food/sources';
@@ -30,28 +34,31 @@ export function advanceAgriculture(state: GameState, onDuty = true): GameState {
 
   let current = grow(state);
 
-  if (!onDuty) {
-    const carried = current.agriculture.tasks.filter((task) =>
-      current.agriculture.carries.some((carry) => carry.residentId === task.residentId),
-    );
-
-    for (const task of carried) {
-      current = stepTask(current, task.plotId);
-    }
-
-    return current;
+  if (onDuty) {
+    current = releaseInvalid(current);
+    current = assignWorkers(current);
   }
-
-  current = releaseInvalid(current);
-  current = assignWorkers(current);
 
   const plotIds = current.agriculture.tasks.map((task) => task.plotId).sort();
 
-  for (const plotId of plotIds) {
-    current = stepTask(current, plotId);
-  }
-
-  return current;
+  return executeJobs(
+    current,
+    plotIds,
+    (s, key) => {
+      const task = s.agriculture.tasks.find((t) => t.plotId === key);
+      return task?.residentId ? { key, residentId: task.residentId, continuing: true } : null;
+    },
+    (current, { key: plotId }) => {
+      const task = current.agriculture.tasks.find((t) => t.plotId === plotId)!;
+      const residentId = task.residentId;
+      current = stepTask(current, plotId);
+      if (residentId !== null) {
+        current = noteFieldUnit(noteAgricultureHaul(current, residentId), residentId);
+      }
+      return current;
+    },
+    false,
+  );
 }
 
 function grow(state: GameState): GameState {
@@ -98,6 +105,9 @@ function releaseInvalid(state: GameState): GameState {
       carry === undefined &&
       task.phase === 'to-plot' &&
       task.haulTaskId === null &&
+      !current.behavior?.activeUnits.some(
+        (u) => u.residentId === task.residentId && (u.kind === 'wu-09' || u.kind === 'wu-10'),
+      ) &&
       holdsLaborPost(current, task.residentId)
     ) {
       current = dropTask(current, task.plotId);
@@ -142,6 +152,69 @@ function assignWorkers(state: GameState): GameState {
   }
 
   return current;
+}
+
+export function progressAgricultureHaul(state: GameState, residentId: string): GameState {
+  const task = state.agriculture.tasks.find((item) => item.residentId === residentId);
+  const stepped = task === undefined ? state : stepTask(state, task.plotId);
+  return noteAgricultureHaul(stepped, residentId);
+}
+
+export function agricultureHaulClaim(state: GameState, residentId: string): TransportClaim | null {
+  const carry = state.agriculture.carries.find((item) => item.residentId === residentId);
+  const task = state.agriculture.tasks.find((item) => item.residentId === residentId);
+  const hauling =
+    carry !== undefined || task?.phase === 'to-storage' || task?.phase === 'awaiting-storage';
+
+  if (!hauling) {
+    return null;
+  }
+
+  return {
+    kind: 'wu-13',
+    residentId,
+    jobId: 'agriculture',
+    targetId: carry?.plotId ?? task?.plotId ?? residentId,
+    phase: carry === undefined ? 'to-source' : 'to-dest',
+  };
+}
+
+function noteAgricultureHaul(state: GameState, residentId: string): GameState {
+  return syncJob(state, residentId, 'agriculture', agricultureHaulClaim(state, residentId));
+}
+
+function noteFieldUnit(state: GameState, residentId: string): GameState {
+  const task = state.agriculture.tasks.find((item) => item.residentId === residentId);
+  const hauling =
+    state.agriculture.carries.some((item) => item.residentId === residentId) ||
+    task?.phase === 'to-storage' ||
+    task?.phase === 'awaiting-storage';
+
+  if (hauling || task === undefined) {
+    return untrackUnit(untrackUnit(state, residentId, 'wu-09'), residentId, 'wu-10');
+  }
+
+  if (task.purpose === 'sow') {
+    return trackUnit(untrackUnit(state, residentId, 'wu-10'), {
+      kind: 'wu-09',
+      residentId,
+      jobId: 'sow',
+      targetId: task.plotId,
+      phase: 'sow',
+    });
+  }
+
+  if (task.purpose === 'harvest') {
+    return trackUnit(untrackUnit(state, residentId, 'wu-09'), {
+      kind: 'wu-10',
+      residentId,
+      jobId: 'harvest',
+      targetId: task.plotId,
+      phase: 'harvest',
+    });
+  }
+
+  return state;
 }
 
 function stepTask(state: GameState, plotId: string): GameState {
@@ -259,7 +332,18 @@ function reserveHarvest(state: GameState, resident: Resident, task: PlotTask): G
     return putTask(cleared, { ...fresh(cleared, task.plotId), residentId: null });
   }
 
-  return beginHarvest(waiting, fresh(waiting, task.plotId));
+  const finished = beginHarvest(waiting, fresh(waiting, task.plotId));
+  const next = findPlot(finished, task.plotId);
+  if (!next || fieldYieldQuantity(finished, task.plotId) === 0) return finished;
+  const haul = fresh(finished, task.plotId);
+  const free = putTask(untrackUnit(finished, resident.id, 'wu-10'), {
+    ...haul,
+    residentId: null,
+    approach: null,
+  });
+  return newLaborAllowed(free, resident.id) && workerReady(free, resident.id)
+    ? putTask(free, haul)
+    : free;
 }
 
 function completeSow(state: GameState, task: PlotTask): GameState {
@@ -541,7 +625,7 @@ function nextWorker(state: GameState): string | null {
   );
   const ids = state.residents
     .map((resident) => resident.id)
-    .filter((id) => !taken.has(id) && workerReady(state, id))
+    .filter((id) => !taken.has(id) && newLaborAllowed(state, id) && workerReady(state, id))
     .sort((left, right) => (left < right ? -1 : left > right ? 1 : 0));
 
   return ids[0] ?? null;
@@ -573,6 +657,12 @@ function workerReady(state: GameState, residentId: string): boolean {
 }
 
 function holdsLaborPost(state: GameState, residentId: string): boolean {
+  if (state.workplaceVisits) {
+    const farms = state.construction.facilities.filter((f) => f.kind === 'farm');
+    return !state.workplaceVisits.some(
+      (v) => v.ready && v.id === residentId && farms.some((f) => f.id === v.facilityId),
+    );
+  }
   return state.labor.facilities.some((facility) =>
     facility.generalAssignedIds.includes(residentId),
   );

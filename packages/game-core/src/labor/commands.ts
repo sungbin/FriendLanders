@@ -24,8 +24,23 @@ function maxWorkers(state: GameState, facilityId: string): number | undefined {
     ?.maxWorkers;
 }
 
+import { hasChanged } from './workplace';
 function withLabor(state: GameState, labor: LaborState): GameState {
-  return { ...state, labor };
+  if (!state.workplaceVisits) return { ...state, labor };
+  const returns = [...(state.uniformReturns ?? [])];
+  const workplaceVisits = state.workplaceVisits.filter((v) => {
+    if (
+      state.commutes?.some((t) => t.id === v.id) ||
+      returns.some((r) => r.id === v.id) ||
+      labor.facilities.some(
+        (f) => f.facilityId === v.facilityId && f.generalAssignedIds.includes(v.id),
+      )
+    )
+      return true;
+    if (hasChanged(state, v.id, v.facilityId)) returns.push({ id: v.id, facilityId: v.facilityId });
+    return false;
+  });
+  return { ...state, labor, workplaceVisits, uniformReturns: returns };
 }
 
 /** Fills the oldest open seats first. One request is finished before the next. */

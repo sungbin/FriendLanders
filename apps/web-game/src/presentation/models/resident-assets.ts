@@ -30,11 +30,17 @@ const URLS: Record<ResidentFigure, string> = {
 const sleepUrls = { man: sleepMan, woman: sleepWoman, child: sleepChild };
 
 const workUrls = Object.entries(
-  import.meta.glob<string>('../../../../../assets/exported/characters/outfits/*.glb', {
-    eager: true,
-    query: '?url',
-    import: 'default',
-  }),
+  import.meta.glob<string>(
+    [
+      '../../../../../assets/exported/characters/outfits/*.glb',
+      '../../../../../assets/exported/production/forester-*.glb',
+    ],
+    {
+      eager: true,
+      query: '?url',
+      import: 'default',
+    },
+  ),
 ).map(([path, url]) => [path.split('/').pop()!.slice(0, -4), url] as const);
 
 const workModels = new WeakMap<Scene, Map<string, AssetContainer>>();
@@ -55,6 +61,7 @@ type ResidentMotion = {
   carry?: AnimationGroup;
   moving: boolean;
   carrying: boolean;
+  seedling?: boolean;
   current: Appearance['animation'] | null;
   props: Map<string, Node>;
   clips: Map<string, AnimationGroup>;
@@ -97,7 +104,7 @@ export async function loadResidentFigures(scene: Scene): Promise<void> {
   const models = new Map<string, AssetContainer>();
   workModels.set(scene, models);
   requested.set(scene, new Set());
-  if (demo === '5' || demo === '6' || demo === '7') {
+  if (demo === '5' || demo === '6' || demo === '7' || demo === '9') {
     await Promise.all(
       workUrls
         .filter(([key]) => demo !== '5' || /^(builder|lumberjack)-/.test(key))
@@ -214,10 +221,11 @@ export function attachResidentFigure(
   playResidentMotion(parent, false);
 }
 
-export function setCarriedLog(root: TransformNode, active: boolean): boolean {
+export function setCarriedLog(root: TransformNode, active: boolean, seedling = false): boolean {
   const motion = root.metadata?.motion as ResidentMotion | undefined;
   if (!motion?.log || !motion.carry) return false;
-  if (motion.carrying !== active) {
+  if (motion.carrying !== active || !!motion.seedling !== seedling) {
+    motion.seedling = seedling;
     motion.carrying = active;
     playResidentMotion(root, motion.moving, motion.current === 'outdoor-sleep');
   }
@@ -243,7 +251,13 @@ export function playResidentMotion(root: TransformNode, moving: boolean, sleepin
         ? 'walk'
         : (work?.animation ?? 'idle');
   const prop =
-    next === 'carry-walk' ? 'log' : next === 'outdoor-sleep' ? null : (work?.heldProp ?? null);
+    next === 'carry-walk'
+      ? motion.seedling
+        ? null
+        : 'log'
+      : next === 'outdoor-sleep'
+        ? null
+        : (work?.heldProp ?? null);
   if (motion.prop !== prop) {
     for (const [name, node] of motion.props) node.setEnabled(name === prop);
     motion.prop = prop;
@@ -256,7 +270,7 @@ export function playResidentMotion(root: TransformNode, moving: boolean, sleepin
 
   if (motion.current) motion.clips.get(motion.current)?.stop();
   motion.current = next;
-  motion.log?.setEnabled(next === 'carry-walk');
+  motion.log?.setEnabled(next === 'carry-walk' && !motion.seedling);
   motion.carry?.stop();
   motion.idle.stop();
   motion.walk.stop();
@@ -339,7 +353,8 @@ function template(figure: ResidentFigure): Template {
   return found;
 }
 
-export type WorkRole = 'builder' | 'lumberjack' | 'sawmill' | 'farmer' | 'quarry-worker';
+export type WorkRole =
+  'forester' | 'builder' | 'lumberjack' | 'sawmill' | 'farmer' | 'quarry-worker';
 export type Appearance = {
   figure: ResidentFigure;
   outfit: WorkRole | null;

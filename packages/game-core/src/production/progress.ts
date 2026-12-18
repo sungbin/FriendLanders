@@ -1,4 +1,11 @@
-import { commitInboundStorage, consumeStored } from '../economy/commands';
+import { runPostJobs } from '../work/jobs';
+import { deliverSupply, supplySource, withdraw } from '../logistics/supply';
+import { newLaborAllowed } from '../behavior/policy';
+import { syncJob, type TransportClaim } from '../work/transport';
+import { syncStation, stationOwner, mayOpenStation, untrackTarget } from '../work/station';
+import { canStartNewUnit } from '../behavior/schedule';
+import { readyForPost } from '../labor/workplace';
+import { commitInboundStorage } from '../economy/commands';
 import { inboundAssignmentBlocked } from '../logistics/inbound-priority';
 import {
   claimInboundCapacity,
@@ -55,28 +62,68 @@ export function advanceProduction(
   state: GameState,
   elapsedUnits: bigint,
   elapsedFraction: number,
+  assignNew = true,
 ): GameState {
-  const ids = state.residents
-    .map((resident) => resident.id)
-    .sort((left, right) => (left < right ? -1 : left > right ? 1 : 0));
-  let current = attachOutputWaits(state);
-
-  for (const residentId of ids) {
-    current = stepProducer(current, residentId);
-  }
-
-  return tickFacilities(current, elapsedUnits, elapsedFraction);
+  const current = runPostJobs(
+    assignNew ? attachOutputWaits(state) : state,
+    assignNew,
+    holdsProductionLoad,
+    (s, id) => noteProductionHaul(stepProducer(s, id), id),
+  );
+  return noteProductionCycle(
+    tickFacilities(current, elapsedUnits, elapsedFraction),
+    elapsedUnits,
+    elapsedFraction,
+  );
 }
 
-/** Delivers a load already picked up. Does not start a new production haul. */
-export function continueProductionCarries(state: GameState): GameState {
-  let current = state;
+export function progressProductionHaul(state: GameState, residentId: string): GameState {
+  const hauled = noteProductionHaul(stepProducer(state, residentId), residentId);
+  return tickFacilities(hauled, 0n, 0);
+}
 
-  for (const carry of state.production.carries) {
-    current = stepProducer(current, carry.residentId);
+export function productionHaulClaim(state: GameState, residentId: string): TransportClaim | null {
+  const carry = state.production.carries.find((item) => item.residentId === residentId);
+  const task = state.production.tasks.find((item) => item.residentId === residentId);
+  const direction = carry?.direction ?? task?.direction;
+
+  if (direction === 'input' && (carry !== undefined || task?.phase === 'to-storage')) {
+    return {
+      kind: 'wu-07',
+      residentId,
+      jobId: 'production-input',
+      targetId: carry?.facilityId ?? task?.facilityId ?? residentId,
+      phase: carry === undefined ? 'to-source' : 'to-dest',
+    };
   }
 
-  return current;
+  if (direction === 'output' && (carry !== undefined || task?.phase === 'to-storage')) {
+    return {
+      kind: 'wu-13',
+      residentId,
+      jobId: 'production-output',
+      targetId: task?.id ?? carry?.facilityId ?? residentId,
+      phase: carry === undefined ? 'to-source' : 'to-dest',
+    };
+  }
+
+  return null;
+}
+
+function noteProductionHaul(state: GameState, residentId: string): GameState {
+  const claim = productionHaulClaim(state, residentId);
+  const withoutInput = syncJob(
+    state,
+    residentId,
+    'production-input',
+    claim?.jobId === 'production-input' ? claim : null,
+  );
+  return syncJob(
+    withoutInput,
+    residentId,
+    'production-output',
+    claim?.jobId === 'production-output' ? claim : null,
+  );
 }
 
 function stepProducer(state: GameState, residentId: string): GameState {
@@ -97,10 +144,6 @@ function stepProducer(state: GameState, residentId: string): GameState {
     return task === undefined ? state : deliverOutput(state, resident, carry, task.id);
   }
 
-  if (task !== undefined && !assignedProducer(state, residentId, task.facilityId)) {
-    return dropTask(state, residentId);
-  }
-
   if (holdsOtherLoad(state, residentId)) {
     return task === undefined ? state : dropTask(state, residentId);
   }
@@ -118,7 +161,8 @@ function stepProducer(state: GameState, residentId: string): GameState {
     resident.status !== 'idle' ||
     holdsMealTask(state, residentId) ||
     holdsPlotWork(state, residentId) ||
-    holdsForestryWork(state, residentId)
+    holdsForestryWork(state, residentId) ||
+    !canStartNewUnit(state)
   ) {
     return state;
   }
@@ -151,6 +195,17 @@ function startWork(state: GameState, resident: Resident, facilityId: string): Ga
   }
 
   const input = recipe.inputs[0];
+  if (
+    input &&
+    inputDelivered(state, facilityId, input.resourceId) >= input.quantity &&
+    !stationOwner(state, 'wu-08', facilityId)
+  ) {
+    const door = approachDoor(state, resident.cell, facility);
+    if (door && door.cost > 0n) {
+      const walked = setDestination(state, resident.id, door.cell);
+      return walked.ok ? walked.state : state;
+    }
+  }
 
   if (
     input === undefined ||
@@ -163,7 +218,17 @@ function startWork(state: GameState, resident: Resident, facilityId: string): Ga
     return state;
   }
 
-  const storage = chooseStockedStorage(state, resident, input.resourceId);
+  const storage = supplySource(
+    state,
+    resident,
+    {
+      kind: 'wu-07',
+      targetId: facilityId,
+      resourceId: input.resourceId,
+      quantity: PRODUCTION_HAUL_QUANTITY,
+    },
+    unmetInput(state, facilityId, input.resourceId),
+  );
 
   if (storage === null) {
     return state;
@@ -291,39 +356,14 @@ function stepInputPickup(state: GameState, resident: Resident, task: ProductionT
 }
 
 function deliverInput(state: GameState, resident: Resident, carry: ProductionCarry): GameState {
-  const facility = state.construction.facilities.find((item) => item.id === carry.facilityId);
-
-  if (facility === undefined) {
-    return state;
-  }
-
-  const approach = approachDoor(state, resident.cell, facility);
-
-  if (approach === null) {
-    return state;
-  }
-
-  if (!idleOn(resident, approach.cell)) {
-    if (walkKeepsDestination(resident, approach.cell)) {
-      return putTask(state, inputDeliveryTask(resident.id, carry, approach.cell));
-    }
-
-    const walked = setDestination(state, resident.id, approach.cell);
-
-    if (!walked.ok) {
-      return state;
-    }
-
-    const moved = findResident(walked.state, resident.id);
-
-    if (moved !== undefined && idleOn(moved, approach.cell)) {
-      return placeInput(walked.state, resident.id, carry);
-    }
-
-    return putTask(walked.state, inputDeliveryTask(resident.id, carry, approach.cell));
-  }
-
-  return placeInput(state, resident.id, carry);
+  const site = state.construction.facilities.find((f) => f.id === carry.facilityId);
+  return deliverSupply(
+    state,
+    resident,
+    site,
+    (s, cell) => putTask(s, inputDeliveryTask(resident.id, carry, cell)),
+    (s) => placeInput(s, resident.id, carry),
+  );
 }
 
 function placeInput(state: GameState, residentId: string, carry: ProductionCarry): GameState {
@@ -532,6 +572,48 @@ function outputDeliveryTask(
   };
 }
 
+function noteProductionCycle(
+  state: GameState,
+  elapsedUnits: bigint,
+  elapsedFraction: number,
+): GameState {
+  let current = state;
+  for (const u of state.behavior?.activeUnits ?? []) {
+    if (u.kind === 'wu-08' && !state.production.work.some((w) => w.facilityId === u.targetId))
+      current = untrackTarget(current, 'wu-08', u.targetId);
+  }
+  for (const work of state.production.work) {
+    const targetId = work.facilityId;
+    const residentId = producerStanding(current, targetId);
+    if (!residentId) {
+      current = untrackTarget(current, 'wu-08', targetId);
+      continue;
+    }
+    current = syncStation(
+      current,
+      { kind: 'wu-08', residentId, jobId: 'production-cycle', targetId, phase: 'process' },
+      work,
+      elapsedUnits,
+      elapsedFraction,
+    );
+  }
+  return current;
+}
+function producerStanding(state: GameState, facilityId: string): string | null {
+  const facility = state.construction.facilities.find((f) => f.id === facilityId);
+  if (!facility) return null;
+  const owner = stationOwner(state, 'wu-08', facilityId);
+  const present = (r: Resident) =>
+    r.status === 'idle' && approachDoor(state, r.cell, facility)?.cost === 0n;
+  if (owner && state.residents.some((r) => r.id === owner.residentId && present(r)))
+    return owner.residentId;
+  return (
+    state.residents.find(
+      (r) => isProducer(state, r.id, facilityId) && present(r) && mayOpenStation(state, r.id),
+    )?.id ?? null
+  );
+}
+
 function tickFacilities(
   state: GameState,
   elapsedUnits: bigint,
@@ -687,83 +769,34 @@ function reduceQuantity<T extends { facilityId: string; resourceId: string; quan
   });
 }
 
-function chooseStockedStorage(
+export function activeProductionRemaining(
   state: GameState,
-  resident: Resident,
-  resourceId: string,
-): { facilityId: string; cell: GridCoord } | null {
-  let best: { facilityId: string; cell: GridCoord; cost: bigint } | null = null;
+): { units: bigint; fraction: number } | null {
+  let best: { units: bigint; fraction: number } | null = null;
 
-  for (const storage of state.economy.storage) {
-    if (stockedSlot(state, storage.facilityId, resourceId) === null) {
+  for (const item of state.production.work) {
+    if (!producerAtFacility(state, item.facilityId)) {
       continue;
     }
 
-    const finished = state.construction.facilities.find(
-      (facility) => facility.id === storage.facilityId,
-    );
-
-    if (finished === undefined) {
-      continue;
-    }
-
-    const approach = approachDoor(state, resident.cell, finished);
-
-    if (approach === null) {
+    if (item.remainingUnits === 0n && item.remainingFraction === 0) {
       continue;
     }
 
     if (
       best === null ||
-      approach.cost < best.cost ||
-      (approach.cost === best.cost && storage.facilityId < best.facilityId)
+      item.remainingUnits < best.units ||
+      (item.remainingUnits === best.units && item.remainingFraction < best.fraction)
     ) {
-      best = { facilityId: storage.facilityId, cell: approach.cell, cost: approach.cost };
+      best = { units: item.remainingUnits, fraction: item.remainingFraction };
     }
   }
 
-  return best === null ? null : { facilityId: best.facilityId, cell: best.cell };
+  return best;
 }
 
-function withdraw(
-  state: GameState,
-  facilityId: string,
-  resourceId: string,
-  quantity: number,
-): GameState | null {
-  const slotId = stockedSlot(state, facilityId, resourceId);
-
-  if (slotId === null) {
-    return null;
-  }
-
-  const consumed = consumeStored(state, { facilityId, slotId, resourceId, quantity });
-  return consumed.ok ? consumed.state : null;
-}
-
-function stockedSlot(state: GameState, facilityId: string, resourceId: string): string | null {
-  const storage = state.economy.storage.find((item) => item.facilityId === facilityId);
-  const slot = storage?.slots.find(
-    (item) => item.resourceId === resourceId && item.quantity >= PRODUCTION_HAUL_QUANTITY,
-  );
-  return slot?.id ?? null;
-}
-
-function producerAtFacility(state: GameState, facilityId: string): boolean {
-  const facility = state.construction.facilities.find((item) => item.id === facilityId);
-
-  if (facility === undefined) {
-    return false;
-  }
-
-  return state.residents.some((resident) => {
-    if (!isProducer(state, resident.id, facilityId) || resident.status !== 'idle') {
-      return false;
-    }
-
-    const approach = approachDoor(state, resident.cell, facility);
-    return approach !== null && approach.cost === 0n;
-  });
+function producerAtFacility(state: GameState, facilityId: string) {
+  return producerStanding(state, facilityId) !== null;
 }
 
 function producerFacility(state: GameState, residentId: string): string | null {
@@ -783,7 +816,11 @@ function producerFacility(state: GameState, residentId: string): string | null {
 function assignedProducer(state: GameState, residentId: string, facilityId: string): boolean {
   const labor = state.labor.facilities.find((item) => item.facilityId === facilityId);
 
-  return labor !== undefined && labor.generalAssignedIds.includes(residentId);
+  return (
+    labor !== undefined &&
+    labor.generalAssignedIds.includes(residentId) &&
+    readyForPost(state, residentId, facilityId)
+  );
 }
 
 function isProducer(state: GameState, residentId: string, facilityId: string): boolean {
@@ -913,10 +950,13 @@ function freeProducer(state: GameState, facilityId: string): string | null {
   }
 
   for (const resident of state.residents) {
-    const assigned = labor.generalAssignedIds.includes(resident.id);
+    const assigned =
+      labor.generalAssignedIds.includes(resident.id) &&
+      readyForPost(state, resident.id, facilityId);
 
     if (
       !assigned ||
+      !newLaborAllowed(state, resident.id) ||
       !freeToAssign(state, resident) ||
       findTask(state, resident.id) !== undefined ||
       findCarry(state, resident.id) !== undefined ||

@@ -178,8 +178,10 @@ describe('GameSession clock control (SR-01-001, SR-01-002, SR-01-003, SIM-V02, S
     expect(session.queryResidents()[0]).toMatchObject({ x: 4, y: 4, status: 'moving' });
 
     session.resume(5_000);
-    session.onFrame(6_250, true);
+    session.onFrame(5_625, true);
     expect(session.queryResidents()[0]).toMatchObject({ x: 5, y: 4, status: 'moving' });
+    session.onFrame(6_250, true);
+    expect(session.queryResidents()[0]).toMatchObject({ x: 6, y: 4, status: 'idle' });
   });
 
   it('ignores a non-finite frame time', () => {

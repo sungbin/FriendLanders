@@ -48,6 +48,7 @@ describe('createPlay (SR-13-001, SR-13-004)', () => {
     expect(view.speeds).toEqual([1, 2, 4]);
     expect(state.stage.realSecondsPerDay).toBe(60);
     expect(state.stage.ticksPerDay).toBe(1_440);
+    expect(state.stage.gameMinutesPerCell).toBe(15);
   });
 
   it('rejects a stage whose speed list does not include 1', () => {

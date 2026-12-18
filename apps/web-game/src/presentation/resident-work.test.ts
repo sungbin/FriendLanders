@@ -17,7 +17,7 @@ describe('work clothes during staffing and actual tree gathering', () => {
     const seen = new Set<string>();
     expect(residentWork(state, workOutfits()).outfits.size).toBe(0);
     try {
-      for (let step = 0; step < 400; step++) {
+      for (let step = 0; step < 8000; step++) {
         state = steerShowcaseWork(state);
         const look = residentWork(state, workOutfits());
         for (const [id, job] of look.outfits)
@@ -28,7 +28,7 @@ describe('work clothes during staffing and actual tree gathering', () => {
         expect(look.activities.get(LUMBER_ID)?.heldProp === 'axe').toBe(active);
         for (const a of look.activities.values()) if (a.heldProp) seen.add(a.heldProp);
         if (seen.has('hammer') && seen.has('axe')) break;
-        const result = advance(state, 400);
+        const result = advance(state, 20);
         if (!result.ok) throw Error(result.reason);
         state = result.state;
       }

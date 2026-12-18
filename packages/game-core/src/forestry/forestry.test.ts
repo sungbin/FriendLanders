@@ -1,3 +1,5 @@
+import { advanceForestry, progressForestryHaul } from './progress';
+import { yieldWanderToWork } from '../life/advance';
 import { describe, expect, it } from 'vitest';
 
 import { registerPlot, sowCrop } from '../agriculture/commands';
@@ -14,7 +16,7 @@ import { MVP_STAGE } from '../time/stage';
 import type { CommandResult, GameState, StageDefinition } from '../time/types';
 import type { WorldDefinition } from '../world/types';
 import { fellTree, pickFruit, plantTree, playerSetDestination } from './commands';
-import { queryForestryCell, queryTrees } from './query';
+import { queryForestryCell, queryPlantReservations, queryTrees } from './query';
 
 const PINE = {
   speciesId: 'pine',
@@ -185,6 +187,7 @@ describe('forestry loop', () => {
     expect(placeRoad(plot, { x: 7, y: 1 }).ok).toBe(true);
 
     const reserved = accepted(plantTree(plot, { x: 2, y: 2, speciesId: 'pine' }));
+    expect(queryPlantReservations(reserved)).toEqual([expect.objectContaining({ x: 2, y: 2 })]);
     expect(plantTree(reserved, { x: 2, y: 2, speciesId: 'pine' }).state).toBe(reserved);
     expect(placeRoad(reserved, { x: 2, y: 2 }).state).toBe(reserved);
     expect(
@@ -243,7 +246,7 @@ describe('forestry loop', () => {
       mature,
     );
 
-    const felled = advance(accepted(fellTree(mature, treeId)), 1).state;
+    const felled = finishCut(yieldWanderToWork(accepted(fellTree(mature, treeId))));
     expect(felled.forestry.trees).toEqual([]);
     expect(felled.forestry.yields[0]?.quantity).toBe(1);
     expect(totalQuantity(felled, 'wood')).toBe(0);
@@ -258,7 +261,7 @@ describe('forestry loop', () => {
     expect(placeRoad(stored, { x: 2, y: 2 }).ok).toBe(true);
   });
 
-  it('plants at the end of the call and does not mature in that call', () => {
+  it('plants when adjacent and grows through the remaining game minute', () => {
     const quick = stage({ treeCatalog: [{ ...PINE, growthGameMinutes: 1 }] });
     const planted = plantAdjacent(at(play(quick), 0));
     expect(queryTrees(planted)[0]).toMatchObject({ phase: 'growing', progress: 0, plantedAt: 0 });
@@ -268,7 +271,7 @@ describe('forestry loop', () => {
       42,
     ).state;
     expect(crossed.time.minuteOfDay).toBe(1);
-    expect(queryTrees(crossed)[0]).toMatchObject({ phase: 'growing', plantedAt: 1, progress: 0 });
+    expect(queryTrees(crossed)[0]).toMatchObject({ phase: 'mature', plantedAt: 0, progress: 1 });
     const mature = advance(at(crossed, 2), 1).state;
     expect(queryTrees(mature)[0]?.phase).toBe('mature');
   });
@@ -335,7 +338,7 @@ describe('forestry loop', () => {
     const reservedFell = accepted(fellTree(mature, treeId));
     expect(fellTree(reservedFell, treeId).state).toBe(reservedFell);
 
-    const felled = advance(accepted(fellTree(mature, treeId)), 1).state;
+    const felled = finishCut(yieldWanderToWork(accepted(fellTree(mature, treeId))));
     expect(felled.forestry.trees).toEqual([]);
     expect(felled.forestry.yields).toEqual([
       expect.objectContaining({ resourceId: 'wood', quantity: 1, x: 2, y: 2 }),
@@ -368,7 +371,8 @@ describe('forestry loop', () => {
     ).state;
     expect(replanted.forestry.trees).toHaveLength(1);
     expect(replanted.forestry.trees[0]?.id).not.toBe(treeId);
-    expect(replanted.forestry.trees[0]?.phase).toBe('growing');
+    // The open plant unit now finishes across the shift boundary, so a 1-minute species can mature.
+    expect(['growing', 'mature']).toContain(replanted.forestry.trees[0]?.phase);
   });
 
   it('hands a ground pile to another worker and waits when nobody is free', () => {
@@ -399,7 +403,7 @@ describe('forestry loop', () => {
     });
     const mature = advance(at(plantAdjacent(at(play(definition), 8 * 60)), 8 * 60 + 1), 1).state;
     const treeId = queryTrees(mature)[0]?.treeId ?? '';
-    const felled = advance(accepted(fellTree(mature, treeId)), 1).state;
+    const felled = finishCut(yieldWanderToWork(accepted(fellTree(mature, treeId))));
     expect(felled.forestry.tasks[0]?.residentId).toBe('hero-1');
     expect(felled.forestry.yields).toHaveLength(1);
     const pileId = felled.forestry.yields[0]?.id;
@@ -462,7 +466,10 @@ describe('forestry loop', () => {
       1,
     ).state;
     const treeId = queryTrees(mature)[0]?.treeId ?? '';
-    const carried = advance(advance(accepted(fellTree(mature, treeId)), 1).state, 1).state;
+    const carried = advance(
+      finishCut(yieldWanderToWork(accepted(fellTree(mature, treeId)))),
+      1,
+    ).state;
     expect(carried.forestry.carries).toHaveLength(1);
     const gone: GameState = {
       ...carried,
@@ -530,12 +537,13 @@ describe('forestry loop', () => {
     expect(queryTrees(mature)[0]?.fruitReady).toBe(true);
     const reserved = accepted(pickFruit(mature, treeId));
     expect(fellTree(reserved, treeId).state).toBe(reserved);
-    const field = advance(reserved, 1).state;
+    const field = advanceForestry(yieldWanderToWork(reserved));
     expect(field.forestry.trees.map((tree) => tree.id)).toEqual([treeId]);
     expect(field.forestry.yields[0]).toMatchObject({ resourceId: 'food', quantity: 1 });
     expect(totalQuantity(field, 'food')).toBe(0);
 
-    const stored = advance(field, 1).state;
+    const hauler = field.forestry.tasks.find((task) => task.residentId !== null)?.residentId ?? '';
+    const stored = progressForestryHaul(field, hauler);
     expect(storedQuantity(stored, 'food')).toBe(1);
     expect(totalQuantity(stored, 'food')).toBe(1);
     expect(stored.forestry.tasks).toEqual([]);
@@ -684,7 +692,10 @@ describe('forestry loop', () => {
     });
     const mature = advance(at(plantAdjacent(at(play(definition), 8 * 60)), 8 * 60 + 1), 1).state;
     const treeId = queryTrees(mature)[0]?.treeId ?? '';
-    const waiting = advance(advance(accepted(fellTree(mature, treeId)), 1).state, 1).state;
+    const waiting = advance(
+      finishCut(yieldWanderToWork(accepted(fellTree(mature, treeId)))),
+      1,
+    ).state;
     expect(
       queryTrees(waiting).some((tree) => tree.treeId === treeId && tree.phase === 'mature'),
     ).toBe(true);
@@ -954,3 +965,10 @@ describe('forestry loop', () => {
     ).not.toBe('resident-1');
   });
 });
+
+function finishCut(state: GameState) {
+  const started = advanceForestry(state);
+  const cut = started.forestry.tasks.find((t) => t.cut)?.cut;
+  if (!cut) return started;
+  return advanceForestry(started, false, cut.units, cut.fraction);
+}

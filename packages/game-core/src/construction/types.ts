@@ -104,13 +104,24 @@ export type ConstructionWork = {
   remainingFraction: number;
 };
 
+/** A player request for a builder to dismantle one site. The site stays until they arrive. */
+export type DemolitionJob = {
+  id: string;
+  targetType: 'facility' | 'road' | 'order';
+  targetId: string;
+  x: number;
+  y: number;
+  residentId: string | null;
+};
+
 export type ConstructionProgress = {
   siteStock: readonly SiteStock[];
   carries: readonly ConstructionCarry[];
   tasks: readonly ConstructionTask[];
   work: readonly ConstructionWork[];
+  demolitions: readonly DemolitionJob[];
 };
 
 export function emptyConstructionProgress(): ConstructionProgress {
-  return { siteStock: [], carries: [], tasks: [], work: [] };
+  return { siteStock: [], carries: [], tasks: [], work: [], demolitions: [] };
 }

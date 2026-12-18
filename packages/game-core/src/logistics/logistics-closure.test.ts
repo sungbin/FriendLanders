@@ -224,7 +224,7 @@ function killCarrier(state: GameState, residentId: string): GameState {
       time: {
         ...state.time,
         day,
-        minuteOfDay: 7 * 60,
+        minuteOfDay: 8 * 60 - 1,
         accumulatorUnits: 0n,
         accumulatorFraction: 0,
       },
@@ -237,15 +237,15 @@ function killCarrier(state: GameState, residentId: string): GameState {
         ),
       },
     },
-    2_500,
+    42,
   );
 }
 
 function redeposit(state: GameState, resourceId: string): GameState {
   let current = state;
 
-  for (let step = 0; step < 16 && storedQuantity(current, resourceId) === 0; step += 1) {
-    current = tick(current, 20_000);
+  for (let step = 0; step < 3200 && storedQuantity(current, resourceId) === 0; step += 1) {
+    current = tick(current, 100);
   }
 
   return current;
@@ -496,8 +496,8 @@ describe('death and recovery deposit', () => {
     expect(edibleSupply(current)).toBe(0);
     current = openStone(current);
 
-    for (let step = 0; step < 12 && current.logistics.carries.length === 0; step += 1) {
-      current = tick(current, 20_000);
+    for (let step = 0; step < 2400 && current.logistics.carries.length === 0; step += 1) {
+      current = tick(current, 100);
     }
 
     const carrier = current.logistics.carries[0]?.residentId ?? '';

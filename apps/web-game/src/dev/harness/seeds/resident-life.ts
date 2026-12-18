@@ -823,7 +823,7 @@ function solo(spec: Solo): ScenarioSeed {
 
 const child = { id: 'c1', x: 8, y: 8, bornAtMinute: 0 };
 const adult = { id: 'a1', x: 8, y: 8, bornAtMinute: -4_000 };
-const far = { id: 'a1', x: 18, y: 2, bornAtMinute: -4_000 };
+const far = { id: 'a1', x: 34, y: 2, bornAtMinute: -4_000 };
 
 export const lifeSeeds: readonly ScenarioSeed[] = [
   seedLife001,
@@ -954,11 +954,11 @@ export const lifeSeeds: readonly ScenarioSeed[] = [
     id: 'SEED-SLEEP-005',
     name: 'Late return',
     description:
-      'Seventeen off-road cells at the current 30 game minutes per cell cannot finish before midnight.',
+      'An off-road return longer than 28 cells at 15 game minutes per cell cannot finish before midnight.',
     requirements: ['UR-10-018'],
     testCases: ['TC-SLEEP-005'],
     minute: OPENING,
-    width: 20,
+    width: 40,
     height: 4,
     resident: far,
     expect: (observation) => {

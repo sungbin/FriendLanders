@@ -1,4 +1,10 @@
-import { commitInboundStorage } from '../economy/commands';
+import { newLaborAllowed } from '../behavior/policy';
+import { runPostJobs } from '../work/jobs';
+import { syncJob, type TransportClaim } from '../work/transport';
+import { trackUnit, untrackUnit } from '../work/station';
+import { releaseHaul } from '../work/transport';
+import { readyForPost } from '../labor/workplace';
+import { commitInboundStorage, releaseInboundStorageReservation } from '../economy/commands';
 import { freeToAssign, walkKeepsDestination } from '../life/query';
 import { clearQueuedPath, setDestination } from '../resident/commands';
 import { stopAt } from '../resident/move';
@@ -18,6 +24,7 @@ import {
   releaseHaulInbound,
   mirrorHaulOccupant,
   reservationFor,
+  upsertHaul,
 } from './inbound-queue';
 import { inboundAssignmentBlocked } from './inbound-priority';
 import { acceptingSlots, chooseStorage } from './storage-target';
@@ -46,32 +53,137 @@ export function advanceHaul(
   elapsedFraction: number,
   assignNew = true,
 ): GameState {
-  const ids = state.residents
-    .map((resident) => resident.id)
-    .sort((left, right) => {
-      if (left < right) {
-        return -1;
-      }
-
-      if (left > right) {
-        return 1;
-      }
-
-      return 0;
-    });
-  let current = assignNew
+  const prepared = assignNew
     ? attachWaitingHauls(dropUnstaffedWaits(promoteInboundWaits(releaseOrphanWaits(state))))
     : state;
+  return runPostJobs(
+    prepared,
+    assignNew,
+    (s, id) => !!findCarry(s, id) || !!findActivity(s, id),
+    (s, id, canStart) =>
+      noteGatherHaul(stepResidentHaul(s, id, elapsedUnits, elapsedFraction, canStart), id),
+  );
+}
 
-  for (const residentId of ids) {
-    if (!assignNew && findCarry(current, residentId) === undefined) {
-      continue;
-    }
+export function progressGatherHaul(state: GameState, residentId: string): GameState {
+  return noteGatherHaul(stepResidentHaul(state, residentId, 0n, 0, false), residentId);
+}
 
-    current = stepResidentHaul(current, residentId, elapsedUnits, elapsedFraction);
+export function gatherHaulClaim(state: GameState, residentId: string): TransportClaim | null {
+  const activity = state.logistics.activities.find((item) => item.residentId === residentId);
+
+  if (
+    activity === undefined ||
+    (activity.phase !== 'to-storage' && activity.phase !== 'awaiting-storage')
+  ) {
+    return null;
   }
 
-  return current;
+  const reservation = reservationFor(state, activity.id);
+
+  return {
+    kind: 'wu-13',
+    residentId,
+    jobId: 'gather',
+    targetId: activity.id,
+    phase: activity.phase,
+    reservationIds: reservation === undefined ? [] : [reservation.reservationId],
+  };
+}
+
+function noteGatherHaul(state: GameState, residentId: string): GameState {
+  const noted = syncJob(state, residentId, 'gather', gatherHaulClaim(state, residentId));
+  const activity = noted.logistics.activities.find((item) => item.residentId === residentId);
+  const source = noted.logistics.sources.find((item) => item.id === activity?.sourceId);
+
+  if (
+    (activity?.phase === 'to-source' || activity?.phase === 'gathering') &&
+    source?.kind === 'rock'
+  ) {
+    return trackUnit(noted, {
+      kind: 'wu-04',
+      residentId,
+      jobId: 'quarry',
+      targetId: source.id,
+      phase: activity.phase === 'to-source' ? 'to-source' : 'quarry',
+      timer: { units: activity.remainingUnits, fraction: activity.remainingFraction },
+    });
+  }
+
+  return untrackUnit(noted, residentId, 'wu-04');
+}
+
+function leaveRockYield(
+  state: GameState,
+  residentId: string,
+  activity: GatherActivity,
+  source: { id: string; x: number; y: number; resourceId: string; quantity: number },
+  quantity: number,
+): GameState {
+  const left = source.quantity - quantity;
+  const sources =
+    left > 0
+      ? state.logistics.sources.map((item) =>
+          item.id === source.id ? { ...item, quarryProgress: 0, quantity: left } : item,
+        )
+      : state.logistics.sources.filter((item) => item.id !== source.id);
+  const serial = state.economy.nextRecoverySerial;
+  const released = upsertHaul(state, {
+    id: activity.id,
+    module: 'recovery',
+    resourceId: source.resourceId,
+    quantity,
+    acquired: false,
+    residentId: null,
+  });
+  const cleared = withLogistics(released, {
+    ...released.logistics,
+    recoveryHauls: [
+      ...released.logistics.recoveryHauls,
+      {
+        id: activity.id,
+        recoveryId: `recovery-${serial}`,
+        residentId: null,
+        phase: 'awaiting-capacity',
+        approachX: null,
+        approachY: null,
+      },
+    ],
+    sources,
+    carries: released.logistics.carries.filter((item) => item.residentId !== residentId),
+    activities: released.logistics.activities.filter((item) => item.id !== activity.id),
+  });
+
+  return untrackUnit(
+    {
+      ...cleared,
+      world:
+        left > 0
+          ? cleared.world
+          : {
+              ...cleared.world,
+              naturalElements: cleared.world.naturalElements.filter(
+                (e) => e.id !== source.id || e.kind !== 'rock',
+              ),
+            },
+      economy: {
+        ...cleared.economy,
+        nextRecoverySerial: serial + 1,
+        recoveries: [
+          ...cleared.economy.recoveries,
+          {
+            id: `recovery-${serial}`,
+            resourceId: source.resourceId,
+            quantity,
+            x: source.x,
+            y: source.y,
+          },
+        ],
+      },
+    },
+    residentId,
+    'wu-04',
+  );
 }
 
 function stepResidentHaul(
@@ -79,6 +191,7 @@ function stepResidentHaul(
   residentId: string,
   elapsedUnits: bigint,
   elapsedFraction: number,
+  assignNew: boolean,
 ): GameState {
   const resident = findResident(state, residentId);
 
@@ -93,6 +206,10 @@ function stepResidentHaul(
     (activity.phase === 'to-source' ||
       activity.phase === 'gathering' ||
       activity.phase === 'awaiting-capacity') &&
+    !(
+      activity.phase !== 'awaiting-capacity' &&
+      state.logistics.sources.some((s) => s.id === activity.sourceId && s.kind === 'rock')
+    ) &&
     !stillAssigned(state, residentId, activity.laborFacilityId)
   ) {
     return dropActivity(state, residentId);
@@ -107,14 +224,14 @@ function stepResidentHaul(
     const arrived = findActivity(walked, residentId);
 
     if (alreadyThere && arrived?.phase === 'gathering') {
-      return stepGathering(walked, residentId, arrived, elapsedUnits, elapsedFraction);
+      return stepGathering(walked, residentId, arrived, elapsedUnits, elapsedFraction, assignNew);
     }
 
     return walked;
   }
 
   if (activity?.phase === 'gathering') {
-    return stepGathering(state, residentId, activity, elapsedUnits, elapsedFraction);
+    return stepGathering(state, residentId, activity, elapsedUnits, elapsedFraction, assignNew);
   }
 
   if (activity?.phase === 'to-storage') {
@@ -135,7 +252,7 @@ function stepResidentHaul(
     return resumeReservedGather(state, resident, activity);
   }
 
-  if (findCarry(state, residentId) !== undefined) {
+  if (findCarry(state, residentId) !== undefined || !assignNew) {
     return state;
   }
 
@@ -186,6 +303,7 @@ function stepGathering(
   activity: GatherActivity,
   elapsedUnits: bigint,
   elapsedFraction: number,
+  assignNew: boolean,
 ): GameState {
   const left = subtract(
     activity.remainingUnits,
@@ -206,7 +324,12 @@ function stepGathering(
 
   if (findActivity(taken, residentId) === undefined && findCarry(taken, residentId) === undefined) {
     const resident = findResident(taken, residentId);
-    return resident === undefined ? taken : startGather(taken, resident);
+
+    if (resident === undefined || !assignNew) {
+      return taken;
+    }
+
+    return startGather(taken, resident);
   }
 
   return taken;
@@ -221,6 +344,14 @@ function stepTowardStorage(
 
   if (carry === undefined || activity.storageId === null) {
     return dropActivity(state, resident.id);
+  }
+
+  const finished = state.construction.facilities.find(
+    (facility) => facility.id === activity.storageId,
+  );
+
+  if (finished === undefined) {
+    return retargetGatherStorage(state, resident, activity, carry);
   }
 
   if (!idleOn(resident, activity.approach)) {
@@ -415,6 +546,20 @@ function take(state: GameState, residentId: string, activity: GatherActivity): G
     return dropActivity(state, residentId);
   }
 
+  if (source.kind === 'rock') {
+    const progress = (source.quarryProgress ?? 0) + 1;
+    if (progress < (source.unitsPerStone ?? 1)) {
+      const cleared = dropActivity(state, residentId);
+      return withLogistics(cleared, {
+        ...cleared.logistics,
+        sources: cleared.logistics.sources.map((s) =>
+          s.id === source.id ? { ...s, quarryProgress: progress } : s,
+        ),
+      });
+    }
+    return leaveRockYield(state, residentId, activity, source, reservation.quantity);
+  }
+
   const sources = state.logistics.sources.map((item) =>
     item.id === source.id ? { ...item, quantity: item.quantity - reservation.quantity } : item,
   );
@@ -433,6 +578,82 @@ function take(state: GameState, residentId: string, activity: GatherActivity): G
   return walkToReservedStorage(carried, resident, activity, carry);
 }
 
+function retargetGatherStorage(
+  state: GameState,
+  resident: Resident,
+  activity: GatherActivity,
+  carry: Carry,
+): GameState {
+  const reservation = reservationFor(state, activity.id);
+  const released =
+    reservation === undefined
+      ? state
+      : releaseInboundStorageReservation(state, reservation.reservationId).state;
+  const claimed = claimInboundCapacity(released, {
+    haulTaskId: activity.id,
+    resourceId: carry.resourceId,
+    quantity: carry.quantity,
+    resident,
+  });
+
+  if (claimed.reservation === null) {
+    return spillGatherCarry(claimed.state, resident, activity, carry);
+  }
+
+  const facility = claimed.state.construction.facilities.find(
+    (item) => item.id === claimed.reservation?.destinationFacilityId,
+  );
+  const door = facility === undefined ? null : approachDoor(claimed.state, resident.cell, facility);
+
+  if (door === null || claimed.reservation === null) {
+    return spillGatherCarry(claimed.state, resident, activity, carry);
+  }
+
+  const walked = setDestination(claimed.state, resident.id, door.cell);
+  const base = walked.ok ? walked.state : claimed.state;
+  return putActivity(base, {
+    ...activity,
+    phase: 'to-storage',
+    storageId: claimed.reservation.destinationFacilityId,
+    slotId: claimed.reservation.destinationSlotId,
+    approach: door.cell,
+    remainingUnits: 0n,
+    remainingFraction: 0,
+  });
+}
+
+function spillGatherCarry(
+  state: GameState,
+  resident: Resident,
+  activity: GatherActivity,
+  carry: Carry,
+): GameState {
+  const serial = state.economy.nextRecoverySerial;
+  const released = releaseHaulInbound(state, activity.id);
+  return {
+    ...released,
+    economy: {
+      ...released.economy,
+      nextRecoverySerial: serial + 1,
+      recoveries: [
+        ...released.economy.recoveries,
+        {
+          id: `recovery-${serial}`,
+          resourceId: carry.resourceId,
+          quantity: carry.quantity,
+          x: resident.cell.x,
+          y: resident.cell.y,
+        },
+      ],
+    },
+    logistics: {
+      ...released.logistics,
+      carries: released.logistics.carries.filter((item) => item.residentId !== resident.id),
+      activities: released.logistics.activities.filter((item) => item.id !== activity.id),
+    },
+  };
+}
+
 function walkToReservedStorage(
   state: GameState,
   resident: Resident,
@@ -449,12 +670,7 @@ function walkToReservedStorage(
   const approach = finished === undefined ? null : approachDoor(state, resident.cell, finished);
 
   if (approach === null) {
-    return putActivity(state, {
-      ...activity,
-      phase: 'awaiting-storage',
-      remainingUnits: 0n,
-      remainingFraction: 0,
-    });
+    return retargetGatherStorage(state, resident, activity, carry);
   }
 
   if (idleOn(resident, approach.cell)) {
@@ -487,8 +703,14 @@ function finishDelivery(state: GameState, residentId: string): GameState {
     carries: released.logistics.carries.filter((item) => item.residentId !== residentId),
     activities: released.logistics.activities.filter((item) => item.residentId !== residentId),
   });
+
+  const ready = releaseHaul(cleared, residentId, 'wu-13');
+  if (!newLaborAllowed(ready, residentId)) {
+    return ready;
+  }
+
   const resident = findResident(cleared, residentId);
-  return resident === undefined ? cleared : startGather(cleared, resident);
+  return resident === undefined ? ready : startGather(ready, resident);
 }
 
 function deposit(state: GameState, activity: GatherActivity, carry: Carry): GameState | null {
@@ -521,6 +743,8 @@ function chooseSource(
   let best: { sourceId: string; cell: GridCoord; cost: bigint } | null = null;
 
   for (const source of state.logistics.sources) {
+    if (source.kind === 'rock' && state.logistics.activities.some((a) => a.sourceId === source.id))
+      continue;
     if (source.quantity < GATHER_QUANTITY) {
       continue;
     }
@@ -562,7 +786,9 @@ function assignedPost(
   residentId: string,
 ): { facilityId: string; definitions: readonly GatheringDefinition[] } | null {
   for (const facility of state.labor.facilities) {
-    const assigned = facility.generalAssignedIds.includes(residentId);
+    const assigned =
+      facility.generalAssignedIds.includes(residentId) &&
+      readyForPost(state, residentId, facility.facilityId);
 
     if (!assigned) {
       continue;
@@ -597,7 +823,16 @@ function stillAssigned(state: GameState, residentId: string, facilityId: string)
     return false;
   }
 
-  return facility.generalAssignedIds.includes(residentId);
+  const seated =
+    facility.generalAssignedIds.includes(residentId) && readyForPost(state, residentId, facilityId);
+
+  if (seated) {
+    return true;
+  }
+
+  // I1. Desired assignment can change while this unit still has execution rights.
+  const activity = findActivity(state, residentId);
+  return activity?.laborFacilityId === facilityId;
 }
 
 function findResident(state: GameState, residentId: string): Resident | undefined {
@@ -756,6 +991,8 @@ function freeGatherWorker(state: GameState, facilityId: string): string | null {
   }
 
   for (const residentId of facility.generalAssignedIds) {
+    if (!newLaborAllowed(state, residentId) || !readyForPost(state, residentId, facilityId))
+      continue;
     const resident = findResident(state, residentId);
 
     if (

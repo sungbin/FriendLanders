@@ -25,14 +25,9 @@ describe('forestry scenario', () => {
     expect(state.time.minuteOfDay).toBe(8 * 60);
   });
 
-  // Retained, not deleted and not rewritten to pass.
-  // plantTree is the direct resident command the forestry-office redesign removes.
-  // 16ms steps plant this tree at day 1 08:30. These 20s advances assign the walk
-  // only at the end of the first slice (16:00). Rest at 17:00 releases that
-  // unacquired plant, and the assertion runs at day 2 01:12 during sleep.
-  // The next work advance, day 2 08:12, assigns the worker again. Resume works.
-  // The failure belongs to this old command and these advances, not to shared
-  // movement or labor resume. The forestry-office stage owns the case.
+  // The direct plant command is still not the forestry office.
+  // v0.2 keeps that plant unit through 17:00, so these advances now reach a mature tree.
+  // The office redesign remains a later phase.
   it('harvests fruit for several days and can fell while the next fruit is growing', () => {
     let state = createPlay(forestryScenarioStage(), { playId: 'days' });
     state = plantTree(state, { x: 10, y: 8, speciesId: 'fruit' }).state;

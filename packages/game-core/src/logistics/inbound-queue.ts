@@ -12,6 +12,7 @@ export type InboundClaim = {
   resourceId: string;
   quantity: number;
   resident: Resident;
+  excludeFacilityId?: string;
 };
 
 /**
@@ -144,7 +145,11 @@ function takeSpace(
   state: GameState,
   claim: InboundClaim,
 ): { state: GameState; reservation: InboundStorageReservation } | null {
-  return takeSpaceExcluding(state, claim, new Set());
+  return takeSpaceExcluding(
+    state,
+    claim,
+    new Set(claim.excludeFacilityId ? [claim.excludeFacilityId] : []),
+  );
 }
 
 function takeSpaceExcluding(

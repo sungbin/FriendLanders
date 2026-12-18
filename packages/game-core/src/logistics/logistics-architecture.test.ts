@@ -288,12 +288,12 @@ describe('executable FIFO', () => {
 
     for (
       let step = 0;
-      step < 8 &&
+      step < 1600 &&
       !current.economy.inboundReservations.some((item) => item.resourceId === 'wood') &&
       storedQuantity(current, 'wood') === 0;
       step += 1
     ) {
-      current = tick(current, 20_000);
+      current = tick(current, 100);
     }
 
     expect(current.economy.inboundReservations.map((item) => item.resourceId)).toEqual(['wood']);

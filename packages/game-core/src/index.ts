@@ -26,6 +26,7 @@ export {
 export { createStorageSlots } from './economy/create-economy';
 export { availableForNewSupply, storedQuantity, totalQuantity } from './economy/query';
 export { gatherDurationUnits } from './logistics/advance-haul';
+export { startStorageTransfer } from './logistics/advance-recovery';
 export { reassignHaulWorker } from './logistics/commands';
 export {
   carriedQuantity,
@@ -59,6 +60,9 @@ export type {
   StorageSlotState,
 } from './economy/types';
 export { placeFacility, placeRoad } from './construction/commands';
+export { cancelTargets } from './construction/cancel';
+export type { CancelSubject } from './construction/cancel';
+export { advanceNursery, placePot, plantSeedling, sowPot } from './nursery/progress';
 export { HAUL_QUANTITY } from './construction/progress';
 export { activeOrder, queryConstructionOrders, unmetQuantity } from './construction/requirements';
 export type {
@@ -103,6 +107,7 @@ export {
   forestryBlocksCell,
   queryForestryCell,
   queryForestryYields,
+  queryPlantReservations,
   queryTrees,
 } from './forestry/query';
 export type { ForestryCellView, ForestryTaskView, TreeView } from './forestry/query';
@@ -181,3 +186,5 @@ export type {
   WorldDefinition,
   WorldState,
 } from './world/types';
+
+export { hasChanged, returningUniform } from './labor/workplace';

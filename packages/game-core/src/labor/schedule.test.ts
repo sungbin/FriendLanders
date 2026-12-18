@@ -161,7 +161,12 @@ describe('day schedule', () => {
     expect(later.labor.facilities[0]?.generalAssignedIds).toEqual(assigned);
     expect(later.logistics.carries).toEqual([]);
     expect(later.logistics.activities.some((activity) => activity.id === haulId)).toBe(true);
-    expect(later.logistics.activities.every((activity) => activity.residentId === null)).toBe(true);
+    // FL-REQ-WORK-UNIT v0.2 I1: 17:00 finishes the unit already started. It does not clear the worker.
+    expect(
+      later.logistics.activities.some(
+        (activity) => activity.id === haulId && activity.residentId === 'resident-1',
+      ),
+    ).toBe(true);
     expect(['idle', 'moving']).toContain(later.residents[0]?.status);
     expect(later.economy.inboundWaits.map((wait) => wait.waitingSequence)).toEqual(sequences);
     expect(checkLogisticsInvariants(later)).toEqual([]);

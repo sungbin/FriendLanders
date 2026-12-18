@@ -180,10 +180,10 @@ describe('logistics architecture compliance', () => {
 
     for (
       let step = 0;
-      step < 8 && !queryTrees(current).some((tree) => tree.x === 4 && tree.y === 8);
+      step < 1600 && !queryTrees(current).some((tree) => tree.x === 4 && tree.y === 8);
       step += 1
     ) {
-      current = tick(current, 20_000);
+      current = tick(current, 100);
       samples.push({
         tasks: current.forestry.tasks.map((task) => `${task.purpose}:${task.residentId ?? 'none'}`),
         cells: current.residents.map(
@@ -273,8 +273,8 @@ describe('logistics architecture compliance', () => {
     const trace: { reservation: string | null; carry: number; stored: number; moving: boolean }[] =
       [];
 
-    for (let step = 0; step < 12 && storedQuantity(current, 'food') === 0; step += 1) {
-      current = tick(current, 20_000);
+    for (let step = 0; step < 2400 && storedQuantity(current, 'food') === 0; step += 1) {
+      current = tick(current, 100);
       trace.push({
         reservation: current.economy.inboundReservations[0]?.haulTaskId ?? null,
         carry: current.forestry.carries.reduce((sum, carry) => sum + carry.quantity, 0),
@@ -343,8 +343,8 @@ describe('logistics architecture compliance', () => {
 
     let reservedWood = false;
 
-    for (let step = 0; step < 8 && !reservedWood; step += 1) {
-      current = tick(current, 20_000);
+    for (let step = 0; step < 1600 && !reservedWood; step += 1) {
+      current = tick(current, 100);
       reservedWood = current.economy.inboundReservations.some(
         (reservation) => reservation.haulTaskId === woodWait,
       );
@@ -461,8 +461,8 @@ describe('logistics architecture compliance', () => {
       }),
     );
 
-    for (let step = 0; step < 8 && current.economy.inboundReservations.length < 2; step += 1) {
-      current = tick(current, 20_000);
+    for (let step = 0; step < 1600 && current.economy.inboundReservations.length < 2; step += 1) {
+      current = tick(current, 100);
     }
 
     expect(current.economy.inboundReservations.map((item) => item.haulTaskId).sort()).toEqual(
@@ -522,8 +522,8 @@ describe('logistics architecture compliance', () => {
 function untilReserved(state: GameState): GameState {
   let current = state;
 
-  for (let step = 0; step < 8 && current.economy.inboundReservations.length === 0; step += 1) {
-    current = tick(current, 20_000);
+  for (let step = 0; step < 1600 && current.economy.inboundReservations.length === 0; step += 1) {
+    current = tick(current, 100);
   }
 
   return current;

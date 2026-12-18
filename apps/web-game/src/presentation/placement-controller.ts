@@ -27,6 +27,9 @@ export type PlacementActions = {
 };
 
 export class PlacementController {
+  managed = false;
+  onFacilityPlaced?: (ok: boolean) => void;
+  buildingKind = 'simple-facility';
   private mode: BuildMode = 'select';
   private rotation: Rotation = 0;
   private hovered: GridCoord | null = null;
@@ -51,6 +54,7 @@ export class PlacementController {
     this.renderer = renderer;
     this.updateHud = updateHud;
     this.scene.onPointerObservable.add((pointer) => {
+      if (this.managed && (this.mode === 'select' || this.mode === 'road')) return;
       if (pointer.type === PointerEventTypes.POINTERMOVE) {
         this.hover();
         return;
@@ -64,10 +68,21 @@ export class PlacementController {
   }
 
   setMode(mode: BuildMode): void {
+    if (mode !== this.mode) this.notice = 'None';
+    if (mode !== this.mode) {
+      this.rotation = 0;
+      this.hovered = null;
+    }
     this.mode = mode;
     this.refresh();
   }
 
+  leave() {
+    if (this.mode === 'facility') {
+      this.hovered = null;
+      this.refresh();
+    }
+  }
   rotate(): void {
     if (this.mode !== 'facility') {
       return;
@@ -127,6 +142,10 @@ export class PlacementController {
         ? 'Placed ConstructionOrder'
         : 'Placed Road'
       : `Rejected: ${result.reason}`;
+    if (this.managed && this.mode === 'facility') {
+      this.onFacilityPlaced?.(result.ok);
+      return;
+    }
     this.refresh();
   }
 
@@ -268,6 +287,7 @@ export class PlacementController {
     return {
       cells: preview.cells,
       valid: preview.ok,
+      kind: this.buildingKind,
       shape: this.mode === 'road' ? 'road' : 'order',
       rotation: this.rotation,
     };
@@ -287,7 +307,7 @@ export class PlacementController {
       resident.y === saved.y;
 
     return {
-      hovered: this.hovered,
+      hovered: this.managed && this.mode === 'select' ? null : this.hovered,
       pinned: this.pinnedCell,
       showGrid: this.mode === 'facility' || this.mode === 'road',
       facilityId: this.selection?.role === 'facility' ? this.selection.id : null,

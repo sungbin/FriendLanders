@@ -1,3 +1,4 @@
+import { recordPathSearch } from '../behavior/metrics';
 import type { GameState } from '../time/types';
 import { isWalkable } from '../world/query';
 import type { GridCoord } from '../world/types';
@@ -62,6 +63,8 @@ export function isPreferredRoute(
 
 /** Cells to enter after `start`. Empty when start and goal are the same. Null when no route exists. */
 export function findPath(state: GameState, start: GridCoord, goal: GridCoord): GridCoord[] | null {
+  recordPathSearch();
+
   if (start.x === goal.x && start.y === goal.y) {
     return [];
   }

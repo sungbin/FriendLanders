@@ -71,6 +71,13 @@ function copySources(stage: StageDefinition): readonly GatherSource[] {
         throw new RangeError('Gather source coordinates and quantity must be safe integers.');
       }
 
+      if (
+        source.unitsPerStone !== undefined &&
+        (!Number.isSafeInteger(source.unitsPerStone) ||
+          source.unitsPerStone < 1 ||
+          source.kind !== 'rock')
+      )
+        throw new RangeError('Only rock sources support a positive unitsPerStone.');
       seen.add(source.id);
       const copied: GatherSource = {
         id: source.id,
@@ -79,6 +86,7 @@ function copySources(stage: StageDefinition): readonly GatherSource[] {
         kind: source.kind,
         resourceId: source.resourceId,
         quantity: source.quantity,
+        ...(source.unitsPerStone === undefined ? {} : { unitsPerStone: source.unitsPerStone }),
       };
       return Object.freeze(copied);
     }),
@@ -98,6 +106,7 @@ export function copyInitialSources(stage: StageDefinition): readonly InitialGath
       kind: source.kind,
       resourceId: source.resourceId,
       quantity: source.quantity,
+      ...(source.unitsPerStone === undefined ? {} : { unitsPerStone: source.unitsPerStone }),
     }),
   );
 }

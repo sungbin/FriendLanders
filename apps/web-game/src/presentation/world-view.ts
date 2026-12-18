@@ -1,3 +1,5 @@
+import type { GameState } from 'game-core';
+import { attachProp } from './models/scenery-props';
 import type { Activity } from './resident-work';
 import {
   Color3,
@@ -21,7 +23,13 @@ import type {
 
 import { syncHeldGoods, type HeldGood } from './carried-goods';
 import { cropSignature, syncCropModel, type CropVisual } from './crop-visual';
-import { syncTreeModel, syncYieldModel, treeSignature, type TreeVisual } from './tree-visual';
+import {
+  syncPlantReservation,
+  syncTreeModel,
+  syncYieldModel,
+  treeSignature,
+  type TreeVisual,
+} from './tree-visual';
 import { gridToWorld } from './grid-coordinates';
 import { attachStructure } from './models/facility-model';
 import { attachNatural } from './models/natural-marker';
@@ -53,6 +61,7 @@ import {
 } from './world-layout';
 
 export type BuildPreview = {
+  kind?: string;
   cells: readonly GridCoord[];
   valid: boolean;
   shape: 'order' | 'road';
@@ -110,6 +119,7 @@ export class WorldRenderer {
   private readonly productionTokens = new Map<string, { resourceId: string; meshes: Mesh[] }>();
   private readonly crops = new Map<string, { node: TransformNode; signature: string }>();
   private readonly trees = new Map<string, { node: TransformNode; signature: string }>();
+  private readonly plantMarks = new Map<string, TransformNode>();
   private readonly forestryYields = new Map<string, { node: TransformNode; signature: string }>();
   private readonly figureOf: (id: string) => ResidentFigure;
 
@@ -252,6 +262,7 @@ export class WorldRenderer {
   updateForestry(
     trees: readonly (TreeVisual & { id: string; x: number; y: number })[],
     yields: readonly { id: string; x: number; y: number; resourceId: string; quantity: number }[],
+    reservations: readonly { taskId: string; x: number; y: number }[] = [],
   ): void {
     const seenTrees = new Set<string>();
 
@@ -314,6 +325,31 @@ export class WorldRenderer {
       this.disposeNode(entry.node);
       this.forestryYields.delete(id);
     }
+
+    const seenMarks = new Set<string>();
+
+    for (const site of reservations) {
+      seenMarks.add(site.taskId);
+      let node = this.plantMarks.get(site.taskId);
+
+      if (node === undefined) {
+        node = new TransformNode(`plant-reservation:${site.taskId}`, this.scene);
+        this.plantMarks.set(site.taskId, node);
+        syncPlantReservation(this.context(false), node);
+      }
+
+      const world = gridToWorld(site.x, site.y, this.cellSize);
+      node.position.set(world.x, 0, world.z);
+    }
+
+    for (const [id, node] of this.plantMarks) {
+      if (seenMarks.has(id)) {
+        continue;
+      }
+
+      this.disposeNode(node);
+      this.plantMarks.delete(id);
+    }
   }
 
   /** Input and finished goods sitting on a production facility. */
@@ -338,6 +374,54 @@ export class WorldRenderer {
     syncHeldGoods(this.context(true), held, this.productionTokens, (mesh) => {
       this.releaseMesh(mesh);
     });
+  }
+
+  private beds = new Map<string, { node: TransformNode; model: string }>();
+  private bundles = new Map<string, TransformNode>();
+  updateNursery(state: GameState) {
+    const now = (state.time.day - 1) * state.stage.ticksPerDay + state.time.minuteOfDay;
+    const visible = new Set<string>();
+    for (const p of state.nursery?.pots ?? []) {
+      const duration =
+        state.stage.treeCatalog.find((t) => t.speciesId === p.speciesId)?.growthGameMinutes ?? 1;
+      const model =
+        p.phase === 'empty'
+          ? 'bed-empty'
+          : p.phase === 'ready'
+            ? 'bed-ready'
+            : now - (p.sownAt ?? now) < duration / 2
+              ? 'bed-seeded'
+              : 'bed-sprout';
+      visible.add(p.id);
+      const old = this.beds.get(p.id);
+      if (old?.model === model) continue;
+      if (old) this.disposeNode(old.node);
+      const node = new TransformNode(p.id, this.scene);
+      const at = gridToWorld(p.x, p.y, this.cellSize);
+      node.position.set(at.x, 0, at.z);
+      attachProp(this.context(true), node, model, 0.82 * this.cellSize, TERRAIN_TOP);
+      this.beds.set(p.id, { node, model });
+    }
+    for (const [id, bed] of this.beds)
+      if (!visible.has(id)) {
+        this.disposeNode(bed.node);
+        this.beds.delete(id);
+      }
+    const loads = new Set((state.nursery?.carries ?? []).map((c) => 'resident:' + c.residentId));
+    for (const [id, node] of this.bundles)
+      if (!loads.has(id) || node.parent !== this.residents.get(id)) {
+        if (!node.isDisposed()) this.disposeNode(node);
+        this.bundles.delete(id);
+      }
+    for (const id of loads) {
+      const owner = this.residents.get(id);
+      if (!owner || this.bundles.has(id)) continue;
+      const node = new TransformNode(id + ':seedling', this.scene);
+      attachProp(this.context(true), node, 'root-ball', 0.42, 0);
+      node.parent = owner;
+      node.position.set(0, 0.4, 0.32);
+      this.bundles.set(id, node);
+    }
   }
 
   /** Source stock and a resident's load. Quantity 0 removes only that token. */
@@ -367,7 +451,8 @@ export class WorldRenderer {
     );
     const carriedByRig = new Set<string>();
     for (const [name, root] of this.residents) {
-      if (setCarriedLog(root, logs.has(name))) carriedByRig.add(name);
+      if (setCarriedLog(root, logs.has(name) || this.bundles.has(name), this.bundles.has(name)))
+        carriedByRig.add(name);
     }
     for (const carry of carries) {
       if (carry.resourceId === 'wood' && carriedByRig.has('resident:' + carry.residentId)) continue;
@@ -610,6 +695,10 @@ export class WorldRenderer {
       return;
     }
 
+    if (preview.kind && preview.shape === 'order') {
+      layout.kind = preview.kind;
+      layout.role = 'facility';
+    }
     const signature = `preview|${entitySignature(layout)}|${preview.valid}`;
 
     if (existing !== null && existing.signature === signature) {
@@ -625,6 +714,12 @@ export class WorldRenderer {
     node.position.set(layout.worldX, TERRAIN_TOP, layout.worldZ);
     const tint = previewValid(layout) ? PALETTE.previewOk : PALETTE.previewBad;
     this.attach(node, layout, tint, PREVIEW_ALPHA, false);
+    if (!preview.valid)
+      for (const mesh of node.getChildMeshes()) {
+        mesh.renderOverlay = true;
+        mesh.overlayColor = Color3.FromHexString('#d93c2c');
+        mesh.overlayAlpha = 0.6;
+      }
     this.previewNode = { signature, node };
   }
 
@@ -637,6 +732,20 @@ export class WorldRenderer {
   ): void {
     const ctx = this.context(shadows);
 
+    if (layout.role === 'order' && layout.kind === 'road') {
+      attachRoad(
+        ctx,
+        node,
+        {
+          ...layout,
+          role: 'road',
+          links: { north: false, south: false, east: false, west: false },
+        },
+        '#d8a756',
+        0.65,
+      );
+      return;
+    }
     if (layout.role === 'road') {
       attachRoad(ctx, node, layout, tint, alpha);
       return;

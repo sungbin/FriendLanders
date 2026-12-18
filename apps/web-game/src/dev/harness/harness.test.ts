@@ -15,12 +15,8 @@ function play(
 ): ReturnType<typeof createRunner> {
   let state = pause(createPlay(seed.createStage(), { playId: seed.id })).state;
   const runner = createRunner(seed);
+  state = seed.setup?.(state) ?? state;
   runner.noteState(state);
-
-  if (seed.setup !== undefined) {
-    state = seed.setup(state);
-    runner.noteState(state);
-  }
 
   state = resume(state).state;
   let guard = 0;
@@ -170,6 +166,42 @@ describe('scenario seeds', () => {
     expect(runner.view().status).not.toBe('PASS');
   });
 
+  it.each(['SEED-AUTO-004', 'SEED-AUTO-005'])('AC-01 interruption %s', (id) => {
+    let triggered = false;
+    const runner = play(
+      listSeeds().find((s) => s.id === id)!,
+      (state) => {
+        if (
+          id !== 'SEED-AUTO-004' ||
+          triggered ||
+          !state.life.residents.some((r) => r.kind === 'wander')
+        )
+          return state;
+        triggered = true;
+        return {
+          ...state,
+          logistics: {
+            ...state.logistics,
+            sources: state.logistics.sources.map((source) =>
+              source.id === 'tree-1' ? { ...source, quantity: 3 } : source,
+            ),
+          },
+        };
+      },
+    );
+    if (id === 'SEED-AUTO-004') expect(triggered).toBe(true);
+    expect(
+      runner.view().status,
+      JSON.stringify(runner.view().results.filter((r) => r.status === 'FAIL')),
+    ).toBe('PASS');
+  });
+  it('AC-26 verifies LIFE-001 at 21:00, 23:00, midnight and next morning', () => {
+    const runner = play(listSeeds().find((s) => s.id === 'SEED-LIFE-001')!);
+    expect(
+      runner.view().status,
+      JSON.stringify(runner.view().results.filter((r) => r.status === 'FAIL')),
+    ).toBe('PASS');
+  });
   it('passes housing sleep at the house and the next work assignment', () => {
     const runner = play(listSeeds()[2]!);
     expect(runner.view().status).toBe('PASS');

@@ -22,7 +22,7 @@ describe('dev storage reservation scenario', () => {
       return;
     }
 
-    const started = advance(raised.state, 21_000);
+    const started = advance(raised.state, 20_001);
     expect(started.ok).toBe(true);
     if (!started.ok) {
       return;

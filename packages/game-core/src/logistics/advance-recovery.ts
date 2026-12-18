@@ -1,3 +1,11 @@
+import { executeJobs } from '../work/jobs';
+import { newLaborAllowed } from '../behavior/policy';
+import { freeToAssign, walkKeepsDestination, holdsWork, isCarrying } from '../life/query';
+import { unclaimedStock, withdraw } from './supply';
+import { recoverResidentLoads } from './recover';
+import { approachDoor } from './approach';
+import { acceptingSlots } from './storage-target';
+import { syncJob, type TransportClaim } from '../work/transport';
 import { commitInboundStorage } from '../economy/commands';
 import type { RecoverableGoods } from '../economy/types';
 import { clearQueuedPath, setDestination } from '../resident/commands';
@@ -15,7 +23,7 @@ import {
   reservationFor,
   upsertHaul,
 } from './inbound-queue';
-import { chooseStorage } from './storage-target';
+
 import type { RecoveryHaul } from './types';
 
 /** Registers recovery waits, then walks an assigned resident from the pile to storage. */
@@ -57,30 +65,48 @@ export function queueRecoveryWaits(state: GameState): GameState {
   return current;
 }
 
-/** Deposits a recovery load already on the way to storage. */
-export function continueRecoveryDeposits(state: GameState): GameState {
-  let current = state;
-
-  for (const haul of state.logistics.recoveryHauls) {
-    if (haul.phase !== 'to-storage') {
-      continue;
-    }
-
-    current = stepRecovery(current, haul.id);
-  }
-
-  return current;
+export function advanceRecovery(state: GameState): GameState {
+  return executeJobs(
+    state,
+    state.logistics.recoveryHauls.map((h) => h.id),
+    (s, key) => {
+      const residentId = s.logistics.recoveryHauls.find((h) => h.id === key)?.residentId;
+      return residentId ? { key, residentId, continuing: true } : null;
+    },
+    (s, { key, residentId }) => noteRecoveryHaul(stepRecovery(s, key), residentId),
+    false,
+  );
 }
 
-export function advanceRecovery(state: GameState): GameState {
-  let current = state;
-  const ids = current.logistics.recoveryHauls.map((haul) => haul.id);
+export function progressRecoveryHaul(state: GameState, residentId: string): GameState {
+  const haul = state.logistics.recoveryHauls.find((item) => item.residentId === residentId);
+  const stepped = haul === undefined ? state : stepRecovery(state, haul.id);
+  return noteRecoveryHaul(stepped, residentId);
+}
 
-  for (const id of ids) {
-    current = stepRecovery(current, id);
+export function recoveryHaulClaim(state: GameState, residentId: string): TransportClaim | null {
+  const haul = state.logistics.recoveryHauls.find((item) => item.residentId === residentId);
+
+  if (haul === undefined) {
+    return null;
   }
 
-  return current;
+  return {
+    kind: 'wu-13',
+    residentId,
+    jobId: haul.transfer ? 'transfer' : 'recovery',
+    targetId: haul.id,
+    phase: haul.phase === 'to-storage' ? 'to-dest' : 'to-source',
+  };
+}
+
+function noteRecoveryHaul(state: GameState, residentId: string | null): GameState {
+  if (residentId === null) {
+    return state;
+  }
+
+  const claim = recoveryHaulClaim(state, residentId);
+  return syncJob(state, residentId, claim?.jobId ?? 'recovery', claim);
 }
 
 function stepRecovery(state: GameState, haulId: string): GameState {
@@ -94,6 +120,8 @@ function stepRecovery(state: GameState, haulId: string): GameState {
     return walkStorage(state, haul);
   }
 
+  if (haul.transfer) return pickupTransfer(state, haul);
+  if (haul.recoveryId === null) return finish(state, haul, haul.residentId);
   const goods = findGoods(state, haul.recoveryId);
 
   if (goods === undefined || goods.quantity <= 0) {
@@ -201,56 +229,138 @@ function pickUp(
     acquired: true,
     residentId: resident.id,
   });
-  const choice = chooseStorage(noted, resident, goods.resourceId, new Set(), haul.id);
+  return walkStorage(putHaul(noted, { ...haul, phase: 'to-storage' }), {
+    ...haul,
+    phase: 'to-storage',
+  });
+}
 
-  if (choice === null) {
-    return putHaul(noted, { ...haul, phase: 'to-storage', approachX: null, approachY: null });
-  }
-
-  return walk(noted, haul, resident.id, choice.cell, 'to-storage');
+/** Explicit one-item relocation. Null rejects the request without taking stock or space. */
+export function startStorageTransfer(
+  state: GameState,
+  residentId: string,
+  facilityId: string,
+  resourceId: string,
+): GameState | null {
+  const resident = findResident(state, residentId);
+  const source = state.construction.facilities.find((f) => f.id === facilityId);
+  if (
+    !resident ||
+    !source ||
+    holdsWork(state, residentId) ||
+    isCarrying(state, residentId) ||
+    !freeToAssign(state, resident) ||
+    !newLaborAllowed(state, residentId) ||
+    !state.labor.eligibility.some((e) => e.residentId === residentId && e.eligible) ||
+    unclaimedStock(state, facilityId, resourceId) < 1
+  )
+    return null;
+  const path = approachDoor(state, resident.cell, source);
+  if (!path) return null;
+  const { state: issued, haulTaskId: id } = issueHaulTaskId(state);
+  const haul: RecoveryHaul = {
+    id,
+    recoveryId: null,
+    transfer: { facilityId, resourceId },
+    residentId,
+    phase: 'to-source',
+    approachX: path.cell.x,
+    approachY: path.cell.y,
+  };
+  const claim = claimInboundCapacity(putHaul(issued, haul), {
+    haulTaskId: id,
+    resident: { ...resident, cell: path.cell },
+    resourceId,
+    quantity: 1,
+    excludeFacilityId: facilityId,
+  });
+  if (!claim.reservation) return null;
+  return noteRecoveryHaul(pickupTransfer(claim.state, haul), residentId);
+}
+function pickupTransfer(state: GameState, haul: RecoveryHaul): GameState {
+  const resident = haul.residentId && findResident(state, haul.residentId);
+  const source = state.construction.facilities.find((f) => f.id === haul.transfer?.facilityId);
+  if (!resident || !source || !haul.transfer || !reservationFor(state, haul.id))
+    return finish(state, haul, haul.residentId);
+  const path = approachDoor(state, resident.cell, source);
+  if (!path) return finish(state, haul, resident.id);
+  if (!idleOn(resident, path.cell)) return walk(state, haul, resident.id, path.cell, 'to-source');
+  const { resourceId } = haul.transfer;
+  const held = reservationFor(state, haul.id);
+  if (
+    !held ||
+    !acceptingSlots(state, held.destinationFacilityId, resourceId, haul.id).includes(
+      held.destinationSlotId,
+    )
+  )
+    return finish(state, haul, resident.id);
+  const taken = withdraw(state, source.id, resourceId, 1);
+  if (!taken) return finish(state, haul, resident.id);
+  const load = { residentId: resident.id, resourceId, quantity: 1 };
+  const loaded = upsertHaul(
+    { ...taken, logistics: { ...taken.logistics, carries: [...taken.logistics.carries, load] } },
+    { ...load, id: haul.id, module: 'recovery', acquired: true },
+  );
+  const next = { ...haul, phase: 'to-storage' as const };
+  return walkStorage(putHaul(loaded, next), next);
 }
 
 function walkStorage(state: GameState, haul: RecoveryHaul): GameState {
-  const resident = haul.residentId === null ? undefined : findResident(state, haul.residentId);
-  const carry =
-    resident === undefined
-      ? undefined
-      : state.logistics.carries.find((item) => item.residentId === resident.id);
-  const reservation = reservationFor(state, haul.id);
-
-  if (resident === undefined || carry === undefined || reservation === undefined) {
-    return releaseOccupant(state, haul.id);
+  const resident = haul.residentId && findResident(state, haul.residentId);
+  const carry = state.logistics.carries.find((c) => c.residentId === haul.residentId);
+  if (!resident || !carry) return finish(state, haul, haul.residentId);
+  let current = state;
+  for (let i = 0; i < 2; i++) {
+    let held = reservationFor(current, haul.id);
+    if (!held) {
+      const claim = claimInboundCapacity(current, {
+        haulTaskId: haul.id,
+        resident,
+        resourceId: carry.resourceId,
+        quantity: carry.quantity,
+        excludeFacilityId: haul.transfer?.facilityId,
+      });
+      if (!claim.reservation) break;
+      held = claim.reservation;
+      current = upsertHaul(claim.state, {
+        ...carry,
+        id: haul.id,
+        module: 'recovery',
+        acquired: true,
+      });
+    }
+    const { destinationFacilityId: id, destinationSlotId: slotId } = held;
+    const facility = current.construction.facilities.find((f) => f.id === id);
+    const route =
+      facility &&
+      acceptingSlots(current, id, carry.resourceId, haul.id).includes(slotId) &&
+      approachDoor(current, resident.cell, facility);
+    if (route) {
+      if (!idleOn(resident, route.cell))
+        return walk(current, haul, resident.id, route.cell, 'to-storage');
+      const committed = commitInboundStorage(current, {
+        reservationId: held.reservationId,
+        haulTaskId: haul.id,
+        quantity: carry.quantity,
+      });
+      if (committed.ok)
+        return finish(
+          {
+            ...committed.state,
+            logistics: {
+              ...committed.state.logistics,
+              carries: committed.state.logistics.carries.filter(
+                (c) => c.residentId !== resident.id,
+              ),
+            },
+          },
+          haul,
+          resident.id,
+        );
+    }
+    current = releaseHaulInbound(current, haul.id);
   }
-
-  const choice = chooseStorage(state, resident, carry.resourceId, new Set(), haul.id);
-
-  if (choice === null) {
-    return state;
-  }
-
-  if (!idleOn(resident, choice.cell)) {
-    return walk(state, haul, resident.id, choice.cell, 'to-storage');
-  }
-
-  const committed = commitInboundStorage(state, {
-    reservationId: reservation.reservationId,
-    haulTaskId: haul.id,
-    quantity: carry.quantity,
-  });
-
-  if (!committed.ok) {
-    return state;
-  }
-
-  const stored: GameState = {
-    ...committed.state,
-    logistics: {
-      ...committed.state.logistics,
-      carries: committed.state.logistics.carries.filter((item) => item.residentId !== resident.id),
-    },
-  };
-
-  return finish(stored, haul, resident.id);
+  return recoverResidentLoads(clearQueuedPath(current, resident.id), resident.id);
 }
 
 function walk(
@@ -260,6 +370,8 @@ function walk(
   cell: GridCoord,
   phase: RecoveryHaul['phase'],
 ): GameState {
+  const resident = findResident(state, residentId);
+  if (resident && haul.phase === phase && walkKeepsDestination(resident, cell)) return state;
   const walked = setDestination(state, residentId, cell);
   const next = walked.ok ? walked.state : state;
 

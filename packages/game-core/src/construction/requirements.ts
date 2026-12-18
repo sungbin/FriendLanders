@@ -154,6 +154,7 @@ export function orderIsShort(state: GameState, order: ConstructionOrder): boolea
 }
 
 export function orderIsBuildable(state: GameState, order: ConstructionOrder): boolean {
+  if (order.kind === 'road') return true;
   const lines = orderLines(state, order);
 
   if (lines.length === 0) {
@@ -164,6 +165,7 @@ export function orderIsBuildable(state: GameState, order: ConstructionOrder): bo
 }
 
 export function siteIsSupplied(state: GameState, order: ConstructionOrder): boolean {
+  if (order.kind === 'road') return true;
   const lines = orderLines(state, order);
 
   if (lines.length === 0) {
@@ -209,7 +211,7 @@ export function queryConstructionOrders(state: GameState): readonly Construction
   const active = activeOrder(state);
 
   return [...state.construction.orders]
-    .filter((order) => orderLines(state, order).length > 0)
+    .filter((order) => order.kind === 'road' || orderLines(state, order).length > 0)
     .sort((left, right) => left.sequence - right.sequence)
     .map((order) => ({
       orderId: order.id,
@@ -256,7 +258,10 @@ function buildProgress(state: GameState, orderId: string): number {
     return 0;
   }
 
-  const duration = buildDurationUnits(state);
+  const duration = buildDurationUnits(
+    state,
+    state.construction.orders.find((o) => o.id === orderId)?.kind,
+  );
   const remaining = Number(work.remainingUnits);
 
   if (!Number.isFinite(remaining) || duration <= 0n) {
@@ -275,8 +280,11 @@ function buildProgress(state: GameState, orderId: string): number {
   return ratio;
 }
 
-function buildDurationUnits(state: GameState): bigint {
-  return unitsPerTick(state.stage.realSecondsPerDay, state.stage.ticksPerDay);
+export function buildDurationUnits(state: GameState, kind?: string): bigint {
+  return (
+    unitsPerTick(state.stage.realSecondsPerDay, state.stage.ticksPerDay) *
+    (kind === 'road' ? 30n : 1n)
+  );
 }
 
 /** Matches availableForNewSupply without importing the economy query module. */

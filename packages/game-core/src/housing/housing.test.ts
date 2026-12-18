@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { checkLogisticsInvariants } from '../logistics/invariants';
+import { queryResidents } from '../resident/query';
 import { advance } from '../time/advance';
 import { createPlay } from '../time/create-play';
 import { MVP_STAGE } from '../time/stage';
@@ -141,7 +142,7 @@ describe('going home', () => {
     const early = tick(
       play(
         stage({
-          initialMinuteOfDay: 20 * 60 + 28,
+          initialMinuteOfDay: 21 * 60 + 43,
           lifeEarlyReturnPermille: 0,
           lifeWanderRadius: 0,
           residents: [{ id: 'resident-1', x: 1, y: 3 }],
@@ -157,7 +158,7 @@ describe('going home', () => {
         ...early,
         time: {
           ...early.time,
-          minuteOfDay: 20 * 60 + 29,
+          minuteOfDay: 21 * 60 + 44,
           accumulatorUnits: 0n,
           accumulatorFraction: 0,
         },
@@ -191,12 +192,37 @@ describe('going home', () => {
     expect(checkLogisticsInvariants(current)).toEqual([]);
   });
 
+  it('AC-27/35 midnight leaves the late walker on the road and the homeless resident asleep', () => {
+    const initial = play(
+      stage({
+        world: world(38, 4),
+        initialMinuteOfDay: 1020,
+        initialFacilities: [{ id: 'house-1', kind: 'house', anchor: { x: 37, y: 0 }, rotation: 0 }],
+        residents: [
+          { id: 'resident-1', x: 0, y: 0 },
+          { id: 'resident-2', x: 0, y: 1 },
+        ],
+      }),
+    );
+    const result = advance(initial, 17500);
+    expect(result.boundaries.filter((b) => b.kind === '00:00')).toEqual([
+      { kind: '00:00', day: 2, minuteOfDay: 0 },
+    ]);
+    const views = queryResidents(result.state);
+    const housed = result.state.residents.find((r) => r.homeFacilityId !== null)!;
+    expect(housed.status).toBe('moving');
+    expect(views.find((r) => r.id !== housed.id)?.pose).toBe('outdoor-sleep');
+    expect(views.find((r) => r.id === housed.id)?.pose).toBe('walk');
+    const later = tick(result.state, 8500);
+    expect(queryResidents(later).find((r) => r.id === housed.id)?.pose).toBe('hidden');
+    expect(later.residents).toHaveLength(2);
+  });
   it('starts a long walk at 17:00 and is still walking home at 23:00', () => {
     const state = play(
       stage({
-        world: world(20, 4),
+        world: world(30, 4),
         initialMinuteOfDay: 17 * 60,
-        initialFacilities: [{ id: 'house-1', kind: 'house', anchor: { x: 19, y: 0 }, rotation: 0 }],
+        initialFacilities: [{ id: 'house-1', kind: 'house', anchor: { x: 29, y: 0 }, rotation: 0 }],
         residents: [{ id: 'resident-1', x: 0, y: 0 }],
       }),
     );
@@ -302,7 +328,8 @@ describe('going home', () => {
       quantity: carry?.quantity,
     });
     expect(asleep.economy.inboundReservations[0]?.reservationId).toBe(reservationId);
-    expect(asleep.residents[0]?.status).toBe('idle');
+    // FL-REQ-WORK-UNIT v0.2: 23:00 keeps the deposit walk instead of stopping it.
+    expect(asleep.residents[0]?.status).toBe('moving');
     expect(asleep.residents[0]?.homeFacilityId).toBe('house-1');
     expect(checkLogisticsInvariants(asleep)).toEqual([]);
   });

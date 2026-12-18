@@ -1,6 +1,12 @@
+import { canWork } from '../population/life';
+import { newLaborAllowed } from '../behavior/policy';
+import { unitsPerTick } from '../time/scale';
+import { syncJob, type TransportClaim } from '../work/transport';
+import { trackUnit, untrackUnit } from '../work/station';
+import { executeJobs } from '../work/jobs';
 import { commitInboundStorage } from '../economy/commands';
 import { holdsMealTask } from '../food/progress';
-import { absoluteGameMinute, edibleSupply } from '../food/sources';
+import { absoluteGameMinute } from '../food/sources';
 import { inboundAssignmentBlocked } from '../logistics/inbound-priority';
 import {
   assignHaulResident,
@@ -30,82 +36,54 @@ import type {
 } from './types';
 
 /** Grow from the clock, then walk one reservation. Called once per advance. */
-export function advanceForestry(state: GameState, onDuty = true): GameState {
+export function advanceForestry(
+  state: GameState,
+  onDuty = true,
+  elapsedUnits = 0n,
+  elapsedFraction = 0,
+): GameState {
   if (!treesEnabled(state.stage)) {
     return state;
   }
 
   let current = grow(state);
 
-  if (!onDuty) {
-    const carried = current.forestry.tasks.filter((task) =>
-      current.forestry.carries.some((carry) => carry.residentId === task.residentId),
-    );
-
-    for (const task of carried) {
-      current = stepTask(current, task.id);
-    }
-
-    return current;
+  if (onDuty) {
+    current = releaseInvalid(current);
+    current = releaseExtraWaiters(current);
+    current = assignWorkers(current);
   }
-
-  current = releaseInvalid(current);
-  current = releaseExtraWaiters(current);
-  current = assignWorkers(current);
 
   const taskIds = [...current.forestry.tasks]
     .sort((left, right) => compareTask(left, right))
     .map((task) => task.id);
 
-  for (const taskId of taskIds) {
-    current = stepTask(current, taskId);
-  }
-
-  return current;
-}
-
-/**
- * A hungry diner who still holds a forestry job never reaches a meal.
- * Let go of that job before meals run. Food already in hand goes back to the
- * ground so it is not lost, and the resident stops walking so the meal can start.
- */
-export function releaseForMeals(state: GameState): GameState {
-  if (!treesEnabled(state.stage) || edibleSupply(state) <= 0) {
-    return state;
-  }
-
-  const now = nowMinute(state);
-  const supply = edibleSupply(state);
-  let current = state;
-
-  for (const task of state.forestry.tasks) {
-    const residentId = task.residentId;
-
-    if (residentId === null || holdsMealTask(current, residentId)) {
-      continue;
-    }
-
-    const record = current.food.residents.find((food) => food.residentId === residentId);
-
-    if (record === undefined || now < record.hungryAt) {
-      continue;
-    }
-
-    if (record.supplyMark !== null && supply <= record.supplyMark) {
-      continue;
-    }
-
-    const carry = findCarry(current, residentId);
-
-    if (carry !== undefined && !isFood(current, carry.resourceId)) {
-      continue;
-    }
-
-    const returned = carry === undefined ? current : returnCarry(current, task, carry);
-    current = releaseWorker(stopResident(returned, residentId), task.id);
-  }
-
-  return current;
+  return executeJobs(
+    current,
+    taskIds,
+    (s, key) => {
+      const task = findTask(s, key);
+      return task?.residentId ? { key, residentId: task.residentId, continuing: true } : null;
+    },
+    (current, { key: taskId }) => {
+      const task = findTask(current, taskId)!;
+      const residentId = task.residentId;
+      if (task.cut && task.purpose === 'fell') {
+        const fraction = task.cut.fraction - elapsedFraction;
+        const units = task.cut.units - elapsedUnits - (fraction < 0 ? 1n : 0n);
+        const cut = { units, fraction: fraction < 0 ? fraction + 1 : fraction };
+        current =
+          units > 0n || (units === 0n && cut.fraction > 0)
+            ? putTask(current, { ...task, cut })
+            : completeFell(current, task);
+      } else current = stepTask(current, taskId);
+      if (residentId !== null) {
+        current = noteFellUnit(noteForestryHaul(current, residentId), residentId);
+      }
+      return current;
+    },
+    false,
+  );
 }
 
 function grow(state: GameState): GameState {
@@ -151,6 +129,13 @@ function releaseInvalid(state: GameState): GameState {
       continue;
     }
 
+    if (
+      task.purpose === 'fell' &&
+      current.behavior?.activeUnits.some(
+        (u) => u.residentId === task.residentId && u.kind === 'wu-03',
+      )
+    )
+      continue;
     if (carry !== undefined || !holdsLaborPost(current, task.residentId)) {
       continue;
     }
@@ -191,6 +176,58 @@ function assignWorkers(state: GameState): GameState {
   }
 
   return current;
+}
+
+export function progressForestryHaul(state: GameState, residentId: string): GameState {
+  const task = state.forestry.tasks.find((item) => item.residentId === residentId);
+  const stepped = task === undefined ? state : stepTask(state, task.id);
+  return noteForestryHaul(stepped, residentId);
+}
+
+export function forestryHaulClaim(state: GameState, residentId: string): TransportClaim | null {
+  const carry = state.forestry.carries.find((item) => item.residentId === residentId);
+  const task = state.forestry.tasks.find((item) => item.residentId === residentId);
+  const movingYield =
+    carry !== undefined ||
+    task?.purpose === 'haul' ||
+    task?.phase === 'to-storage' ||
+    task?.phase === 'awaiting-storage';
+
+  if (
+    !movingYield ||
+    (carry === undefined && task?.purpose !== 'haul' && task?.phase === 'to-site')
+  ) {
+    return null;
+  }
+
+  return {
+    kind: 'wu-13',
+    residentId,
+    jobId: 'forestry',
+    targetId: task?.id ?? residentId,
+    phase: carry === undefined ? 'to-source' : 'to-dest',
+  };
+}
+
+function noteForestryHaul(state: GameState, residentId: string): GameState {
+  return syncJob(state, residentId, 'forestry', forestryHaulClaim(state, residentId));
+}
+
+function noteFellUnit(state: GameState, residentId: string): GameState {
+  const task = state.forestry.tasks.find((item) => item.residentId === residentId);
+
+  if (task?.purpose !== 'fell' || task.phase !== 'to-site') {
+    return untrackUnit(state, residentId, 'wu-03');
+  }
+
+  return trackUnit(state, {
+    kind: 'wu-03',
+    residentId,
+    jobId: 'fell',
+    targetId: task.treeId ?? task.id,
+    phase: task.cut ? 'fell' : 'to-site',
+    timer: task.cut,
+  });
 }
 
 function stepTask(state: GameState, taskId: string): GameState {
@@ -266,7 +303,13 @@ function arrive(state: GameState, task: ForestryTask): GameState {
   }
 
   if (task.purpose === 'fell') {
-    return completeFell(state, task);
+    const tree = task.treeId && findTree(state, task.treeId);
+    const species = tree && speciesOf(state, tree.speciesId);
+    if (!species) return cancelWalk(state, task.id);
+    const duration =
+      unitsPerTick(state.stage.realSecondsPerDay, state.stage.ticksPerDay) *
+      BigInt(species.cutMinutes ?? 1);
+    return putTask(state, { ...task, cut: { units: duration, fraction: 0 } });
   }
 
   if (task.purpose === 'pick') {
@@ -321,6 +364,22 @@ function completeFell(state: GameState, task: ForestryTask): GameState {
     return cancelWalk(state, task.id);
   }
 
+  const applied = (tree.cuts ?? 0) + 1;
+
+  if (applied < (species.cutsRequired ?? 1)) {
+    const released = cancelWalk(state, task.id);
+
+    return {
+      ...released,
+      forestry: {
+        ...released.forestry,
+        trees: released.forestry.trees.map((item) =>
+          item.id === tree.id ? { ...item, cuts: applied } : item,
+        ),
+      },
+    };
+  }
+
   const claimed = claimInboundCapacity(state, {
     haulTaskId: task.id,
     resourceId: species.woodResourceId,
@@ -340,7 +399,7 @@ function completeFell(state: GameState, task: ForestryTask): GameState {
     species.woodQuantity,
   );
 
-  return {
+  const completed: GameState = {
     ...made.state,
     forestry: {
       ...made.state.forestry,
@@ -351,6 +410,11 @@ function completeFell(state: GameState, task: ForestryTask): GameState {
       ),
     },
   };
+  // A pile and its inbound reservation survive a change of worker.
+  const available = assignHaulResident(untrackUnit(completed, resident.id, 'wu-03'), task.id, null);
+  return newLaborAllowed(available, resident.id) && workerReady(available, resident.id)
+    ? assignHaulResident(available, task.id, resident.id)
+    : available;
 }
 
 function completePick(state: GameState, task: ForestryTask): GameState {
@@ -686,7 +750,7 @@ function nextWorker(state: GameState): string | null {
   );
   const ids = state.residents
     .map((resident) => resident.id)
-    .filter((id) => !taken.has(id) && workerReady(state, id))
+    .filter((id) => !taken.has(id) && newLaborAllowed(state, id) && workerReady(state, id))
     .sort((left, right) => (left < right ? -1 : left > right ? 1 : 0));
 
   return ids[0] ?? null;
@@ -695,7 +759,7 @@ function nextWorker(state: GameState): string | null {
 function workerReady(state: GameState, residentId: string): boolean {
   const resident = findResident(state, residentId);
 
-  if (resident === undefined || !freeToAssign(state, resident)) {
+  if (resident === undefined || !canWork(state, residentId) || !freeToAssign(state, resident)) {
     return false;
   }
 
@@ -724,6 +788,15 @@ function workerReady(state: GameState, residentId: string): boolean {
 }
 
 function holdsLaborPost(state: GameState, residentId: string): boolean {
+  if (state.workplaceVisits)
+    return !state.workplaceVisits.some(
+      (v) =>
+        v.id === residentId &&
+        v.ready &&
+        state.construction.facilities.some(
+          (f) => f.id === v.facilityId && f.kind === 'forestry-office',
+        ),
+    );
   return state.labor.facilities.some((facility) =>
     facility.generalAssignedIds.includes(residentId),
   );
@@ -906,6 +979,7 @@ function returnCarry(state: GameState, task: ForestryTask, carry: ForestryCarry)
 
   return putTask(withoutCarry, {
     ...task,
+    cut: undefined,
     purpose: 'haul',
     phase: 'to-site',
     approach: null,
@@ -948,6 +1022,7 @@ function livingEater(state: GameState): boolean {
 function haulTask(task: ForestryTask, yieldId: string): ForestryTask {
   return {
     ...task,
+    cut: undefined,
     purpose: 'haul',
     phase: 'to-site',
     speciesId: null,

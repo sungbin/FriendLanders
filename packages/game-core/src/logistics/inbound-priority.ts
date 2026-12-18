@@ -1,3 +1,4 @@
+import { readyForPost } from '../labor/workplace';
 import { freeToAssign } from '../life/query';
 import { inboundCapacity } from '../economy/commands';
 import type { Resident } from '../resident/types';
@@ -415,7 +416,11 @@ function idle(state: GameState, residentId: string): boolean {
 function staffedAt(state: GameState, residentId: string, facilityId: string): boolean {
   const facility = state.labor.facilities.find((item) => item.facilityId === facilityId);
 
-  return facility !== undefined && facility.generalAssignedIds.includes(residentId);
+  return (
+    facility !== undefined &&
+    facility.generalAssignedIds.includes(residentId) &&
+    readyForPost(state, residentId, facility.facilityId)
+  );
 }
 
 function openWorker(state: GameState, residentId: string): boolean {
@@ -426,7 +431,11 @@ function openWorker(state: GameState, residentId: string): boolean {
   }
 
   if (
-    state.labor.facilities.some((facility) => facility.generalAssignedIds.includes(residentId)) ||
+    state.labor.facilities.some(
+      (facility) =>
+        facility.generalAssignedIds.includes(residentId) &&
+        readyForPost(state, residentId, facility.facilityId),
+    ) ||
     state.food.tasks.some((task) => task.residentId === residentId)
   ) {
     return false;

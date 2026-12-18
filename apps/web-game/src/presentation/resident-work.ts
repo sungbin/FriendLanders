@@ -1,3 +1,4 @@
+import { hasChanged, returningUniform } from 'game-core';
 import type { GameState } from 'game-core';
 import type { Appearance, WorkRole } from './models/resident-assets';
 export type Activity = Pick<Appearance, 'animation' | 'heldProp'>;
@@ -8,6 +9,7 @@ const roles: Record<string, WorkRole> = {
   'test-mill': 'sawmill',
   sawmill: 'sawmill',
   farm: 'farmer',
+  'forestry-office': 'forester',
   quarry: 'quarry-worker',
 };
 
@@ -16,10 +18,15 @@ export function residentWork(state: GameState, visits?: ReadonlyMap<string, stri
   const outfits = new Map<string, string>(visits);
   const activities = new Map<string, Activity>();
   const sites = new Map(state.construction.facilities.map((f) => [f.id, f.kind]));
+  for (const r of state.uniformReturns ?? []) {
+    const role = roles[sites.get(r.facilityId) ?? ''];
+    if (role && !visits && returningUniform(state, r.id)) outfits.set(r.id, role);
+  }
   for (const f of state.labor.facilities) {
     const job = roles[sites.get(f.facilityId) ?? ''];
     if (!job) continue;
     for (const id of f.generalAssignedIds) {
+      if (!hasChanged(state, id, f.facilityId)) continue;
       if (!visits) outfits.set(id, job);
       if (job === 'sawmill' && state.production.work.some((x) => x.facilityId === f.facilityId))
         activities.set(id, { animation: 'sawmill-work', heldProp: 'plank' });
@@ -48,7 +55,7 @@ export function residentWork(state: GameState, visits?: ReadonlyMap<string, stri
   }
   for (const task of state.agriculture.tasks) {
     if (!task.residentId) continue;
-    if (!visits) outfits.set(task.residentId, 'farmer');
+    if (!visits && !state.workplaceVisits) outfits.set(task.residentId, 'farmer');
     const pos = state.residents.find((r) => r.id === task.residentId)?.cell;
     if (task.phase === 'to-plot' && pos && task.approach?.x === pos.x && task.approach.y === pos.y)
       activities.set(
@@ -59,7 +66,7 @@ export function residentWork(state: GameState, visits?: ReadonlyMap<string, stri
       );
   }
   for (const task of state.forestry.tasks) {
-    if (task.residentId && task.purpose === 'fell' && !visits)
+    if (task.residentId && task.purpose === 'fell' && !visits && !state.workplaceVisits)
       outfits.set(task.residentId, 'lumberjack');
   }
   return { outfits, activities };

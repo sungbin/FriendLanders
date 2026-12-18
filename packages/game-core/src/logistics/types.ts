@@ -12,6 +12,8 @@ export type GatheringDefinition = {
 
 /** Remaining goods still at a natural source. This is not city stock. */
 export type GatherSource = {
+  unitsPerStone?: number;
+  quarryProgress?: number;
   id: string;
   x: number;
   y: number;
@@ -21,6 +23,7 @@ export type GatherSource = {
 };
 
 export type InitialGatherSource = {
+  unitsPerStone?: number;
   id: string;
   x: number;
   y: number;
@@ -77,7 +80,8 @@ export type RecoveryHaulPhase = 'awaiting-capacity' | 'to-source' | 'to-storage'
 /** Movement for goods already acquired and left at a death cell. */
 export type RecoveryHaul = {
   id: string;
-  recoveryId: string;
+  recoveryId: string | null;
+  transfer?: { facilityId: string; resourceId: string };
   residentId: string | null;
   phase: RecoveryHaulPhase;
   approachX: number | null;

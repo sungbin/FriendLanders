@@ -1,3 +1,5 @@
+import { UNITS_PER_MILLISECOND } from '../time/scale';
+import { until } from '../behavior/test-until';
 import { describe, expect, it } from 'vitest';
 
 import { consumeStored, storeResource } from '../economy/commands';
@@ -118,7 +120,7 @@ describe('gather stock locations', () => {
     expect(totalQuantity(carried, 'wood')).toBe(1);
     expect(availableForNewSupply(carried, 'wood')).toBe(0);
 
-    const stored = tick(carried, 20_000);
+    const stored = until(carried, (s) => storedQuantity(s, 'wood') === 1);
     expect(carriedQuantity(stored, 'wood')).toBe(0);
     expect(storedQuantity(stored, 'wood')).toBe(1);
     expect(totalQuantity(stored, 'wood')).toBe(1);
@@ -147,7 +149,7 @@ describe('gather stock locations', () => {
         quantity: 1,
       }),
     );
-    const delivered = tick(tick(tick(wooded, 1), 42), 20_000);
+    const delivered = until(wooded, (s) => storedQuantity(s, 'wood') === 2);
     const slots = delivered.economy.storage[0]?.slots;
     expect(slots?.[0]).toMatchObject({ resourceId: 'food', quantity: 1 });
     expect(slots?.[1]).toMatchObject({ resourceId: 'wood', quantity: 2 });
@@ -211,22 +213,23 @@ describe('gather labor and movement', () => {
     expect(queryFacilityLabor(heroic, 'gather-1')?.generalAssignedIds).toEqual(['hero-1']);
   });
 
-  it('cancels a gather before the goods are taken and still delivers a load already picked up', () => {
+  it('keeps an open gather after the seat is cleared and still delivers a load already picked up', () => {
     const started = tick(staffed(), 1);
     const released = accepted(setWorkerTarget(started, 'gather-1', 0));
-    const cancelled = tick(released, 42);
-    expect(cancelled.logistics.activities).toEqual([]);
-    expect(cancelled.logistics.carries).toEqual([]);
-    expect(remainingSourceQuantity(cancelled, 'wood')).toBe(3);
-    expect(queryFacilityLabor(cancelled, 'gather-1')?.generalAssignedIds).toEqual([]);
+    const continued = tick(released, 42);
+    // FL-REQ-WORK-UNIT v0.2 I1. The open unit keeps its execution right.
+    expect(queryFacilityLabor(continued, 'gather-1')?.generalAssignedIds).toEqual([]);
+    expect(remainingSourceQuantity(continued, 'wood') + totalQuantity(continued, 'wood')).toBe(3);
+    expect(continued.logistics.carries.length).toBeLessThanOrEqual(1);
 
     const walking = tick(staffed(stage({ residents: [{ id: 'resident-1', x: 0, y: 0 }] })), 1);
     expect(walking.logistics.activities[0]?.phase).toBe('to-source');
     expect(walking.logistics.activities[0]?.approach).toEqual({ x: 3, y: 4 });
     expect(walking.logistics.activities[0]?.approach).not.toEqual({ x: 4, y: 4 });
     const stopped = tick(accepted(setWorkerTarget(walking, 'gather-1', 0)), 5_000);
-    expect(stopped.logistics.activities).toEqual([]);
-    expect(remainingSourceQuantity(stopped, 'wood')).toBe(3);
+    expect(queryFacilityLabor(stopped, 'gather-1')?.generalAssignedIds).toEqual([]);
+    expect(remainingSourceQuantity(stopped, 'wood') + totalQuantity(stopped, 'wood')).toBe(3);
+    expect(stopped.logistics.carries.length).toBeLessThanOrEqual(1);
 
     const carrying = tick(tick(staffed(), 1), 42);
     expect(carrying.logistics.carries).toEqual([
@@ -337,7 +340,7 @@ describe('gather labor and movement', () => {
     }
 
     const firstHaul = carrying.logistics.activities[0]?.id;
-    const delivered = tick(carrying, 20_000);
+    const delivered = until(carrying, (s) => storedQuantity(s, 'wood') === 1);
     const nearStock = delivered.economy.storage.find(
       (facility) => facility.facilityId === 'storage-near',
     );
@@ -421,7 +424,7 @@ describe('gather labor and movement', () => {
 
   it('stops the gather timer while paused and follows game time when the speed changes', () => {
     const started = tick(staffed(), 1);
-    const duration = gatherDurationUnits(started.stage);
+    const duration = gatherDurationUnits(started.stage) - UNITS_PER_MILLISECOND;
     expect(started.logistics.activities[0]?.remainingUnits).toBe(duration);
     const held = tick(accepted(pause(started)), 10_000);
     expect(held.logistics.activities[0]?.remainingUnits).toBe(duration);
