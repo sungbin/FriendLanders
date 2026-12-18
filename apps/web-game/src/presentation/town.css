@@ -6,94 +6,222 @@ body.town-play > :not(#town, #renderCanvas, script, style) {
   inset: 0;
   pointer-events: none;
   z-index: 50;
-  color: #393829;
+  color: #3a2e22;
   font:
-    600 14px/1.5 'Malgun Gothic',
+    600 14px/1.45 'Malgun Gothic',
     sans-serif;
 }
 #town [hidden],
 #town[hidden] {
   display: none !important;
 }
-#town :is(header, footer, aside, .hint) {
-  position: absolute;
-  background: #fffaeafa;
-  box-shadow: 0 3px 14px #493a2329;
-  border: 1px solid #fffdf6;
-  border-radius: 15px;
-  padding: 7px;
+#town :is(header, aside, .hint, .rail, .tray) {
   pointer-events: auto;
 }
-#town :is(header, footer) {
+#town header,
+#town aside,
+#town .hint,
+#town .rail,
+#town .tray {
+  background: #fff8ecf5;
+  border: 1px solid #fffdf8;
+  border-radius: 18px;
+  box-shadow: 0 8px 24px #493a2324;
+}
+#town header {
+  position: absolute;
+  top: 12px;
+  left: 16px;
+  right: 16px;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding: 8px 10px;
+}
+#town .brand {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  color: #245c45;
+  font-weight: 800;
+}
+#town .brand svg,
+#town .res svg,
+#town .rail-btn svg,
+#town header .gear svg {
+  width: 22px;
+  height: 22px;
+}
+#town .clock {
   display: flex;
   gap: 4px;
   align-items: center;
+  padding: 4px;
+  border-radius: 14px;
+  background: #f4ecda;
+}
+#town .clock b {
+  padding: 0 8px;
+  font-weight: 800;
+}
+#town .speeds {
+  display: flex;
+  gap: 2px;
+}
+#town .resources,
+#town .pop {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin: 0;
+  border-radius: 14px;
+  background: transparent;
+}
+#town .resources {
+  flex: 1;
   justify-content: center;
+}
+#town .pop {
+  margin-left: auto;
+}
+#town .res,
+#town .pop {
+  gap: 4px;
+}
+#town .res em,
+#town .pop em {
+  color: #7a624e;
+  font-style: normal;
+  font-weight: 650;
+}
+#town footer {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: 14px;
+  display: flex;
+  gap: 12px;
+  align-items: flex-end;
+  justify-content: flex-start;
+}
+#town .rail {
+  display: flex;
+  gap: 4px;
+  padding: 8px;
+}
+#town .rail-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 64px;
+  gap: 2px;
+  background: transparent;
+  color: #3a2e22;
+}
+#town .tray {
+  flex: 1;
+  max-width: 980px;
+  max-height: 210px;
+  overflow: auto;
+  padding: 10px 12px;
+}
+#town .cats,
+#town .cards,
+#town .tabs,
+#town .cols,
+#town .crew {
+  display: flex;
+  gap: 6px;
+  align-items: center;
   flex-wrap: wrap;
 }
-#town header {
-  top: 12px;
-  left: 14px;
-  right: 14px;
+#town .cards {
+  align-items: stretch;
+  margin-top: 8px;
 }
-#town strong {
-  padding: 0 10px;
+#town .card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 132px;
+  background: #fffdf8;
+  text-align: left;
 }
-#town i {
-  flex: 1;
+#town .card small {
+  color: #7a624e;
+  font-weight: 600;
 }
-#town footer,
-#town .hint {
-  left: 50%;
-  transform: translateX(-50%);
-  bottom: 16px;
-  width: max-content;
-  max-width: 94vw;
+#town .card.on {
+  background: #fff6df;
+  color: #3a2e22;
+  box-shadow: inset 0 0 0 2px #e2b15a;
 }
-#town .hint {
-  bottom: 90px;
-  padding: 9px 16px;
+#town .card:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+#town .pick {
+  margin-left: auto;
+  min-width: 180px;
+  padding: 4px 4px 4px 12px;
+}
+#town .pick h3,
+#town h2,
+#town h3 {
+  margin: 0 0 6px;
+}
+#town .go {
+  background: #245c45;
+  color: white;
+  border-radius: 999px;
+  padding: 8px 16px;
+}
+#town .empty,
+#town .note,
+#town .status,
+#town .placing {
+  margin: 4px 0;
+  color: #6d5644;
 }
 #town aside {
-  top: 90px;
+  position: absolute;
+  top: 84px;
   right: 16px;
-  width: min(260px, 80vw);
-  max-height: 60vh;
+  width: min(320px, 86vw);
+  max-height: min(62vh, 560px);
   overflow: auto;
   padding: 16px;
-  animation: arrive 0.16s ease-out;
 }
-@keyframes arrive {
-  from {
-    opacity: 0;
-    translate: 0 6px;
-  }
+#town .hint {
+  position: absolute;
+  left: 50%;
+  bottom: 132px;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: 70vw;
+  padding: 8px 14px;
 }
 #town h2 {
-  margin: 4px 0 15px;
-  font-size: 18px;
-}
-#town aside.left {
-  left: 16px;
-  right: auto;
+  font-size: 20px;
 }
 #town button {
   pointer-events: auto;
   cursor: pointer;
   border: 0;
-  border-radius: 9px;
+  border-radius: 12px;
   color: inherit;
-  background: #efe8d2;
+  background: #efe6d2;
   font: inherit;
-  padding: 7px 11px;
-  margin: 1px;
+  padding: 7px 10px;
 }
-#town button.on {
-  background: #285649;
+#town button.on,
+#town .rail-btn.on {
+  background: #245c45;
   color: white;
 }
 #town button.gold {
   background: #ffd478;
+  color: #3a2e22;
 }
 #town button.danger {
   background: #ae4132;
@@ -103,8 +231,45 @@ body.town-play > :not(#town, #renderCanvas, script, style) {
   background: #e9b958;
   color: #342817;
 }
+#town button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+#town button:disabled:hover {
+  background: #efe6d2;
+  color: inherit;
+}
+#town button.danger:disabled,
+#town button.danger:disabled:hover {
+  background: #ae4132;
+  color: white;
+}
 #town .close {
   float: right;
+}
+#town .meter {
+  height: 8px;
+  margin: 2px 0 8px;
+  border-radius: 99px;
+  background: #efe4cf;
+  overflow: hidden;
+}
+#town .meter i {
+  display: block;
+  height: 100%;
+  background: #6f9a55;
+}
+#town .list {
+  max-height: 160px;
+  overflow: auto;
+}
+#town .cols p {
+  min-width: 88px;
+  margin: 4px 0;
+}
+#town .cols small,
+#town .card small {
+  display: block;
 }
 #town .pins > div {
   position: absolute;
@@ -113,46 +278,42 @@ body.town-play > :not(#town, #renderCanvas, script, style) {
 }
 #town .pins button {
   font-size: 12px;
-  padding: 4px 8px;
-  box-shadow: 0 2px 5px #34281733;
+  padding: 3px 8px;
+  box-shadow: 0 2px 6px #34281733;
 }
-#town .pins button.danger {
+#town .pins.pass button {
   pointer-events: none;
 }
 #town .box {
   position: absolute;
   border: 2px solid #c13e32;
   background: #ff4c422e;
+  pointer-events: none;
 }
-@media (max-width: 800px) {
-  #town button {
-    padding: 5px;
-    font-size: 12px;
-  }
-  #town aside {
-    top: 110px;
-  }
-}
-
 #town .seats {
   color: #147656;
-  font-size: 15px;
   letter-spacing: 2px;
-  line-height: 1;
 }
 #town .missing {
   display: inline-block;
-  margin-left: 6px;
+  margin-left: 4px;
   background: #ffe0d7;
   border: 1px solid #bc3327;
   border-radius: 8px;
-  padding: 1px 4px;
+  padding: 0 4px;
 }
-#town .missing b {
-  color: #b81c12;
-  font-size: 16px;
+#ten-review {
+  top: 78px !important;
 }
-
-#town .pins.pass button.danger {
-  pointer-events: none;
+@media (max-width: 1100px) {
+  #town .res em,
+  #town .brand span {
+    display: none;
+  }
+  #town {
+    font-size: 13px;
+  }
+  #town .rail-btn {
+    min-width: 52px;
+  }
 }

@@ -40,6 +40,13 @@ export type HarvestCarry = {
 
 export type PlotTaskPurpose = 'sow' | 'harvest';
 
+/** Standing work on a plot. Units match the forestry cut timer. */
+export type FieldWork = {
+  kind: 'till' | 'sow';
+  units: bigint;
+  fraction: number;
+};
+
 export type PlotTaskPhase = 'to-plot' | 'to-storage' | 'awaiting-storage';
 
 /** One reservation for one plot. A missing resident id is waiting for a worker. */
@@ -53,6 +60,8 @@ export type PlotTask = {
   storageId: string | null;
   /** Set when a harvest asks for inbound space. Null for sowing. */
   haulTaskId: string | null;
+  /** Present while the farmer is tilling or sowing. Absent for a walk. */
+  work?: FieldWork;
 };
 
 export type AgricultureState = {

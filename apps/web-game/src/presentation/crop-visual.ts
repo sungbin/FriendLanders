@@ -11,9 +11,14 @@ export type CropVisual = {
   progress: number;
   yieldQuantity: number;
   yieldResourceId: string | null;
+  /** Catalog id. Grain and omitted ids use the wheat meshes. */
+  cropId?: string | null;
+  /** Empty plot waiting for a farmer to till it. Not a growth rule. */
+  pending?: boolean;
 };
 
 export type CropPart =
+  | { kind: 'reserve' }
   | { kind: 'soil' }
   | { kind: 'furrow' }
   | { kind: 'stalk'; height: number; mature: boolean }
@@ -31,6 +36,8 @@ const FURROW_Z = [-0.18, 0, 0.18] as const;
 
 /** Parts follow the query. Growth and harvestability are not decided here. */
 export function cropParts(plot: CropVisual): CropPart[] {
+  if (plot.pending) return [{ kind: 'reserve' }];
+
   const parts: CropPart[] = [{ kind: 'soil' }];
 
   for (let index = 0; index < FURROW_Z.length; index += 1) {
@@ -56,12 +63,14 @@ export function cropParts(plot: CropVisual): CropPart[] {
 }
 
 export function cropSignature(plot: CropVisual): string {
-  return `${plot.phase}:${plot.progress.toFixed(3)}:${plot.yieldQuantity}:${plot.yieldResourceId ?? ''}`;
+  return `${plot.cropId ?? ''}:${plot.pending ? 'reserve' : plot.phase}:${plot.progress.toFixed(3)}:${plot.yieldQuantity}:${plot.yieldResourceId ?? ''}`;
 }
 
-function wheatProp(plot: CropVisual): { id: string; width: number } | null {
+function cropProp(plot: CropVisual): { id: string; width: number } | null {
+  const kind = plot.cropId === 'carrot' ? 'carrot' : 'wheat';
+
   if (plot.phase === 'mature') {
-    return { id: 'wheat-mature', width: 0.58 };
+    return { id: `${kind}-mature`, width: kind === 'carrot' ? 0.62 : 0.58 };
   }
 
   if (plot.phase !== 'growing') {
@@ -69,9 +78,9 @@ function wheatProp(plot: CropVisual): { id: string; width: number } | null {
   }
 
   const progress = Math.max(0, Math.min(1, plot.progress));
-  return progress < 0.34
-    ? { id: 'wheat-sprout', width: 0.22 }
-    : { id: 'wheat-growing', width: 0.48 };
+  return progress < 0.5
+    ? { id: `${kind}-sprout`, width: kind === 'carrot' ? 0.28 : 0.22 }
+    : { id: `${kind}-growing`, width: kind === 'carrot' ? 0.46 : 0.48 };
 }
 
 /** Grain on the soil uses the wheat sheaf. Other yields keep the resource token. */
@@ -86,6 +95,11 @@ function placeFieldYield(ctx: ModelContext, parent: TransformNode, plot: CropVis
     const holder = new TransformNode(`${parent.name}:yield-${index}`, parent.getScene());
     holder.parent = parent;
     holder.position.set((column - 1) * 0.22, 0, 0.16 + row * 0.16);
+
+    if (plot.cropId === 'carrot' && hasProp('carrot')) {
+      attachProp(ctx, holder, 'carrot', 0.28, TERRAIN_TOP + 0.08);
+      continue;
+    }
 
     if (plot.yieldResourceId === 'food' && hasProp('wheat')) {
       attachProp(ctx, holder, 'wheat', 0.28, TERRAIN_TOP + 0.08);
@@ -112,8 +126,24 @@ export function stalkHeight(progress: number, mature: boolean): number {
 }
 
 export function syncCropModel(ctx: ModelContext, parent: TransformNode, plot: CropVisual): void {
+  if (plot.pending) {
+    addBox(
+      ctx,
+      'crop-reserve',
+      parent,
+      0.92,
+      0.045,
+      0.92,
+      0,
+      TERRAIN_TOP + 0.02,
+      0,
+      PALETTE.restricted,
+    );
+    return;
+  }
+
   if (hasProp('field-tilled') && attachProp(ctx, parent, 'field-tilled', 0.9, TERRAIN_TOP)) {
-    const crop = wheatProp(plot);
+    const crop = cropProp(plot);
 
     if (crop !== null) {
       attachProp(ctx, parent, crop.id, crop.width, TERRAIN_TOP + 0.06);

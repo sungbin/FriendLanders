@@ -214,10 +214,15 @@ export function plantBlock(
 /** Cells reserved for planting. The tree does not exist until a resident arrives. */
 export function queryPlantReservations(
   state: GameState,
-): readonly { taskId: string; x: number; y: number }[] {
+): readonly { taskId: string; x: number; y: number; speciesId: string | null }[] {
   return state.forestry.tasks
     .filter((task) => task.purpose === 'plant')
-    .map((task) => ({ taskId: task.id, x: task.x, y: task.y }));
+    .map((task) => ({
+      taskId: task.id,
+      x: task.x,
+      y: task.y,
+      speciesId: task.speciesId,
+    }));
 }
 
 export function queryTrees(state: GameState): readonly TreeView[] {

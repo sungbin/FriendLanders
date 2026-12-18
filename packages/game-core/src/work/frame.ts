@@ -32,7 +32,7 @@ export function runWorkFrame(
   current = advanceHaul(current, elapsedUnits, elapsedFraction, open);
   current = advanceConstruction(current, elapsedUnits, elapsedFraction, open);
   current = advanceProduction(current, elapsedUnits, elapsedFraction, open);
-  current = advanceAgriculture(current, open);
+  current = advanceAgriculture(current, open, elapsedUnits, elapsedFraction);
   current = advanceForestry(current, open, elapsedUnits, elapsedFraction);
   current = advanceRecovery(current);
   current = advanceNursery(current);

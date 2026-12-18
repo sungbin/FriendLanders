@@ -12,10 +12,10 @@ describe('GameSession clock control (SR-01-001, SR-01-002, SR-01-003, SIM-V02, S
     expect(session.query().label).toBe('Day 1 00:00');
 
     session.onFrame(1_000, true);
-    expect(session.query().label).toBe('Day 1 00:24');
+    expect(session.query().label).toBe('Day 1 01:36');
 
     session.onFrame(6_000, true);
-    expect(session.query().label).toBe('Day 1 02:24');
+    expect(session.query().label).toBe('Day 1 08:24');
   });
 
   it('stops a 4x frame on 08:00 instead of running past the checkpoint', () => {
@@ -24,14 +24,14 @@ describe('GameSession clock control (SR-01-001, SR-01-002, SR-01-003, SIM-V02, S
       initialMinuteOfDay: 7 * 60 + 58,
     });
     session.onFrame(0, true);
-    expect(session.setSpeed(0, 4).ok).toBe(true);
+    expect(session.setSpeed(0, 4).ok).toBe(false);
 
     const open = GameSession.newPlay('open-0800', {
       ...MVP_STAGE,
       initialMinuteOfDay: 7 * 60 + 58,
     });
     open.onFrame(0, true);
-    expect(open.setSpeed(0, 4).ok).toBe(true);
+    expect(open.setSpeed(0, 4).ok).toBe(false);
     open.onFrame(1_000, true);
 
     const reached = session.onFrame(1_000, true, { day: 1, minuteOfDay: 8 * 60 });
@@ -51,7 +51,7 @@ describe('GameSession clock control (SR-01-001, SR-01-002, SR-01-003, SIM-V02, S
     running.onFrame(41_100, true);
 
     expect(running.query().paused).toBe(false);
-    expect(running.query().label).toBe('Day 1 00:48');
+    expect(running.query().label).toBe('Day 1 03:12');
 
     const paused = GameSession.newPlay('play-1');
     paused.onFrame(0, true);
@@ -69,26 +69,56 @@ describe('GameSession clock control (SR-01-001, SR-01-002, SR-01-003, SIM-V02, S
     session.onFrame(0, true);
     session.pause(1_000);
 
-    expect(session.query().label).toBe('Day 1 00:24');
+    expect(session.query().label).toBe('Day 1 01:36');
     expect(session.query().paused).toBe(true);
 
     session.onFrame(5_000, true);
-    expect(session.query().label).toBe('Day 1 00:24');
+    expect(session.query().label).toBe('Day 1 01:36');
 
     session.resume(9_000);
     session.onFrame(10_000, true);
-    expect(session.query().label).toBe('Day 1 00:48');
+    expect(session.query().label).toBe('Day 1 03:12');
 
     const sped = GameSession.newPlay('play-1');
     sped.onFrame(0, true);
     const changed = sped.setSpeed(1_000, 2);
 
-    expect(changed.ok).toBe(true);
-    expect(sped.query().speed).toBe(2);
-    expect(sped.query().label).toBe('Day 1 00:24');
+    expect(changed.ok).toBe(false);
+    expect(sped.query().speed).toBe(1);
+    expect(sped.query().label).toBe('Day 1 01:36');
 
     sped.onFrame(2_000, true);
-    expect(sped.query().label).toBe('Day 1 01:12');
+    expect(sped.query().label).toBe('Day 1 03:12');
+  });
+
+  it('keeps the chosen speed through the night and restores it at 08:00', () => {
+    const session = GameSession.newPlay('night-speed', {
+      ...MVP_STAGE,
+      initialMinuteOfDay: 22 * 60 + 50,
+    });
+    session.onFrame(0, true);
+    expect(session.setSpeed(0, 2).ok).toBe(true);
+
+    session.onFrame(300, true);
+    expect(session.readState().time.minuteOfDay).toBeGreaterThanOrEqual(23 * 60);
+    expect(session.query().speed).toBe(2);
+    expect(session.setSpeed(300, 1).ok).toBe(false);
+
+    const morning = GameSession.newPlay('morning-speed', {
+      ...MVP_STAGE,
+      initialMinuteOfDay: 7 * 60 + 50,
+    });
+    morning.onFrame(0, true);
+    morning.replaceState({
+      ...morning.readState(),
+      time: { ...morning.readState().time, speed: 2 },
+    });
+    morning.onFrame(0, true);
+    morning.onFrame(10_000, true);
+
+    expect(morning.readState().time.minuteOfDay).toBeGreaterThanOrEqual(8 * 60);
+    expect(morning.query().speed).toBe(2);
+    expect(morning.setSpeed(10_000, 1).ok).toBe(true);
   });
 
   it('rejects an unsupported speed after flushing elapsed time at the old speed', () => {
@@ -98,7 +128,7 @@ describe('GameSession clock control (SR-01-001, SR-01-002, SR-01-003, SIM-V02, S
 
     expect(rejected).toMatchObject({ ok: false, reason: 'unsupported-speed' });
     expect(session.query().speed).toBe(1);
-    expect(session.query().label).toBe('Day 1 00:24');
+    expect(session.query().label).toBe('Day 1 01:36');
   });
 
   it('places a facility while paused without advancing time', () => {
@@ -156,7 +186,7 @@ describe('GameSession clock control (SR-01-001, SR-01-002, SR-01-003, SIM-V02, S
     }
 
     session.onFrame(1_000, true);
-    expect(session.query().label).toBe('Day 1 00:24');
+    expect(session.query().label).toBe('Day 1 01:36');
   });
 
   it('sets a destination without advancing time and keeps moving only while the clock runs', () => {
@@ -178,9 +208,9 @@ describe('GameSession clock control (SR-01-001, SR-01-002, SR-01-003, SIM-V02, S
     expect(session.queryResidents()[0]).toMatchObject({ x: 4, y: 4, status: 'moving' });
 
     session.resume(5_000);
-    session.onFrame(5_625, true);
+    session.onFrame(5_156.25, true);
     expect(session.queryResidents()[0]).toMatchObject({ x: 5, y: 4, status: 'moving' });
-    session.onFrame(6_250, true);
+    session.onFrame(5_312.5, true);
     expect(session.queryResidents()[0]).toMatchObject({ x: 6, y: 4, status: 'idle' });
   });
 
@@ -190,10 +220,10 @@ describe('GameSession clock control (SR-01-001, SR-01-002, SR-01-003, SIM-V02, S
     session.onFrame(1_000, true);
     session.onFrame(Number.NaN, true);
 
-    expect(session.query().label).toBe('Day 1 00:24');
+    expect(session.query().label).toBe('Day 1 01:36');
 
     session.onFrame(2_000, true);
-    expect(session.query().label).toBe('Day 1 00:48');
+    expect(session.query().label).toBe('Day 1 03:12');
   });
 
   it('reads resource totals without changing them', () => {

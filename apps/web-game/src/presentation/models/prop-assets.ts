@@ -17,6 +17,12 @@ import '@babylonjs/loaders/glTF';
 
 import rockUrl from '../../../../../assets/exported/nature/rocks/rock-small/rock-small.glb?url';
 import appleUrl from '../../../../../assets/exported/props/apple/apple.glb?url';
+import birchUrl from '../../../../../assets/exported/props/birch/birch.glb?url';
+import birchSaplingUrl from '../../../../../assets/exported/props/birch-sapling/birch-sapling.glb?url';
+import carrotUrl from '../../../../../assets/exported/props/carrot/carrot.glb?url';
+import carrotGrowingUrl from '../../../../../assets/exported/props/carrot-growing/carrot-growing.glb?url';
+import carrotMatureUrl from '../../../../../assets/exported/props/carrot-mature/carrot-mature.glb?url';
+import carrotSproutUrl from '../../../../../assets/exported/props/carrot-sprout/carrot-sprout.glb?url';
 import fruitRipeUrl from '../../../../../assets/exported/props/fruit-ripe/fruit-ripe.glb?url';
 import fruitSaplingUrl from '../../../../../assets/exported/props/fruit-sapling/fruit-sapling.glb?url';
 import fruitUrl from '../../../../../assets/exported/props/fruit/fruit.glb?url';
@@ -40,9 +46,15 @@ import { resourceVisual } from '../resource-visual';
 const SCENERY: Record<string, string> = {
   'pine-sapling': pineSaplingUrl,
   pine: pineUrl,
+  birch: birchUrl,
+  'birch-sapling': birchSaplingUrl,
   'fruit-sapling': fruitSaplingUrl,
   fruit: fruitUrl,
   'fruit-ripe': fruitRipeUrl,
+  carrot: carrotUrl,
+  'carrot-sprout': carrotSproutUrl,
+  'carrot-growing': carrotGrowingUrl,
+  'carrot-mature': carrotMatureUrl,
   'log-pile': logPileUrl,
   timber: timberUrl,
   rock: rockUrl,

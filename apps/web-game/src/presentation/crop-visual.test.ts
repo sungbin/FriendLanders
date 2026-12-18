@@ -16,6 +16,18 @@ describe('crop visual parts', () => {
     expect(parts.some((part) => part.kind === 'stalk' || part.kind === 'yield')).toBe(false);
   });
 
+  it('keeps a sow reservation as a sand tile until a farmer tills it', () => {
+    expect(
+      cropParts({
+        phase: 'empty',
+        progress: 0,
+        yieldQuantity: 0,
+        yieldResourceId: null,
+        pending: true,
+      }),
+    ).toEqual([{ kind: 'reserve' }]);
+  });
+
   it('grows stalk height from the query progress and keeps mature stalks full', () => {
     expect(stalkHeight(0, false)).toBeLessThan(stalkHeight(0.5, false));
     expect(stalkHeight(0.5, false)).toBeLessThan(stalkHeight(1, false));

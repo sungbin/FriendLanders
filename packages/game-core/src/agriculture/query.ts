@@ -8,6 +8,7 @@ export type PlotTaskView = {
   purpose: PlotTaskPurpose;
   phase: PlotTaskPhase;
   residentId: string | null;
+  work: 'till' | 'sow' | null;
 };
 
 export type PlotView = {
@@ -97,6 +98,28 @@ export function fieldYieldQuantity(state: GameState, plotId: string): number {
   return state.agriculture.yields.find((field) => field.plotId === plotId)?.quantity ?? 0;
 }
 
+/** Farms that tend this plot. One farm tends every plot. A tie shares it. */
+export function farmsManagingPlot(
+  farms: readonly { id: string; cells: readonly { x: number; y: number }[] }[],
+  plot: { x: number; y: number },
+): readonly string[] {
+  if (farms.length <= 1) {
+    return farms.map((farm) => farm.id);
+  }
+
+  let best = Number.POSITIVE_INFINITY;
+  const distances = farms.map((farm) => {
+    const distance = farm.cells.reduce(
+      (min, cell) => Math.min(min, Math.abs(cell.x - plot.x) + Math.abs(cell.y - plot.y)),
+      Number.POSITIVE_INFINITY,
+    );
+    best = Math.min(best, distance);
+    return { id: farm.id, distance };
+  });
+
+  return distances.filter((item) => item.distance === best).map((item) => item.id);
+}
+
 export function queryPlots(state: GameState): readonly PlotView[] {
   return state.agriculture.plots.map((plot) => plotView(state, plot));
 }
@@ -164,7 +187,12 @@ function plotView(state: GameState, plot: FarmPlot): PlotView {
     task:
       task === undefined
         ? null
-        : { purpose: task.purpose, phase: task.phase, residentId: task.residentId },
+        : {
+            purpose: task.purpose,
+            phase: task.phase,
+            residentId: task.residentId,
+            work: task.work?.kind ?? null,
+          },
   };
 }
 

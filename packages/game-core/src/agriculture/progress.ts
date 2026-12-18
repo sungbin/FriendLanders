@@ -3,6 +3,7 @@ import { executeJobs } from '../work/jobs';
 import { syncJob, type TransportClaim } from '../work/transport';
 import { trackUnit, untrackUnit } from '../work/station';
 import { growthClock } from '../time/growth';
+import { unitsPerTick } from '../time/scale';
 import { holdsForestryWork } from '../forestry/query';
 import { absoluteGameMinute } from '../food/sources';
 import { holdsMealTask } from '../food/progress';
@@ -23,11 +24,17 @@ import type { GameState } from '../time/types';
 import type { GridCoord } from '../world/types';
 import { freeToAssign, walkKeepsDestination } from '../life/query';
 import { canWork } from '../population/life';
-import { cropsEnabled, fieldYieldQuantity } from './query';
-import type { FarmPlot, FieldYield, HarvestCarry, PlotTask } from './types';
+import { harvestCrop } from './commands';
+import { cropsEnabled, farmsManagingPlot, fieldYieldQuantity } from './query';
+import type { FarmPlot, FieldWork, FieldYield, HarvestCarry, PlotTask } from './types';
 
 /** Grow from the clock, then walk one reservation per plot. Called once per advance. */
-export function advanceAgriculture(state: GameState, onDuty = true): GameState {
+export function advanceAgriculture(
+  state: GameState,
+  onDuty = true,
+  elapsedUnits = 0n,
+  elapsedFraction = 0,
+): GameState {
   if (!cropsEnabled(state.stage)) {
     return state;
   }
@@ -36,6 +43,7 @@ export function advanceAgriculture(state: GameState, onDuty = true): GameState {
 
   if (onDuty) {
     current = releaseInvalid(current);
+    current = queueHarvests(current);
     current = assignWorkers(current);
   }
 
@@ -51,7 +59,9 @@ export function advanceAgriculture(state: GameState, onDuty = true): GameState {
     (current, { key: plotId }) => {
       const task = current.agriculture.tasks.find((t) => t.plotId === plotId)!;
       const residentId = task.residentId;
-      current = stepTask(current, plotId);
+      current = task.work
+        ? spendFieldWork(current, task, elapsedUnits, elapsedFraction)
+        : stepTask(current, plotId);
       if (residentId !== null) {
         current = noteFieldUnit(noteAgricultureHaul(current, residentId), residentId);
       }
@@ -125,6 +135,40 @@ function harvestWaitingForSpace(state: GameState, task: PlotTask): boolean {
   return inboundAssignmentBlocked(state, task.haulTaskId);
 }
 
+function queueHarvests(state: GameState): GameState {
+  if (!farmCrewAssigned(state)) {
+    return state;
+  }
+
+  let current = state;
+  const plotIds = state.agriculture.plots
+    .filter((plot) => plot.phase === 'mature')
+    .map((plot) => plot.id)
+    .sort();
+
+  for (const plotId of plotIds) {
+    const reserved = harvestCrop(current, plotId);
+
+    if (reserved.ok) {
+      current = reserved.state;
+    }
+  }
+
+  return current;
+}
+
+function farmCrewAssigned(state: GameState): boolean {
+  const farmIds = new Set(
+    state.construction.facilities
+      .filter((facility) => facility.kind === 'farm')
+      .map((facility) => facility.id),
+  );
+
+  return state.labor.facilities.some(
+    (facility) => farmIds.has(facility.facilityId) && facility.generalAssignedIds.length > 0,
+  );
+}
+
 function assignWorkers(state: GameState): GameState {
   let current = state;
   const tasks = [...current.agriculture.tasks].sort((left, right) =>
@@ -136,7 +180,7 @@ function assignWorkers(state: GameState): GameState {
       continue;
     }
 
-    const residentId = nextWorker(current);
+    const residentId = nextWorker(current, task.plotId);
 
     if (residentId === null) {
       continue;
@@ -289,9 +333,79 @@ function stepTowardPlot(state: GameState, resident: Resident, task: PlotTask): G
   return arrive(reserved, walker, fresh(reserved, task.plotId));
 }
 
+function fieldMinutes(state: GameState, kind: 'till' | 'sow'): number {
+  const value =
+    kind === 'till' ? state.stage.fieldTillGameMinutes : state.stage.fieldSowGameMinutes;
+  return value === undefined || value <= 0 ? 0 : value;
+}
+
+function workUnits(state: GameState, minutes: number): bigint {
+  return unitsPerTick(state.stage.realSecondsPerDay, state.stage.ticksPerDay) * BigInt(minutes);
+}
+
+function beginFieldWork(state: GameState, task: PlotTask): GameState {
+  const till = fieldMinutes(state, 'till');
+
+  if (till > 0) {
+    return putTask(state, {
+      ...task,
+      work: { kind: 'till', units: workUnits(state, till), fraction: 0 },
+    });
+  }
+
+  const sow = fieldMinutes(state, 'sow');
+
+  if (sow > 0) {
+    return putTask(state, {
+      ...task,
+      work: { kind: 'sow', units: workUnits(state, sow), fraction: 0 },
+    });
+  }
+
+  return completeSow(state, task);
+}
+
+function spendFieldWork(
+  state: GameState,
+  task: PlotTask,
+  elapsedUnits: bigint,
+  elapsedFraction: number,
+): GameState {
+  const current = task.work;
+
+  if (current === undefined) {
+    return state;
+  }
+
+  const fraction = current.fraction - elapsedFraction;
+  const units = current.units - elapsedUnits - (fraction < 0 ? 1n : 0n);
+  const work: FieldWork = {
+    kind: current.kind,
+    units,
+    fraction: fraction < 0 ? fraction + 1 : fraction,
+  };
+
+  if (work.units > 0n || (work.units === 0n && work.fraction > 0)) {
+    return putTask(state, { ...task, work });
+  }
+
+  if (current.kind === 'till') {
+    const sow = fieldMinutes(state, 'sow');
+
+    if (sow > 0) {
+      return putTask(state, {
+        ...task,
+        work: { kind: 'sow', units: workUnits(state, sow), fraction: 0 },
+      });
+    }
+  }
+
+  return completeSow(state, task);
+}
+
 function arrive(state: GameState, resident: Resident, task: PlotTask): GameState {
   if (task.purpose === 'sow') {
-    return completeSow(state, task);
+    return task.work ? state : beginFieldWork(state, task);
   }
 
   if (fieldYieldQuantity(state, task.plotId) > 0) {
@@ -617,7 +731,7 @@ function deposit(state: GameState, facilityId: string, carry: HarvestCarry): Gam
   };
 }
 
-function nextWorker(state: GameState): string | null {
+function nextWorker(state: GameState, plotId: string): string | null {
   const taken = new Set(
     state.agriculture.tasks
       .map((task) => task.residentId)
@@ -627,8 +741,17 @@ function nextWorker(state: GameState): string | null {
     .map((resident) => resident.id)
     .filter((id) => !taken.has(id) && newLaborAllowed(state, id) && workerReady(state, id))
     .sort((left, right) => (left < right ? -1 : left > right ? 1 : 0));
+  const plot = findPlot(state, plotId);
+  const farms = state.construction.facilities.filter((facility) => facility.kind === 'farm');
+  const nearest = new Set(plot === undefined ? [] : farmsManagingPlot(farms, plot));
+  const local = ids.filter((id) => {
+    const farmId = state.workplaceVisits?.find(
+      (visit) => visit.ready && visit.id === id && nearest.has(visit.facilityId),
+    )?.facilityId;
+    return farmId !== undefined;
+  });
 
-  return ids[0] ?? null;
+  return local[0] ?? ids[0] ?? null;
 }
 
 function workerReady(state: GameState, residentId: string): boolean {

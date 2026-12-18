@@ -35,6 +35,7 @@ import {
   queryResidents,
   queryTime,
   queryWorld,
+  dayPhase,
   realMillisecondsUntil,
   totalQuantity,
   resume,
@@ -68,6 +69,75 @@ import type { LaborPanelSource } from '../presentation/labor-panel';
 import { residentFigure, type ResidentFigure } from '../presentation/models/resident-figure';
 
 type AppliedCommand = CommandResult & { changed: boolean };
+
+const NIGHT_SPEED = 4;
+
+function night(state: GameState): boolean {
+  return dayPhase(state.stage, state.time.minuteOfDay) === 'sleep';
+}
+
+function playbackRate(state: GameState): number {
+  return night(state) ? NIGHT_SPEED : state.time.speed;
+}
+
+function nextPhaseClock(state: GameState): { day: number; minuteOfDay: number } | null {
+  const { sleepStartMinute, sleepEndMinute } = state.stage;
+
+  if (sleepStartMinute === sleepEndMinute) {
+    return null;
+  }
+
+  const target = night(state) ? sleepEndMinute : sleepStartMinute;
+  const day = target <= state.time.minuteOfDay ? state.time.day + 1 : state.time.day;
+  return { day, minuteOfDay: target };
+}
+
+function withClock(state: GameState, day: number, minuteOfDay: number): GameState {
+  return {
+    ...state,
+    time: {
+      ...state.time,
+      day,
+      minuteOfDay,
+      accumulatorUnits: 0n,
+      accumulatorFraction: 0,
+    },
+  };
+}
+
+/** Real milliseconds to a clock time, using 4x through each night segment. */
+function realMsUntilClock(state: GameState, day: number, minuteOfDay: number): number | null {
+  let cursor = state;
+  let total = 0;
+  const target = day * 1_440 + minuteOfDay;
+
+  for (let guard = 0; guard < 6; guard += 1) {
+    const now = cursor.time.day * 1_440 + cursor.time.minuteOfDay;
+
+    if (target <= now) {
+      return total === 0 ? null : total;
+    }
+
+    const boundary = nextPhaseClock(cursor);
+    const boundaryAbs = boundary === null ? target : boundary.day * 1_440 + boundary.minuteOfDay;
+    const destAbs = Math.min(target, boundaryAbs);
+    const raw = realMillisecondsUntil(cursor, Math.floor(destAbs / 1_440), destAbs % 1_440);
+
+    if (raw === null) {
+      return null;
+    }
+
+    total += (raw * cursor.time.speed) / playbackRate(cursor);
+
+    if (destAbs === target) {
+      return total;
+    }
+
+    cursor = withClock(cursor, Math.floor(destAbs / 1_440), destAbs % 1_440);
+  }
+
+  return total;
+}
 
 export type VillageStatus = {
   population: number;
@@ -410,14 +480,14 @@ export class GameSession {
     return applied.ok ? { ok: true } : { ok: false, reason: applied.reason };
   }
 
-  sowAgriculture(plotId: string): { ok: boolean; reason?: string } {
-    const cropId = this.queryCropId();
+  sowAgriculture(plotId: string, cropId?: string): { ok: boolean; reason?: string } {
+    const chosen = cropId ?? this.queryCropId();
 
-    if (cropId === null) {
+    if (chosen === null || this.state.stage.cropCatalog.every((crop) => crop.cropId !== chosen)) {
       return { ok: false, reason: 'crops-disabled' };
     }
 
-    const applied = this.apply(sowCrop(this.state, { plotId, cropId }));
+    const applied = this.apply(sowCrop(this.state, { plotId, cropId: chosen }));
     return applied.ok ? { ok: true } : { ok: false, reason: applied.reason };
   }
 
@@ -438,7 +508,12 @@ export class GameSession {
     return queryTrees(this.state);
   }
 
-  queryPlantReservations(): readonly { taskId: string; x: number; y: number }[] {
+  queryPlantReservations(): readonly {
+    taskId: string;
+    x: number;
+    y: number;
+    speciesId: string | null;
+  }[] {
     return [
       ...listPlantReservations(this.state),
       ...(this.state.nursery?.tasks ?? [])
@@ -633,7 +708,7 @@ export class GameSession {
     let reachedStop = false;
 
     if (stopAt) {
-      const cap = realMillisecondsUntil(this.state, stopAt.day, stopAt.minuteOfDay);
+      const cap = realMsUntilClock(this.state, stopAt.day, stopAt.minuteOfDay);
 
       if (cap !== null && deltaMs >= cap) {
         deltaMs = cap;
@@ -666,7 +741,7 @@ export class GameSession {
       this.state = resume(this.state).state;
     }
 
-    const deltaMs = 41.66666666666667 / this.state.time.speed;
+    const deltaMs = 41.66666666666667 / playbackRate(this.state);
     this.applyAdvance(deltaMs);
 
     if (wasPaused) {
@@ -689,6 +764,11 @@ export class GameSession {
   setSpeed(nowMs: number, speed: number): CommandResult {
     this.flush(nowMs);
     const result = setSpeed(this.state, speed);
+
+    if (night(this.state) && result.ok) {
+      return { ok: false, state: this.state, reason: 'invalid-speed' };
+    }
+
     this.state = result.state;
     return result;
   }
@@ -717,10 +797,32 @@ export class GameSession {
       this.state = this.scenarioAdvance(this.state, deltaMs);
       return;
     }
-    const result = advance(this.state, deltaMs);
 
-    if (result.ok) {
+    let remaining = deltaMs;
+
+    for (let guard = 0; guard < 8 && remaining > 1e-6; guard += 1) {
+      const boundary = nextPhaseClock(this.state);
+      const until =
+        boundary === null ? null : realMsUntilClock(this.state, boundary.day, boundary.minuteOfDay);
+      const step = until === null ? remaining : Math.min(remaining, until);
+
+      if (step <= 0) {
+        break;
+      }
+
+      const scaled = step * (playbackRate(this.state) / this.state.time.speed);
+      const result = advance(this.state, scaled);
+
+      if (!result.ok) {
+        break;
+      }
+
       this.state = result.state;
+      remaining -= step;
+
+      if (until === null || step < until) {
+        break;
+      }
     }
   }
 }

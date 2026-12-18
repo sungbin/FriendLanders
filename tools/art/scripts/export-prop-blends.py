@@ -5,6 +5,7 @@ game, so the stump blend is not exported.
 """
 
 import json
+import sys
 from pathlib import Path
 
 import addon_utils
@@ -15,6 +16,8 @@ ROOT = Path(__file__).resolve().parents[3]
 
 # id, path under assets/source, root empty name
 PROPS = (
+    ("birch", "nature/trees/birch.blend", "birch"),
+    ("birch-sapling", "nature/trees/birch-sapling.blend", "birch-sapling"),
     ("pine-sapling", "nature/trees/pine-sapling.blend", "pine-sapling"),
     ("pine", "nature/trees/pine.blend", "pine"),
     ("fruit-sapling", "nature/trees/fruit-sapling.blend", "fruit-sapling"),
@@ -27,6 +30,10 @@ PROPS = (
     ("wheat-growing", "farming/crops/wheat/wheat-growing.blend", "wheat-growing"),
     ("wheat-mature", "farming/crops/wheat/wheat-mature.blend", "wheat-mature"),
     ("wheat", "resources/food/wheat.blend", "wheat"),
+    ("carrot-sprout", "farming/crops/carrot/carrot-sprout.blend", "carrot-sprout"),
+    ("carrot-growing", "farming/crops/carrot/carrot-growing.blend", "carrot-growing"),
+    ("carrot-mature", "farming/crops/carrot/carrot-mature.blend", "carrot-mature"),
+    ("carrot", "resources/food/carrot.blend", "carrot"),
     ("apple", "resources/food/apple.blend", "apple"),
     ("log", "resources/raw/log.blend", "log"),
     ("stone", "resources/raw/stone.blend", "stone"),
@@ -126,7 +133,13 @@ def export_prop(prop_id: str, relative: str, root_name: str) -> dict[str, object
 
 def main() -> None:
     enable_gltf()
-    reports = [export_prop(*item) for item in PROPS]
+    only = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else []
+    chosen = [item for item in PROPS if not only or item[0] in only]
+    if only and len(chosen) != len(only):
+        found = {item[0] for item in chosen}
+        missing = [item for item in only if item not in found]
+        raise RuntimeError(f"Unknown prop ids: {missing}")
+    reports = [export_prop(*item) for item in chosen]
     print(json.dumps(reports, indent=2))
 
 

@@ -107,6 +107,13 @@ export type StageDefinition = {
   /** Cap on births at one judgment. A scene value, not a product limit. */
   maxBirthsPerJudgment: number;
   cropCatalog: readonly CropDefinition[];
+  /**
+   * Game minutes a farmer stands to till one plot.
+   * Omitted or zero finishes tilling on arrival.
+   */
+  fieldTillGameMinutes?: number;
+  /** Game minutes a farmer stands to sow one plot after tilling. */
+  fieldSowGameMinutes?: number;
   treeCatalog: readonly TreeDefinition[];
   /**
    * Provisional life tuning. These are not product balance.

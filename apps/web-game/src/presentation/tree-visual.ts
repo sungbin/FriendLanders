@@ -11,6 +11,8 @@ export type TreeVisual = {
   progress: number;
   fruitReady: boolean;
   fruitResourceId: string | null;
+  /** Omitted visuals keep the old pine or fruit mesh. */
+  speciesId?: string;
 };
 
 export type TreePart =
@@ -44,7 +46,7 @@ export function treeParts(tree: TreeVisual): TreePart[] {
 }
 
 export function treeSignature(tree: TreeVisual): string {
-  return `${tree.phase}:${tree.progress.toFixed(3)}:${tree.fruitReady}:${tree.fruitResourceId ?? ''}`;
+  return `${tree.speciesId ?? ''}:${tree.phase}:${tree.progress.toFixed(3)}:${tree.fruitReady}:${tree.fruitResourceId ?? ''}`;
 }
 
 /** Progress 0 is a short sapling. A mature trunk does not follow progress. */
@@ -58,7 +60,11 @@ export function trunkHeight(progress: number, mature: boolean): number {
 }
 
 /** Ground mark for a planting reservation. The real sapling replaces it on arrival. */
-export function syncPlantReservation(ctx: ModelContext, parent: TransformNode): void {
+export function syncPlantReservation(
+  ctx: ModelContext,
+  parent: TransformNode,
+  speciesId: string | null = null,
+): void {
   addBox(
     ctx,
     'plant-reservation',
@@ -86,7 +92,9 @@ export function syncPlantReservation(ctx: ModelContext, parent: TransformNode): 
     0.45,
   );
 
-  if (hasProp('pine-sapling') && attachProp(ctx, parent, 'pine-sapling', 0.36, TERRAIN_TOP)) {
+  const sapling = `${speciesId ?? 'pine'}-sapling`;
+
+  if (hasProp(sapling) && attachProp(ctx, parent, sapling, 0.36, TERRAIN_TOP)) {
     for (const mesh of parent.getChildMeshes(false)) {
       if (!mesh.name.includes('plant-reservation')) {
         mesh.visibility = 0.55;
@@ -161,23 +169,23 @@ export function syncTreeModel(ctx: ModelContext, parent: TransformNode, tree: Tr
   }
 }
 
-/** Growing uses the sapling. A mature fruit tree swaps to the ripe mesh while fruit can be picked. */
+/** Growing uses that species' sapling. A mature fruit tree swaps to the ripe mesh while fruit can be picked. */
 function treeProp(tree: TreeVisual): { id: string; width: number } | null {
-  const fruit = tree.fruitResourceId !== null;
+  const species = tree.speciesId ?? (tree.fruitResourceId !== null ? 'fruit' : 'pine');
   const growing = Math.max(0, Math.min(1, tree.progress));
 
   if (tree.phase !== 'mature') {
     return {
-      id: fruit ? 'fruit-sapling' : 'pine-sapling',
+      id: `${species}-sapling`,
       width: 0.28 + 0.22 * growing,
     };
   }
 
-  if (fruit) {
+  if (species === 'fruit') {
     return { id: tree.fruitReady ? 'fruit-ripe' : 'fruit', width: 0.9 };
   }
 
-  return { id: 'pine', width: 0.9 };
+  return { id: species, width: 0.9 };
 }
 
 export function syncYieldModel(

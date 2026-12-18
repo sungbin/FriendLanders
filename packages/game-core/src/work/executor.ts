@@ -58,7 +58,7 @@ function stepResident(
   }
 
   const stepped = handler.advance(state, unit, elapsedUnits, elapsedFraction);
-  let next = putUnit(stepped.state, stepped.unit);
+  const next = putUnit(stepped.state, stepped.unit);
 
   if (stepped.outcome === 'completed') {
     return commitOnce(next, stepped.unit.id);

@@ -13,13 +13,7 @@ import {
   type Scene,
   type ShadowGenerator,
 } from '@babylonjs/core';
-import type {
-  ConstructionOrderView,
-  GridCoord,
-  ResidentView,
-  Rotation,
-  WorldView,
-} from 'game-core';
+import type { GridCoord, ResidentView, Rotation, WorldView } from 'game-core';
 
 import { syncHeldGoods, type HeldGood } from './carried-goods';
 import { cropSignature, syncCropModel, type CropVisual } from './crop-visual';
@@ -112,6 +106,7 @@ export class WorldRenderer {
   private activities: ReadonlyMap<string, Activity> = new Map();
   private outfits: ReadonlyMap<string, string> = new Map();
   private cellSize = 1;
+  private plannedOrderId: string | null = null;
   private chrome: SceneChrome = IDLE_CHROME;
   private readonly slotPiles = new Map<string, LivePile>();
   private readonly heldTokens = new Map<string, { resourceId: string; meshes: Mesh[] }>();
@@ -178,6 +173,11 @@ export class WorldRenderer {
     this.syncNext(residents);
   }
 
+  /** The selected building order draws its finished model. Other sites stay unmarked by progress. */
+  setPlannedOrder(orderId: string | null): void {
+    this.plannedOrderId = orderId;
+  }
+
   /** Facilities, orders, and roads. Preview and selection stay with the pointer sync. */
   syncPlaced(view: WorldView): void {
     this.roads = view.roads;
@@ -185,29 +185,10 @@ export class WorldRenderer {
     this.syncEntities(layoutPlaced(view));
   }
 
-  /** Unfinished orders fade in as their build timer advances. Site goods sit on the order. */
+  /** Site goods sit on the order. Progress does not change how the site looks. */
   updateConstruction(
-    orders: readonly ConstructionOrderView[],
     siteGoods: readonly { orderId: string; resourceId: string; quantity: number }[],
   ): void {
-    for (const [name, entity] of this.entities) {
-      if (!name.startsWith('order:')) {
-        continue;
-      }
-
-      const order = orders.find((item) => item.orderId === name.slice('order:'.length));
-
-      if (order === undefined) {
-        continue;
-      }
-
-      const visibility = order.status === 'building' ? 0.45 + 0.5 * order.progress : 0.45;
-
-      for (const mesh of entity.node.getChildMeshes(false)) {
-        mesh.visibility = visibility;
-      }
-    }
-
     const goods: HeldGood[] = siteGoods.map((good) => ({
       key: `site:${good.orderId}:${good.resourceId}`,
       resourceId: good.resourceId,
@@ -262,7 +243,12 @@ export class WorldRenderer {
   updateForestry(
     trees: readonly (TreeVisual & { id: string; x: number; y: number })[],
     yields: readonly { id: string; x: number; y: number; resourceId: string; quantity: number }[],
-    reservations: readonly { taskId: string; x: number; y: number }[] = [],
+    reservations: readonly {
+      taskId: string;
+      x: number;
+      y: number;
+      speciesId?: string | null;
+    }[] = [],
   ): void {
     const seenTrees = new Set<string>();
 
@@ -335,7 +321,7 @@ export class WorldRenderer {
       if (node === undefined) {
         node = new TransformNode(`plant-reservation:${site.taskId}`, this.scene);
         this.plantMarks.set(site.taskId, node);
-        syncPlantReservation(this.context(false), node);
+        syncPlantReservation(this.context(false), node, site.speciesId ?? null);
       }
 
       const world = gridToWorld(site.x, site.y, this.cellSize);
@@ -531,7 +517,9 @@ export class WorldRenderer {
     }
 
     for (const layout of layouts) {
-      const signature = entitySignature(layout);
+      const reveal = this.revealed(layout);
+      const drawn = reveal ? { ...layout, role: 'facility' as const } : layout;
+      const signature = entitySignature(drawn) + (reveal ? '|planned' : '');
       const existing = this.entities.get(layout.name);
 
       if (existing !== undefined && existing.signature === signature) {
@@ -547,9 +535,18 @@ export class WorldRenderer {
 
       const node = new TransformNode(layout.name, this.scene);
       node.position.set(layout.worldX, TERRAIN_TOP, layout.worldZ);
-      this.attach(node, layout, null, 1, true);
+      this.attach(node, drawn, null, 1, true);
       this.entities.set(layout.name, { signature, node });
     }
+  }
+
+  private revealed(layout: EntityLayout): boolean {
+    return (
+      this.plannedOrderId !== null &&
+      layout.role === 'order' &&
+      layout.kind !== 'road' &&
+      layout.name === `order:${this.plannedOrderId}`
+    );
   }
 
   private syncResidents(layouts: readonly ResidentLayout[]): void {

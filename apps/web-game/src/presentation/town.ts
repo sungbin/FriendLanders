@@ -8,10 +8,26 @@ import {
   type ArcRotateCamera,
   type Scene,
 } from '@babylonjs/core';
-import { lifeStage, residentActivity } from 'game-core';
+import {
+  availableForNewSupply,
+  farmsManagingPlot,
+  lifeStage,
+  dayPhase,
+  residentActivity,
+  storedQuantity,
+} from 'game-core';
 import { objects, key, removeBatch, prioritize, titles, type Item } from '../application/town';
 import type { GameSession } from '../application/game-session';
 import type { PlacementController } from './placement-controller';
+import { roadRoute } from './road-route';
+import {
+  BUILD_CATEGORIES,
+  categoryOf,
+  cropOffers,
+  housingFigures,
+  workshopRemovalAllowed,
+} from './town-menu';
+import type { BuildCategoryId } from './town-menu';
 import './town.css';
 type Point = { x: number; y: number };
 export function mountTown(
@@ -20,17 +36,18 @@ export function mountTown(
   get: () => GameSession,
   placement: PlacementController,
   setKind: (kind: string) => void,
+  showPlanned: (orderId: string | null) => void,
 ) {
   const root = document.createElement('div');
   root.id = 'town';
   document.body.classList.add('town-play');
   document.body.append(root);
   root.innerHTML =
-    '<header></header><div class="pins"></div><aside></aside><footer></footer><div class="hint"></div><div class="box"></div>';
+    '<header class="hud"><div class="brand"></div><div class="clock"><b></b><button data-a="hold" aria-label="일시정지">Ⅱ</button><button data-a="play" aria-label="재생">▶</button><span class="speeds"></span></div><button data-a="resources" class="resources"></button><button data-a="stats" class="pop"></button><button class="gear" data-a="settings" aria-label="설정"></button></header><div class="pins"></div><aside></aside><footer><nav class="rail"></nav><div class="tray"></div></footer><div class="hint"></div><div class="box"></div>';
   const find = (s: string) => root.querySelector<HTMLElement>(s)!;
-  const top = find('header'),
-    panel = find('aside'),
-    foot = find('footer'),
+  const panel = find('aside'),
+    rail = find('.rail'),
+    tray = find('.tray'),
     pins = find('.pins'),
     hint = find('.hint'),
     box = find('.box');
@@ -40,6 +57,11 @@ export function mountTown(
     follow = '',
     notice = '',
     choice = '',
+    picked = '',
+    sheet: '' | 'resources' | 'stats' = '',
+    farmTab = 'ops',
+    statsTab = 'housing',
+    hover = '',
     drag: Point | null = null,
     last = 0;
   let pending = new Set<string>();
@@ -57,6 +79,83 @@ export function mountTown(
       1);
   const btn = (a: string, t: string, cls = '') =>
     '<button class="' + cls + '" data-a="' + a + '">' + t + '</button>';
+  function demolish(kind: string) {
+    const workshops = state().construction.facilities.filter(
+      (facility) => facility.kind === 'builders-workshop',
+    );
+    if (kind === 'builders-workshop' && !workshopRemovalAllowed(workshops.length, 1)) {
+      return '<button class="danger" disabled title="마을에 건축소가 하나 이상 남아야 합니다">해체</button>';
+    }
+    return btn('single', '해체', 'danger');
+  }
+  function keepWorkshop(keys: Set<string>) {
+    const ids = state()
+      .construction.facilities.filter((facility) => facility.kind === 'builders-workshop')
+      .map((facility) => 'facility:' + facility.id);
+    const removing = ids.filter((id) => keys.has(id));
+    if (workshopRemovalAllowed(ids.length, removing.length)) {
+      if (notice === '건축소는 마을에 하나 이상 남아야 합니다') notice = '';
+      return keys;
+    }
+    const next = new Set(keys);
+    for (const id of ids) next.delete(id);
+    if (removing.length) notice = '건축소는 마을에 하나 이상 남아야 합니다';
+    return next;
+  }
+  const svg = (body: string) => '<svg viewBox="0 0 32 32" aria-hidden="true">' + body + '</svg>';
+  const glyph = {
+    wood: svg('<path d="M6 12h20v4H6zm0 6h20v4H6z" fill="#c9956a"/>'),
+    stone: svg('<path d="M8 20 L16 8 L24 20 Z" fill="#9aa3ad"/>'),
+    plank: svg('<rect x="7" y="10" width="18" height="12" rx="2" fill="#d7b07a"/>'),
+    food: svg('<circle cx="16" cy="16" r="7" fill="#e2b15a"/>'),
+    eye: svg(
+      '<path d="M4 16s5-7 12-7 12 7 12 7-5 7-12 7S4 16 4 16z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="16" cy="16" r="3" fill="currentColor"/>',
+    ),
+    hammer: svg('<path d="M6 15h13l3-5 3 3-5 5H10v8H6z" fill="currentColor"/>'),
+    erase: svg(
+      '<path d="M9 12h14v3H9zm1 4h12l-1 9H11z" fill="currentColor"/><path d="M12 12V9h8v3" fill="none" stroke="currentColor" stroke-width="2"/>',
+    ),
+    crate: svg(
+      '<path d="M7 13l9-5 9 5-9 5z" fill="currentColor"/><path d="M7 13v8l9 5 9-5v-8" fill="none" stroke="currentColor" stroke-width="2"/>',
+    ),
+    chart: svg('<path d="M7 24V15h5v9zm7 0V8h5v16zm7 0v-7h5v7z" fill="currentColor"/>'),
+    gear: svg(
+      '<circle cx="16" cy="16" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 6v3M16 23v3M6 16h3M23 16h3" stroke="currentColor" stroke-width="2"/>',
+    ),
+    mark: svg(
+      '<path d="M6 18 L16 8 L26 18 V26 H6 Z" fill="#f4d27a"/><path d="M13 26 V18 H19 V26" fill="#c9844a"/>',
+    ),
+  };
+  find('.brand').innerHTML = glyph.mark + '<span>FriendLanders</span>';
+  find('.gear').innerHTML = glyph.gear;
+  const clockLabel = find('.clock b');
+  const holdButton = find('[data-a="hold"]');
+  const playButton = find('[data-a="play"]');
+  const speedButtons = session()
+    .query()
+    .speeds.map((speed) => {
+      const button = document.createElement('button');
+      button.dataset['a'] = 'speed' + speed;
+      button.textContent = speed + 'x';
+      find('.speeds').append(button);
+      return button;
+    });
+  const resourceCount = new Map<string, HTMLElement>();
+  for (const id of ['wood', 'stone', 'plank', 'food'] as const) {
+    const item = document.createElement('span');
+    item.className = 'res';
+    item.innerHTML = glyph[id] + '<em>' + name(id) + '</em><b>0</b>';
+    resourceCount.set(id, item.querySelector('b')!);
+    find('.resources').append(item);
+  }
+  const popNumbers = ['주민', '작업', '유휴'].map((label) => {
+    const count = document.createElement('b');
+    count.textContent = '0';
+    const caption = document.createElement('em');
+    caption.textContent = label;
+    find('.pop').append(count, caption);
+    return count;
+  });
   const center = (o: Item) => ({
     x: Array.from<Point>(o.cells).reduce((n, c) => n + c.x, 0) / o.cells.length,
     y: Array.from<Point>(o.cells).reduce((n, c) => n + c.y, 0) / o.cells.length,
@@ -114,9 +213,32 @@ export function mountTown(
     }
     return list;
   }
-  function roadGhost(end: Point | null, ok = (p: Point) => session().previewRoad(p).ok) {
+  function routeFrom(end: Point | null) {
+    const start = drag ? cell(drag) : end;
+    if (!start || !end) return [];
+    const plots = new Set(
+      session()
+        .readState()
+        .agriculture.plots.map((plot) => plot.x + ',' + plot.y),
+    );
+    return roadRoute(start, end, (p) => session().previewRoad(p).ok && !plots.has(p.x + ',' + p.y));
+  }
+  function fieldRect(end: Point | null) {
+    const start = drag ? cell(drag) : end;
+    if (!start || !end) return [];
+    const list: Point[] = [];
+    for (let y = Math.min(start.y, end.y); y <= Math.max(start.y, end.y); y++)
+      for (let x = Math.min(start.x, end.x); x <= Math.max(start.x, end.x); x++)
+        list.push({ x, y });
+    return list;
+  }
+  function roadGhost(
+    end: Point | null,
+    ok = (p: Point) => session().previewRoad(p).ok,
+    cells = roadPath(end),
+  ) {
     clearRoad();
-    roadPath(end).forEach((p, i) => {
+    cells.forEach((p, i) => {
       const g = (ghosts[i] ??= MeshBuilder.CreateBox('road-preview', { size: 1 }, scene));
       g.isPickable = false;
       g.setEnabled(true);
@@ -127,14 +249,7 @@ export function mountTown(
   }
   let orbit: Point | null = null;
   let draft: Point[] = [];
-  let category = '생활';
-  const groups = ['생활', '생산', '농림', '도로'];
-  function group(kind: string) {
-    if (kind === 'road') return '도로';
-    if (['simple-facility', 'storage'].includes(kind)) return '생활';
-    if (['farm', 'forestry-office', 'test-gather', 'lumbercamp'].includes(kind)) return '농림';
-    return '생산';
-  }
+  let category: BuildCategoryId = 'basic';
   const batches = new Map<string, string[]>();
   function remember(before: ReturnType<typeof state>) {
     const old = new Set(objects(before).map(key));
@@ -163,11 +278,42 @@ export function mountTown(
   function reset() {
     draft = [];
     clearRoad();
-    tool = detail = follow = notice = choice = '';
+    tool = detail = follow = notice = choice = picked = hover = '';
+    sheet = '';
     pending.clear();
     drag = null;
     box.hidden = true;
     placement.setMode('select');
+  }
+  function treeIds() {
+    return new Set(state().stage.treeCatalog.map((tree) => tree.speciesId));
+  }
+  function plantedSpecies() {
+    const ids = [...treeIds()];
+    return ids.includes(choice) ? choice : (ids[0] ?? 'pine');
+  }
+  function beginPlace(kind: string) {
+    draft = [];
+    clearRoad();
+    pending.clear();
+    drag = null;
+    box.hidden = true;
+    notice = '';
+    detail = follow = '';
+    sheet = '';
+    choice = picked = kind;
+    if (kind === 'grain' || kind === 'carrot' || kind === 'plant' || treeIds().has(kind)) {
+      tool = kind === 'grain' || kind === 'carrot' ? 'field' : 'plant';
+      if (tool === 'plant' && !treeIds().has(kind)) choice = plantedSpecies();
+      placement.setMode('select');
+      return;
+    }
+    tool = 'place';
+    placement.buildingKind = kind;
+    setKind(kind);
+    canvas.dataset['notice'] = '';
+    placement.setMode(kind === 'road' ? 'road' : 'facility');
+    if (kind !== 'road') placement.resetFacing();
   }
   function select(id: string) {
     reset();
@@ -183,12 +329,51 @@ export function mountTown(
   function act(a: string) {
     const s = session(),
       v = state();
-    if (a.startsWith('category:')) category = a.slice(9);
+    if (a.startsWith('category:')) {
+      const next = a.slice(9);
+      if (BUILD_CATEGORIES.some((item) => item.id === next)) category = next as BuildCategoryId;
+      if (next === 'road') beginPlace('road');
+      else {
+        picked = '';
+        if (tool === 'place' || tool === 'field' || tool === 'plant') {
+          choice = '';
+          tool = 'build';
+          clearRoad();
+          draft = [];
+          placement.setMode('select');
+        }
+      }
+    } else if (a.startsWith('farm:')) farmTab = a.slice(5);
+    else if (a.startsWith('stats:')) statsTab = a.slice(6);
+    else if (a.startsWith('pick:')) {
+      const id = a.slice(5);
+      if (
+        id === 'grain' ||
+        id === 'carrot' ||
+        id === 'plant' ||
+        treeIds().has(id) ||
+        v.stage.facilityCatalog.some((facility) => facility.kind === id)
+      )
+        beginPlace(id);
+      else {
+        picked = id;
+        if (tool === 'place' || tool === 'field' || tool === 'plant') {
+          choice = '';
+          tool = 'build';
+          clearRoad();
+          draft = [];
+          placement.setMode('select');
+        } else if (!tool) tool = 'build';
+      }
+    } else if (a === 'commit') {
+      if (picked) beginPlace(picked);
+    } else if (a === 'hold') s.pause(performance.now());
+    else if (a === 'play') s.resume(performance.now());
     else if (a === 'batch') {
       const ids = remaining();
       reset();
       tool = 'erase';
-      pending = new Set(ids);
+      pending = keepWorkshop(new Set(ids));
     } else if (a === 'pave') {
       if (!draft.length) return;
       const before = s.readState();
@@ -202,6 +387,47 @@ export function mountTown(
         reset();
         notice = '도로 ' + count + '칸 건설 예약';
       }
+    } else if (a === 'till') {
+      if (!draft.length) return;
+      const cells = [...draft];
+      const crop = choice;
+      const before = s.readState();
+      let count = 0;
+      let unsown = 0;
+      for (const p of cells) {
+        if (!s.queryAgricultureAt(p.x, p.y).cultivable) continue;
+        if (!s.registerAgriculturePlot(p.x, p.y).ok) continue;
+        count++;
+        const plot = s
+          .readState()
+          .agriculture.plots.find((item) => item.x === p.x && item.y === p.y);
+        if (plot && (crop === 'grain' || crop === 'carrot') && !s.sowAgriculture(plot.id, crop).ok)
+          unsown++;
+      }
+      if (!count) {
+        s.replaceState(before);
+        reset();
+        notice = '경작할 수 없는 땅입니다';
+      } else {
+        remember(before);
+        reset();
+        notice = count + '칸 경작 예약' + (unsown ? '. 일부는 파종되지 않았습니다' : '');
+      }
+    } else if (a === 'seed') {
+      if (!draft.length) return;
+      const cells = [...draft];
+      const before = s.readState();
+      let count = 0;
+      for (const p of cells) if (s.plantForestry(p.x, p.y, plantedSpecies()).ok) count++;
+      if (!count) {
+        s.replaceState(before);
+        reset();
+        notice = '심을 수 있는 칸이 없습니다';
+      } else {
+        remember(before);
+        reset();
+        notice = count + '칸 식재 예약';
+      }
     } else if (a === 'tab') {
       mode = (mode + 1) % 3;
       if (mode === 2) reset();
@@ -209,25 +435,37 @@ export function mountTown(
     else if (a === 'pause') timeToggle();
     else if (a.startsWith('speed')) s.setSpeed(performance.now(), Number(a.slice(5)));
     else if (a === 'build' || a === 'erase') {
+      const open =
+        a === 'erase' ? tool === 'erase' : ['build', 'place', 'field', 'plant'].includes(tool);
       reset();
-      tool = a;
+      if (!open) tool = a;
+    } else if (a === 'resources' || a === 'stats') {
+      const next = a === 'stats' ? 'stats' : 'resources';
+      const open = sheet === next && !tool;
+      reset();
+      if (!open) sheet = next;
+    } else if (a === 'settings') {
+      const open = detail === 'settings';
+      reset();
+      if (!open) detail = 'settings';
     } else if (a === 'rotate') {
       if (v.stage.facilityCatalog.find((f) => f.kind === choice)?.rotationAllowed)
         placement.rotate();
-    } else if (a.startsWith('new:')) {
-      reset();
-      choice = a.slice(4);
-      placement.buildingKind = choice;
-      setKind(choice);
-      tool = 'place';
-      canvas.dataset['notice'] = '';
-      placement.setMode(choice === 'road' ? 'road' : 'facility');
-    } else if (a === 'single') {
+    } else if (a.startsWith('new:')) beginPlace(a.slice(4));
+    else if (a === 'single') {
       const id = detail;
-      reset();
-      tool = 'erase';
-      pending.add(id);
+      const next = keepWorkshop(new Set([id]));
+      if (next.has(id)) {
+        reset();
+        tool = 'erase';
+        pending.add(id);
+      }
     } else if (a === 'confirm') {
+      pending = keepWorkshop(pending);
+      if (!pending.size) {
+        render();
+        return;
+      }
       const cancel = reservations(objects(v).filter((o) => pending.has(key(o))));
       const next = removeBatch(v, pending);
       if (next) {
@@ -294,21 +532,11 @@ export function mountTown(
       (id === 'stone' ? '🪨' : id === 'food' ? '🍞' : id === 'plank' ? '🟫' : '🪵') +
       '<b>?</b></span>';
     if (o.type === 'order') {
-      const list = s
-          .queryConstructionOrders()
-          .slice()
-          .sort((a, b) => a.sequence - b.sequence),
-        q = list.find((t) => t.orderId === o.id);
-      return q
-        ? '#' +
-            (list.indexOf(q) + 1) +
-            ' · ' +
-            Math.round(q.progress * 100) +
-            '%' +
-            (q.status === 'short'
-              ? missing(q.lines.find((x) => x.unmet)?.resourceId ?? 'wood')
-              : '')
-        : '대기';
+      if (o.kind === 'road') return '';
+      const q = s.queryConstructionOrders().find((t) => t.orderId === o.id);
+      return q?.status === 'short'
+        ? missing(q.lines.find((x) => x.unmet)?.resourceId ?? 'wood')
+        : '';
     }
     const l = s.queryLabor(o.id),
       max = v.stage.laborCatalog.find((t) => t.facilityKind === o.kind)?.maxWorkers;
@@ -346,49 +574,16 @@ export function mountTown(
   function content() {
     const s = session(),
       v = state(),
-      pop = s.queryVillage(),
       all = objects(v);
     const link = (id: string) => btn('resident:' + id, person(id) + ' ↗');
-    if (detail === 'population')
-      return (
-        '<h2>마을 주민</h2>성인 ' +
-        pop.adults +
-        ' · 어린이 ' +
-        pop.children +
-        ' · 노인 ' +
-        pop.elderly +
-        '<p>배정 ' +
-        pop.assigned +
-        ' · 가용 ' +
-        pop.unassigned +
-        ' · 배고픔 ' +
-        pop.hungry +
-        '</p>' +
-        v.residents
-          .map(
-            (r) =>
-              link(r.id) +
-              (s.queryFood(r.id) && s.queryFood(r.id)?.status !== 'satiated' ? ' 🍞' : ''),
-          )
-          .join('')
-      );
-    if (detail === 'stock')
-      return (
-        '<h2>마을 재고</h2>' +
-        s
-          .queryResources()
-          .map((x) => '<p>' + name(x.id) + '　' + x.quantity + '</p>')
-          .join('') +
-        all
-          .filter((o) => o.kind === 'storage')
-          .map((o) => btn(key(o), desc(o) + ' ↗'))
-          .join('')
-      );
+    const cropName = (id: string | null) => (id === 'grain' ? '벼' : id ? name(id) : '작물 없음');
+    const reservedCrop = (plotId: string, cropId: string | null) =>
+      cropId ?? v.agriculture.tasks.find((task) => task.plotId === plotId)?.cropId ?? null;
+    const phaseName = { empty: '비어 있음', growing: '성장 중', mature: '익음' };
     if (detail === 'settings')
       return (
-        '<h2>화면 설정</h2>' +
-        btn('tab', 'Tab · 화면 전환') +
-        '<p>B 건설　 R 회전　 F 따라가기</p>Space 재생 · Esc 닫기'
+        '<h2>화면 설정</h2><p>뷰는 Tab으로 일반, 집중, 감상을 바꿉니다.</p>' +
+        '<p>B 건설 · R 회전 · F 따라가기</p><p>Space 재생 · Esc 닫기</p>'
       );
     const r = v.residents.find((x) => 'resident:' + x.id === detail);
     if (r) {
@@ -434,57 +629,182 @@ export function mountTown(
     const o = all.find((x) => key(x) === detail);
     if (!o) return '';
     if (o.type === 'plant')
-      return '<h2>식재 예약</h2>' + btn('single', '식재 취소') + batchButton();
-    let body = '<h2>' + desc(o) + '</h2>';
+      return (
+        '<h2>식재 예약</h2><p class="status">아직 심기 전입니다</p>' +
+        btn('single', '식재 취소') +
+        batchButton()
+      );
+    const spec = v.stage.facilityCatalog.find((f) => f.kind === o.kind);
+    const size = spec ? spec.width + '×' + spec.depth : '1×1';
     if (o.type === 'plot') {
       const p = s.queryAgriculturePlots().find((x) => x.plotId === o.id)!;
       return (
-        body +
+        '<h2>' +
+        cropName(reservedCrop(p.plotId, p.cropId)) +
+        ' 경작지</h2><p class="status">' +
         (p.reserved
           ? p.phase === 'empty'
-            ? '파종 예약됨'
+            ? cropName(reservedCrop(p.plotId, p.cropId)) + ' 파종 예약'
             : '수확 예약됨'
+          : phaseName[p.phase]) +
+        '</p><p>' +
+        size +
+        '</p>' +
+        (p.reserved
+          ? ''
           : p.phase === 'empty'
-            ? btn('sow', '곡물 파종')
+            ? s.canSowAgriculture(p.plotId)
+              ? btn('sow', '벼 파종')
+              : ''
             : p.phase === 'mature'
               ? btn('harvest', '수확')
-              : '🌱 성장 중')
+              : '') +
+        btn('single', '경작지 제거', 'danger')
       );
     }
-    body += '<p>' + summary(o) + '</p>';
+    const labor = s.queryLabor(o.id);
+    const prod = s.queryProduction(o.id);
+    const status = labor?.shortage
+      ? '일손 부족'
+      : prod?.inputUnmet
+        ? '재료 부족'
+        : labor
+          ? '정상 운영 중'
+          : o.type === 'order'
+            ? '건설 예약'
+            : '운영 중';
+    let body = '<h2>' + desc(o) + '</h2><p class="status">' + status + '</p>';
     if (o.type === 'order')
       return body + btn('first', '최우선 건설') + btn('single', '건설 취소') + batchButton();
-    const l = s.queryLabor(o.id);
-    if (l)
+    if (o.kind === 'farm') {
       body +=
+        '<div class="tabs">' +
+        btn('farm:ops', '운영', farmTab === 'ops' ? 'on' : '') +
+        btn('farm:plots', '경작지', farmTab === 'plots' ? 'on' : '') +
+        btn('farm:info', '정보', farmTab === 'info' ? 'on' : '') +
+        '</div>';
+      if (farmTab === 'plots') {
+        const farms = v.construction.facilities.filter((facility) => facility.kind === 'farm');
+        const plots = s
+          .queryAgriculturePlots()
+          .filter((plot) => farmsManagingPlot(farms, plot).includes(o.id));
+        return (
+          body +
+          '<p>맡은 경작지 ' +
+          plots.length +
+          '칸. ' +
+          (farms.length <= 1
+            ? '농장이 하나라 마을 경작지 전부를 맡습니다.'
+            : '가장 가까운 농장이 맡고, 거리가 같으면 함께 맡습니다.') +
+          '</p>' +
+          plots
+            .map((p) =>
+              btn(
+                'plot:' + p.plotId,
+                cropName(reservedCrop(p.plotId, p.cropId)) +
+                  ' · ' +
+                  (p.reserved && p.phase === 'empty' ? '파종 예약' : phaseName[p.phase]),
+              ),
+            )
+            .join('') +
+          demolish(o.kind)
+        );
+      }
+      if (farmTab === 'info')
+        return (
+          body +
+          '<p>크기 ' +
+          size +
+          '</p><p>경작은 건설 메뉴의 작물에서 지정합니다. 이 농장은 가장 가까운 경작지를 맡습니다.</p>' +
+          demolish(o.kind)
+        );
+    }
+    if (labor) {
+      const max = v.stage.laborCatalog.find((t) => t.facilityKind === o.kind)?.maxWorkers;
+      body +=
+        '<div class="crew"><span>작업자</span><b>' +
+        labor.assignedIds.length +
+        (max ? ' / ' + max : '') +
+        '</b>' +
         btn('less', '−') +
-        ' 목표 ' +
-        l.generalTarget +
-        '명 ' +
         btn('more', '＋') +
-        '<p>' +
-        l.assignedIds.map(link).join('') +
+        '</div><p>목표 ' +
+        labor.generalTarget +
+        ' · 부족 ' +
+        labor.shortage +
+        ' · 가용 ' +
+        labor.availableCount +
+        '</p><p>' +
+        (labor.assignedIds.map(link).join('') || '배정된 주민 없음') +
         '</p>';
+    }
     body += v.residents
       .filter((r) => r.homeFacilityId === o.id)
       .map((r) => link(r.id))
       .join('');
-    const prod = s.queryProduction(o.id);
-    if (prod)
+    const homeCap = v.stage.housingCatalog.find((t) => t.facilityKind === o.kind);
+    if (homeCap) body += '<p>수용 ' + homeCap.residentCapacity + '명</p>';
+    if (prod) {
+      const prodText = {
+        'needs-input': '재료 대기',
+        'hauling-input': '재료 운반 중',
+        producing: '생산 중',
+        'output-full': '출력 공간 가득',
+        'hauling-output': '생산물 운반 중',
+        'awaiting-storage': '창고 대기',
+      }[prod.status];
       body +=
         '<p>' +
+        prodText +
+        ' · ' +
         name(prod.inputResourceId) +
         ' ' +
         prod.inputDelivered +
+        '/' +
+        prod.inputRequired +
         ' → ' +
         name(prod.outputResourceId) +
         ' ' +
         prod.outputStored +
         '/' +
         prod.outputCapacity +
-        '</p>';
-    for (const x of s.queryStoredSlots().filter((x) => x.facilityId === o.id && x.resourceId))
-      body += '<p>' + name(x.resourceId!) + ' ' + x.quantity + '</p>';
+        '</p><div class="meter"><i style="width:' +
+        Math.round(prod.progress * 100) +
+        '%"></i></div>';
+    }
+    const slots = v.economy.storage.find((t) => t.facilityId === o.id)?.slots;
+    if (slots?.length) {
+      const grouped = new Map<string, { quantity: number; capacity: number }>();
+      let empty = 0;
+      for (const slot of slots) {
+        if (!slot.resourceId) {
+          empty += slot.capacityVolume;
+          continue;
+        }
+        const row = grouped.get(slot.resourceId) ?? { quantity: 0, capacity: 0 };
+        row.quantity += slot.quantity;
+        row.capacity += slot.capacityVolume;
+        grouped.set(slot.resourceId, row);
+      }
+      for (const [id, row] of grouped)
+        body +=
+          '<p>' +
+          name(id) +
+          ' ' +
+          row.quantity +
+          ' / ' +
+          row.capacity +
+          '</p><div class="meter"><i style="width:' +
+          (row.capacity ? Math.min(100, Math.round((100 * row.quantity) / row.capacity)) : 0) +
+          '%"></i></div>';
+      if (empty) body += '<p>빈 칸 ' + empty + '</p>';
+      const inbound = v.economy.inboundReservations.filter((r) => r.destinationFacilityId === o.id);
+      body += inbound.length
+        ? inbound
+            .map((r) => '<p>입고 예정 ' + name(r.resourceId) + ' ' + r.quantity + '</p>')
+            .join('')
+        : '<p>입고 예정 없음</p>';
+    }
     if (o.kind === 'forestry-office' || o.kind === 'test-gather') {
       const trees = s.queryForestryTrees();
       body +=
@@ -494,7 +814,7 @@ export function mountTown(
         trees.filter((x) => x.phase === 'mature').length +
         '</p>' +
         (o.kind === 'forestry-office'
-          ? '묘목 심기는 건설 → 농림에서 지정하세요'
+          ? '<p>묘목은 건설 메뉴의 나무에서 지정합니다.</p>'
           : btn('fell', '벌목 구역 지정'));
     }
     if (o.kind === 'quarry') {
@@ -502,23 +822,20 @@ export function mountTown(
       body +=
         '<p>채석 가능 ' +
         sources.reduce((sum, x) => sum + x.quantity, 0) +
-        '개 · 운반 중 ' +
+        ' · 운반 중 ' +
         s.queryCarries().filter((x) => x.resourceId === 'stone').length +
-        '개</p>';
+        '</p>';
     }
-    if (o.kind === 'farm')
-      body +=
-        btn('field', '경작지 지정') +
-        all
-          .filter((x) => x.type === 'plot')
-          .map((x) => btn(key(x), desc(x)))
-          .join('');
     if (o.kind === 'builders-workshop')
       body += all
         .filter((x) => x.type === 'order')
-        .map((x) => btn(key(x), summary(x) + ' ' + name(x.kind)))
+        .map((x) => {
+          const mark = summary(x);
+          return btn(key(x), name(x.kind) + (mark ? ' ' + mark : ''));
+        })
         .join('');
-    return body + btn('single', '해체', 'danger');
+    if (o.kind !== 'farm') body += '<p>크기 ' + size + '</p>';
+    return body + demolish(o.kind);
   }
 
   function put(n: HTMLElement, html: string) {
@@ -535,9 +852,12 @@ export function mountTown(
       t = s.query(),
       v = state(),
       all = objects(v);
+    const selectedOrder = all.find((o) => key(o) === detail && o.type === 'order');
+    showPlanned(
+      selectedOrder !== undefined && selectedOrder.kind !== 'road' ? selectedOrder.id : null,
+    );
     let working = 0,
-      idle = 0,
-      adults = 0;
+      idle = 0;
     for (const r of v.residents) {
       const action = residentActivity(v, r);
       const hammer =
@@ -554,107 +874,386 @@ export function mountTown(
             ),
         );
       if (action === 'working' || hammer) working++;
-      else if (action === 'idle' || action === 'wandering') {
-        idle++;
-        if (lifeStage(v, r) === 'adult') adults++;
-      }
+      else if (action === 'idle' || action === 'wandering') idle++;
     }
-    put(
-      top,
-      '<strong>' +
-        t.day +
-        '일차 · ' +
-        t.label.slice(-5) +
-        '</strong>' +
-        btn('pause', t.paused ? '▶' : 'Ⅱ') +
-        t.speeds.map((x) => btn('speed' + x, x + '×', x === t.speed ? 'on' : '')).join('') +
-        '<i></i>' +
-        ['wood', 'stone', 'plank', 'food']
-          .map((id) =>
-            btn(
-              'stock',
-              name(id) + ' ' + (s.queryResources().find((x) => x.id === id)?.quantity ?? 0),
-            ),
-          )
-          .join('') +
-        btn(
-          'population',
-          '주민 ' +
-            v.residents.length +
-            ' · 작업 ' +
-            working +
-            ' · 유휴 ' +
-            idle +
-            ' (성인 ' +
-            adults +
-            ')',
-        ) +
-        btn('tab', labels[mode] + ' · Tab', 'on') +
-        btn('settings', '⚙'),
-    );
+    clockLabel.textContent = t.day + '일차 · ' + t.label.slice(-5);
+    holdButton.classList.toggle('on', t.paused);
+    playButton.classList.toggle('on', !t.paused);
+    const nightPlay = dayPhase(v.stage, v.time.minuteOfDay) === 'sleep';
+    for (const button of speedButtons) {
+      button.disabled = nightPlay;
+      button.classList.toggle('on', button.dataset['a'] === 'speed' + (nightPlay ? 4 : t.speed));
+    }
+    for (const id of ['wood', 'stone', 'plank', 'food'])
+      resourceCount.get(id)!.textContent = String(
+        s.queryResources().find((x) => x.id === id)?.quantity ?? 0,
+      );
+    const counts = [v.residents.length, working, idle];
+    popNumbers.forEach((node, index) => {
+      node.textContent = String(counts[index] ?? 0);
+    });
     const selection = all.filter((o) => pending.has(key(o)));
+    const buildOpen = ['build', 'place', 'field', 'plant'].includes(tool);
+    const railBtn = (action: string, label: string, glyph: string, on: boolean) =>
+      '<button data-a="' +
+      action +
+      '" class="rail-btn' +
+      (on ? ' on' : '') +
+      '">' +
+      glyph +
+      '<span>' +
+      label +
+      '</span></button>';
     put(
-      foot,
-      draft.length
-        ? btn('pave', draft.length + '칸 건설', 'on') + btn('close', '취소')
-        : tool === 'build'
-          ? groups.map((g) => btn('category:' + g, g, category === g ? 'on' : '')).join('') +
-            ' │ ' +
-            v.stage.facilityCatalog
-              .filter((f) => f.kind !== 'road' && group(f.kind) === category)
-              .map((f) =>
-                btn(
-                  'new:' + f.kind,
-                  name(f.kind) +
-                    ' ' +
-                    f.width +
-                    '×' +
-                    f.depth +
-                    ' · 목재 ' +
-                    v.stage.constructionCatalog
-                      .filter((x) => x.facilityKind === f.kind)
-                      .reduce((a, x) => a + x.quantity, 0),
-                ),
-              )
-              .join('') +
-            (category === '도로'
-              ? btn('new:road', '도로 놓기')
-              : category === '농림'
-                ? btn('plant', '묘목 심기')
-                : '') +
-            btn('close', '✕')
-          : tool === 'place'
-            ? name(choice) +
-              (choice === 'road'
-                ? ' · 드래그로 연결'
-                : v.stage.facilityCatalog.find((f) => f.kind === choice)?.rotationAllowed
-                  ? btn('rotate', '↻ 회전 R')
-                  : '') +
-              btn('close', '배치 종료')
-            : tool === 'erase'
-              ? (pending.size
-                  ? btn(
-                      'confirm',
-                      pending.size +
-                        (reservations(selection) ? '개 예약 취소 확정' : '개 해체 확정'),
-                      'danger',
-                    ) + btn('cancel', '다시 선택')
-                  : '클릭 또는 드래그로 선택') + btn('close', '해체 종료')
-              : ['field', 'plant', 'fell'].includes(tool)
-                ? (tool === 'field'
-                    ? '빈 땅을 클릭하세요'
-                    : tool === 'plant'
-                      ? '클릭 또는 드래그로 식재 예약'
-                      : '성목 클릭 또는 드래그') +
-                  btn('close', tool === 'plant' ? '식재 종료' : '취소')
-                : btn('build', '⚒  건설　B', 'on') + btn('erase', '해체'),
+      rail,
+      railBtn('tab', mode === 0 ? '뷰' : labels[mode]!, glyph.eye, mode !== 0) +
+        railBtn('build', '건설', glyph.hammer, buildOpen) +
+        railBtn('erase', '해체', glyph.erase, tool === 'erase') +
+        railBtn('resources', '자원', glyph.crate, sheet === 'resources') +
+        railBtn('stats', '통계', glyph.chart, sheet === 'stats'),
     );
+    put(tray, trayHtml());
+    function price(kind: string) {
+      const lines = v.stage.constructionCatalog.filter((x) => x.facilityKind === kind);
+      if (!lines.length) return '비용 없음';
+      return lines.map((x) => name(x.resourceId) + ' ' + x.quantity).join(' · ');
+    }
+    function affordable(kind: string) {
+      const need = new Map<string, number>();
+      for (const line of v.stage.constructionCatalog)
+        if (line.facilityKind === kind)
+          need.set(line.resourceId, (need.get(line.resourceId) ?? 0) + line.quantity);
+      for (const [id, quantity] of need) if (availableForNewSupply(v, id) < quantity) return false;
+      return true;
+    }
+    function trayHtml() {
+      if (draft.length)
+        return (
+          btn(
+            tool === 'field' ? 'till' : tool === 'plant' ? 'seed' : 'pave',
+            draft.length + '칸 확인',
+            'go',
+          ) + btn('close', '취소')
+        );
+      if (tool === 'place' || tool === 'field' || tool === 'plant' || tool === 'fell') {
+        const placing =
+          choice === 'grain'
+            ? '벼 경작지'
+            : choice === 'carrot'
+              ? '당근 경작지'
+              : tool === 'plant'
+                ? name(plantedSpecies()) + ' 묘목'
+                : name(choice || tool);
+        return (
+          '<p class="placing">' +
+          placing +
+          (tool === 'field'
+            ? ' · 드래그한 사각형을 채웁니다. 건물 칸은 빠집니다'
+            : tool === 'plant'
+              ? ' · 드래그한 사각형을 채웁니다. 심을 수 없는 칸은 빠집니다'
+              : tool === 'fell'
+                ? ' · 성목을 클릭하거나 드래그합니다'
+                : choice === 'road'
+                  ? ' · 드래그로 연결합니다'
+                  : v.stage.facilityCatalog.find((f) => f.kind === choice)?.rotationAllowed
+                    ? ' · 클릭해서 배치합니다. R로 입구가 시계 방향으로 돌아갑니다'
+                    : ' · 클릭해서 배치합니다') +
+          '</p>' +
+          (tool === 'place' &&
+          v.stage.facilityCatalog.find((f) => f.kind === choice)?.rotationAllowed
+            ? btn('rotate', '회전 R')
+            : '') +
+          btn('close', '배치 종료')
+        );
+      }
+      if (tool === 'erase') {
+        const kinds = [...new Set(selection.map((o) => name(o.kind)))];
+        return (
+          '<p>' +
+          (pending.size
+            ? kinds
+                .map((n) => n + ' ' + selection.filter((o) => name(o.kind) === n).length)
+                .join(' · ') + (reservations(selection) ? ' · 예약 취소' : ' · 완성된 대상 해체')
+            : '완성된 건물은 해체, 건설·식재 예약은 취소, 도로와 경작지는 제거입니다. 클릭하거나 드래그하세요.') +
+          '</p>' +
+          (pending.size
+            ? btn(
+                'confirm',
+                pending.size + (reservations(selection) ? '개 예약 취소' : '개 해체 확정'),
+                'danger',
+              ) + btn('cancel', '다시 선택')
+            : '') +
+          btn('close', '해체 종료')
+        );
+      }
+      if (sheet === 'resources') return resourceSheet();
+      if (sheet === 'stats') return statsSheet();
+      if (tool !== 'build') return '';
+      const kinds = [
+        ...new Map(
+          v.stage.facilityCatalog
+            .filter((f) => f.kind !== 'road' && categoryOf(f.kind) === category)
+            .map((f) => [f.kind, f]),
+        ).values(),
+      ];
+      let cards = '';
+      if (category === 'crop') {
+        for (const crop of cropOffers(v.stage.cropCatalog.map((c) => c.cropId)))
+          cards +=
+            '<button data-a="pick:' +
+            crop.cropId +
+            '" class="card' +
+            (picked === crop.cropId ? ' on' : '') +
+            '"' +
+            (crop.enabled ? '' : ' disabled') +
+            '><b>' +
+            crop.label +
+            '</b><small>1×1</small><small>' +
+            crop.note +
+            '</small></button>';
+      } else if (category === 'tree') {
+        const species = v.stage.treeCatalog;
+        cards += species.length
+          ? species
+              .map(
+                (tree) =>
+                  '<button data-a="pick:' +
+                  tree.speciesId +
+                  '" class="card' +
+                  (picked === tree.speciesId ? ' on' : '') +
+                  '"><b>' +
+                  name(tree.speciesId) +
+                  ' 묘목</b><small>1×1</small><small>비용 없음</small></button>',
+              )
+              .join('')
+          : '<p class="empty">이 마을에는 심을 수 있는 나무가 없습니다.</p>';
+      } else if (category === 'road') {
+        cards +=
+          '<button data-a="pick:road" class="card' +
+          (picked === 'road' ? ' on' : '') +
+          '"><b>도로</b><small>1×1</small><small>' +
+          price('road') +
+          '</small></button>';
+      } else if (!kinds.length) cards = '<p class="empty">배치할 수 있는 항목이 없습니다.</p>';
+      else
+        for (const facility of kinds) {
+          const ok = affordable(facility.kind);
+          cards +=
+            '<button data-a="pick:' +
+            facility.kind +
+            '" class="card' +
+            (picked === facility.kind ? ' on' : '') +
+            '"><b>' +
+            name(facility.kind) +
+            '</b><small>' +
+            facility.width +
+            '×' +
+            facility.depth +
+            '</small><small>' +
+            price(facility.kind) +
+            (ok ? '' : ' · 자재 부족') +
+            '</small></button>';
+        }
+      const pickedKind = picked;
+      const cropReady = ['grain', 'carrot'].includes(pickedKind)
+        ? cropOffers(v.stage.cropCatalog.map((c) => c.cropId)).some(
+            (crop) => crop.cropId === pickedKind && crop.enabled,
+          )
+        : false;
+      const showPick =
+        !!pickedKind &&
+        (!['grain', 'carrot'].includes(pickedKind) || cropReady) &&
+        (tool === 'plant' || !treeIds().has(pickedKind) || session().hasTrees()) &&
+        (pickedKind !== 'plant' || session().hasTrees());
+      const detailCard = showPick
+        ? '<div class="pick"><h3>' +
+          (['grain', 'carrot'].includes(pickedKind)
+            ? (pickedKind === 'carrot' ? '당근' : '벼') + ' 경작지'
+            : treeIds().has(pickedKind)
+              ? name(pickedKind) + ' 묘목'
+              : pickedKind === 'plant'
+                ? '묘목 심기'
+                : name(pickedKind)) +
+          '</h3><p>' +
+          (['grain', 'carrot', 'plant'].includes(pickedKind) || treeIds().has(pickedKind)
+            ? '1×1 · 비용 없음'
+            : price(pickedKind)) +
+          '</p>' +
+          (!['grain', 'carrot', 'plant', 'road'].includes(pickedKind) &&
+          !treeIds().has(pickedKind) &&
+          !affordable(pickedKind)
+            ? '<p>지금 자재는 부족하지만 예약은 할 수 있습니다.</p>'
+            : '') +
+          btn('commit', '배치하기', 'go') +
+          '</div>'
+        : '';
+      return (
+        '<div class="cats">' +
+        BUILD_CATEGORIES.map((item) =>
+          btn('category:' + item.id, item.label, category === item.id ? 'on' : ''),
+        ).join('') +
+        '</div><div class="cards">' +
+        cards +
+        detailCard +
+        '</div>'
+      );
+    }
+    function resourceSheet() {
+      const ids = ['wood', 'stone', 'plank', 'food'] as const;
+      let html =
+        '<h3>마을 합계</h3><p class="note">합계는 창고, 시설 보관, 운반, 건설 현장, 회수 대기를 더한 값입니다.</p><div class="cols">';
+      for (const id of ids) {
+        const total = s.queryResources().find((x) => x.id === id)?.quantity ?? 0;
+        html +=
+          '<p><b>' +
+          name(id) +
+          '</b> ' +
+          total +
+          '<small>창고 ' +
+          storedQuantity(v, id) +
+          '</small></p>';
+      }
+      html += '</div>';
+      for (const store of v.economy.storage) {
+        const item = all.find((o) => o.id === store.facilityId && o.type === 'facility');
+        html += '<h3>' + (item ? desc(item) : '창고') + '</h3>';
+        for (const slot of store.slots)
+          html +=
+            '<p>' +
+            (slot.resourceId
+              ? name(slot.resourceId) + ' ' + slot.quantity + ' / ' + slot.capacityVolume
+              : '빈 칸 ' + slot.capacityVolume) +
+            '</p>';
+        const inbound = v.economy.inboundReservations.filter(
+          (r) => r.destinationFacilityId === store.facilityId,
+        );
+        html += inbound.length
+          ? inbound
+              .map((r) => '<p>입고 예정 ' + name(r.resourceId) + ' ' + r.quantity + '</p>')
+              .join('')
+          : '<p>입고 예정 없음</p>';
+      }
+      const goods = s.queryProductionGoods();
+      if (goods.length) {
+        html += '<h3>시설 보관</h3>';
+        for (const goodsItem of goods)
+          html +=
+            '<p>' +
+            name(goodsItem.resourceId) +
+            ' ' +
+            goodsItem.quantity +
+            ' · ' +
+            (goodsItem.role === 'input' ? '투입' : '출력') +
+            '</p>';
+      }
+      const carried = new Map<string, number>();
+      for (const carry of s.queryCarries())
+        carried.set(carry.resourceId, (carried.get(carry.resourceId) ?? 0) + carry.quantity);
+      html += '<h3>운반 중</h3>';
+      html += carried.size
+        ? [...carried].map(([id, quantity]) => '<p>' + name(id) + ' ' + quantity + '</p>').join('')
+        : '<p>없음</p>';
+      const site = s.querySiteGoods();
+      if (site.length) {
+        html += '<h3>건설 현장</h3>';
+        for (const pile of site)
+          html += '<p>' + name(pile.resourceId) + ' ' + pile.quantity + '</p>';
+      }
+      const recoveries = s.queryRecoveries();
+      if (recoveries.length) {
+        html += '<h3>회수 대기</h3>';
+        for (const pile of recoveries)
+          html += '<p>' + name(pile.resourceId) + ' ' + pile.quantity + '</p>';
+      }
+      const seedlings = v.nursery?.carries.length ?? 0;
+      if (seedlings) html += '<p>묘목 운반 ' + seedlings + '그루. 묘목은 창고 재고가 아닙니다.</p>';
+      return html;
+    }
+    function statsSheet() {
+      const homes = v.construction.facilities
+        .filter((f) => v.stage.housingCatalog.some((h) => h.facilityKind === f.kind))
+        .map((f) => ({
+          capacity: v.stage.housingCatalog.find((h) => h.facilityKind === f.kind)!.residentCapacity,
+          residents: v.residents.filter((r) => r.homeFacilityId === f.id).length,
+        }));
+      const housing = housingFigures(homes, v.residents.length);
+      const pop = s.queryVillage();
+      const female = v.residents.filter((r) => r.sex === 'female').length;
+      const tabs =
+        '<div class="tabs">' +
+        btn('stats:housing', '주거', statsTab === 'housing' ? 'on' : '') +
+        btn('stats:people', '인구', statsTab === 'people' ? 'on' : '') +
+        btn('stats:food', '식량', statsTab === 'food' ? 'on' : '') +
+        '</div>';
+      if (statsTab === 'people')
+        return (
+          tabs +
+          '<div class="cols"><p><b>전체</b> ' +
+          pop.population +
+          '</p><p><b>성인</b> ' +
+          pop.adults +
+          '</p><p><b>어린이</b> ' +
+          pop.children +
+          '</p><p><b>노인</b> ' +
+          pop.elderly +
+          '</p><p><b>여성</b> ' +
+          female +
+          '</p><p><b>남성</b> ' +
+          (pop.population - female) +
+          '</p></div>'
+        );
+      if (statsTab === 'food') {
+        if (!v.stage.foodCatalog.length) return tabs + '<p>이 단계에는 식사 규칙이 없습니다.</p>';
+        const rows = v.residents.map((r) => ({ id: r.id, food: s.queryFood(r.id) }));
+        const count = (status: string) => rows.filter((row) => row.food?.status === status).length;
+        const label = {
+          satiated: '포만',
+          hungry: '배고픔',
+          seeking: '식사 찾는 중',
+          'no-supply': '식량 공급 없음',
+        };
+        return (
+          tabs +
+          '<div class="cols"><p><b>전체</b> ' +
+          rows.length +
+          '</p><p><b>포만</b> ' +
+          count('satiated') +
+          '</p><p><b>배고픔</b> ' +
+          count('hungry') +
+          '</p><p><b>공급 없음</b> ' +
+          count('no-supply') +
+          '</p></div><div class="list">' +
+          rows
+            .map((row) =>
+              btn(
+                'resident:' + row.id,
+                person(row.id) + ' · ' + (row.food ? label[row.food.status] : '기록 없음'),
+              ),
+            )
+            .join('') +
+          '</div>'
+        );
+      }
+      return (
+        tabs +
+        '<div class="cols"><p><b>주택</b> ' +
+        housing.homes +
+        '</p><p><b>수용</b> ' +
+        housing.capacity +
+        '</p><p><b>거주</b> ' +
+        housing.occupied +
+        '</p><p><b>빈자리</b> ' +
+        housing.vacant +
+        '</p><p><b>무주택</b> ' +
+        housing.homeless +
+        '</p></div>'
+      );
+    }
     const body = detail ? content() : '';
     if (detail && !body) {
       detail = '';
       follow = '';
     }
-    panel.classList.toggle('left', ['population', 'stock'].includes(detail));
     put(panel, body ? btn('close', '✕', 'close') + body : '');
     const msg = canvas.dataset['notice'];
     put(
@@ -682,26 +1281,53 @@ export function mountTown(
         btn(id, label, cls) +
         '</div>';
     }
+    function alertText(o: Item): string {
+      if (o.type === 'order') {
+        const order = s.queryConstructionOrders().find((item) => item.orderId === o.id);
+        return order?.status === 'short' ? '재료 부족' : '';
+      }
+      if (o.type !== 'facility') return '';
+      const crew = s.queryLabor(o.id);
+      if (crew && crew.shortage > 0) return '일손 부족';
+      if (s.queryProduction(o.id)?.inputUnmet) return '재료 부족';
+      if (
+        o.kind === 'quarry' &&
+        crew &&
+        !s.queryGatherSources().some((item) => item.resourceId === 'stone' && item.quantity > 0)
+      )
+        return '채석 없음';
+      if (o.kind === 'storage') {
+        const slots = v.economy.storage.find((item) => item.facilityId === o.id)?.slots ?? [];
+        if (
+          slots.length > 0 &&
+          slots.every((slot) => slot.capacityVolume > 0 && slot.quantity >= slot.capacityVolume)
+        )
+          return '공간 부족';
+      }
+      return '';
+    }
     for (const o of all) {
       if (pending.has(key(o))) pin(key(o), center(o), 0.35, '✕ ' + name(o.kind), 'danger');
-      if (mode === 1 && (o.type === 'order' || o.type === 'facility'))
-        pin(
-          key(o),
-          center(o),
-          o.type === 'order' ? 0.8 : 1.55,
-          summary(o),
-          o.type === 'order' ? 'gold' : '',
-        );
+      const alert = alertText(o);
+      const label =
+        alert ||
+        (mode === 1 && (o.type === 'facility' || o.type === 'order') ? summary(o) : '') ||
+        (key(o) === detail || key(o) === hover ? name(o.kind) : '');
+      if (label) pin(key(o), center(o), o.type === 'order' ? 0.8 : 1.2, label, alert ? 'gold' : '');
     }
-    if (mode === 1)
-      for (const plot of s.queryAgriculturePlots())
-        if (plot.phase === 'mature') pin('plot:' + plot.plotId, plot, 0.42, '수확 가능', 'gold');
     if (!tool)
       for (const r of residents()) {
         if (r.pose === 'hidden') continue;
-        const f = s.queryFood(r.id);
-        if (f && f.status !== 'satiated' && (mode === 1 || f.status === 'no-supply'))
-          pin('resident:' + r.id, { x: r.x + 0.28, y: r.y }, 1.15, '🍞', 'gold');
+        const food = s.queryFood(r.id);
+        if (!food || food.status === 'satiated') continue;
+        if (mode === 1 || food.status === 'no-supply')
+          pin(
+            'resident:' + r.id,
+            { x: r.x + 0.28, y: r.y },
+            1.15,
+            food.status === 'no-supply' ? '공급 없음' : '배고픔',
+            'gold',
+          );
       }
     pins.classList.toggle('pass', !!tool);
     put(pins, html);
@@ -715,16 +1341,18 @@ export function mountTown(
   function choose(a: Point, b: Point) {
     const at = cell(b),
       single = Math.hypot(a.x - b.x, a.y - b.y) < 6;
-    pending = new Set(
-      objects(state())
-        .filter((o) =>
-          o.cells.some((c) => {
-            if (single) return at && at.x === c.x && at.y === c.y;
-            const p = project(c);
-            return (p.x - a.x) * (p.x - b.x) <= 0 && (p.y - a.y) * (p.y - b.y) <= 0;
-          }),
-        )
-        .map(key),
+    pending = keepWorkshop(
+      new Set(
+        objects(state())
+          .filter((o) =>
+            o.cells.some((c) => {
+              if (single) return at && at.x === c.x && at.y === c.y;
+              const p = project(c);
+              return (p.x - a.x) * (p.x - b.x) <= 0 && (p.y - a.y) * (p.y - b.y) <= 0;
+            }),
+          )
+          .map(key),
+      ),
     );
   }
   canvas.addEventListener(
@@ -746,13 +1374,27 @@ export function mountTown(
     placement.leave();
   });
   canvas.addEventListener('pointermove', (e) => {
+    if (!tool) {
+      const at = cell(point(e));
+      const hit = at
+        ? objects(state()).find((o) => o.cells.some((c) => c.x === at.x && c.y === at.y))
+        : undefined;
+      hover = hit ? key(hit) : '';
+    } else hover = '';
     if (orbit && Math.hypot(e.clientX - orbit.x, e.clientY - orbit.y) > 4) orbit = null;
     if (tool === 'plant' && drag) {
-      roadGhost(cell(point(e)), (p) => session().canPlantForestry(p.x, p.y, 'pine'));
+      const end = cell(point(e));
+      roadGhost(end, (p) => session().canPlantForestry(p.x, p.y, plantedSpecies()), fieldRect(end));
+      return;
+    }
+    if (tool === 'field' && drag) {
+      const end = cell(point(e));
+      roadGhost(end, (p) => session().queryAgricultureAt(p.x, p.y).cultivable, fieldRect(end));
       return;
     }
     if (choice === 'road' && !draft.length) {
-      roadGhost(cell(point(e)));
+      const end = cell(point(e));
+      roadGhost(end, () => true, routeFrom(end));
       return;
     }
     if (!drag || !['erase', 'fell'].includes(tool)) return;
@@ -828,7 +1470,7 @@ export function mountTown(
           select(target);
           if (erase) {
             tool = 'erase';
-            pending.add(target);
+            pending = keepWorkshop(new Set([target]));
           }
           render();
           return;
@@ -841,24 +1483,39 @@ export function mountTown(
       }
 
       if (tool === 'plant') {
-        const cells = roadPath(cell(point(e)));
+        const end = cell(point(e));
+        const cells = fieldRect(end).filter((p) =>
+          session().canPlantForestry(p.x, p.y, plantedSpecies()),
+        );
         drag = null;
-        clearRoad();
         box.hidden = true;
-        const s = session();
-        const before = s.readState();
-        let count = 0;
-        for (const p of cells) if (s.plantForestry(p.x, p.y, 'pine').ok) count++;
-        remember(before);
-        notice = count ? count + '칸 식재 예약' : '심을 수 있는 칸이 없습니다';
+        draft = cells;
+        roadGhost(end, () => true, cells);
+        notice = cells.length ? '확인하면 이 칸에 묘목을 심습니다' : '심을 수 있는 칸이 없습니다';
+        render();
+        return;
+      }
+      if (tool === 'field') {
+        const end = cell(point(e));
+        const cells = fieldRect(end).filter(
+          (p) => session().queryAgricultureAt(p.x, p.y).cultivable,
+        );
+        drag = null;
+        box.hidden = true;
+        draft = cells;
+        roadGhost(end, () => true, cells);
+        notice = cells.length
+          ? '확인하면 황색으로 예약되고, 농부가 경작하면 밭이 됩니다'
+          : '경작할 수 없는 땅입니다';
         render();
         return;
       }
       if (choice === 'road') {
-        roadGhost(cell(point(e)));
-        draft = roadPath(cell(point(e))).filter((p) => session().previewRoad(p).ok);
+        const end = cell(point(e));
+        draft = routeFrom(end);
         drag = null;
-        notice = draft.length ? '노란색 칸만 건설합니다' : '건설 가능한 칸이 없습니다';
+        roadGhost(end, () => true, draft);
+        notice = draft.length ? '확인하면 이 경로로 건설합니다' : '건설 가능한 칸이 없습니다';
         render();
         return;
       }
@@ -882,11 +1539,6 @@ export function mountTown(
             if (tree && s.fellForestry(tree.treeId).ok) count++;
           }
         notice = count ? count + '칸 작업 예약' : '작업 가능한 대상 없음';
-      } else if (tool === 'field' && c) {
-        const result = session().registerAgriculturePlot(c.x, c.y);
-        if (result.ok)
-          select('plot:' + state().agriculture.plots.find((x) => x.x === c.x && x.y === c.y)!.id);
-        else notice = '경작할 수 없는 땅입니다';
       }
       render();
     },

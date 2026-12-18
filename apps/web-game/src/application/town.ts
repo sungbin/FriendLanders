@@ -11,6 +11,10 @@ export const titles: Record<string, string> = {
   road: '도로',
   plot: '경작지',
   plant: '식재',
+  carrot: '당근',
+  pine: '소나무',
+  birch: '자작나무',
+  fruit: '과일나무',
   wood: '목재',
   stone: '석재',
   food: '식량',
@@ -42,6 +46,24 @@ export function townStage(base: StageDefinition, demo: boolean): StageDefinition
             fruitResourceId: null,
             fruitQuantity: 0,
             fruitRegenGameMinutes: 0,
+          },
+          {
+            speciesId: 'birch',
+            growthGameMinutes: 60,
+            woodResourceId: 'wood',
+            woodQuantity: 1,
+            fruitResourceId: null,
+            fruitQuantity: 0,
+            fruitRegenGameMinutes: 0,
+          },
+          {
+            speciesId: 'fruit',
+            growthGameMinutes: 60,
+            woodResourceId: 'wood',
+            woodQuantity: 1,
+            fruitResourceId: 'food',
+            fruitQuantity: 1,
+            fruitRegenGameMinutes: base.ticksPerDay,
           },
         ],
     ...(demo
@@ -105,9 +127,24 @@ export function townStage(base: StageDefinition, demo: boolean): StageDefinition
     housingCatalog: base.housingCatalog.length
       ? base.housingCatalog
       : [{ facilityKind: 'simple-facility', residentCapacity: 4 }],
+    fieldTillGameMinutes: 60,
+    fieldSowGameMinutes: 60,
     cropCatalog: base.cropCatalog.length
       ? base.cropCatalog
-      : [{ cropId: 'grain', resourceId: 'food', growthGameMinutes: 60, yieldQuantity: 1 }],
+      : [
+          {
+            cropId: 'grain',
+            resourceId: 'food',
+            growthGameMinutes: base.ticksPerDay * 2,
+            yieldQuantity: 1,
+          },
+          {
+            cropId: 'carrot',
+            resourceId: 'food',
+            growthGameMinutes: base.ticksPerDay * 2,
+            yieldQuantity: 1,
+          },
+        ],
     constructionCatalog: [
       ...base.constructionCatalog,
       ...facilities

@@ -83,6 +83,12 @@ export class PlacementController {
       this.refresh();
     }
   }
+  /** South door. A new building starts here, then R turns it clockwise. */
+  resetFacing(): void {
+    this.rotation = 0;
+    this.refresh();
+  }
+
   rotate(): void {
     if (this.mode !== 'facility') {
       return;

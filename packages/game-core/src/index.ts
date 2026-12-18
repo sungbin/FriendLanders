@@ -120,6 +120,7 @@ export type {
   TreeInstance,
 } from './forestry/types';
 export {
+  farmsManagingPlot,
   fieldYieldQuantity,
   queryAgricultureCell,
   queryPlot,

@@ -109,6 +109,12 @@ function copyStage(definition: StageDefinition, speeds: readonly number[]): Stag
     throw new RangeError('Initial minute must lie inside the stage day.');
   }
 
+  for (const minutes of [definition.fieldTillGameMinutes, definition.fieldSowGameMinutes]) {
+    if (minutes !== undefined && (!Number.isSafeInteger(minutes) || minutes < 0)) {
+      throw new RangeError('Field work minutes must be a non-negative safe integer.');
+    }
+  }
+
   for (const minute of [
     definition.workStartMinute,
     definition.workEndMinute,
@@ -169,6 +175,12 @@ function copyStage(definition: StageDefinition, speeds: readonly number[]): Stag
     agingDeathChancePerDay: definition.agingDeathChancePerDay,
     maxBirthsPerJudgment: definition.maxBirthsPerJudgment,
     cropCatalog,
+    ...(definition.fieldTillGameMinutes === undefined
+      ? {}
+      : { fieldTillGameMinutes: definition.fieldTillGameMinutes }),
+    ...(definition.fieldSowGameMinutes === undefined
+      ? {}
+      : { fieldSowGameMinutes: definition.fieldSowGameMinutes }),
     treeCatalog,
     ...(definition.lifeSeed === undefined ? {} : { lifeSeed: definition.lifeSeed }),
     ...(definition.lifeEarlyReturnPermille === undefined

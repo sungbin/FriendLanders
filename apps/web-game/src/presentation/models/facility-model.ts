@@ -265,7 +265,7 @@ function addGable(
 
 function buildingModel(layout: EntityLayout): BuildingModel | null {
   if (layout.role === 'order') {
-    return layout.kind === PLAYER_FACILITY_KIND ? 'simple-facility-construction' : null;
+    return null;
   }
 
   if (

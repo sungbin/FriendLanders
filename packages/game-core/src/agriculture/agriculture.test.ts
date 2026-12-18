@@ -175,6 +175,99 @@ describe('agriculture loop', () => {
     expect(walking.agriculture.tasks[0]?.residentId).toBe('resident-1');
   });
 
+  it('sends an assigned farm crew to harvest a mature plot', () => {
+    const definition = stage({
+      residents: [{ id: 'resident-1', x: 0, y: 7 }],
+      facilityCatalog: [
+        { kind: 'storage', width: 1, depth: 1, rotationAllowed: false },
+        { kind: 'farm', width: 1, depth: 1, rotationAllowed: false },
+      ],
+      initialFacilities: [{ id: 'farm-1', kind: 'farm', anchor: { x: 0, y: 0 }, rotation: 0 }],
+      laborCatalog: [{ facilityKind: 'farm', maxWorkers: 2 }],
+    });
+    const staffed = accepted(setWorkerTarget(play(definition), 'farm-1', 1));
+    const ready = {
+      ...staffed,
+      workplaceVisits: [
+        {
+          id: 'resident-1',
+          facilityId: 'farm-1',
+          entered: 0,
+          door: { x: 0, y: 1 },
+          inside: { x: 0, y: 0 },
+          ready: true,
+        },
+      ],
+    };
+    const registered = accepted(registerPlot(ready, { plotId: 'plot-1', x: 6, y: 6 }));
+    const mature: GameState = {
+      ...registered,
+      agriculture: {
+        ...registered.agriculture,
+        plots: registered.agriculture.plots.map((plot) =>
+          plot.id === 'plot-1'
+            ? { ...plot, phase: 'mature' as const, cropId: 'grain', sownAt: 0 }
+            : plot,
+        ),
+      },
+    };
+
+    expect(advanceAgriculture(mature, false).agriculture.tasks).toEqual([]);
+    expect(advanceAgriculture(mature).agriculture.tasks[0]).toMatchObject({
+      plotId: 'plot-1',
+      purpose: 'harvest',
+      residentId: 'resident-1',
+    });
+
+    const unstaffed = accepted(registerPlot(play(definition), { plotId: 'plot-1', x: 6, y: 6 }));
+    const waiting = advanceAgriculture({
+      ...unstaffed,
+      agriculture: {
+        ...unstaffed.agriculture,
+        plots: unstaffed.agriculture.plots.map((plot) => ({
+          ...plot,
+          phase: 'mature' as const,
+          cropId: 'grain',
+          sownAt: 0,
+        })),
+      },
+    });
+    expect(waiting.agriculture.tasks).toEqual([]);
+  });
+
+  it('tills for an hour, sows for an hour, then ripens over two days', () => {
+    const day = 1_440;
+    const definition = stage({
+      fieldTillGameMinutes: 60,
+      fieldSowGameMinutes: 60,
+      cropCatalog: [
+        { cropId: 'grain', resourceId: 'food', growthGameMinutes: day * 2, yieldQuantity: 1 },
+      ],
+    });
+    const registered = accepted(
+      registerPlot(at(play(definition), 8 * 60), { plotId: 'plot-1', x: 2, y: 2 }),
+    );
+    const reserved = accepted(sowCrop(registered, { plotId: 'plot-1', cropId: 'grain' }));
+    const arrived = advance(reserved, 42).state;
+    expect(queryPlot(arrived, 'plot-1')?.phase).toBe('empty');
+    expect(arrived.agriculture.tasks[0]?.work?.kind).toBe('till');
+
+    const tilled = advance(arrived, 2_500).state;
+    expect(queryPlot(tilled, 'plot-1')?.phase).toBe('empty');
+    expect(tilled.agriculture.tasks[0]?.work?.kind).toBe('sow');
+
+    const sown = advance(tilled, 2_500).state;
+    expect(queryPlot(sown, 'plot-1')?.phase).toBe('growing');
+
+    const midway = advance(sown, 60_000).state;
+    expect(queryPlot(midway, 'plot-1')?.phase).toBe('growing');
+    expect(queryPlot(midway, 'plot-1')?.progress).toBeGreaterThanOrEqual(0.5);
+    expect(queryPlot(midway, 'plot-1')?.progress).toBeLessThan(1);
+
+    const ripe = advance(midway, 60_000).state;
+    expect(queryPlot(ripe, 'plot-1')?.phase).toBe('mature');
+  });
+
   it('grows on game time across midnight and ignores pause and speed differences', () => {
     const sown = sowAdjacent(at(play(), 8 * 60));
     const early = advance(at(sown, 8 * 60 + 59), 1).state;
@@ -217,6 +310,7 @@ describe('agriculture loop', () => {
       purpose: 'sow',
       phase: 'to-plot',
       residentId: null,
+      work: null,
     });
 
     const sown = sowAdjacent(at(play(), 8 * 60));

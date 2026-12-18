@@ -7,7 +7,7 @@ def init():
  global S,M,cache
  b.ops.wm.read_factory_settings(use_empty=True)
  S=b.context.scene;M={};cache={}
- for k,h in zip('oak pine dark cut bark clay red rust blue sea sky moss leaf fern lime grass soil cream white rock gray iron black brass glow flame grain sack apple smoke'.split(),'a76236 cd8850 603622 f2b973 80432a df6036 bf4227 ef7948 445d80 54739a 6487ac 42613b 60813e 789544 a8b94b 96a64d b88958 f6d59e fff1ce b4a092 88766c 697079 3e3433 eab14e ffd56a ff7420 f0ae36 ebc68a cf4930 fff5ea'.split()):
+ for k,h in zip('cherry ruby oak pine dark cut bark clay red rust blue sea sky moss leaf fern lime grass soil cream white rock gray iron black brass glow flame grain sack apple smoke'.split(),'ec2349 bb1236 a76236 cd8850 603622 f2b973 80432a df6036 bf4227 ef7948 445d80 54739a 6487ac 42613b 60813e 789544 a8b94b 96a64d b88958 f6d59e fff1ce b4a092 88766c 697079 3e3433 eab14e ffd56a ff7420 f0ae36 ebc68a cf4930 fff5ea'.split()):
   m=M[k]=b.data.materials.new(k);m.diffuse_color=tuple((int(h[i:i+2],16)/255)**2.2 for i in (0,2,4))+(1,)
   m.use_nodes=True;p=m.node_tree.nodes.get('Principled BSDF');p.inputs['Base Color'].default_value=m.diffuse_color;p.inputs['Roughness'].default_value=.68
   if k in ['glow','flame']:
@@ -105,11 +105,36 @@ def orchard(ripe):
   ball(['fern','leaf','fern','lime','fern','leaf','fern'][j],.607*sin(a),-.576*cos(a),1.695+.119*sin(3*a),1.05,1.01,1.09)
  ball('fern',-.36,-.194,2.27,1.22,1.22,1.18)
  ball('lime',.302,-.19,2.354,1.21,1.13,1.18)
- for j,(x,y,z) in enumerate([(-.67,-.799,1.61),(.053,-1.05,1.39),(.573,-.748,2.046)]):
-  group('FruitSlot_0'+str(j+1),x,y,z)
-  if ripe:apple(x,y,z)
- for x,y,z in [(-.29,-.75,2.49),(.71,-.82,1.69),(.05,-1.03,1.99)]:
-  for s in [-1,1]:leaf('leaf',x+.073*s,y,z,.128,.249,s*.86)
+ for j,(a,r,z) in enumerate([(0,1.081,1.54),(-.89,1.082,1.57),(.9,1.082,1.78),(1.8,1.082,1.45),(2.7,1.082,1.72),(-2.69,1.082,1.5),(-1.81,1.082,1.8),(.39,.8,2.39)]):
+  x,y=r*sin(a),-r*cos(a)
+  group('FruitSlot_%02d'%(j+1),x,y,z)
+  if ripe:
+   tip=(x-.085*sin(a),y+.085*cos(a),z+.27)
+   for side in [-1,1]:
+    p=(x+side*.111*cos(a),y+side*.111*sin(a),z+side*.034)
+    beam('dark',p,tip,.026,'Cherry stem')
+    ball('cherry' if side==1 else 'ruby',*p,.224,.22,.218,'Cherry')
+   leaf('moss',tip[0]+.086*cos(a),tip[1]+.086*sin(a),tip[2],.108,.262,1.28).rotation_euler.z=a
+def birch(small):
+ h,d=(.76,.083) if small else (2.32,.254)
+ cyl('white',0,0,h/2,d,h,n='Birch trunk')
+ for j in range(4 if small else 11):
+  a=j*2.37
+  ball('black',.458*d*sin(a),-.458*d*cos(a),h*(.09+.056*j),d*(.86 if j%2 else .6),d*.21,d*.22,'Bark mark').rotation_euler.z=a
+ if small:
+  for j in range(5):
+   leaf(['leaf','fern','lime'][j//2],(-1)**j*.112,0,.48+j*.099,.213,.397,(-1)**j*(1.1-.18*j))
+  return
+ for j in range(5):
+  a=j*2*pi/5-.5
+  x,y=.495*sin(a),-.495*cos(a)
+  z=1.86+.15*sin(2*a)
+  beam('white',(0,0,z-.86),(x,y,z),.104,'Bough')
+  ball(['fern','leaf','fern','leaf','fern'][j],x,y,z,.865,.86,1.19)
+ for j in range(3):
+  a=j*2*pi/3+.62
+  ball(['lime','fern','fern'][j],.32*sin(a),-.32*cos(a),2.46+.12*j,.99,.96,1.34)
+ ball('lime',-.083,.012,3.035,.964,.94,1.16)
 def stump():
  cyl('bark',0,0,.17,.61,.34,n='Stump')
  for j,k in enumerate(['cut','pine','cut','pine','cut']):cyl(k,0,0,.34+j*.003,.534-j*.095,.016)
@@ -118,6 +143,7 @@ def nature(n):
  if n=='pine':pine()
  elif n=='pine-sapling':
   cyl('bark',0,0,.22,.104,.44);skirt(.22,.361,.567,'leaf',0);skirt(.473,.258,.541,'fern',pi)
+ elif n.startswith('birch'):birch(n.endswith('sapling'))
  elif n=='fruit-sapling':
   cyl('bark',0,0,.354,.082,.708)
   for j in range(3):
@@ -189,7 +215,7 @@ def resource(n):
   for s in [-1,1]:leaf('white',.035*s,-.196,.226,.064,.143,s*.52)
 
 sets={
-'nature':{'trees':'pine-sapling pine fruit-sapling fruit fruit-ripe stump log-pile','forests':'timber'},
+'nature':{'trees':'pine-sapling pine fruit-sapling fruit fruit-ripe birch-sapling birch stump log-pile','forests':'timber'},
 'farming':{'fields':'field-empty field-tilled field-watered','crops/wheat':'wheat-sprout wheat-growing wheat-mature','crops/carrot':'carrot-sprout carrot-growing carrot-mature'},
 'resources':{'raw':'log stone iron-ore','food':'apple wheat carrot','processed':'plank brick flour'}}
 import zipfile
@@ -217,7 +243,7 @@ for category,folders in sets.items():
  init()
  D=os.path.join(ROOT,category)
  cols=4 if category=='nature' else 3
- rows=len(files)//cols
+ rows=math.ceil(len(files)/cols)
  angle=.59
  span=3.36*cols
  studio(span,(0,0,.8),(0,-16*cos(angle),16*sin(angle)),(cols*365,rows*370))

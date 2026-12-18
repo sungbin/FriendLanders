@@ -6,7 +6,7 @@ export function mountTen(get: () => GameSession) {
   panel.style.cssText =
     'position:absolute;left:14px;top:76px;background:#fff9e9f5;padding:12px 15px;border-radius:14px;box-shadow:0 4px 16px #41311825;pointer-events:auto;max-width:260px;line-height:1.8;font-size:13px';
   panel.innerHTML =
-    '<details open><summary style="cursor:pointer;color:#35624a;font-size:15px">10 · 마을의 하루</summary><select aria-label="검증 장면" style="font:inherit;border:1px solid #dbcfae;border-radius:7px;background:#fffdf5;width:100%;margin-top:6px;padding:4px"><option value="daily">생산과 퇴근</option><option value="full">창고 만재</option><option value="cancel">자재 운반 중 건설 취소</option><option value="night">늦은 귀가와 야외 취침</option></select><div style="white-space:pre-line;margin:6px 0"></div><button>다음 시점</button> <button>처음부터</button></details>';
+    '<details><summary style="cursor:pointer;color:#35624a;font-size:15px">10 · 마을의 하루</summary><select aria-label="검증 장면" style="font:inherit;border:1px solid #dbcfae;border-radius:7px;background:#fffdf5;width:100%;margin-top:6px;padding:4px"><option value="daily">생산과 퇴근</option><option value="full">창고 만재</option><option value="cancel">자재 운반 중 건설 취소</option><option value="night">늦은 귀가와 야외 취침</option></select><div style="white-space:pre-line;margin:6px 0"></div><button>다음 시점</button> <button>처음부터</button></details>';
   document.querySelector('#town')!.append(panel);
   const [step, reset] = panel.querySelectorAll('button');
   step!.onclick = (e) => {

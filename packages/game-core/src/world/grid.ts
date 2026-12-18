@@ -54,6 +54,12 @@ export function doorFrontCells(
   rotation: Rotation,
   cells: readonly GridCoord[],
 ): GridCoord[] {
+  const square = squareSize(anchor, cells);
+
+  if (square !== null) {
+    return squareDoor(anchor, rotation, square);
+  }
+
   const outward = rotateOffset(0, -1, rotation);
   const fronts: GridCoord[] = [];
   const seen = new Set<string>();
@@ -79,7 +85,10 @@ export function doorFrontCells(
   return fronts;
 }
 
-/** Unrotated offsets run dx inside each dy, and always include (0, 0). */
+/**
+ * Unrotated offsets run dx inside each dy, and always include (0, 0).
+ * A square keeps that block at every turn. Only the door moves.
+ */
 export function footprintCells(
   anchor: GridCoord,
   width: number,
@@ -90,12 +99,46 @@ export function footprintCells(
 
   for (let dy = 0; dy < depth; dy += 1) {
     for (let dx = 0; dx < width; dx += 1) {
-      const offset = rotateOffset(dx, dy, rotation);
+      const offset = width === depth ? { x: dx, y: dy } : rotateOffset(dx, dy, rotation);
       cells.push({ x: anchor.x + offset.x, y: anchor.y + offset.y });
     }
   }
 
   return cells;
+}
+
+function squareSize(anchor: GridCoord, cells: readonly GridCoord[]): number | null {
+  const size = Math.sqrt(cells.length);
+
+  if (!Number.isInteger(size) || size < 1) {
+    return null;
+  }
+
+  const seen = new Set(cells.map((cell) => `${cell.x}:${cell.y}`));
+
+  if (seen.size !== cells.length) {
+    return null;
+  }
+
+  for (let dy = 0; dy < size; dy += 1) {
+    for (let dx = 0; dx < size; dx += 1) {
+      if (!seen.has(`${anchor.x + dx}:${anchor.y + dy}`)) {
+        return null;
+      }
+    }
+  }
+
+  return size;
+}
+
+function squareDoor(anchor: GridCoord, rotation: Rotation, size: number): GridCoord[] {
+  if (rotation === 0 || rotation === 180) {
+    const y = rotation === 0 ? anchor.y - 1 : anchor.y + size;
+    return Array.from({ length: size }, (_, dx) => ({ x: anchor.x + dx, y }));
+  }
+
+  const x = rotation === 90 ? anchor.x - 1 : anchor.x + size;
+  return Array.from({ length: size }, (_, dy) => ({ x, y: anchor.y + dy }));
 }
 
 function covers(cells: readonly GridCoord[], x: number, y: number): boolean {

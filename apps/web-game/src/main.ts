@@ -479,6 +479,9 @@ async function startGame(seed: ScenarioSeed | null): Promise<void> {
           (k) => {
             buildKind = k;
           },
+          (orderId) => {
+            renderer.setPlannedOrder(orderId);
+          },
         )
       : null;
   if (town) placement.managed = true;
@@ -551,7 +554,7 @@ async function startGame(seed: ScenarioSeed | null): Promise<void> {
     renderer.updateBuildingStock(stockReports(session.readState()));
     if (ten) renderer.updateNursery(session.readState());
     renderer.updateGatherGoods(session.queryGatherSources(), session.queryCarries());
-    renderer.updateConstruction(session.queryConstructionOrders(), session.querySiteGoods());
+    renderer.updateConstruction(session.querySiteGoods());
     renderer.updateProduction(session.queryProductionGoods());
     constructionList.update(session.queryConstructionOrders());
     productionPanel.refresh();
@@ -569,6 +572,12 @@ async function startGame(seed: ScenarioSeed | null): Promise<void> {
         progress: plot.progress,
         yieldQuantity: plot.yieldQuantity,
         yieldResourceId: plot.yieldResourceId,
+        cropId: plot.cropId,
+        pending:
+          plot.phase === 'empty' &&
+          plot.task?.purpose === 'sow' &&
+          plot.yieldQuantity === 0 &&
+          plot.task.work !== 'sow',
       })),
     );
     renderer.updateForestry(
@@ -580,6 +589,7 @@ async function startGame(seed: ScenarioSeed | null): Promise<void> {
         progress: tree.progress,
         fruitReady: tree.fruitReady,
         fruitResourceId: tree.fruitResourceId,
+        speciesId: tree.speciesId,
       })),
       [
         ...session.queryForestryPiles(),
