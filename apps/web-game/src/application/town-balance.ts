@@ -1,7 +1,7 @@
 import { unitsPerTick } from 'game-core';
 import type { GameState, StageDefinition } from 'game-core';
 
-import productDocument from './town-balance.json';
+import productDocument from '../../../../packages/game-content/src/town-balance.json';
 
 export type TownBalanceIssue = {
   path: string;
@@ -588,9 +588,11 @@ function resolveMerged(
         ),
       );
     }
-    const mill = facilities['test-mill'];
-    if (mill?.outputCapacity !== undefined && mill.outputCapacity < 1) {
-      issues.push(issue(`${path}.facilities.test-mill.outputCapacity`, 'capacity below one haul'));
+    for (const [kind, facility] of Object.entries(facilities)) {
+      if (facility.outputCapacity !== undefined && facility.outputCapacity < 1)
+        issues.push(
+          issue(path + '.facilities.' + kind + '.outputCapacity', 'capacity below one haul'),
+        );
     }
     if (issues.length > 0) {
       return null;
@@ -675,7 +677,6 @@ export function applyTownBalance(
   stage: StageDefinition,
   balance: ResolvedTownBalance,
 ): StageDefinition {
-  const mill = balance.facilities['test-mill'];
   return {
     ...stage,
     realSecondsPerDay: balance.realSecondsPerDay,
@@ -778,14 +779,16 @@ export function applyTownBalance(
         }
       }
       if (
-        mill &&
-        facility.kind === 'test-mill' &&
+        configured?.outputCapacity !== undefined &&
         recipe &&
         facility.outputStore &&
         recipe.outputCapacity !== facility.outputStore.capacity
       ) {
         throw new TownBalanceError([
-          issue('facilities.test-mill.outputCapacity', 'recipe and outputStore disagree'),
+          issue(
+            'facilities.' + facility.kind + '.outputCapacity',
+            'recipe and outputStore disagree',
+          ),
         ]);
       }
       if (outputCapacity !== undefined && outputResourceId !== undefined && recipe) {

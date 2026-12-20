@@ -1,3 +1,4 @@
+import { workCatalog } from '../work/catalog';
 import { incomingOutput } from '../economy/output-store';
 import { unitsPerTick } from '../time/scale';
 import type { GameState, StageDefinition } from '../time/types';
@@ -194,9 +195,7 @@ export function runnableRecipe(state: GameState, facilityId: string): Production
     return null;
   }
 
-  const recipes = state.stage.productionCatalog.filter(
-    (item) => item.facilityKind === facility.kind,
-  );
+  const recipes = workCatalog(state.stage).recipes.get(facility.kind) ?? [];
 
   if (recipes.length !== 1) {
     return null;

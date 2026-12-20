@@ -2,19 +2,13 @@ import { hasChanged, returningUniform } from 'game-core';
 import type { GameState } from 'game-core';
 import type { Appearance, WorkRole } from './models/resident-assets';
 export type Activity = Pick<Appearance, 'animation' | 'heldProp'>;
-const roles: Record<string, WorkRole> = {
-  'builders-workshop': 'builder',
-  'test-gather': 'lumberjack',
-  lumbercamp: 'lumberjack',
-  'test-mill': 'sawmill',
-  sawmill: 'sawmill',
-  farm: 'farmer',
-  'forestry-office': 'forester',
-  quarry: 'quarry-worker',
-};
+import { productionArt, legacyRoles, outfits as wardrobe } from './profession-art';
 
 /** Derive visuals from current assignments. No inventory or labor mutation. */
 export function residentWork(state: GameState, visits?: ReadonlyMap<string, string>) {
+  const roles: Record<string, WorkRole | undefined> = Object.fromEntries(legacyRoles);
+  for (const site of state.stage.laborCatalog)
+    if (site.professionId) roles[site.facilityKind] = wardrobe[site.professionId];
   const outfits = new Map<string, string>(visits);
   const activities = new Map<string, Activity>();
   const sites = new Map(state.construction.facilities.map((f) => [f.id, f.kind]));
@@ -28,8 +22,9 @@ export function residentWork(state: GameState, visits?: ReadonlyMap<string, stri
     for (const id of f.generalAssignedIds) {
       if (!hasChanged(state, id, f.facilityId)) continue;
       if (!visits) outfits.set(id, job);
-      if (job === 'sawmill' && state.production.work.some((x) => x.facilityId === f.facilityId))
-        activities.set(id, { animation: 'sawmill-work', heldProp: 'plank' });
+      const look: Partial<Record<WorkRole, Activity>> = productionArt;
+      if (look[job] && state.production.work.some((w) => w.facilityId === f.facilityId))
+        activities.set(id, look[job]!);
       if (
         job === 'builder' &&
         state.constructionProgress.work.some((w) => {

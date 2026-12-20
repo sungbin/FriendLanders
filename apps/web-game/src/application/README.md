@@ -1,6 +1,6 @@
 # 마을 공통 설정
 
-디자이너가 고치는 원본은 `town-balance.json` 하나다. `schemaVersion`, `defaults`, `stages`를 두고, `stages`는 최종 `stageId`별 부분 재정의다.
+디자이너가 고치는 원본은 `packages/game-content/src/town-balance.json` 하나다. `schemaVersion`, `defaults`, `stages`를 두고, `stages`는 최종 `stageId`별 부분 재정의다.
 
 해석은 `town-balance.ts`의 `resolveTownBalance`가 플레이 생성 전에 한 번 수행한다. 우선순위는 공통 기본값 → 해당 스테이지 재정의 → 호출자가 넘긴 시험 재정의다. 중첩 객체는 키별로 합치고 배열은 통째로 바꾼다. 진행 중 플레이는 JSON을 다시 읽지 않는다.
 

@@ -100,6 +100,8 @@ export function copyLaborCatalog(catalog: readonly LaborDefinition[]): readonly 
       Object.freeze({
         facilityKind: definition.facilityKind,
         maxWorkers: definition.maxWorkers,
+        ...(definition.professionId && { professionId: definition.professionId }),
+        ...(definition.workAction && { workAction: definition.workAction }),
         ...(definition.shift && { shift: Object.freeze({ ...definition.shift }) }),
       }),
     ),

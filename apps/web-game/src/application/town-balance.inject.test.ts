@@ -1,7 +1,7 @@
 import { createPlay, MVP_STAGE, storageCapacityVolume } from 'game-core';
 import { describe, expect, it } from 'vitest';
 
-import productDocument from './town-balance.json';
+import productDocument from '../../../../packages/game-content/src/town-balance.json';
 import {
   loadTownBalanceDocument,
   resolveTownBalance,
@@ -25,7 +25,9 @@ describe('injected town balance values', () => {
     } catch (error) {
       expect(error).toBeInstanceOf(TownBalanceError);
       expect(
-        (error as TownBalanceError).issues.some((issue) => issue.path.includes('realSecondsPerDay')),
+        (error as TownBalanceError).issues.some((issue) =>
+          issue.path.includes('realSecondsPerDay'),
+        ),
       ).toBe(true);
     }
   });
@@ -167,8 +169,8 @@ describe('injected town balance values', () => {
     };
     const filled = restoreTownPlay(legacy, defaults);
     expect(filled.economy.storage[0]?.capacityVolume).toBe(defaults.storage.sharedCapacityVolume);
-    expect(filled.economy.storage[0]?.slots.find((slot) => slot.resourceId === 'wood')?.quantity).toBe(
-      24,
-    );
+    expect(
+      filled.economy.storage[0]?.slots.find((slot) => slot.resourceId === 'wood')?.quantity,
+    ).toBe(24);
   });
 });

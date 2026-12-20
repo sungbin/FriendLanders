@@ -1,3 +1,4 @@
+import { millRecipe } from '../../../../packages/game-content/src/professions';
 import type { GameState, GridCoord, StageDefinition } from 'game-core';
 import {
   doorFrontCells,
@@ -181,10 +182,7 @@ export function showcaseMorningStage(): StageDefinition {
     productionCatalog: [
       {
         facilityKind: 'test-mill',
-        jobId: 'morning-saw',
-        inputs: [{ resourceId: 'wood', quantity: 1 }],
-        outputs: [{ resourceId: 'plank', quantity: 1 }],
-        outputCapacity: 4,
+        ...millRecipe,
       },
     ],
     housingCatalog: [{ facilityKind: 'simple-facility', residentCapacity: 4 }],

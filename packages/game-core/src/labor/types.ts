@@ -1,5 +1,7 @@
 /** A finished facility kind that can hold a worker target. Orders are not labor sites. */
 export type LaborDefinition = {
+  professionId?: string;
+  workAction?: 'build' | 'process' | 'gather' | 'farm' | 'forestry';
   facilityKind: string;
   maxWorkers: number;
   shift?: Readonly<{ start: number; end: number }>;

@@ -1,7 +1,7 @@
 import { createPlay, MVP_STAGE, storeResource } from 'game-core';
 import { describe, expect, it } from 'vitest';
 
-import productDocument from './town-balance.json';
+import productDocument from '../../../../packages/game-content/src/town-balance.json';
 import { townDisplayCapacity } from './storage-settings';
 import { townStage } from './town';
 import { showcaseMorningStage } from '../dev/showcase-morning';
@@ -72,9 +72,9 @@ describe('town balance graphics', () => {
       },
       { playId: 'mill-stage-12' },
     );
-    expect(buildingStock(small, 'mill-1')?.lines.find((line) => line.role === 'output')?.stage).toBe(
-      4,
-    );
+    expect(
+      buildingStock(small, 'mill-1')?.lines.find((line) => line.role === 'output')?.stage,
+    ).toBe(4);
     expect(buildingStock(wide, 'mill-1')?.lines.find((line) => line.role === 'output')?.stage).toBe(
       1,
     );

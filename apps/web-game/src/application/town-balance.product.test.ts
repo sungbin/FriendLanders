@@ -1,7 +1,7 @@
 import { createPlay, dayPhase, MVP_STAGE, storageCapacityVolume } from 'game-core';
 import { describe, expect, it } from 'vitest';
 
-import productDocument from './town-balance.json';
+import productDocument from '../../../../packages/game-content/src/town-balance.json';
 import { loadTownBalanceDocument, productTownBalance, resolveTownBalance } from './town-balance';
 import { townStage } from './town';
 
@@ -41,7 +41,9 @@ describe('product town-balance.json', () => {
 
   it('keeps village-nine meal quantity while inheriting the other food defaults', () => {
     const resolved = productTownBalance('village-nine');
-    expect(resolved.food.mealQuantity).toBe(productDocument.stages['village-nine'].food.mealQuantity);
+    expect(resolved.food.mealQuantity).toBe(
+      productDocument.stages['village-nine'].food.mealQuantity,
+    );
     expect(resolved.food.satietyGameMinutes.wheat).toBe(
       productDocument.defaults.food.satietyGameMinutes.wheat,
     );

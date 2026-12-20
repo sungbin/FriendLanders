@@ -1,3 +1,4 @@
+import { workCatalog } from '../work/catalog';
 import { newLaborAllowed } from '../behavior/policy';
 import { runPostJobs } from '../work/jobs';
 import { syncJob, type TransportClaim } from '../work/transport';
@@ -813,7 +814,7 @@ function definitionsFor(state: GameState, facilityId: string): readonly Gatherin
     return [];
   }
 
-  return state.stage.gatheringCatalog.filter((definition) => definition.facilityKind === site.kind);
+  return workCatalog(state.stage).sources.get(site.kind) ?? [];
 }
 
 function stillAssigned(state: GameState, residentId: string, facilityId: string): boolean {

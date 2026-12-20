@@ -1,3 +1,4 @@
+import { workCatalog } from '../work/catalog';
 import { hasActiveUnit } from '../behavior/ownership';
 import type { GameState } from '../time/types';
 import { absoluteGameMinute } from '../food/sources';
@@ -53,20 +54,9 @@ export function visitWorkplaces(state: GameState) {
   ];
   for (const labor of routes) {
     const site = state.construction.facilities.find((f) => f.id === labor.facilityId);
-    if (
-      !site ||
-      ![
-        'builders-workshop',
-        'farm',
-        'test-gather',
-        'test-mill',
-        'quarry',
-        'forestry-office',
-        'lumbercamp',
-        'sawmill',
-      ].includes(site.kind)
-    )
-      continue;
+    if (!site) continue;
+    const job = workCatalog(state.stage).labor.get(site.kind);
+    if (!job?.workAction && !legacyWorkplaces.has(site.kind)) continue;
     for (const id of labor.generalAssignedIds) {
       const r = current.residents.find((x) => x.id === id);
       if (!r) continue;
@@ -139,3 +129,15 @@ export function readyForPost(state: GameState, id: string, facilityId: string) {
     state.workplaceVisits.some((v) => v.id === id && v.facilityId === facilityId && v.ready)
   );
 }
+
+// Saves and standalone scenarios predating profession metadata.
+const legacyWorkplaces = new Set([
+  'builders-workshop',
+  'farm',
+  'test-gather',
+  'test-mill',
+  'quarry',
+  'forestry-office',
+  'lumbercamp',
+  'sawmill',
+]);
