@@ -43,3 +43,29 @@ it('rejects ambiguous jobs and unknown resources before play', () => {
     ]),
   ).toThrow(/missing/);
 });
+
+it('rejects mismatched work actions', () => {
+  expect(() =>
+    bindProfessions(base, [{ id: 'miner', facilityKind: 'mill', action: 'gather' }]),
+  ).toThrow(/incompatible/);
+});
+it('preserves the production timeline with profession metadata', () => {
+  const play = (s: typeof base) => cycle.setup(createPlay(s, { playId: 'trace' }));
+  let old = play(base),
+    current = play(
+      bindProfessions(base, [{ id: 'worker', facilityKind: 'mill', action: 'process' }]),
+    );
+  for (let i = 0; i < 650; i++) {
+    const a = advance(old, 50),
+      b = advance(current, 50);
+    if (!a.ok || !b.ok) throw Error('advance failed');
+    old = a.state;
+    current = b.state;
+    if (i % 10 === 0 || storedQuantity(old, 'plank')) {
+      for (const key of ['residents', 'logistics', 'production', 'time', 'labor'] as const)
+        expect(current[key]).toEqual(old[key]);
+    }
+    if (storedQuantity(old, 'plank')) break;
+  }
+  expect(storedQuantity(current, 'plank')).toBeGreaterThan(0);
+});

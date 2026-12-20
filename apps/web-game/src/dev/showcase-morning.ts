@@ -1,3 +1,4 @@
+import { timberGather } from '../../../../packages/game-content/src/professions';
 import { millRecipe } from '../../../../packages/game-content/src/professions';
 import type { GameState, GridCoord, StageDefinition } from 'game-core';
 import {
@@ -173,7 +174,7 @@ export function showcaseMorningStage(): StageDefinition {
       residentId: person.id,
       eligible: false,
     })),
-    gatheringCatalog: [{ facilityKind: 'test-gather', resourceId: 'wood', naturalKind: 'timber' }],
+    gatheringCatalog: [timberGather],
     initialSources: [
       { id: 'tree-1', x: 11, y: 9, kind: 'timber' as const, resourceId: 'wood', quantity: 3 },
       { id: 'tree-2', x: 12, y: 9, kind: 'timber' as const, resourceId: 'wood', quantity: 3 },

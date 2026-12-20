@@ -33,6 +33,16 @@ export function bindProfessions(
         throw Error(id + ' unknown resource ' + item.resourceId);
     productionCatalog.push({ ...recipe, facilityKind });
   }
+  for (const { facilityKind } of productionCatalog) {
+    const job = sites.get(facilityKind);
+    if (job && job.action !== 'process')
+      throw Error(job.id + ' incompatible production site ' + facilityKind);
+  }
+  for (const { facilityKind } of stage.gatheringCatalog) {
+    const job = sites.get(facilityKind);
+    if (job && job.action !== 'gather')
+      throw Error(job.id + ' incompatible gathering site ' + facilityKind);
+  }
   return {
     ...stage,
     productionCatalog,

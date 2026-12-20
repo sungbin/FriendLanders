@@ -2,7 +2,7 @@ import { hasChanged, returningUniform } from 'game-core';
 import type { GameState } from 'game-core';
 import type { Appearance, WorkRole } from './models/resident-assets';
 export type Activity = Pick<Appearance, 'animation' | 'heldProp'>;
-import { productionArt, legacyRoles, outfits as wardrobe } from './profession-art';
+import { taskArt, productionArt, legacyRoles, outfits as wardrobe } from './profession-art';
 
 /** Derive visuals from current assignments. No inventory or labor mutation. */
 export function residentWork(state: GameState, visits?: ReadonlyMap<string, string>) {
@@ -33,7 +33,7 @@ export function residentWork(state: GameState, visits?: ReadonlyMap<string, stri
           return pos && cells?.some((c) => Math.abs(c.x - pos.x) + Math.abs(c.y - pos.y) <= 1);
         })
       )
-        activities.set(id, { animation: 'hammer', heldProp: 'hammer' });
+        activities.set(id, taskArt.build);
     }
   }
   for (const task of state.logistics.activities) {
@@ -41,24 +41,14 @@ export function residentWork(state: GameState, visits?: ReadonlyMap<string, stri
     const stone =
       state.logistics.sources.find((s) => s.id === task.sourceId)?.resourceId === 'stone';
     if (stone && !visits) outfits.set(task.residentId, 'quarry-worker');
-    activities.set(
-      task.residentId,
-      stone
-        ? { animation: 'mine-rock', heldProp: 'pickaxe' }
-        : { animation: 'chop-tree', heldProp: 'axe' },
-    );
+    activities.set(task.residentId, stone ? taskArt.stone : taskArt.timber);
   }
   for (const task of state.agriculture.tasks) {
     if (!task.residentId) continue;
     if (!visits && !state.workplaceVisits) outfits.set(task.residentId, 'farmer');
     const pos = state.residents.find((r) => r.id === task.residentId)?.cell;
     if (task.phase === 'to-plot' && pos && task.approach?.x === pos.x && task.approach.y === pos.y)
-      activities.set(
-        task.residentId,
-        task.purpose === 'sow'
-          ? { animation: 'sow-seeds', heldProp: 'seed-bag' }
-          : { animation: 'harvest-with-sickle', heldProp: 'sickle' },
-      );
+      activities.set(task.residentId, task.purpose === 'sow' ? taskArt.sow : taskArt.harvest);
   }
   for (const task of state.forestry.tasks) {
     if (task.residentId && task.purpose === 'fell' && !visits && !state.workplaceVisits)

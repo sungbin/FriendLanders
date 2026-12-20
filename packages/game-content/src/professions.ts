@@ -27,3 +27,15 @@ export const professions: readonly Profession[] = [
   { id: 'camp-worker', facilityKind: 'lumbercamp', action: 'gather' },
   { id: 'mill-worker', facilityKind: 'sawmill', action: 'process' },
 ];
+
+export const stoneGather = {
+  facilityKind: 'quarry',
+  resourceId: 'stone',
+  naturalKind: 'rock',
+} as const;
+
+export const timberGather = {
+  facilityKind: 'test-gather',
+  resourceId: 'wood',
+  naturalKind: 'timber',
+} as const;

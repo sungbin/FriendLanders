@@ -12,3 +12,11 @@ export const outfits: Readonly<Record<string, WorkRole>> = {
   'mill-worker': 'sawmill',
 };
 export const legacyRoles = new Map(professions.map((d) => [d.facilityKind, outfits[d.id]]));
+
+export const taskArt = {
+  stone: { animation: 'mine-rock', heldProp: 'pickaxe' },
+  timber: { animation: 'chop-tree', heldProp: 'axe' },
+  sow: { animation: 'sow-seeds', heldProp: 'seed-bag' },
+  harvest: { animation: 'harvest-with-sickle', heldProp: 'sickle' },
+  build: { animation: 'hammer', heldProp: 'hammer' },
+} as const;

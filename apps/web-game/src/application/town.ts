@@ -1,3 +1,4 @@
+import { stoneGather } from '../../../../packages/game-content/src/professions';
 import { applyTownBalance, productTownBalance } from './town-balance';
 import { cancelTargets, type GameState, type StageDefinition } from 'game-core';
 import { titles, FOOD_ITEM_IDS, TOWN_GOODS } from '../../../../packages/game-content/src/goods';
@@ -141,10 +142,7 @@ export function baseTownStage(base: StageDefinition, demo: boolean): StageDefini
             ],
           },
           resourceCatalog: [...base.resourceCatalog, { id: 'stone', unitVolume: 1 }],
-          gatheringCatalog: [
-            ...base.gatheringCatalog,
-            { facilityKind: 'quarry', resourceId: 'stone', naturalKind: 'rock' },
-          ],
+          gatheringCatalog: [...base.gatheringCatalog, stoneGather],
           initialSources: [
             ...base.initialSources,
             { id: 'rock-9', kind: 'rock', resourceId: 'stone', x: 10, y: 3, quantity: 8 },
