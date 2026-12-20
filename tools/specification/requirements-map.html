@@ -542,6 +542,18 @@
       .fg.live .indicator {
         background: #4a9b82;
       }
+      .node.fg.on-hold {
+        background: #ffe1e1;
+        border-color: #dc7777;
+        color: #851c27;
+      }
+      .fg.on-hold .id,
+      .node.fg.on-hold small {
+        color: #982633;
+      }
+      .fg.on-hold .indicator {
+        background: #c62838;
+      }
       .fggrid {
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -767,16 +779,14 @@
         background: #eaf2fa;
       }
       .float {
-        position: absolute;
-        left: 18px;
-        bottom: 18px;
         display: flex;
         gap: 5px;
-        z-index: 2;
-        box-shadow: var(--shadow);
+        margin-left: auto;
+        flex: 0 0 auto;
+        align-items: center;
         background: white;
         border: 1px solid var(--line);
-        padding: 5px;
+        padding: 4px;
         border-radius: 9px;
       }
       .float button {
@@ -792,16 +802,13 @@
         color: var(--muted);
       }
       .minimap {
-        position: absolute;
-        right: 16px;
-        bottom: 16px;
+        flex: 0 0 auto;
         width: 148px;
+        margin-left: auto;
         background: white;
         border: 1px solid var(--line);
         border-radius: 8px;
-        padding: 6px;
-        z-index: 2;
-        box-shadow: var(--shadow);
+        padding: 4px 6px;
         cursor: crosshair;
       }
       .minimap svg {
@@ -1262,6 +1269,148 @@
       .relation-note {
         line-height: 1.6;
       }
+      #tcDesk {
+        width: min(1080px, 94vw);
+        max-width: 96vw;
+        padding: 0;
+        border: none;
+        border-radius: 16px;
+        color: #18344c;
+        background: #f6f9fc;
+        box-shadow: 0 20px 85px #10283a40;
+      }
+      #tcDesk::backdrop {
+        background: #132f49aa;
+      }
+      #tcDesk header {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 14px 18px;
+        background: white;
+        border-bottom: 1px solid #dbe4ed;
+        flex-wrap: wrap;
+        height: auto;
+      }
+      #tcDesk header strong {
+        margin-right: auto;
+      }
+      .tcGrid {
+        display: grid;
+        grid-template-columns: 38% 62%;
+        height: 70vh;
+      }
+      .tcGrid > section {
+        padding: 18px;
+        overflow: auto;
+        min-width: 0;
+        overflow-wrap: anywhere;
+        font-size: 13px;
+        line-height: 1.65;
+      }
+      .tcGrid > section + section {
+        background: white;
+      }
+      #tcDesk textarea,
+      #tcDesk input,
+      #tcDesk select {
+        width: 100%;
+        padding: 8px;
+        border: 1px solid #bbcede;
+        border-radius: 6px;
+        background: white;
+        color: #18344c;
+        font: inherit;
+        resize: vertical;
+        box-sizing: border-box;
+      }
+      #tcDesk label {
+        display: block;
+        margin: 8px 0;
+        font-weight: 600;
+      }
+      #tcDesk textarea {
+        font-weight: 400;
+      }
+      .tcRow,
+      .tcCheck {
+        display: block;
+        width: 100%;
+        text-align: left;
+        border: 1px solid #dae5ee;
+        background: white;
+        border-radius: 9px;
+        margin: 7px 0;
+        padding: 11px;
+        color: inherit;
+        line-height: 1.55;
+        font-size: 13px;
+        overflow-wrap: anywhere;
+      }
+      .tcRow[aria-pressed='true'] {
+        border-color: #2379ae;
+        background: #e4f2fc;
+      }
+      .tcTag {
+        color: #436788;
+        font-weight: 700;
+        font-size: 12px;
+      }
+      .tcTag.PASS {
+        color: #08735a;
+      }
+      .tcTag.PARTIAL {
+        color: #995900;
+      }
+      .tcTag.FAIL {
+        color: #b92f32;
+      }
+      #tcDesk small {
+        display: block;
+        color: #526980;
+      }
+      #tcDesk h3 {
+        margin: 16px 0 4px;
+      }
+      .tcSummary {
+        margin: 10px 0;
+        padding: 10px 12px;
+        background: #f4f8fb;
+        border: 1px solid #d5e2ec;
+        border-radius: 8px;
+        font-size: 13px;
+        line-height: 1.55;
+      }
+      .tcSummary p {
+        margin: 4px 0;
+      }
+      @media (max-width: 720px) {
+        .tcGrid {
+          grid-template-columns: 1fr;
+          grid-template-rows: 40% 60%;
+        }
+      }
+      #showProgress {background:#cefaec;color:#114e44;padding:8px 12px;border:0;border-radius:7px;font-weight:750;cursor:pointer}
+      .topright {flex-wrap:wrap}
+      #progressDesk {padding:20px;color:#183451;background:#f6f9fc;border:0;border-radius:16px;width:min(1060px,94vw);max-height:91dvh;box-shadow:0 20px 70px #142b4533}
+      #progressDesk::backdrop {background:#0b1d36a6}
+      .scoreHead,#progressFilters {display:flex;flex-wrap:wrap;gap:7px;align-items:center}
+      .scoreHead h2 {margin:0 auto 0 0;font-size:20px}
+      #progressDesk button,#progressDesk select {cursor:pointer;background:white;border:1px solid #d2dfeb;color:inherit;padding:8px 11px;border-radius:8px;font:inherit;font-size:13px}
+      #metrics {display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:8px;margin:16px 0}
+      #metrics div {background:#e5eef7;border-radius:9px;padding:12px;font-size:12px}
+      #metrics strong {display:block;font-size:22px;margin-top:4px}
+      #metrics div:last-child {background:#d1f1e7;color:#0a6053}
+      #progressNote {font-size:12px;color:#506580;line-height:1.6}
+      #progressDesk button:hover {border-color:#1b6da2}
+      #progressDesk button[aria-pressed=true] {background:#174769;color:white}
+      #progressList {display:grid;gap:5px;overflow:auto;max-height:47dvh}
+      #progressList button {text-align:left;display:grid;align-items:center;gap:9px;line-height:1.5}
+      #progressList .scoreRow {grid-template-columns:2fr 1fr 1.1fr 1fr 60px}
+      #progressList .held {background:#ffe1e1;color:#851c27}
+      #progressList progress {width:100%;accent-color:#148672}
+      #progressList .scoreLink {grid-template-columns:minmax(125px,26%) 1fr;overflow-wrap:anywhere}
+      @media(max-width:720px){#progressList .scoreRow,#progressList .scoreLink {grid-template-columns:1fr 1fr} #progressList b:first-child{grid-column:1/-1}}
     </style>
   </head>
   <body>
@@ -1287,7 +1436,7 @@
           <small>FriendLanders / Specification Studio</small><strong>Requirements Map</strong>
         </div>
       </div>
-      <div class="topright">
+      <div class="topright"><button id="showProgress" type="button"></button>
         <span class="scope-tag" id="scopeTag"></span
         ><a href="traceability.html" target="_blank" rel="noopener">기존 탐색기 · Matrix ↗</a>
       </div>
@@ -1299,7 +1448,7 @@
       <div class="search">
         <input
           id="search"
-          placeholder="CAT · FG · F · UR · SR 검색"
+          placeholder="CAT · FG · F · UR · SR · TC 검색"
           autocomplete="off"
           aria-label="명세 검색"
           aria-controls="results"
@@ -1325,22 +1474,18 @@
     <div class="crumbbar">
       <nav class="crumb" id="crumb" aria-label="현재 위치"></nav>
       <span class="level" id="level"></span>
+      <div class="float">
+        <button class="btn" id="minus" title="상위 수준으로 축소 (−)">−</button
+        ><span class="leveltxt" id="zoomlabel">L1</span
+        ><button class="btn" id="plus" title="선택 항목 확대 (+)">+</button
+        ><button class="btn" id="fit" title="현재 수준의 시작 위치로 이동">⊡</button>
+      </div>
     </div>
     <div id="diagnosticBanner" class="diagnostic-banner" role="alert" hidden></div>
     <main class="workspace" id="workspace">
       <div class="map-region">
         <div id="canvas" class="canvas" tabindex="0" aria-label="요구사항 지도 캔버스">
           <div class="stage" id="stage"></div>
-        </div>
-        <div class="float">
-          <button class="btn" id="minus" title="상위 수준으로 축소 (−)">−</button
-          ><span class="leveltxt" id="zoomlabel">L1</span
-          ><button class="btn" id="plus" title="선택 항목 확대 (+)">+</button
-          ><button class="btn" id="fit" title="현재 수준의 시작 위치로 이동">⊡</button>
-        </div>
-        <div class="minimap" id="mini">
-          <svg id="minisvg" viewBox="0 0 136 80" aria-label="현재 지도 미니맵"></svg
-          ><small>현재 화면 위치</small>
         </div>
         <div class="hint" id="hint" role="status" hidden></div>
       </div>
@@ -1350,6 +1495,10 @@
       <span>한 번 클릭: 선택 · 다시 클릭: 확대 · 휠: 계층 확대/축소 · 빈 공간 드래그: 이동</span
       ><span class="kbdhelp">Shift+휠: 스크롤 · Esc: 선택 해제 · /: 검색</span
       ><button class="issuebtn" id="issues"></button>
+      <div class="minimap" id="mini">
+        <svg id="minisvg" viewBox="0 0 136 80" aria-label="현재 지도 미니맵"></svg
+        ><small>현재 화면 위치</small>
+      </div>
     </footer>
     <dialog class="issuesdialog" id="issueDialog" aria-labelledby="issueTitle">
       <div class="issue-head">
@@ -1361,6 +1510,50 @@
         <div class="issue-tabs" id="issueTabs" aria-label="검증 결과 필터"></div>
       </div>
       <div class="issue-list" id="issueBody"></div>
+    </dialog>
+    <dialog id="progressDesk" aria-labelledby="progressTitle">
+      <div class="scoreHead"><h2 id="progressTitle">검증 현황</h2>
+        <select id="progressScope" aria-label="진행률 범위"><option value="active">작업 대상</option><option value="all">전체 · 보류 포함</option></select>
+        <select id="progressGroup" aria-label="진행률 FG"></select>
+        <button id="progressClose" class="btn">닫기</button>
+      </div>
+      <div id="metrics"></div>
+      <div id="progressFilters"></div>
+      <p id="progressNote"></p>
+      <div id="progressList"></div>
+    </dialog>
+    <dialog id="tcDesk" aria-labelledby="tcTitle">
+      <header>
+        <strong id="tcTitle"></strong><button class="btn" id="tcSave"></button
+        ><button class="btn" id="tcClose">닫기</button>
+      </header>
+      <div class="tcGrid">
+        <section>
+          <div id="tcReq"></div>
+          <details id="tcImpact">
+            <summary id="tcImpactTitle"></summary>
+            <div id="tcImpactList"></div>
+          </details>
+          <select id="tcReview" aria-label="변경 영향">
+            <option value="">전체 TC</option>
+            <option value="last">최근 반영 영향만</option>
+          </select>
+          <input
+            id="tcFilter"
+            type="search"
+            placeholder="TC, 제목, 태그, Seed, Assertion 검색"
+            aria-label="테스트 검색"
+          />
+          <select id="tcPath" aria-label="연결 경로"></select
+          ><select id="tcState" aria-label="실행 상태"></select>
+          <small
+            >실행 결과는 저장된 원본 기준입니다. 편집한 내용은 변경안 JSON으로 내려받으세요.
+            새로고침하면 초기화됩니다.</small
+          >
+          <div id="tcList"></div>
+        </section>
+        <section id="tcBody"></section>
+      </div>
     </dialog>
     <script id="data" type="application/json">
       __TRACEABILITY_DATA__
@@ -1384,8 +1577,10 @@
           /[&<>"']/g,
           (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c],
         );
-      const title = (n) => n.name || n.text || n.id,
-        shortName = (n) => String(title(n)).replace(/\s*\([^)]*\)\s*$/, '');
+      // 카탈로그 이관 재개 시 해당 ID만 제거한다. 요구사항 우선순위와 실행 결과는 그대로 둔다.
+      const heldGroups = new Set(['FG-11', 'FG-13', 'FG-15', 'FG-18', 'FG-19', 'FG-20']);
+      const title = (n) => (n.name || n.text || n.id) + (n.id==='FG-13' ? ' (보류) · 설정만 예외' : heldGroups.has(n.id) ? ' (보류)' : ''),
+        shortName = (n) => heldGroups.has(n.id) ? title(n) : String(title(n)).replace(/\s*\([^)]*\)\s*$/, '');
       const fFor = (id) =>
           model.edges
             .filter((e) => e.source === id)
@@ -1467,15 +1662,23 @@
         return !!n && n.id !== scope?.id && !(n.type === 'FG' && !n.imported);
       }
       function node(n, extra = '', sub = '') {
-        return `<button class="node ${n.type === 'F' ? 'feature' : n.type === 'UR' ? 'ur' : n.type === 'SR' ? 'sr' : `fg ${n.imported ? 'live' : 'pending'}`} ${n.withdrawn ? 'withdrawn' : ''} ${extra} ${selected?.id === n.id ? 'selected' : ''}" data-node="${esc(n.id)}" aria-pressed="${selected?.id === n.id}">${n.type === 'FG' ? '<i class="indicator"></i>' : ''}<span class="id">${esc(n.id)}${n.withdrawn ? ' · 철회' : ''}</span><strong>${esc(title(n))}</strong>${sub ? `<small>${esc(sub)}</small>` : ''}${n.type === 'UR' && !n.withdrawn ? `<small class="srmark">${sFor(n.id).length} SR 연결${directFor(n.id) ? ' · DIRECT' : ''} · ${esc(n.priority)}</small>` : n.type === 'SR' && !n.withdrawn ? `<small>${esc(n.priority)} · ${esc(n.status.split(';')[0])}</small>` : ''}</button>`;
+        return `<button class="node ${n.type === 'F' ? 'feature' : n.type === 'UR' ? 'ur' : n.type === 'SR' ? 'sr' : `fg ${n.imported ? 'live' : 'pending'}`} ${n.withdrawn ? 'withdrawn' : ''} ${extra} ${selected?.id === n.id ? 'selected' : ''}" data-node="${esc(n.id)}" aria-pressed="${selected?.id === n.id}">${n.type === 'FG' ? '<i class="indicator"></i>' : ''}<span class="id">${esc(n.id)}${tc?.links[n.id] ? ' · TC ' + tc.links[n.id].length : ''}${n.withdrawn ? ' · 철회' : ''}</span><strong>${esc(title(n))}</strong>${sub ? `<small>${esc(sub)}</small>` : ''}${n.type === 'UR' && !n.withdrawn ? `<small class="srmark">${sFor(n.id).length} SR 연결${directFor(n.id) ? ' · DIRECT' : ''} · ${esc(n.priority)}</small>` : n.type === 'SR' && !n.withdrawn ? `<small>${esc(n.priority)} · ${esc(n.status.split(';')[0])}</small>` : ''}</button>`;
+      }
+      function catalogMark(id) {
+        const summary = tc?.summaries?.[id];
+        if (!summary || summary.kind !== 'catalog') return '';
+        if (!summary.present) return ' · 카탈로그 없음';
+        if (summary.failed) return ' · 카탈로그 오류';
+        if (!summary.total) return ' · TC 없음';
+        return ` · TC ${summary.total} · 통과 ${summary.counts.PASS ?? 0}`;
       }
       function fgNode(g) {
         return node(
           g,
-          '',
-          g.imported
+          heldGroups.has(g.id) ? 'on-hold' : '',
+          (g.imported
             ? `${fIn(g.id).length} F · ${uIn(g.id).length} UR · ${srActive.filter((s) => s.group === g.id).length} SR`
-            : '세부 명세 미연결',
+            : '세부 명세 미연결') + catalogMark(g.id),
         );
       }
       function fNode(f, desc = false) {
@@ -1536,7 +1739,7 @@
       }
       function groupView(g) {
         return (
-          head('03 / Features', `${g.id} · ${g.name}`, g.description) +
+          head('03 / Features', `${g.id} · ${title(g)}`, g.description) +
           (g.imported
             ? `<div class="featuregrid">${fIn(g.id)
                 .map(
@@ -1654,6 +1857,358 @@
             .join('') || '<p>등록된 직접 의미 관계 없음 (독립 기능이라는 뜻은 아님).</p>'
         }`;
       }
+      const tc = model.tests;
+      // Only latest READY cases and explicit requirement references count here.
+      const progressDesk=$('progressDesk'), review=model.audit??{tags:{}};
+      const settingsIds=new Set(['UR-13-016','SR-13-004']);
+      const progressGroups=groups.filter(g=>!heldGroups.has(g.id)||g.id==='FG-13');
+      const ready=(tc?.items??[]).filter(c=>c.state==='READY');
+      const core=model.nodes.filter(r=>['UR','SR'].includes(r.type)&&!r.withdrawn&&r.priority==='CORE');
+      const directCases=new Map();
+      for(const c of ready)for(const r of c.requirements){
+        if(!['PARTIAL','DIRECT'].includes(r.coverage))continue;
+        if(!directCases.has(r.id))directCases.set(r.id,[]);
+        directCases.get(r.id).push(c);
+      }
+      const linked=r=>directCases.get(r.id)??[];
+      const passing=c=>c.status==='PASS';
+      const proven=r=>linked(r).some(passing);
+      const percent=(n,d)=>d?Math.round(1000*n/d)/10+'%':'—';
+      const activeReady=ready.filter(c=>!heldGroups.has(c.group)||(c.group==='FG-13'&&c.requirements.some(r=>settingsIds.has(r.id))));
+      $('showProgress').textContent='검증 현황 · '+activeReady.filter(passing).length+' / '+activeReady.length+' TC';
+      $('showProgress').onclick=()=>{drawProgress();progressDesk.showModal()};
+      $('progressClose').onclick=()=>progressDesk.close();
+      function drawProgress(){
+        const gs=$('progressScope').value==='active'?progressGroups:groups;
+        const counts=gs.map(g=>{
+          const active=gs===progressGroups;
+          const rows=core.filter(r=>r.group===g.id&&(!active||g.id!=='FG-13'||settingsIds.has(r.id)));
+          const cases=(active?activeReady:ready).filter(c=>c.group===g.id);
+          return {g,rows,cases,total:rows.length,pass:cases.filter(passing).length,proof:rows.filter(proven).length};
+        });
+        const current=$('progressGroup').value;
+        $('progressGroup').innerHTML='<option value="">모든 대상 FG</option>'+gs.map(g=>'<option value="'+g.id+'">'+g.id+' · '+esc(title(g))+'</option>').join('');
+        if(gs.some(g=>g.id===current))$('progressGroup').value=current;
+        const focus=$('progressGroup').value, selectedRows=counts.filter(x=>!focus||focus===x.g.id);
+        const rows=selectedRows.flatMap(x=>x.rows), cases=selectedRows.flatMap(x=>x.cases);
+        const tagged=(r,tag)=>review.tags[r.id]?.includes(tag);
+        const activeCount=gs.filter(g=>tc.summaries[g.id]?.present&&!tc.summaries[g.id]?.failed).length;
+        const proof=rows.filter(proven).length;
+        const metrics=[['카탈로그 FG(부분 포함)',activeCount+' / '+gs.length],['TC 통과',cases.filter(passing).length+' / '+cases.length],['CORE 직접 연결',rows.filter(r=>linked(r).length).length+' / '+rows.length],['직접 PASS 근거',proof+' / '+rows.length],['직접 PASS 비율',percent(proof,rows.length)]];
+        $('metrics').innerHTML=metrics.map(([k,v])=>'<div>'+k+'<strong>'+v+'</strong></div>').join('');
+        const filters=[
+          ['overview','FG별 현황',null],
+          ['missing','직접 연결 없음',rows.filter(r=>!linked(r).length)],
+          ['unproven','직접 PASS 없음',rows.filter(r=>!proven(r))],
+          ['A','충분 검증',rows.filter(r=>tagged(r,'A'))],
+          ['E','미구현',rows.filter(r=>tagged(r,'E'))],
+          ['F','기획 필요',rows.filter(r=>tagged(r,'F'))],
+          ...['PASS','FAIL','NOT_RUN','PARTIAL','BLOCKED'].map(s=>[s,s==='NOT_RUN'?'미실행':s,cases.filter(c=>c.status===s)])];
+        const key=progressDesk.dataset.filter??'overview';
+        const reviewCount=rows.filter(r=>review.tags[r.id]).length;
+        $('progressFilters').innerHTML=filters.map(([id,label,list])=>'<button aria-pressed="'+(id===key)+'" data-filter="'+id+'">'+label+(list?' '+(reviewCount===0&&['A','E','F'].includes(id)?'—':list.length):'')+'</button>').join('');
+        const list=filters.find(([k])=>key===k)[2];
+        $('progressList').innerHTML=list===null?selectedRows.map(({g,rows,cases,total,pass,proof})=>
+          '<button class="scoreRow '+(heldGroups.has(g.id)?'held':'')+'" data-focus="'+g.id+'"><b>'+g.id+'　'+esc(title(g))+'</b><span>TC 통과 '+pass+' / '+cases.length+'</span><span>CORE 근거 '+proof+' / '+total+'</span><progress value="'+proof+'" max="'+(total||1)+'"></progress><b>'+percent(proof,total)+'</b></button>').join(''):
+          list.map(r=>r.type?'<button class="scoreLink" data-result="'+r.id+'"><b>'+r.id+'</b>'+esc(r.text)+'</button>':'<button class="scoreLink" data-case="'+r.id+'" data-open="'+r.group+'"><b>'+esc(r.id)+' · '+esc(r.status)+'</b>'+esc(r.title)+'</button>').join('')||'<p>표시할 기록이 없습니다.</p>';
+        $('progressNote').textContent='FG-13은 UR-13-016·SR-13-004만 작업 대상입니다. 나머지 FG-13 항목과 다른 보류 FG는 전체 범위에서만 집계합니다. CORE 근거는 직접 연결된 통과 TC가 있는 UR·SR 수이며 부분 검증을 포함합니다. 요구사항 충족률이 아닙니다. 충분 검증·미구현·기획 필요는 CORE-COVERAGE-AUDIT.md ('+(review.date??'날짜 미상')+', 조사 '+reviewCount+'/'+rows.length+')의 중복 가능한 분류입니다.';
+      }
+      $('progressGroup').onchange=drawProgress;
+      $('progressScope').onchange=()=>{$('progressGroup').value='';drawProgress()};
+      progressDesk.onclick=e=>{
+        const el=e.target.closest('button');
+        if(!el)return;
+        if(el.dataset.filter){progressDesk.dataset.filter=el.dataset.filter;drawProgress()}
+        if(el.dataset.focus){$('progressGroup').value=el.dataset.focus;progressDesk.dataset.filter='unproven';drawProgress()}
+        if(el.dataset.result||el.dataset.case){progressDesk.close();activateResult(el)}
+      };
+
+      const desk = $('tcDesk'),
+        drafts = new Map();
+      const statuses = {
+        PASS: '통과',
+        PARTIAL: '부분 실행',
+        NOT_RUN: '미실행',
+        FAIL: '실패',
+        TIMEOUT: '시간 초과',
+        BLOCKED: '차단',
+        UNOBSERVABLE: '관측 불가',
+      };
+      const badge = (v) => `<span class="tcTag ${esc(v)}">${esc(statuses[v] || v)}</span>`;
+      const linkLabels = {
+        NONE: '연결된 TC 없음',
+        INDIRECT: '다른 요구사항을 거친 TC만 있습니다',
+        INHERITED: '하위 요구사항의 TC만 있습니다',
+        REFERENCE: '참고로만 연결된 TC가 있습니다',
+        PARTIAL: '일부 범위로 연결된 TC가 있습니다',
+        DIRECT: '직접 검증 TC가 있습니다',
+      };
+      function countLine(counts) {
+        return ['PASS', 'FAIL', 'PARTIAL', 'NOT_RUN', 'BLOCKED', 'TIMEOUT', 'UNOBSERVABLE']
+          .filter((key) => counts?.[key])
+          .map((key) => (statuses[key] || key) + ' ' + counts[key])
+          .join(' · ');
+      }
+      function tcSummary(n) {
+        const summary = tc?.summaries?.[n.id];
+        if (!summary) return '';
+        if (summary.kind === 'catalog') {
+          const external = summary.externalIds.length
+            ? `<details><summary>외부 FG 연계 TC ${summary.externalIds.length} · ${countLine(summary.externalCounts)}</summary>${summary.externalIds.map(id => `<button class="btn" data-external="${esc(id)}">${esc(id)}</button>`).join(' ')}</details>`
+            : '';
+          if (!summary.present)
+            return '<div class="tcSummary"><b>테스트 카탈로그 없음</b><p>이 FG는 아직 v2 카탈로그로 연결되지 않았습니다. 요구사항이 검증되었다는 뜻은 아닙니다.</p>' + external + '</div>';
+          if (summary.failed)
+            return '<div class="tcSummary"><b>카탈로그를 읽지 못했습니다</b><p>파일 형식 오류입니다. 상단 진단과 원본 JSON을 확인하세요.</p></div>';
+          const rate = summary.total
+            ? `TC 통과율 ${summary.counts.PASS ?? 0}/${summary.total} · ${summary.passRate}%`
+            : '등록된 TC 없음';
+          const extra = [
+            summary.reviewPending ? '절차 재검토 ' + summary.reviewPending : '',
+            summary.broken ? '참조 오류 ' + summary.broken : '',
+            summary.stale ? '이전 결과만 있음 ' + summary.stale : '',
+          ].filter(Boolean);
+          const uncovered = summary.uncovered.length
+            ? `<p>TC가 없는 F·UR·SR ${summary.uncovered.length}개</p><div>${summary.uncovered
+                .slice(0, 12)
+                .map((id) => `<button class="btn" data-jump="${esc(id)}">${esc(id)}</button>`)
+                .join(' ')}${
+                summary.uncovered.length > 12
+                  ? `<small>외 ${summary.uncovered.length - 12}개</small>`
+                  : ''
+              }</div>`
+            : summary.total
+              ? '<p>표시 중인 F·UR·SR에는 TC가 하나 이상 연결되어 있습니다.</p>'
+              : '';
+          return `<div class="tcSummary"><b>${esc(summary.folder)}</b><p>소유 TC ${summary.total}${
+            countLine(summary.counts) ? ' · ' + countLine(summary.counts) : ''
+          }</p><p>${esc(rate)}. 이 비율은 저장된 실행 결과이며 요구사항 충족률이 아닙니다.</p><p>자동 ${
+            summary.modes.AUTO ?? 0
+          } · 수동 ${summary.modes.MANUAL ?? 0} · 혼합 ${summary.modes.MIXED ?? 0}${
+            extra.length ? ' · ' + extra.join(' · ') : ''
+          }</p><p>전체 관련 TC ${summary.relatedTotal} · 통과율은 소유 TC 기준</p>${external}${uncovered}</div>`;
+        }
+        return `<div class="tcSummary"><p>${esc(linkLabels[summary.link] || summary.link)}. 직접 ${
+          summary.direct
+        } · 다른 경로 ${summary.indirect} · 전체 중 외부 FG ${summary.external}.</p><p>${[countLine(summary.counts), summary.total ? `연결된 TC 실행 ${summary.counts.PASS ?? 0}/${summary.total} 통과` : '']
+          .filter(Boolean)
+          .join(' · ')}</p><p>직접 범위 DIRECT ${summary.coverages.DIRECT} · PARTIAL ${
+          summary.coverages.PARTIAL
+        } · REFERENCE ${summary.coverages.REFERENCE}. TC가 연결되었거나 통과해도 이 요구사항 전체가 충족된 것은 아닙니다.</p></div>`;
+      }
+      function tcButton(n) {
+        const count = tc?.summaries[n.id]?.relatedTotal ?? tc?.links[n.id]?.length;
+        return (
+          tcSummary(n) +
+          (count
+            ? `<button class="btn primary" id="openTests">관련 TC ${count}개 보기 ↗</button>`
+            : '')
+        );
+      }
+      function field(obj, key, label, rows) {
+        const uid = obj.id + '.' + key;
+        return `<label>${label}<textarea rows="${rows}" data-edit="${esc(uid)}">${esc(drafts.get(uid)?.after ?? obj[key])}</textarea></label>`;
+      }
+      function updateDraft() {
+        const affected = new Map();
+        for (const { id, field } of drafts.values()) {
+          for (const link of tc.links[id] ?? [{ id, via: [field] }]) {
+            if (!affected.has(link.id)) affected.set(link.id, []);
+            affected.get(link.id).push(id + ' · ' + link.via.join(', '));
+          }
+        }
+        $('tcImpact').hidden = !drafts.size;
+        $('tcImpactTitle').textContent = '변경안 영향 · ' + affected.size + '개 TC 보기';
+        $('tcImpactList').innerHTML = [...affected]
+          .map(([id, reasons]) => `<b>${esc(id)}</b><small>${esc(reasons.join(' / '))}</small>`)
+          .join('');
+        $('tcSave').disabled = !drafts.size;
+        $('tcSave').textContent = '변경안 저장 · ' + drafts.size;
+      }
+      function outcomeEvidence(rows) {
+        const pattern = /^(\?showcaseVillage=11&mode=(?:route|space|blocked|relief|vacant|remove)&frame=\d{1,4})(?: · (.*))?$/;
+        if (!rows.some((line) => pattern.test(line))) return '<small>' + esc(rows.join(' · ')) + '</small>';
+        const lines = rows.map((line) => {
+          const match = pattern.exec(line);
+          if (!match) return '<small>' + esc(line) + '</small>';
+          return '<p><a target="_blank" rel="noopener noreferrer" href="http://localhost:5173/' +
+            esc(match[1]) + '">장면 열기 ↗</a> ' + esc(match[2] || match[1]) + '</p>';
+        });
+        return '<details><summary>11번 마을 · 관측 시점별 근거 (개발 서버 5173)</summary>' + lines.join('') + '</details>';
+      }
+      function seedLine(seed) {
+        if (!seed) return '시드 참조 오류';
+        const where = seed.world
+          ? `${seed.world.module} #${seed.world.export}`
+          : seed.scene
+            ? '독립 장면 · 월드 없음'
+            : '환경 정보 없음';
+        return `<b>${esc(seed.id)} v${seed.version}</b> · ${esc(seed.name ?? '')}<small>${esc(where)}</small>`;
+      }
+      function openTests(n, focusId) {
+        const external = (tc.summaries[n.id]?.externalIds ?? []).map(id => ({id,primary:false,direct:false,via:['외부 FG 연계']}));
+        const list = [...(tc.links[n.id] ?? []),...external]
+          .map((l) => {
+            const item = tc.items.find((c) => c.id === l.id);
+            if (!item) return null;
+            return {
+              ...item,
+              review: tc.impact?.affected.find((a) => a.id === l.id),
+              via: l.via,
+              primary: l.primary,
+              direct: l.direct,
+            };
+          })
+          .filter(Boolean);
+        const groupsInList = [...new Set(list.map((c) => c.group))];
+        $('tcTitle').textContent =
+          n.id +
+          ' · 테스트 ' +
+          list.length +
+          '개' +
+          (groupsInList.length === 1 ? ' · ' + groupsInList[0] : '');
+        $('tcReq').innerHTML =
+          (n.type === 'F'
+            ? field(n, 'description', n.name, 5)
+            : n.text
+              ? field(n, 'text', '요구사항 원문', 5)
+              : `<b>${esc(title(n))}</b>`) +
+          `<small>${esc(n.path)} · ${n.line}행</small><p>${Object.keys(statuses)
+            .map((v) => {
+              const count = list.filter((c) => c.status === v).length;
+              return count ? statuses[v] + ' ' + count : '';
+            })
+            .filter(Boolean)
+            .join(' · ')}</p>`;
+        $('tcFilter').value = '';
+        $('tcState').value = '';
+        const pathSelect = $('tcPath');
+        pathSelect.hidden = !['UR', 'F'].includes(n.type);
+        const primaryCount = list.filter((c) => c.primary).length;
+        const directCount = list.filter((c) => c.direct).length;
+        const inherited = primaryCount - directCount;
+        pathSelect.innerHTML = `<option value="">모든 연결 경로 · ${list.length}</option><option value="direct">이 항목 직접 참조 · ${directCount}</option>${inherited ? `<option value="yes">직접 또는 하위 요구사항 경유 · ${primaryCount}</option>` : ''}<option value="no">그 외 간접 경로 · ${list.length - primaryCount}</option>`;
+        $('tcReview').value = '';
+        $('tcReview').hidden = !tc.impact;
+        $('tcReview').onchange = filter;
+        pathSelect.onchange = filter;
+        function filter() {
+          const q = $('tcFilter').value.toLowerCase(),
+            v = $('tcState').value;
+          const rows = list.filter(
+            (c) =>
+              (!$('tcReview').value || c.review) &&
+              (!pathSelect.value ||
+                (pathSelect.value === 'direct'
+                  ? c.direct
+                  : c.primary === (pathSelect.value === 'yes'))) &&
+              (!v || c.status === v) &&
+              [
+                c.id,
+                c.legacy,
+                c.title,
+                ...c.defectRefs,
+                ...c.purpose,
+                ...c.target,
+                ...c.via,
+                ...c.bindings.flatMap((b) => [b.seed?.id, ...b.checks.map((a) => a.id)]),
+              ]
+                .join(' ')
+                .toLowerCase()
+                .includes(q),
+          );
+          $('tcList').innerHTML =
+            rows
+              .map(
+                (c) =>
+                  `<button class="tcRow" data-case="${esc(c.id)}"><b>${esc(c.legacy || c.id)}</b> · ${esc(c.group)} · ${badge(c.status)}${c.review ? ' · 영향 검토' : ''}${c.broken?.length ? ' · 참조 오류' : ''}${c.actionReview === 'PENDING' ? ' · 절차 재검토' : ''}${c.stale ? ' · 이전 결과만 있음' : ''}<br>${esc(c.title)}<small>${esc(c.via.join(' · '))}</small></button>`,
+              )
+              .join('') || '조건에 맞는 TC가 없습니다.';
+          show(rows[0]);
+        }
+        function show(c) {
+          const detail = $('tcBody');
+          detail.scrollTop = 0;
+          for (const row of $('tcList').children)
+            row.setAttribute('aria-pressed', row.dataset.case === c?.id);
+          if (!c) {
+            detail.innerHTML = '';
+            return;
+          }
+          detail.innerHTML = `<b>${esc(c.id)} v${c.version}</b> · ${esc(c.group)} · ${badge(c.status)} · ${esc(c.mode)}
+ ${c.review ? `<p>최근 변경 영향 · ${esc(c.review.reasons.join(' / '))}<br>이전 실행 결과가 변경된 요구사항을 충족하는지 확인하세요.</p>` : ''}${c.actionReview === 'PENDING' ? '<p>절차가 바뀌어 자동화 재검토가 필요합니다. 저장된 결과는 바뀐 절차의 통과가 아닙니다.</p>' : ''}${c.stale ? '<p>현재 버전의 실행 기록이 없고 이전 버전 결과만 있습니다. 상태는 미실행입니다.</p>' : ''} <small>${esc([c.level, c.path, ...c.defectRefs, ...c.purpose, ...c.target].join(' · '))}</small>
+ ${field(c, 'title', '테스트 제목', 2)}${field(c, 'action', '조건과 실행 절차', 4)}
+ ${c.issues.map((d) => (d.missing ? `<div class="tcCheck"><b>${esc(d.id)}</b><br>결함 참조 오류</div>` : `<div class="tcCheck"><b>${esc(d.id)} · ${esc(d.status)}</b><br>${esc(d.title)}<br>${esc(d.symptom)}<small>${esc(d.fixRef || d.source)}</small></div>`)).join('')}
+ <h3>직접 참조한 요구사항</h3>
+ ${c.requirements.map((r) => `<button class="btn" data-req="${esc(r.id)}">${esc(r.id)} · ${esc(r.coverage)}</button>`).join(' ')}
+ ${c.bindings
+   .map(
+     (b) => `<h3>실행 조건 · ${esc(b.bindingId)}</h3>
+ ${b.seed ? seedLine(b.seed) : b.checks.some((a) => a.rule?.kind === 'VITEST') ? 'Vitest · 테스트 내부 초기 상태' : b.seed === null && c.broken?.some((item) => String(item).startsWith('seed:')) ? '시드 참조 오류' : '수동 절차 · 시드 미연결'}
+ <small>${b.recordedAt ? esc(b.recordedAt + ' · ' + b.runId) : '실행 기록 없음'}</small>
+ ${b.checks
+   .map(
+     (
+       a,
+     ) => `<div class="tcCheck">${badge(a.missing ? 'UNOBSERVABLE' : (a.outcome?.verdict ?? 'NOT_RUN'))} · <b>${esc(a.id)} v${a.version}</b><br>${esc(a.missing ? '판정 기준을 찾을 수 없음' : (a.rule?.expected ?? a.rule?.checkId ?? a.rule?.testName ?? a.rule?.kind ?? ''))}
+ ${a.outcome ? `<small>${esc(a.outcome.actual)}</small>${outcomeEvidence(a.outcome.evidence ?? [])}` : ''}</div>`,
+   )
+   .join('')}`,
+   )
+   .join('')}`;
+        }
+        $('tcList').onclick = (e) => {
+          const row = e.target.closest('[data-case]');
+          if (row) show(list.find((c) => c.id === row.dataset.case));
+        };
+        $('tcFilter').oninput = $('tcState').onchange = filter;
+        filter();
+        if (focusId) show(list.find((c) => c.id === focusId));
+        if (!desk.open) desk.showModal();
+      }
+      desk.oninput = (e) => {
+        const uid = e.target.dataset.edit;
+        if (!uid) return;
+        const [id, key] = uid.split('.'),
+          obj = index.get(id) ?? tc.items.find((c) => c.id === id);
+        if (obj[key] === e.target.value) drafts.delete(uid);
+        else
+          drafts.set(uid, {
+            id,
+            field: key,
+            source: obj.path,
+            line: obj.line,
+            version: obj.version,
+            before: obj[key],
+            after: e.target.value,
+          });
+        updateDraft();
+      };
+      $('tcSave').onclick = () => {
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(
+          new Blob([JSON.stringify([...drafts.values()], null, 2)], { type: 'application/json' }),
+        );
+        a.download = 'catalog-changes.json';
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+      };
+      $('tcBody').onclick = (e) => {
+        const target = index.get(e.target.closest('[data-req]')?.dataset.req);
+        if (target) openTests(target);
+      };
+      $('tcClose').onclick = () => desk.close();
+      panel.addEventListener('click', (e) => {
+        const externalCase = e.target.closest('[data-external]');
+        if (externalCase) openTests(selected, externalCase.dataset.external);
+        if (e.target.closest('#openTests')) openTests(selected);
+      });
+      $('tcState').innerHTML =
+        '<option value="">모든 실행 상태</option>' +
+        Object.entries(statuses)
+          .map(([key, label]) => `<option value="${key}">${label}</option>`)
+          .join('');
+      updateDraft();
       function renderPanel() {
         if (!selected) {
           panel.innerHTML = `<div class="inspector-head">DETAILS · 상세 정보</div><div class="inspector-empty"><div class="eyebrow">REQUIREMENTS MAP</div><h2>항목을 선택하세요</h2><p>지도에서 CAT, FG, Feature, UR 또는 SR을 선택하면 원문과 연결 관계가 여기에 표시됩니다.</p><div class="guide"><b>탐색 방법</b>한 번 클릭: 선택<br>다시 클릭: 확대<br>휠: 계층 확대·축소<br>Esc: 선택 해제</div></div>`;
@@ -1670,7 +2225,7 @@
                   : n.type === 'SR'
                     ? uForSR(n.id)
                     : fFor(n.id);
-        panel.innerHTML = `<div class="inspector-head">SELECTED · ${n.type}<button class="close" id="closePanel" aria-label="상세 정보 닫기">×</button></div><div class="eyebrow" style="margin-top:15px">${esc(n.id)}</div><h2>${esc(n.type === 'UR' ? '사용자 요구사항' : n.type === 'SR' ? '시스템 요구사항' : title(n))}</h2><p>${esc(n.text || n.description || '')}</p>${['UR', 'SR'].includes(n.type) ? `<p><b>Priority:</b> ${esc(n.priority || '—')}<br><b>상태:</b> ${esc(n.status || '—')}</p>` : ''}${n.type === 'FG' && !n.imported ? '<p>세부 F/UR 데이터가 아직 연결되지 않은 영역입니다. 요구사항이 없다는 뜻은 아닙니다.</p>' : ''}<div class="meta">원본 위치<br><b>${esc(n.path)}:${n.line}</b><br><button class="btn" id="copyId">ID 복사</button></div>${canEnter(n) ? '<button id="enterSelected" class="btn primary">이 항목 확대 ↗</button>' : ''}${
+        panel.innerHTML = `<div class="inspector-head">SELECTED · ${n.type}<button class="close" id="closePanel" aria-label="상세 정보 닫기">×</button></div><div class="eyebrow" style="margin-top:15px">${esc(n.id)}</div><h2>${esc(n.type === 'UR' ? '사용자 요구사항' : n.type === 'SR' ? '시스템 요구사항' : title(n))}</h2><p>${esc(n.text || n.description || '')}</p>${['UR', 'SR'].includes(n.type) ? `<p><b>Priority:</b> ${esc(n.priority || '—')}<br><b>상태:</b> ${esc(n.status || '—')}</p>` : ''}${n.type === 'FG' && !n.imported ? '<p>세부 F/UR 데이터가 아직 연결되지 않은 영역입니다. 요구사항이 없다는 뜻은 아닙니다.</p>' : ''}${tcButton(n)}<div class="meta">원본 위치<br><b>${esc(n.path)}:${n.line}</b><br><button class="btn" id="copyId">ID 복사</button></div>${canEnter(n) ? '<button id="enterSelected" class="btn primary">이 항목 확대 ↗</button>' : ''}${
           n.type === 'UR' && !n.withdrawn
             ? `<h3>연결된 SR · ${sFor(n.id).length}</h3>${
                 sFor(n.id)
@@ -1941,7 +2496,11 @@
       };
       $('fgfilter').innerHTML += [...groups]
         .sort((a, b) => a.id.localeCompare(b.id))
-        .map((g) => `<option value="${g.id}">${g.id} · ${esc(g.name)}</option>`)
+        .map((g) => {
+          const summary = tc?.summaries?.[g.id];
+          const mark = !summary?.present ? '' : summary.total ? ` · TC ${summary.total}` : ' · TC 없음';
+          return `<option value="${g.id}">${g.id} · ${esc(title(g))}${mark}</option>`;
+        })
         .join('');
       $('fgfilter').onchange = (e) => go(index.get(e.target.value) || null, { select: false });
       function search() {
@@ -1954,7 +2513,7 @@
           .filter(
             (n) =>
               priorityOK(n) &&
-              [n.id, n.name, n.text, n.description, n.group].some((v) =>
+              [n.id, title(n), n.text, n.description, n.group].some((v) =>
                 String(v || '')
                   .toLowerCase()
                   .includes(q),
@@ -1964,6 +2523,14 @@
             (a, b) =>
               Number(!a.id.toLowerCase().startsWith(q)) - Number(!b.id.toLowerCase().startsWith(q)),
           );
+        const tcFound = (tc?.items ?? [])
+          .filter((c) =>
+            [c.id, c.title, c.legacy, c.group, ...(c.purpose ?? []), ...(c.target ?? [])]
+              .join(' ')
+              .toLowerCase()
+              .includes(q),
+          )
+          .slice(0, 20);
         $('results').innerHTML =
           found
             .slice(0, 30)
@@ -1972,9 +2539,15 @@
                 `<button class="result" data-result="${n.id}"><b>${n.id}${n.withdrawn ? ' · 철회' : ''}</b><span>${esc(title(n))}</span></button>`,
             )
             .join('') +
+          tcFound
+            .map(
+              (c) =>
+                `<button class="result" data-case="${esc(c.id)}" data-open="${esc(c.group)}"><b>${esc(c.id)}</b><span>${esc(c.group)} · ${esc(c.title)}</span></button>`,
+            )
+            .join('') +
           (found.length > 30
             ? `<div class="empty">${found.length}건 중 30건 표시. 검색어를 좁혀 주세요.</div>`
-            : !found.length
+            : !found.length && !tcFound.length
               ? '<div class="empty">검색 결과 없음</div>'
               : '');
         $('results').hidden = false;
@@ -1992,17 +2565,27 @@
       $('search').addEventListener('focus', search);
       $('search').addEventListener('keydown', (e) => {
         if (e.key === 'Enter') {
-          const el = $('results').querySelector('[data-result]');
-          if (el) jump(index.get(el.dataset.result));
+          activateResult($('results').querySelector('[data-result], [data-case]'));
           e.preventDefault();
         } else if (e.key === 'ArrowDown') {
           $('results').querySelector('button')?.focus();
           e.preventDefault();
         } else if (e.key === 'Escape') $('results').hidden = true;
       });
+      function activateResult(el) {
+        if (!el) return;
+        if (el.dataset.case) {
+          const node = index.get(el.dataset.open);
+          if (node) {
+            jump(node);
+            openTests(node, el.dataset.case);
+          }
+          return;
+        }
+        jump(index.get(el.dataset.result));
+      }
       $('results').onclick = (e) => {
-        const el = e.target.closest('[data-result]');
-        if (el) jump(index.get(el.dataset.result));
+        activateResult(e.target.closest('[data-result], [data-case]'));
       };
       document.addEventListener('click', (e) => {
         if (!e.target.closest('.search')) $('results').hidden = true;
@@ -2132,6 +2715,19 @@
         $('diagnosticBanner').textContent =
           `검증 실패 · 진단용 지도 (원본 집계 기준) — 표시 제외 노드 ${model.diagnostic.excludedNodes}개, 관계 ${model.diagnostic.excludedEdges}개 (F–UR 기준). 오류 수정 후 다시 생성하세요.`;
         document.querySelector('.topright a').hidden = true;
+      }
+      const catalogErrors = (model.tests?.diagnostics ?? []).filter((item) => item.severity === 'error');
+      if (catalogErrors.length) {
+        const banner = $('diagnosticBanner');
+        const prefix = banner.hidden ? '' : banner.textContent + ' ';
+        banner.hidden = false;
+        banner.textContent =
+          prefix +
+          `테스트 카탈로그 오류 ${catalogErrors.length}건. ` +
+          catalogErrors
+            .slice(0, 4)
+            .map((item) => item.message)
+            .join(' / ');
       }
       new ResizeObserver(() => {
         drawEdges();

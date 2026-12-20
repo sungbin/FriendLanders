@@ -1,0 +1,58 @@
+[
+  {
+    "id": "DEF-FG09-BUFFER",
+    "title": "시설 산출 버퍼 입고 누락",
+    "symptom": "공용 창고가 만재되면 허용된 자체 보관 공간이 있어도 채집·수확·벌목 예약과 실제 입고가 진행되지 않으며 버퍼 반출로 대기를 해소할 수 없다.",
+    "source": "packages/game-core/src/logistics/logistics-closure.test.ts · FG09 destination contracts (수정 전 실패 재현)",
+    "status": "VERIFIED",
+    "fixRef": "packages/game-core/src/economy/output-store.ts"
+  },
+  {
+    "id": "DEF-FG09-HANDOFF",
+    "title": "생산 운반 인계 거절",
+    "symptom": "예약된 판재를 운반 중인 생산 작업에 인계를 요청하면 unknown-haul이 반환된다.",
+    "source": "packages/game-core/src/logistics/logistics-closure.test.ts · FG09 destination contracts (수정 전 실패 재현)",
+    "status": "VERIFIED",
+    "fixRef": "packages/game-core/src/logistics/commands.ts"
+  },
+  {
+    "id": "DEF-FG09-CAPACITY",
+    "title": "제재소 입고 후보와 예약량 누락",
+    "symptom": "제재소 완제품 보관 공간이 공통 후보에서 제외되고 생산 용량 계산에 입고 예약량이 반영되지 않는다.",
+    "source": "packages/game-core/src/logistics/logistics-closure.test.ts · FG09 destination contracts (수정 전 실패 재현)",
+    "status": "VERIFIED",
+    "fixRef": "packages/game-core/src/production/progress.ts"
+  },
+  {
+    "id": "DEF-FG09-WORK-HOLD",
+    "title": "진행 중인 생산 회차의 자체 저장 공간을 보호한다",
+    "symptom": "제재소가 생산을 시작한 뒤에도 다른 입고 작업이 같은 마지막 한 칸을 예약할 수 있었다.",
+    "source": "tests/production-logistics.test.ts · protects the full local output of an active cycle from another haul",
+    "status": "VERIFIED",
+    "fixRef": "packages/game-core/src/economy/output-store.ts"
+  },
+  {
+    "id": "DEF-FG09-PATH-LENGTH",
+    "title": "입고 후보는 이동 시간이 아닌 도달 가능한 경로 길이로 정한다",
+    "symptom": "일반 지형 세 칸 거리의 창고보다 도로 네 칸 거리의 창고를 먼저 선택했다.",
+    "source": "tests/production-logistics.test.ts · chooses three walkable steps over four faster road steps",
+    "status": "VERIFIED",
+    "fixRef": "packages/game-core/src/logistics/storage-target.ts"
+  },
+  {
+    "id": "DEF-FG09-EXTERNAL-BATCH",
+    "title": "자체 용량을 넘는 회차의 외부 창고 확보 누락",
+    "symptom": "UR-07-010, SR-07-004, SR-09-008. 한 회차 판재 2개, 자체 용량 1, 도달 가능한 창고 여유 4일 때 원료 투입 후 30초 동안 산출을 시작하지 않는다.",
+    "source": "tools/specification/catalog-v2/production-audit.mjs · external-only",
+    "status": "VERIFIED",
+    "fixRef": "packages/game-core/src/production/batch.ts"
+  },
+  {
+    "id": "DEF-FG09-EARLY-TRANSFER",
+    "title": "자체 여유 공간이 있어도 다음 생산보다 이전을 우선",
+    "symptom": "UR-09-012, SR-09-003. 자체 용량 4에 판재 1개뿐이고 추가 원료가 있어도 외부 수요 없이 첫 판재를 창고로 먼저 옮긴다.",
+    "source": "tools/specification/catalog-v2/production-audit.mjs · spare-room",
+    "status": "VERIFIED",
+    "fixRef": "packages/game-core/src/production/progress.ts"
+  }
+]

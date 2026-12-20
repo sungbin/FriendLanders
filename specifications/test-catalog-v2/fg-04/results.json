@@ -1,0 +1,1240 @@
+[
+  {
+    "caseId": "CASE-FG04-UI-ORDER",
+    "caseVersion": 1,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T01:43:43.657Z",
+    "build": "inputs-sha256:8380713f05e1bfd0a074c3aa2e704bba6ff5587bdd6928efe903784c2ae4f696",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG04-UI-ORDER",
+        "verdict": "NOT_RUN",
+        "actual": "수동 확인 대기",
+        "evidence": []
+      }
+    ],
+    "id": "RUN-CASE-FG04-UI-ORDER-815056DC-3526-47E1-8D9F-4573433D5F23"
+  },
+  {
+    "id": "RUN-CASE-FG04-SPACE-A9458009-630B-428A-A662-815FD6CDE55F",
+    "caseId": "CASE-FG04-SPACE",
+    "caseVersion": 1,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T01:44:06.331Z",
+    "build": "vitest-sha256:6ab2246a9978c98c60162c1fd96a38fa736bda17810783355b6b356619cd65fd",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG04-SPACE",
+        "verdict": "PASS",
+        "actual": "passed construction placement and priority registers an order with no materials and still rejects a blocked cell ",
+        "evidence": [
+          "packages/game-core/src/construction/construction.test.ts#registers an order with no materials and still rejects a blocked cell"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG04-QUEUE-EDF5AF14-D276-49BF-B314-08914E7BCA29",
+    "caseId": "CASE-FG04-QUEUE",
+    "caseVersion": 1,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T01:44:06.331Z",
+    "build": "vitest-sha256:6ab2246a9978c98c60162c1fd96a38fa736bda17810783355b6b356619cd65fd",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG04-QUEUE",
+        "verdict": "PASS",
+        "actual": "passed construction placement and priority keeps a short order and selects the next one that fits available supply ",
+        "evidence": [
+          "packages/game-core/src/construction/construction.test.ts#keeps a short order and selects the next one that fits available supply"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG04-SUPPLY-9B90AC32-D49A-4F74-8CE0-F0622DD4146A",
+    "caseId": "CASE-FG04-SUPPLY",
+    "caseVersion": 1,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T01:44:06.331Z",
+    "build": "vitest-sha256:6ab2246a9978c98c60162c1fd96a38fa736bda17810783355b6b356619cd65fd",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG04-SUPPLY",
+        "verdict": "PASS",
+        "actual": "passed construction placement and priority does not ask for supply already committed to the same order ",
+        "evidence": [
+          "packages/game-core/src/construction/construction.test.ts#does not ask for supply already committed to the same order"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG04-HAUL-B38842D2-906E-4664-B746-94DC93207C45",
+    "caseId": "CASE-FG04-HAUL",
+    "caseVersion": 1,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T01:44:06.331Z",
+    "build": "vitest-sha256:6ab2246a9978c98c60162c1fd96a38fa736bda17810783355b6b356619cd65fd",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG04-HAUL",
+        "verdict": "PASS",
+        "actual": "passed construction haul and completion carries stored wood onto the site without changing the total, then consumes it on completion ",
+        "evidence": [
+          "packages/game-core/src/construction/construction.test.ts#carries stored wood onto the site without changing the total, then consumes it on completion"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG04-CREW-0B906BDF-F267-4ED3-9E8D-2FDC8A600D59",
+    "caseId": "CASE-FG04-CREW",
+    "caseVersion": 1,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T01:44:06.331Z",
+    "build": "vitest-sha256:6ab2246a9978c98c60162c1fd96a38fa736bda17810783355b6b356619cd65fd",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG04-CREW",
+        "verdict": "PASS",
+        "actual": "passed construction haul and completion lets two builders split one order and refuses a third unit ",
+        "evidence": [
+          "packages/game-core/src/construction/construction.test.ts#lets two builders split one order and refuses a third unit"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG04-STORAGE-1720511F-3FE8-49B9-970E-EF9C2E4286E1",
+    "caseId": "CASE-FG04-STORAGE",
+    "caseVersion": 1,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T01:44:06.331Z",
+    "build": "vitest-sha256:6ab2246a9978c98c60162c1fd96a38fa736bda17810783355b6b356619cd65fd",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG04-STORAGE",
+        "verdict": "PASS",
+        "actual": "passed construction haul and completion activates storage only after the storage order is completed ",
+        "evidence": [
+          "packages/game-core/src/construction/construction.test.ts#activates storage only after the storage order is completed"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG04-CARRY-8420286E-0A4F-42F8-8B22-6DAA2E5DC54E",
+    "caseId": "CASE-FG04-CARRY",
+    "caseVersion": 1,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T01:44:06.331Z",
+    "build": "vitest-sha256:6ab2246a9978c98c60162c1fd96a38fa736bda17810783355b6b356619cd65fd",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG04-CARRY",
+        "verdict": "PASS",
+        "actual": "passed construction haul and completion cancels a haul before pickup and still delivers a load already taken ",
+        "evidence": [
+          "packages/game-core/src/construction/construction.test.ts#cancels a haul before pickup and still delivers a load already taken"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG04-STAFF-B58F6AD3-4AE9-4192-AB4E-810C6EFFC8A0",
+    "caseId": "CASE-FG04-STAFF",
+    "caseVersion": 1,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T01:44:06.331Z",
+    "build": "vitest-sha256:6ab2246a9978c98c60162c1fd96a38fa736bda17810783355b6b356619cd65fd",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG04-STAFF",
+        "verdict": "PASS",
+        "actual": "passed construction haul and completion builds with an assigned resident and ignores an unassigned one ",
+        "evidence": [
+          "packages/game-core/src/construction/construction.test.ts#builds with an assigned resident and ignores an unassigned one"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG04-PACE-670B5316-0768-4BFC-A0A3-D164B53A928D",
+    "caseId": "CASE-FG04-PACE",
+    "caseVersion": 1,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T01:44:06.331Z",
+    "build": "vitest-sha256:6ab2246a9978c98c60162c1fd96a38fa736bda17810783355b6b356619cd65fd",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG04-PACE",
+        "verdict": "PASS",
+        "actual": "passed construction haul and completion holds the build timer while paused and follows game time at a new speed ",
+        "evidence": [
+          "packages/game-core/src/construction/construction.test.ts#holds the build timer while paused and follows game time at a new speed"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG04-BUSY-00CA2748-A0DD-4F94-BB71-F86F66F80A91",
+    "caseId": "CASE-FG04-BUSY",
+    "caseVersion": 1,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T01:44:06.331Z",
+    "build": "vitest-sha256:6ab2246a9978c98c60162c1fd96a38fa736bda17810783355b6b356619cd65fd",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG04-BUSY",
+        "verdict": "PASS",
+        "actual": "passed construction haul and completion does not start a construction haul while the resident is already gathering ",
+        "evidence": [
+          "packages/game-core/src/construction/construction.test.ts#does not start a construction haul while the resident is already gathering"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG04-HOLD-EC55493C-C32F-46DA-9BE0-6D4D397C7848",
+    "caseId": "CASE-FG04-HOLD",
+    "caseVersion": 1,
+    "bindingId": "mvp",
+    "recordedAt": "2026-12-19T01:44:06.331Z",
+    "build": "vitest-sha256:6ab2246a9978c98c60162c1fd96a38fa736bda17810783355b6b356619cd65fd",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG04-MVP",
+        "verdict": "PASS",
+        "actual": "passed construction haul and completion does not build orders on the MVP stage ",
+        "evidence": [
+          "packages/game-core/src/construction/construction.test.ts#does not build orders on the MVP stage"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG04-HOLD-D874761B-639F-4386-B7BC-B910CDEA908D",
+    "caseId": "CASE-FG04-HOLD",
+    "caseVersion": 1,
+    "bindingId": "idle",
+    "recordedAt": "2026-12-19T01:44:06.331Z",
+    "build": "vitest-sha256:6ab2246a9978c98c60162c1fd96a38fa736bda17810783355b6b356619cd65fd",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG04-WAIT",
+        "verdict": "PASS",
+        "actual": "passed facility placement (SR-02-002, SR-04-001, SR-04-002, SR-04-003) does not turn a construction order into a facility when time advances ",
+        "evidence": [
+          "packages/game-core/src/world/world.test.ts#does not turn a construction order into a facility when time advances"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG04-SITE-14921B03-3468-4552-AAE6-6D5B88E2E074",
+    "caseId": "CASE-FG04-SITE",
+    "caseVersion": 1,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T01:44:06.331Z",
+    "build": "vitest-sha256:6ab2246a9978c98c60162c1fd96a38fa736bda17810783355b6b356619cd65fd",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG04-SITE",
+        "verdict": "PASS",
+        "actual": "passed demolition walks a builder to the building and leaves its materials on that cell ",
+        "evidence": [
+          "packages/game-core/src/construction/construction.test.ts#walks a builder to the building and leaves its materials on that cell"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG04-CLEAR-590E46CE-99F5-4240-842F-9FEDF0DF4722",
+    "caseId": "CASE-FG04-CLEAR",
+    "caseVersion": 1,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T01:44:06.331Z",
+    "build": "vitest-sha256:6ab2246a9978c98c60162c1fd96a38fa736bda17810783355b6b356619cd65fd",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG04-CLEAR",
+        "verdict": "PASS",
+        "actual": "passed demolition drops only the materials already at an unfinished site ",
+        "evidence": [
+          "packages/game-core/src/construction/construction.test.ts#drops only the materials already at an unfinished site"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG04-TURN-AA772BC6-83DB-475D-B606-38245F03AB49",
+    "caseId": "CASE-FG04-TURN",
+    "caseVersion": 1,
+    "bindingId": "offsets",
+    "recordedAt": "2026-12-19T01:44:06.331Z",
+    "build": "vitest-sha256:6ab2246a9978c98c60162c1fd96a38fa736bda17810783355b6b356619cd65fd",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG04-TURN",
+        "verdict": "PASS",
+        "actual": "passed facility placement (SR-02-002, SR-04-001, SR-04-002, SR-04-003) rotates footprint offsets clockwise around a fixed anchor ",
+        "evidence": [
+          "packages/game-core/src/world/world.test.ts#rotates footprint offsets clockwise around a fixed anchor"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG04-TURN-6BB999DC-5537-4247-8A10-240C5710575A",
+    "caseId": "CASE-FG04-TURN",
+    "caseVersion": 1,
+    "bindingId": "bounds",
+    "recordedAt": "2026-12-19T01:44:06.331Z",
+    "build": "vitest-sha256:6ab2246a9978c98c60162c1fd96a38fa736bda17810783355b6b356619cd65fd",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG04-BOUNDS",
+        "verdict": "PASS",
+        "actual": "passed facility placement (SR-02-002, SR-04-001, SR-04-002, SR-04-003) checks the rotated rectangle and rejects a footprint that leaves the map ",
+        "evidence": [
+          "packages/game-core/src/world/world.test.ts#checks the rotated rectangle and rejects a footprint that leaves the map"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG04-CHECK-FFDC5367-B871-4491-A6BE-98F537989072",
+    "caseId": "CASE-FG04-CHECK",
+    "caseVersion": 1,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T01:44:06.331Z",
+    "build": "vitest-sha256:6ab2246a9978c98c60162c1fd96a38fa736bda17810783355b6b356619cd65fd",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG04-CHECK",
+        "verdict": "PASS",
+        "actual": "passed facility placement (SR-02-002, SR-04-001, SR-04-002, SR-04-003) records a construction order only when the same facility check passes ",
+        "evidence": [
+          "packages/game-core/src/world/world.test.ts#records a construction order only when the same facility check passes"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG04-BLOCK-7C3634F5-A2FF-4A02-B03C-D134BF7637D9",
+    "caseId": "CASE-FG04-BLOCK",
+    "caseVersion": 1,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T01:44:06.331Z",
+    "build": "vitest-sha256:6ab2246a9978c98c60162c1fd96a38fa736bda17810783355b6b356619cd65fd",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG04-BLOCK",
+        "verdict": "PASS",
+        "actual": "passed facility placement (SR-02-002, SR-04-001, SR-04-002, SR-04-003) rejects terrain, occupancy, and disallowed rotation without changing state ",
+        "evidence": [
+          "packages/game-core/src/world/world.test.ts#rejects terrain, occupancy, and disallowed rotation without changing state"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG04-YARD-25E59E11-2ADB-45A3-910A-C049602951A4",
+    "caseId": "CASE-FG04-YARD",
+    "caseVersion": 1,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T01:44:06.331Z",
+    "build": "vitest-sha256:6ab2246a9978c98c60162c1fd96a38fa736bda17810783355b6b356619cd65fd",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG04-YARD",
+        "verdict": "PASS",
+        "actual": "passed stage world initialization (SR-02-001) places the initial completed workshop from the stage and occupies those cells ",
+        "evidence": [
+          "packages/game-core/src/world/world.test.ts#places the initial completed workshop from the stage and occupies those cells"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG04-ROAD-8863B9F8-3E6E-4574-BB42-17C953767924",
+    "caseId": "CASE-FG04-ROAD",
+    "caseVersion": 1,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T01:44:06.331Z",
+    "build": "vitest-sha256:6ab2246a9978c98c60162c1fd96a38fa736bda17810783355b6b356619cd65fd",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG04-ROAD",
+        "verdict": "PASS",
+        "actual": "passed road placement (SR-04-008, SR-02-003) checks one cell and keeps that check separate from a facility footprint ",
+        "evidence": [
+          "packages/game-core/src/world/world.test.ts#checks one cell and keeps that check separate from a facility footprint"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG04-OPEN-0FDFAD24-2DB4-4F95-96A1-E208C0CD2BAC",
+    "caseId": "CASE-FG04-OPEN",
+    "caseVersion": 1,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T01:44:06.331Z",
+    "build": "vitest-sha256:6ab2246a9978c98c60162c1fd96a38fa736bda17810783355b6b356619cd65fd",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG04-OPEN",
+        "verdict": "PASS",
+        "actual": "passed road placement (SR-04-008, SR-02-003) keeps the provisional map walkable where it is not buildable, with or without a road ",
+        "evidence": [
+          "packages/game-core/src/world/world.test.ts#keeps the provisional map walkable where it is not buildable, with or without a road"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG04-FAST-DAD57053-E21B-47E5-A619-A41DBDDEAFB2",
+    "caseId": "CASE-FG04-FAST",
+    "caseVersion": 1,
+    "bindingId": "route",
+    "recordedAt": "2026-12-19T01:44:06.331Z",
+    "build": "vitest-sha256:6ab2246a9978c98c60162c1fd96a38fa736bda17810783355b6b356619cd65fd",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG04-ROUTE",
+        "verdict": "PASS",
+        "actual": "passed pathfinding chooses the minimum travel time when a longer road route is faster ",
+        "evidence": [
+          "packages/game-core/src/resident/movement.test.ts#chooses the minimum travel time when a longer road route is faster"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG04-FAST-07516BC0-C258-46DA-8F49-3F745C124809",
+    "caseId": "CASE-FG04-FAST",
+    "caseVersion": 1,
+    "bindingId": "step",
+    "recordedAt": "2026-12-19T01:44:06.331Z",
+    "build": "vitest-sha256:6ab2246a9978c98c60162c1fd96a38fa736bda17810783355b6b356619cd65fd",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG04-STEP",
+        "verdict": "PASS",
+        "actual": "passed pathfinding charges road time only for the cell being entered ",
+        "evidence": [
+          "packages/game-core/src/resident/movement.test.ts#charges road time only for the cell being entered"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG04-PREVIEW-98F4085E-759D-4F8C-9495-EA58A9EEDAF1",
+    "caseId": "CASE-FG04-PREVIEW",
+    "caseVersion": 1,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T01:44:06.331Z",
+    "build": "vitest-sha256:6ab2246a9978c98c60162c1fd96a38fa736bda17810783355b6b356619cd65fd",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG04-PREVIEW",
+        "verdict": "PASS",
+        "actual": "passed GameSession clock control (SR-01-001, SR-01-002, SR-01-003, SIM-V02, SIM-V06) places a facility while paused without advancing time ",
+        "evidence": [
+          "apps/web-game/src/application/game-session.test.ts#places a facility while paused without advancing time"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG04-SCENE-13EBB386-0CFA-40E2-A5BA-6ECFA2CC7BB6",
+    "caseId": "CASE-FG04-SCENE",
+    "caseVersion": 1,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T01:44:06.331Z",
+    "build": "vitest-sha256:6ab2246a9978c98c60162c1fd96a38fa736bda17810783355b6b356619cd65fd",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG04-SCENE",
+        "verdict": "PASS",
+        "actual": "passed dev construction scenario stays off the MVP city and can register an order before it is built ",
+        "evidence": [
+          "apps/web-game/src/dev/construction-scenario.test.ts#stays off the MVP city and can register an order before it is built"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG04-BLOCK-31C7DD3E-0CB2-412B-9E02-39FAC465E170",
+    "caseId": "CASE-FG04-BLOCK",
+    "caseVersion": 2,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T02:33:33.221Z",
+    "build": "vitest-sha256:6133fd931f02bbc67dd599808414f85c42c9fd8e5c6f6ac3c13214e024c4573a",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG04-BLOCK",
+        "verdict": "PASS",
+        "actual": "passed facility placement (SR-02-002, SR-04-001, SR-04-002, SR-04-003) rejects terrain, occupancy, and disallowed rotation without changing state ",
+        "evidence": [
+          "packages/game-core/src/world/world.test.ts#rejects terrain, occupancy, and disallowed rotation without changing state"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG04-YARD-9A1BD2FB-B473-4750-ACD6-66055CDC7882",
+    "caseId": "CASE-FG04-YARD",
+    "caseVersion": 2,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T02:33:33.221Z",
+    "build": "vitest-sha256:6133fd931f02bbc67dd599808414f85c42c9fd8e5c6f6ac3c13214e024c4573a",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG04-YARD",
+        "verdict": "PASS",
+        "actual": "passed stage world initialization (SR-02-001) places the initial completed workshop from the stage and occupies those cells ",
+        "evidence": [
+          "packages/game-core/src/world/world.test.ts#places the initial completed workshop from the stage and occupies those cells"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG04-OPEN-93E2A8E0-B61E-43AA-A875-85490AC1B970",
+    "caseId": "CASE-FG04-OPEN",
+    "caseVersion": 2,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T02:33:33.221Z",
+    "build": "vitest-sha256:6133fd931f02bbc67dd599808414f85c42c9fd8e5c6f6ac3c13214e024c4573a",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG04-OPEN",
+        "verdict": "PASS",
+        "actual": "passed road placement (SR-04-008, SR-02-003) keeps the provisional map walkable where it is not buildable, with or without a road ",
+        "evidence": [
+          "packages/game-core/src/world/world.test.ts#keeps the provisional map walkable where it is not buildable, with or without a road"
+        ]
+      }
+    ]
+  },
+  {
+    "caseId": "CASE-FG04-UI-ORDER",
+    "caseVersion": 1,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T02:33:48.115Z",
+    "build": "inputs-sha256:176b2693fca278ec30ee5693d0928d91a5510a86c623afbe7a4ed9de6f8d2072",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG04-UI-ORDER",
+        "verdict": "NOT_RUN",
+        "actual": "수동 확인 대기",
+        "evidence": []
+      }
+    ],
+    "id": "RUN-CASE-FG04-UI-ORDER-86DBD70A-98B1-4E69-9DFB-53B3B0CA88E5"
+  },
+  {
+    "id": "RUN-CASE-FG04-SPACE-6EC07899-3C7B-4E97-9878-1622FA7A73E5",
+    "caseId": "CASE-FG04-SPACE",
+    "caseVersion": 1,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T02:33:49.833Z",
+    "build": "vitest-sha256:6133fd931f02bbc67dd599808414f85c42c9fd8e5c6f6ac3c13214e024c4573a",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG04-SPACE",
+        "verdict": "PASS",
+        "actual": "passed construction placement and priority registers an order with no materials and still rejects a blocked cell ",
+        "evidence": [
+          "packages/game-core/src/construction/construction.test.ts#registers an order with no materials and still rejects a blocked cell"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG04-QUEUE-BF4B8A77-D52D-4236-ABD0-1FA9B796D557",
+    "caseId": "CASE-FG04-QUEUE",
+    "caseVersion": 1,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T02:33:49.833Z",
+    "build": "vitest-sha256:6133fd931f02bbc67dd599808414f85c42c9fd8e5c6f6ac3c13214e024c4573a",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG04-QUEUE",
+        "verdict": "PASS",
+        "actual": "passed construction placement and priority keeps a short order and selects the next one that fits available supply ",
+        "evidence": [
+          "packages/game-core/src/construction/construction.test.ts#keeps a short order and selects the next one that fits available supply"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG04-SUPPLY-52339A20-667B-4BF3-A0A0-1F81D7BD3077",
+    "caseId": "CASE-FG04-SUPPLY",
+    "caseVersion": 1,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T02:33:49.833Z",
+    "build": "vitest-sha256:6133fd931f02bbc67dd599808414f85c42c9fd8e5c6f6ac3c13214e024c4573a",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG04-SUPPLY",
+        "verdict": "PASS",
+        "actual": "passed construction placement and priority does not ask for supply already committed to the same order ",
+        "evidence": [
+          "packages/game-core/src/construction/construction.test.ts#does not ask for supply already committed to the same order"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG04-HAUL-B129C337-EA5D-4A72-A4EB-09BC56238521",
+    "caseId": "CASE-FG04-HAUL",
+    "caseVersion": 1,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T02:33:49.833Z",
+    "build": "vitest-sha256:6133fd931f02bbc67dd599808414f85c42c9fd8e5c6f6ac3c13214e024c4573a",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG04-HAUL",
+        "verdict": "PASS",
+        "actual": "passed construction haul and completion carries stored wood onto the site without changing the total, then consumes it on completion ",
+        "evidence": [
+          "packages/game-core/src/construction/construction.test.ts#carries stored wood onto the site without changing the total, then consumes it on completion"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG04-CREW-B6488FCC-7A6A-42A2-A8C3-B173A60C803B",
+    "caseId": "CASE-FG04-CREW",
+    "caseVersion": 1,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T02:33:49.833Z",
+    "build": "vitest-sha256:6133fd931f02bbc67dd599808414f85c42c9fd8e5c6f6ac3c13214e024c4573a",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG04-CREW",
+        "verdict": "PASS",
+        "actual": "passed construction haul and completion lets two builders split one order and refuses a third unit ",
+        "evidence": [
+          "packages/game-core/src/construction/construction.test.ts#lets two builders split one order and refuses a third unit"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG04-STORAGE-1C7D9FB7-F9D2-4F3C-B26C-3404FBFF3DFD",
+    "caseId": "CASE-FG04-STORAGE",
+    "caseVersion": 1,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T02:33:49.833Z",
+    "build": "vitest-sha256:6133fd931f02bbc67dd599808414f85c42c9fd8e5c6f6ac3c13214e024c4573a",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG04-STORAGE",
+        "verdict": "PASS",
+        "actual": "passed construction haul and completion activates storage only after the storage order is completed ",
+        "evidence": [
+          "packages/game-core/src/construction/construction.test.ts#activates storage only after the storage order is completed"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG04-CARRY-5D8A6321-2559-4A8C-971D-D8EE7AB3973B",
+    "caseId": "CASE-FG04-CARRY",
+    "caseVersion": 1,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T02:33:49.833Z",
+    "build": "vitest-sha256:6133fd931f02bbc67dd599808414f85c42c9fd8e5c6f6ac3c13214e024c4573a",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG04-CARRY",
+        "verdict": "PASS",
+        "actual": "passed construction haul and completion cancels a haul before pickup and still delivers a load already taken ",
+        "evidence": [
+          "packages/game-core/src/construction/construction.test.ts#cancels a haul before pickup and still delivers a load already taken"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG04-STAFF-178848A0-AE05-4C44-AFFD-10A3D72D54C9",
+    "caseId": "CASE-FG04-STAFF",
+    "caseVersion": 1,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T02:33:49.833Z",
+    "build": "vitest-sha256:6133fd931f02bbc67dd599808414f85c42c9fd8e5c6f6ac3c13214e024c4573a",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG04-STAFF",
+        "verdict": "PASS",
+        "actual": "passed construction haul and completion builds with an assigned resident and ignores an unassigned one ",
+        "evidence": [
+          "packages/game-core/src/construction/construction.test.ts#builds with an assigned resident and ignores an unassigned one"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG04-PACE-C70C5C3D-EE9D-40D2-9E64-40287976293F",
+    "caseId": "CASE-FG04-PACE",
+    "caseVersion": 1,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T02:33:49.833Z",
+    "build": "vitest-sha256:6133fd931f02bbc67dd599808414f85c42c9fd8e5c6f6ac3c13214e024c4573a",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG04-PACE",
+        "verdict": "PASS",
+        "actual": "passed construction haul and completion holds the build timer while paused and follows game time at a new speed ",
+        "evidence": [
+          "packages/game-core/src/construction/construction.test.ts#holds the build timer while paused and follows game time at a new speed"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG04-BUSY-8E15C2A6-6EA4-4493-834A-9DAAE1016A46",
+    "caseId": "CASE-FG04-BUSY",
+    "caseVersion": 1,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T02:33:49.833Z",
+    "build": "vitest-sha256:6133fd931f02bbc67dd599808414f85c42c9fd8e5c6f6ac3c13214e024c4573a",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG04-BUSY",
+        "verdict": "PASS",
+        "actual": "passed construction haul and completion does not start a construction haul while the resident is already gathering ",
+        "evidence": [
+          "packages/game-core/src/construction/construction.test.ts#does not start a construction haul while the resident is already gathering"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG04-HOLD-B05F75D5-75C3-4932-BDA9-30F68166E8CC",
+    "caseId": "CASE-FG04-HOLD",
+    "caseVersion": 1,
+    "bindingId": "mvp",
+    "recordedAt": "2026-12-19T02:33:49.833Z",
+    "build": "vitest-sha256:6133fd931f02bbc67dd599808414f85c42c9fd8e5c6f6ac3c13214e024c4573a",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG04-MVP",
+        "verdict": "PASS",
+        "actual": "passed construction haul and completion does not build orders on the MVP stage ",
+        "evidence": [
+          "packages/game-core/src/construction/construction.test.ts#does not build orders on the MVP stage"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG04-HOLD-A356A519-C51A-4FC1-8D64-842E85107D3B",
+    "caseId": "CASE-FG04-HOLD",
+    "caseVersion": 1,
+    "bindingId": "idle",
+    "recordedAt": "2026-12-19T02:33:49.833Z",
+    "build": "vitest-sha256:6133fd931f02bbc67dd599808414f85c42c9fd8e5c6f6ac3c13214e024c4573a",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG04-WAIT",
+        "verdict": "PASS",
+        "actual": "passed facility placement (SR-02-002, SR-04-001, SR-04-002, SR-04-003) does not turn a construction order into a facility when time advances ",
+        "evidence": [
+          "packages/game-core/src/world/world.test.ts#does not turn a construction order into a facility when time advances"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG04-SITE-8C3CCC41-D831-43CA-B406-EB3600ADF838",
+    "caseId": "CASE-FG04-SITE",
+    "caseVersion": 1,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T02:33:49.833Z",
+    "build": "vitest-sha256:6133fd931f02bbc67dd599808414f85c42c9fd8e5c6f6ac3c13214e024c4573a",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG04-SITE",
+        "verdict": "PASS",
+        "actual": "passed demolition walks a builder to the building and leaves its materials on that cell ",
+        "evidence": [
+          "packages/game-core/src/construction/construction.test.ts#walks a builder to the building and leaves its materials on that cell"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG04-CLEAR-A28EE647-E4A0-4ACB-8BD1-679B906390DC",
+    "caseId": "CASE-FG04-CLEAR",
+    "caseVersion": 1,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T02:33:49.833Z",
+    "build": "vitest-sha256:6133fd931f02bbc67dd599808414f85c42c9fd8e5c6f6ac3c13214e024c4573a",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG04-CLEAR",
+        "verdict": "PASS",
+        "actual": "passed demolition drops only the materials already at an unfinished site ",
+        "evidence": [
+          "packages/game-core/src/construction/construction.test.ts#drops only the materials already at an unfinished site"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG04-TURN-36FFE98E-DB39-487E-877F-B2F17054EF44",
+    "caseId": "CASE-FG04-TURN",
+    "caseVersion": 1,
+    "bindingId": "offsets",
+    "recordedAt": "2026-12-19T02:33:49.833Z",
+    "build": "vitest-sha256:6133fd931f02bbc67dd599808414f85c42c9fd8e5c6f6ac3c13214e024c4573a",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG04-TURN",
+        "verdict": "PASS",
+        "actual": "passed facility placement (SR-02-002, SR-04-001, SR-04-002, SR-04-003) rotates footprint offsets clockwise around a fixed anchor ",
+        "evidence": [
+          "packages/game-core/src/world/world.test.ts#rotates footprint offsets clockwise around a fixed anchor"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG04-TURN-3086D597-DC46-4213-BCF6-1085779E4E8F",
+    "caseId": "CASE-FG04-TURN",
+    "caseVersion": 1,
+    "bindingId": "bounds",
+    "recordedAt": "2026-12-19T02:33:49.833Z",
+    "build": "vitest-sha256:6133fd931f02bbc67dd599808414f85c42c9fd8e5c6f6ac3c13214e024c4573a",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG04-BOUNDS",
+        "verdict": "PASS",
+        "actual": "passed facility placement (SR-02-002, SR-04-001, SR-04-002, SR-04-003) checks the rotated rectangle and rejects a footprint that leaves the map ",
+        "evidence": [
+          "packages/game-core/src/world/world.test.ts#checks the rotated rectangle and rejects a footprint that leaves the map"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG04-CHECK-3F19E2AC-65D6-4BF0-BAC0-18701A1FA037",
+    "caseId": "CASE-FG04-CHECK",
+    "caseVersion": 1,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T02:33:49.833Z",
+    "build": "vitest-sha256:6133fd931f02bbc67dd599808414f85c42c9fd8e5c6f6ac3c13214e024c4573a",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG04-CHECK",
+        "verdict": "PASS",
+        "actual": "passed facility placement (SR-02-002, SR-04-001, SR-04-002, SR-04-003) records a construction order only when the same facility check passes ",
+        "evidence": [
+          "packages/game-core/src/world/world.test.ts#records a construction order only when the same facility check passes"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG04-BLOCK-229C1F53-957A-4E83-8925-6B006FB33713",
+    "caseId": "CASE-FG04-BLOCK",
+    "caseVersion": 2,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T02:33:49.833Z",
+    "build": "vitest-sha256:6133fd931f02bbc67dd599808414f85c42c9fd8e5c6f6ac3c13214e024c4573a",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG04-BLOCK",
+        "verdict": "PASS",
+        "actual": "passed facility placement (SR-02-002, SR-04-001, SR-04-002, SR-04-003) rejects terrain, occupancy, and disallowed rotation without changing state ",
+        "evidence": [
+          "packages/game-core/src/world/world.test.ts#rejects terrain, occupancy, and disallowed rotation without changing state"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG04-YARD-2CED07A2-1A2B-4AF5-B1FB-E40DD3F65395",
+    "caseId": "CASE-FG04-YARD",
+    "caseVersion": 2,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T02:33:49.833Z",
+    "build": "vitest-sha256:6133fd931f02bbc67dd599808414f85c42c9fd8e5c6f6ac3c13214e024c4573a",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG04-YARD",
+        "verdict": "PASS",
+        "actual": "passed stage world initialization (SR-02-001) places the initial completed workshop from the stage and occupies those cells ",
+        "evidence": [
+          "packages/game-core/src/world/world.test.ts#places the initial completed workshop from the stage and occupies those cells"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG04-ROAD-CA5CF9A6-9853-4181-B1F6-D8F0B01495BD",
+    "caseId": "CASE-FG04-ROAD",
+    "caseVersion": 1,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T02:33:49.833Z",
+    "build": "vitest-sha256:6133fd931f02bbc67dd599808414f85c42c9fd8e5c6f6ac3c13214e024c4573a",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG04-ROAD",
+        "verdict": "PASS",
+        "actual": "passed road placement (SR-04-008, SR-02-003) checks one cell and keeps that check separate from a facility footprint ",
+        "evidence": [
+          "packages/game-core/src/world/world.test.ts#checks one cell and keeps that check separate from a facility footprint"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG04-OPEN-753EED2C-C081-4AE4-B5BB-6430C2E0F0BB",
+    "caseId": "CASE-FG04-OPEN",
+    "caseVersion": 2,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T02:33:49.833Z",
+    "build": "vitest-sha256:6133fd931f02bbc67dd599808414f85c42c9fd8e5c6f6ac3c13214e024c4573a",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG04-OPEN",
+        "verdict": "PASS",
+        "actual": "passed road placement (SR-04-008, SR-02-003) keeps the provisional map walkable where it is not buildable, with or without a road ",
+        "evidence": [
+          "packages/game-core/src/world/world.test.ts#keeps the provisional map walkable where it is not buildable, with or without a road"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG04-FAST-C9FB6919-14F5-4CC2-B157-5841D6B4DFD4",
+    "caseId": "CASE-FG04-FAST",
+    "caseVersion": 1,
+    "bindingId": "route",
+    "recordedAt": "2026-12-19T02:33:49.833Z",
+    "build": "vitest-sha256:6133fd931f02bbc67dd599808414f85c42c9fd8e5c6f6ac3c13214e024c4573a",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG04-ROUTE",
+        "verdict": "PASS",
+        "actual": "passed pathfinding chooses the minimum travel time when a longer road route is faster ",
+        "evidence": [
+          "packages/game-core/src/resident/movement.test.ts#chooses the minimum travel time when a longer road route is faster"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG04-FAST-D4E1ACE3-AB39-47EC-8206-110A7A709056",
+    "caseId": "CASE-FG04-FAST",
+    "caseVersion": 1,
+    "bindingId": "step",
+    "recordedAt": "2026-12-19T02:33:49.833Z",
+    "build": "vitest-sha256:6133fd931f02bbc67dd599808414f85c42c9fd8e5c6f6ac3c13214e024c4573a",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG04-STEP",
+        "verdict": "PASS",
+        "actual": "passed pathfinding charges road time only for the cell being entered ",
+        "evidence": [
+          "packages/game-core/src/resident/movement.test.ts#charges road time only for the cell being entered"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG04-PREVIEW-960CEC46-C4EB-4272-9F25-4BCB8176EE05",
+    "caseId": "CASE-FG04-PREVIEW",
+    "caseVersion": 1,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T02:33:49.833Z",
+    "build": "vitest-sha256:6133fd931f02bbc67dd599808414f85c42c9fd8e5c6f6ac3c13214e024c4573a",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG04-PREVIEW",
+        "verdict": "PASS",
+        "actual": "passed GameSession clock control (SR-01-001, SR-01-002, SR-01-003, SIM-V02, SIM-V06) places a facility while paused without advancing time ",
+        "evidence": [
+          "apps/web-game/src/application/game-session.test.ts#places a facility while paused without advancing time"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG04-SCENE-1249E662-A947-4211-8E78-FBC92568B354",
+    "caseId": "CASE-FG04-SCENE",
+    "caseVersion": 1,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T02:33:49.833Z",
+    "build": "vitest-sha256:6133fd931f02bbc67dd599808414f85c42c9fd8e5c6f6ac3c13214e024c4573a",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG04-SCENE",
+        "verdict": "PASS",
+        "actual": "passed dev construction scenario stays off the MVP city and can register an order before it is built ",
+        "evidence": [
+          "apps/web-game/src/dev/construction-scenario.test.ts#stays off the MVP city and can register an order before it is built"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG04-PACE-ACEA622B-8B99-4BE0-B100-6893B81AF6F6",
+    "caseId": "CASE-FG04-PACE",
+    "caseVersion": 2,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T03:13:43.613Z",
+    "build": "vitest-sha256:d3960f235e43f8ae3b98af2e8c5367021409e1a56c2c05a89935e87a84ce5b19",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG04-PACE",
+        "verdict": "PASS",
+        "actual": "passed construction haul and completion holds the build timer while paused and follows game time at a new speed ",
+        "evidence": [
+          "packages/game-core/src/construction/construction.test.ts#holds the build timer while paused and follows game time at a new speed"
+        ]
+      }
+    ]
+  },
+  {
+    "caseId": "CASE-FG04-ORDER-DOM",
+    "caseVersion": 1,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T08:40:20.804Z",
+    "build": "inputs-sha256:9bc056fa170016fb11b9e9535822613a29abb1315144037eed6fb614d4cddad4",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG04-ORDER-DOM-MAIN",
+        "verdict": "PASS",
+        "actual": "PASS order order-1 / not-storage",
+        "evidence": [
+          "tools/specification/town-browser.mjs#order"
+        ]
+      }
+    ],
+    "id": "RUN-CASE-FG04-ORDER-DOM-A60C24D9-BDA8-44A1-B76A-AEA7BE4CD27A"
+  },
+  {
+    "id": "RUN-CASE-FG04-LAST-WORKSHOP-B3B5F2D9-A2D6-4DF2-991C-F82C51D52D9D",
+    "caseId": "CASE-FG04-LAST-WORKSHOP",
+    "caseVersion": 1,
+    "bindingId": "batch",
+    "recordedAt": "2026-12-19T08:48:32.153Z",
+    "build": "vitest-sha256:88e2a3074006ac7e526be3d349f5f15beb1ae3bee2a7bcbb531b0da87426a97b",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG04-LAST-WORKSHOP-BATCH",
+        "verdict": "PASS",
+        "actual": "passed protects the last finished workshop across batch and pending demolition requests ",
+        "evidence": [
+          "tests/workshop-boundary.test.ts#protects the last finished workshop across batch and pending demolition requests"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG04-LAST-WORKSHOP-B295EC48-1F64-4911-92B5-8BA750E3CE28",
+    "caseId": "CASE-FG04-LAST-WORKSHOP",
+    "caseVersion": 1,
+    "bindingId": "pair",
+    "recordedAt": "2026-12-19T08:48:32.153Z",
+    "build": "vitest-sha256:88e2a3074006ac7e526be3d349f5f15beb1ae3bee2a7bcbb531b0da87426a97b",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG04-LAST-WORKSHOP-PAIR",
+        "verdict": "PASS",
+        "actual": "passed construction core rules separated from UI lets a staffed workshop demolish one of two finished workshops ",
+        "evidence": [
+          "tests/cursor-construction-core.test.ts#lets a staffed workshop demolish one of two finished workshops"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG04-LAST-WORKSHOP-570BEA21-90A3-4392-8721-030AA6B718A1",
+    "caseId": "CASE-FG04-LAST-WORKSHOP",
+    "caseVersion": 1,
+    "bindingId": "last",
+    "recordedAt": "2026-12-19T08:48:32.153Z",
+    "build": "vitest-sha256:88e2a3074006ac7e526be3d349f5f15beb1ae3bee2a7bcbb531b0da87426a97b",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG04-LAST-WORKSHOP-LAST",
+        "verdict": "PASS",
+        "actual": "passed construction core rules separated from UI refuses demolishing the last finished builders workshop ",
+        "evidence": [
+          "tests/cursor-construction-core.test.ts#refuses demolishing the last finished builders workshop"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG04-ROAD-STRIP-549D06F5-5593-42AE-BBAB-2714172B32C1",
+    "caseId": "CASE-FG04-ROAD-STRIP",
+    "caseVersion": 1,
+    "bindingId": "immediate",
+    "recordedAt": "2026-12-19T11:13:39.682Z",
+    "build": "vitest-sha256:24b69391e3284616db4725ea5c3c83536fd7010ddc5125556f5ae69777f9de27",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG04-ROAD-IMMEDIATE",
+        "verdict": "PASS",
+        "actual": "passed road core rules separated from screen display places three consecutive road cells immediately when the catalog has no road facility ",
+        "evidence": [
+          "tests/cursor-road-core.test.ts#places three consecutive road cells immediately when the catalog has no road facility"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG04-ROAD-STRIP-36201A9D-EF41-46C1-BE81-04E8E422A529",
+    "caseId": "CASE-FG04-ROAD-STRIP",
+    "caseVersion": 1,
+    "bindingId": "queued",
+    "recordedAt": "2026-12-19T11:13:39.682Z",
+    "build": "vitest-sha256:24b69391e3284616db4725ea5c3c83536fd7010ddc5125556f5ae69777f9de27",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG04-ROAD-STRIP",
+        "verdict": "PASS",
+        "actual": "passed road core rules separated from screen display queues three consecutive road orders and lays each tile only after workshop work ",
+        "evidence": [
+          "tests/cursor-road-core.test.ts#queues three consecutive road orders and lays each tile only after workshop work"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG04-ROAD-REMOVE-5C7092F4-1392-45B4-ADB6-0230003B731E",
+    "caseId": "CASE-FG04-ROAD-REMOVE",
+    "caseVersion": 1,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T11:13:42.631Z",
+    "build": "vitest-sha256:89bfcfd877090a3b1a4bab1a5a7395e17f7aa73e5b58663e95f1884cd83c168d",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG04-ROAD-REMOVE",
+        "verdict": "PASS",
+        "actual": "passed road core rules separated from screen display removes a finished road after a staffed workshop receives the cancel request ",
+        "evidence": [
+          "tests/cursor-road-core.test.ts#removes a finished road after a staffed workshop receives the cancel request"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG04-SHORT-CORE-609B8F62-3C71-4337-B316-5108DB46D3C8",
+    "caseId": "CASE-FG04-SHORT-CORE",
+    "caseVersion": 1,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T11:13:45.892Z",
+    "build": "vitest-sha256:5c8016c6072dc80316cac5082ff89330254094715a9645425fed0a83e3d0b01e",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG04-SHORT-CORE",
+        "verdict": "PASS",
+        "actual": "passed road core rules separated from screen display keeps a material-short facility order short and does not treat a road order as that same shortage ",
+        "evidence": [
+          "tests/cursor-road-core.test.ts#keeps a material-short facility order short and does not treat a road order as that same shortage"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG04-CANCEL-901F3B18-1EAD-4C00-A12F-82D9C0FA0A79",
+    "caseId": "CASE-FG04-CANCEL",
+    "caseVersion": 1,
+    "bindingId": "short",
+    "recordedAt": "2026-12-19T11:35:46.662Z",
+    "build": "vitest-sha256:811032b531884c090985c9fffaeb3b1890762f4e6e8a4e21adbe8de93671e4a2",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG04-CANCEL-SHORT",
+        "verdict": "PASS",
+        "actual": "passed construction cancel and occupancy cancels an unsupplied order and keeps warehouse wood unchanged ",
+        "evidence": [
+          "tests/cursor-construction-cancel.test.ts#cancels an unsupplied order and keeps warehouse wood unchanged"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG04-CANCEL-B9E7231E-8447-4211-876A-4152F2FE62F0",
+    "caseId": "CASE-FG04-CANCEL",
+    "caseVersion": 1,
+    "bindingId": "haul",
+    "recordedAt": "2026-12-19T11:35:46.662Z",
+    "build": "vitest-sha256:811032b531884c090985c9fffaeb3b1890762f4e6e8a4e21adbe8de93671e4a2",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG04-CANCEL-HAUL",
+        "verdict": "PASS",
+        "actual": "passed construction cancel and occupancy cancels during a material haul without duplicating wood and frees the cell after removal ",
+        "evidence": [
+          "tests/cursor-construction-cancel.test.ts#cancels during a material haul without duplicating wood and frees the cell after removal"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG04-CANCEL-A5D748DD-7AE2-4265-8553-BC6A5808207F",
+    "caseId": "CASE-FG04-CANCEL",
+    "caseVersion": 1,
+    "bindingId": "road",
+    "recordedAt": "2026-12-19T11:35:46.662Z",
+    "build": "vitest-sha256:811032b531884c090985c9fffaeb3b1890762f4e6e8a4e21adbe8de93671e4a2",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG04-CANCEL-ROAD",
+        "verdict": "PASS",
+        "actual": "passed construction cancel and occupancy releases a removed road cell so another road can occupy it ",
+        "evidence": [
+          "tests/cursor-construction-cancel.test.ts#releases a removed road cell so another road can occupy it"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG04-ROAD-PREVIEW-AF6553EC-25D0-4E75-A8C9-F675167D7221",
+    "caseId": "CASE-FG04-ROAD-PREVIEW",
+    "caseVersion": 1,
+    "bindingId": "elbow",
+    "recordedAt": "2026-12-19T11:35:47.237Z",
+    "build": "vitest-sha256:8863411c5606fdddeab24d417d0220fc06e8c9947fc25eee5b3b0f4188270448",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG04-ROAD-PREVIEW",
+        "verdict": "PASS",
+        "actual": "passed roadRoute keeps the longer elbow when the ground is open ",
+        "evidence": [
+          "apps/web-game/src/presentation/road-route.test.ts#keeps the longer elbow when the ground is open"
+        ]
+      }
+    ]
+  },
+  {
+    "caseId": "CASE-FG04-ROAD-DOM",
+    "caseVersion": 1,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T11:51:07.531Z",
+    "build": "inputs-sha256:a776e01715c3e8e83a0c1a148c92adc4c601cb5b1739feda6a4d575b6986a583",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG04-ROAD-DOM",
+        "verdict": "PASS",
+        "actual": "PASS build population 2 road cancel, completed road, builder resident-1 arrived, tile reusable",
+        "evidence": [
+          "tools/specification/town-browser.mjs#build"
+        ]
+      }
+    ],
+    "id": "RUN-CASE-FG04-ROAD-DOM-4F93E5E3-043A-4B79-AE66-B5FDACD98A55"
+  }
+]

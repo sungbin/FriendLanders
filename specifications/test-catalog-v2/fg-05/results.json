@@ -1,0 +1,362 @@
+[
+  {
+    "id": "RUN-CASE-FG05-SEED-37EAF54D-C055-49A0-9AB4-8DFC4D214510",
+    "caseId": "CASE-FG05-SEED",
+    "caseVersion": 1,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T03:54:11.886Z",
+    "build": "vitest-sha256:a14492be73346cb2bc67909151818fbcb0f0d6f897417df1486ff92af6c8eb4e",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG05-SEED",
+        "verdict": "PASS",
+        "actual": "passed birth repeats the same child for the same seed and skips a morning that has already started ",
+        "evidence": [
+          "packages/game-core/src/population/population.test.ts#repeats the same child for the same seed and skips a morning that has already started"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG05-RATIO-20286D88-6A21-4722-A522-B75E5E7B9994",
+    "caseId": "CASE-FG05-RATIO",
+    "caseVersion": 1,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T03:54:11.886Z",
+    "build": "vitest-sha256:a14492be73346cb2bc67909151818fbcb0f0d6f897417df1486ff92af6c8eb4e",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG05-RATIO",
+        "verdict": "PASS",
+        "actual": "passed birth does not give birth when either adult sex, children, or the elderly are the whole population ",
+        "evidence": [
+          "packages/game-core/src/population/population.test.ts#does not give birth when either adult sex, children, or the elderly are the whole population"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG05-ROLL-C13CDDE2-F8BD-4579-B73A-FD461320B06B",
+    "caseId": "CASE-FG05-ROLL",
+    "caseVersion": 1,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T03:54:11.886Z",
+    "build": "vitest-sha256:a14492be73346cb2bc67909151818fbcb0f0d6f897417df1486ff92af6c8eb4e",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG05-ROLL",
+        "verdict": "PASS",
+        "actual": "passed birth lowers the chance when the adult sexes are unbalanced and keeps that roll ",
+        "evidence": [
+          "packages/game-core/src/population/population.test.ts#lowers the chance when the adult sexes are unbalanced and keeps that roll"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG05-MORNING-990FBBF5-045F-4620-83C6-68DC02B89888",
+    "caseId": "CASE-FG05-MORNING",
+    "caseVersion": 1,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T03:54:11.886Z",
+    "build": "vitest-sha256:a14492be73346cb2bc67909151818fbcb0f0d6f897417df1486ff92af6c8eb4e",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG05-MORNING",
+        "verdict": "PASS",
+        "actual": "passed birth judges once for each morning a long step crosses ",
+        "evidence": [
+          "packages/game-core/src/population/population.test.ts#judges once for each morning a long step crosses"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG05-HOME-DD474A15-3BA0-49F5-9140-D5B01C162802",
+    "caseId": "CASE-FG05-HOME",
+    "caseVersion": 1,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T03:54:11.886Z",
+    "build": "vitest-sha256:a14492be73346cb2bc67909151818fbcb0f0d6f897417df1486ff92af6c8eb4e",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG05-HOME",
+        "verdict": "PASS",
+        "actual": "passed birth fills an open house and leaves a birth unhoused when the house is full ",
+        "evidence": [
+          "packages/game-core/src/population/population.test.ts#fills an open house and leaves a birth unhoused when the house is full"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG05-ORDER-D3FAC844-B58E-4B0A-A43A-CA3D02F96863",
+    "caseId": "CASE-FG05-ORDER",
+    "caseVersion": 1,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T03:54:11.886Z",
+    "build": "vitest-sha256:a14492be73346cb2bc67909151818fbcb0f0d6f897417df1486ff92af6c8eb4e",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG05-ORDER",
+        "verdict": "PASS",
+        "actual": "passed birth counts a death before the birth roll ",
+        "evidence": [
+          "packages/game-core/src/population/population.test.ts#counts a death before the birth roll"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG05-CHILD-1087895E-D999-4C60-BB94-FC1FAA76CF85",
+    "caseId": "CASE-FG05-CHILD",
+    "caseVersion": 1,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T03:54:11.886Z",
+    "build": "vitest-sha256:a14492be73346cb2bc67909151818fbcb0f0d6f897417df1486ff92af6c8eb4e",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG05-CHILD",
+        "verdict": "PASS",
+        "actual": "passed age and labor keeps a child off the labor list until the adult age and then fills the open seat ",
+        "evidence": [
+          "packages/game-core/src/population/population.test.ts#keeps a child off the labor list until the adult age and then fills the open seat"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG05-ELDER-B0F7BEB7-58A0-418F-A2CF-9A595BF7E6F9",
+    "caseId": "CASE-FG05-ELDER",
+    "caseVersion": 1,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T03:54:11.886Z",
+    "build": "vitest-sha256:a14492be73346cb2bc67909151818fbcb0f0d6f897417df1486ff92af6c8eb4e",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG05-ELDER",
+        "verdict": "PASS",
+        "actual": "passed age and labor lets an elderly resident take the same labor seat as an adult ",
+        "evidence": [
+          "packages/game-core/src/population/population.test.ts#lets an elderly resident take the same labor seat as an adult"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG05-AGING-50052AEC-45BC-4E41-9281-9ADEE4BE740C",
+    "caseId": "CASE-FG05-AGING",
+    "caseVersion": 1,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T03:54:11.886Z",
+    "build": "vitest-sha256:a14492be73346cb2bc67909151818fbcb0f0d6f897417df1486ff92af6c8eb4e",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG05-AGING",
+        "verdict": "PASS",
+        "actual": "passed age and labor frees the home when aging kills a resident ",
+        "evidence": [
+          "packages/game-core/src/population/population.test.ts#frees the home when aging kills a resident"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG05-ADULT-AC668AB7-E0AA-42F2-ADC6-68EAFF8BD732",
+    "caseId": "CASE-FG05-ADULT",
+    "caseVersion": 1,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T03:54:11.886Z",
+    "build": "vitest-sha256:a14492be73346cb2bc67909151818fbcb0f0d6f897417df1486ff92af6c8eb4e",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG05-ADULT",
+        "verdict": "PASS",
+        "actual": "passed age and labor counts every adult in the birth ratio ",
+        "evidence": [
+          "packages/game-core/src/population/population.test.ts#counts every adult in the birth ratio"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG05-STARVE-77D2BF82-1A4E-4513-BA80-CC2F481164EB",
+    "caseId": "CASE-FG05-STARVE",
+    "caseVersion": 1,
+    "bindingId": "wake",
+    "recordedAt": "2026-12-19T03:54:11.886Z",
+    "build": "vitest-sha256:a14492be73346cb2bc67909151818fbcb0f0d6f897417df1486ff92af6c8eb4e",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG05-WAKE",
+        "verdict": "PASS",
+        "actual": "passed resident food judges starvation only when an 08:00 boundary is reached ",
+        "evidence": [
+          "packages/game-core/src/food/food.test.ts#judges starvation only when an 08:00 boundary is reached"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG05-STARVE-AEAD6693-53E1-45E4-8EEC-318B50D1C6AB",
+    "caseId": "CASE-FG05-STARVE",
+    "caseVersion": 1,
+    "bindingId": "fast",
+    "recordedAt": "2026-12-19T03:54:11.886Z",
+    "build": "vitest-sha256:a14492be73346cb2bc67909151818fbcb0f0d6f897417df1486ff92af6c8eb4e",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG05-FAST",
+        "verdict": "PASS",
+        "actual": "passed resident food AC-33 AC-34 stays hungry for less than three days and clears that count after eating ",
+        "evidence": [
+          "packages/game-core/src/food/food.test.ts#AC-33 AC-34 stays hungry for less than three days and clears that count after eating"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG05-STARVE-20D5BDE6-5776-42A4-8716-F17A3A064409",
+    "caseId": "CASE-FG05-STARVE",
+    "caseVersion": 1,
+    "bindingId": "recent",
+    "recordedAt": "2026-12-19T03:54:11.886Z",
+    "build": "vitest-sha256:a14492be73346cb2bc67909151818fbcb0f0d6f897417df1486ff92af6c8eb4e",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG05-RECENT",
+        "verdict": "PASS",
+        "actual": "passed resident food lets a recent meal survive the next 08:00 and then eat ",
+        "evidence": [
+          "packages/game-core/src/food/food.test.ts#lets a recent meal survive the next 08:00 and then eat"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG05-COUNT-505598E5-91FE-4680-9CCC-1D425B965863",
+    "caseId": "CASE-FG05-COUNT",
+    "caseVersion": 1,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T03:54:11.886Z",
+    "build": "vitest-sha256:a14492be73346cb2bc67909151818fbcb0f0d6f897417df1486ff92af6c8eb4e",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG05-COUNT",
+        "verdict": "PASS",
+        "actual": "passed village summary counts living residents and splits workable people from children ",
+        "evidence": [
+          "apps/web-game/src/application/game-session.test.ts#counts living residents and splits workable people from children"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG05-DEATH-RELIEF-ACD8D656-599B-482A-8B0E-08355FE4089A",
+    "caseId": "CASE-FG05-DEATH-RELIEF",
+    "caseVersion": 1,
+    "bindingId": "immediate",
+    "recordedAt": "2026-12-19T08:40:25.083Z",
+    "build": "vitest-sha256:5e91fe9fd3d2fe3bb2d9ee2f5f4ed1c16d00067ecee231b1218c827a35f85b11",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG05-DEATH-RELIEF-IMMEDIATE",
+        "verdict": "PASS",
+        "actual": "passed reassigns an open seat immediately when relief is already eligible ",
+        "evidence": [
+          "tests/death-relief.test.ts#reassigns an open seat immediately when relief is already eligible"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG05-DEATH-RELIEF-A022F295-4096-40A4-AC07-96A6919416CD",
+    "caseId": "CASE-FG05-DEATH-RELIEF",
+    "caseVersion": 1,
+    "bindingId": "delayed",
+    "recordedAt": "2026-12-19T08:40:25.083Z",
+    "build": "vitest-sha256:5e91fe9fd3d2fe3bb2d9ee2f5f4ed1c16d00067ecee231b1218c827a35f85b11",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG05-DEATH-RELIEF-DELAYED",
+        "verdict": "PASS",
+        "actual": "passed SR-05-007 stops the deceased mill worker and resumes the reserved batch only after relief arrives ",
+        "evidence": [
+          "tests/death-relief.test.ts#SR-05-007 stops the deceased mill worker and resumes the reserved batch only after relief arrives"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG05-DEATH-RELIEF-9D32A5FF-C169-446A-95A2-8C50E411CD90",
+    "caseId": "CASE-FG05-DEATH-RELIEF",
+    "caseVersion": 1,
+    "bindingId": "mill",
+    "recordedAt": "2026-12-19T08:40:25.083Z",
+    "build": "vitest-sha256:5e91fe9fd3d2fe3bb2d9ee2f5f4ed1c16d00067ecee231b1218c827a35f85b11",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG05-DEATH-RELIEF-MILL",
+        "verdict": "PASS",
+        "actual": "passed lets the sole survivor deposit the dropped plank at the nearest mill before filling the mill seat ",
+        "evidence": [
+          "tests/death-relief.test.ts#lets the sole survivor deposit the dropped plank at the nearest mill before filling the mill seat"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG05-DEATH-RELIEF-1B159254-06EF-4CEA-AB23-1412F87CFD96",
+    "caseId": "CASE-FG05-DEATH-RELIEF",
+    "caseVersion": 1,
+    "bindingId": "storage",
+    "recordedAt": "2026-12-19T08:40:25.083Z",
+    "build": "vitest-sha256:5e91fe9fd3d2fe3bb2d9ee2f5f4ed1c16d00067ecee231b1218c827a35f85b11",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG05-DEATH-RELIEF-STORAGE",
+        "verdict": "PASS",
+        "actual": "passed lets the sole survivor deposit the dropped plank at the nearest storage before filling the mill seat ",
+        "evidence": [
+          "tests/death-relief.test.ts#lets the sole survivor deposit the dropped plank at the nearest storage before filling the mill seat"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG05-LIFE-6681F40F-CF47-4BC8-A45F-FE6A3E73A75F",
+    "caseId": "CASE-FG05-LIFE",
+    "caseVersion": 1,
+    "bindingId": "birth",
+    "recordedAt": "2026-12-19T11:35:45.984Z",
+    "build": "vitest-sha256:80c97c731f1bf38d7ba9e25cb10c280e8d1a0215b12e86df103560c0d6f7d935",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG05-LIFE-BIRTH",
+        "verdict": "PASS",
+        "actual": "passed population counts after life events counts a newborn immediately and keeps children off the labor seat ",
+        "evidence": [
+          "tests/cursor-population-status.test.ts#counts a newborn immediately and keeps children off the labor seat"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG05-LIFE-2AF2C419-948E-414D-B107-C7C8C5E99ADF",
+    "caseId": "CASE-FG05-LIFE",
+    "caseVersion": 1,
+    "bindingId": "death",
+    "recordedAt": "2026-12-19T11:35:45.984Z",
+    "build": "vitest-sha256:80c97c731f1bf38d7ba9e25cb10c280e8d1a0215b12e86df103560c0d6f7d935",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG05-LIFE-DEATH",
+        "verdict": "PASS",
+        "actual": "passed population counts after life events drops the living count after starvation and clears the mill assignment ",
+        "evidence": [
+          "tests/cursor-population-status.test.ts#drops the living count after starvation and clears the mill assignment"
+        ]
+      }
+    ]
+  }
+]

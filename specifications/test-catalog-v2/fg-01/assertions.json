@@ -1,0 +1,360 @@
+[
+  {
+    "id": "ASSERT-FG01-START",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "packages/game-core/src/time/time.test.ts",
+      "testName": "starts a new play at day 1 00:00, 1x, running"
+    }
+  },
+  {
+    "id": "ASSERT-FG01-STAGE",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "packages/game-core/src/time/time.test.ts",
+      "testName": "rejects a stage whose speed list does not include 1"
+    }
+  },
+  {
+    "id": "ASSERT-FG01-DAY",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "packages/game-core/src/time/time.test.ts",
+      "testName": "advances one game day in 60 real seconds at 1x"
+    }
+  },
+  {
+    "id": "ASSERT-FG01-MINUTE",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "packages/game-core/src/time/time.test.ts",
+      "testName": "advances 24 game minutes per real second at 1x"
+    }
+  },
+  {
+    "id": "ASSERT-FG01-SPLIT",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "packages/game-core/src/time/time.test.ts",
+      "testName": "matches a single 60 second advance when the same total is split"
+    }
+  },
+  {
+    "id": "ASSERT-FG01-HALF",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "packages/game-core/src/time/time.test.ts",
+      "testName": "keeps fractional milliseconds instead of truncating each sample"
+    }
+  },
+  {
+    "id": "ASSERT-FG01-REMAINDER",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "packages/game-core/src/time/time.test.ts",
+      "testName": "keeps a sub-millisecond remainder that an integer truncation would drop"
+    }
+  },
+  {
+    "id": "ASSERT-FG01-QUIET",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "packages/game-core/src/time/time.test.ts",
+      "testName": "does not emit the initial midnight and does not repeat a boundary while time stays there"
+    }
+  },
+  {
+    "id": "ASSERT-FG01-ORDER",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "packages/game-core/src/time/time.test.ts",
+      "testName": "emits 23:00 and the following midnight once each, in that order"
+    }
+  },
+  {
+    "id": "ASSERT-FG01-AROUND",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "packages/game-core/src/time/time.test.ts",
+      "testName": "produces the same boundaries when a day is split around 23:00 and midnight"
+    }
+  },
+  {
+    "id": "ASSERT-FG01-SPAN",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "packages/game-core/src/time/time.test.ts",
+      "testName": "emits every daily boundary twice across two game days and skips none"
+    }
+  },
+  {
+    "id": "ASSERT-FG01-RESUME",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "packages/game-core/src/time/time.test.ts",
+      "testName": "does not move time while paused and continues from the stopped clock"
+    }
+  },
+  {
+    "id": "ASSERT-FG01-LABEL",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "packages/game-core/src/time/time.test.ts",
+      "testName": "holds the displayed clock while paused"
+    }
+  },
+  {
+    "id": "ASSERT-FG01-REJECT",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "packages/game-core/src/time/time.test.ts",
+      "testName": "rejects unsupported and invalid speeds without changing time or pause"
+    }
+  },
+  {
+    "id": "ASSERT-FG01-SET",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "packages/game-core/src/time/time.test.ts",
+      "testName": "accepts a speed from the stage setting and does not unpause or jump"
+    }
+  },
+  {
+    "id": "ASSERT-FG01-SWITCH",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "packages/game-core/src/time/time.test.ts",
+      "testName": "keeps accumulated game time when the speed changes and applies only later time at the new speed"
+    }
+  },
+  {
+    "id": "ASSERT-FG01-SCALE",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "packages/game-core/src/time/time.test.ts",
+      "testName": "scales a full day by the selected speed"
+    }
+  },
+  {
+    "id": "ASSERT-FG01-CAP",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "packages/game-core/src/time/time.test.ts",
+      "testName": "reports the real milliseconds that land a 4x step on 08:00"
+    }
+  },
+  {
+    "id": "ASSERT-FG01-DELTA",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "packages/game-core/src/time/time.test.ts",
+      "testName": "rejects NaN, Infinity, and negative deltas without changing state"
+    }
+  },
+  {
+    "id": "ASSERT-FG01-HEADLESS",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "packages/game-core/src/time/platform.test.ts",
+      "testName": "advances time without a renderer or DOM"
+    }
+  },
+  {
+    "id": "ASSERT-FG01-GAP",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "apps/web-game/src/application/game-session.test.ts",
+      "testName": "advances only after a visible baseline and keeps long visible gaps"
+    }
+  },
+  {
+    "id": "ASSERT-FG01-TAB",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "apps/web-game/src/application/game-session.test.ts",
+      "testName": "does not catch up hidden time or change a user pause when the tab is hidden"
+    }
+  },
+  {
+    "id": "ASSERT-FG01-FRAME",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "apps/web-game/src/application/game-session.test.ts",
+      "testName": "stops a 4x frame on 08:00 instead of running past the checkpoint"
+    }
+  },
+  {
+    "id": "ASSERT-FG01-CONTROL",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "apps/web-game/src/application/game-session.test.ts",
+      "testName": "applies time before pause and speed changes, then uses the new control"
+    }
+  },
+  {
+    "id": "ASSERT-FG01-KEEP",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "apps/web-game/src/application/game-session.test.ts",
+      "testName": "keeps the chosen speed through the night and restores it at 08:00"
+    }
+  },
+  {
+    "id": "ASSERT-FG01-FLUSH",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "apps/web-game/src/application/game-session.test.ts",
+      "testName": "rejects an unsupported speed after flushing elapsed time at the old speed"
+    }
+  },
+  {
+    "id": "ASSERT-FG01-BUILD",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "apps/web-game/src/application/game-session.test.ts",
+      "testName": "places a facility while paused without advancing time"
+    }
+  },
+  {
+    "id": "ASSERT-FG01-WALK",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "apps/web-game/src/application/game-session.test.ts",
+      "testName": "sets a destination without advancing time and keeps moving only while the clock runs"
+    }
+  },
+  {
+    "id": "ASSERT-FG01-NAN",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "apps/web-game/src/application/game-session.test.ts",
+      "testName": "ignores a non-finite frame time"
+    }
+  },
+  {
+    "id": "ASSERT-FG01-STILL",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "packages/game-core/src/resident/movement.test.ts",
+      "testName": "does not move while paused or when the delta is rejected"
+    }
+  },
+  {
+    "id": "ASSERT-FG01-HUD",
+    "version": 1,
+    "rule": {
+      "kind": "MANUAL",
+      "expected": "화면의 시계가 세션 조회와 같은 날짜와 시분을 보여 주고, 일시정지 중 그 글자가 유지되는지 직접 본다. 조회 문자열만으로 통과 처리하지 않는다."
+    }
+  },
+  {
+    "id": "ASSERT-FG01-WAKE",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "apps/web-game/src/application/time-policy.test.ts",
+      "testName": "restores selected speed after sleep across midnight"
+    }
+  },
+  {
+    "id": "ASSERT-FG01-SLEEP-LOCK",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "apps/web-game/src/application/time-policy.test.ts",
+      "testName": "allows pause and locks speed during auto sleep"
+    }
+  },
+  {
+    "id": "ASSERT-FG01-DAYLIGHT",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "apps/web-game/src/application/time-policy.test.ts",
+      "testName": "separates environmental night from work and sleep"
+    }
+  },
+  {
+    "id": "ASSERT-FG01-RATES",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "apps/web-game/src/application/time-policy.test.ts",
+      "testName": "offers only product rates in MVP"
+    }
+  },
+  {
+    "id": "ASSERT-FG01-LONG",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "apps/web-game/src/application/time-policy.test.ts",
+      "testName": "keeps visible elapsed time through more than eight sleep transitions"
+    }
+  },
+  {
+    "id": "ASSERT-FG01-SHIFT",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "apps/web-game/src/application/time-policy.test.ts",
+      "testName": "emits configured shift events and a single midnight"
+    }
+  },
+  {
+    "id": "ASSERT-FG01-AUTO-LABEL",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "apps/web-game/src/application/time-policy.test.ts",
+      "testName": "shows the selected rate and the automatic rate together"
+    }
+  },
+  {
+    "id": "ASSERT-FG01-MILL",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "tests/production-batch.test.ts",
+      "testName": "uses the mill shift independently of stage working hours"
+    }
+  },
+  {
+    "id": "ASSERT-FG01-CLOCK-DOM-MAIN",
+    "version": 1,
+    "rule": {
+      "kind": "BROWSER",
+      "probe": "hud"
+    }
+  }
+]

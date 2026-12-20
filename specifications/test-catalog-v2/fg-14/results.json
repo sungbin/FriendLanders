@@ -1,0 +1,414 @@
+[
+  {
+    "caseId": "CASE-FG14-SLEEP",
+    "caseVersion": 1,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T04:07:31.243Z",
+    "build": "inputs-sha256:1eb64abeac6d277000056264b3c7b4d817400ba11f3c092040416562167cba5b",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG14-SLEEP",
+        "verdict": "NOT_RUN",
+        "actual": "수동 확인 대기",
+        "evidence": []
+      }
+    ],
+    "id": "RUN-CASE-FG14-SLEEP-A828938E-2921-4BFD-A09E-59814654527E"
+  },
+  {
+    "id": "RUN-CASE-FG14-HUD-CC6AEFCC-36D3-4DDE-9008-A132E22947C6",
+    "caseId": "CASE-FG14-HUD",
+    "caseVersion": 1,
+    "bindingId": "label",
+    "recordedAt": "2026-12-19T04:07:34.047Z",
+    "build": "vitest-sha256:c169aca817eb2f902ea3225a32d6c9fc4c65891312b970b2ee9a50796aed8df0",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG14-HUD",
+        "verdict": "PASS",
+        "actual": "passed resource HUD entries labels the provisional resources and keeps their quantities ",
+        "evidence": [
+          "apps/web-game/src/presentation/resource-hud.test.ts#labels the provisional resources and keeps their quantities"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG14-HUD-0ABFD3A2-3048-4933-BFD5-46AE60D9EF91",
+    "caseId": "CASE-FG14-HUD",
+    "caseVersion": 1,
+    "bindingId": "row",
+    "recordedAt": "2026-12-19T04:07:34.047Z",
+    "build": "vitest-sha256:c169aca817eb2f902ea3225a32d6c9fc4c65891312b970b2ee9a50796aed8df0",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG14-ROW",
+        "verdict": "PASS",
+        "actual": "passed resource HUD entries adds a row for a new resource and shows zero ",
+        "evidence": [
+          "apps/web-game/src/presentation/resource-hud.test.ts#adds a row for a new resource and shows zero"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG14-HUD-98B1952D-3D00-41FF-9358-A9A925BC3E91",
+    "caseId": "CASE-FG14-HUD",
+    "caseVersion": 1,
+    "bindingId": "same",
+    "recordedAt": "2026-12-19T04:07:34.047Z",
+    "build": "vitest-sha256:c169aca817eb2f902ea3225a32d6c9fc4c65891312b970b2ee9a50796aed8df0",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG14-LABEL",
+        "verdict": "PASS",
+        "actual": "passed resource visual mapping uses that same record for the HUD label ",
+        "evidence": [
+          "apps/web-game/src/presentation/models/stored-piles.test.ts#uses that same record for the HUD label"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG14-STOCK-9A31186A-EA33-4DD5-A40D-3FAE5E4174A5",
+    "caseId": "CASE-FG14-STOCK",
+    "caseVersion": 1,
+    "bindingId": "unit",
+    "recordedAt": "2026-12-19T04:07:34.047Z",
+    "build": "vitest-sha256:c169aca817eb2f902ea3225a32d6c9fc4c65891312b970b2ee9a50796aed8df0",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG14-UNIT",
+        "verdict": "PASS",
+        "actual": "passed physical slot piles draws one visual unit for each stored unit ",
+        "evidence": [
+          "apps/web-game/src/presentation/models/stored-piles.test.ts#draws one visual unit for each stored unit"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG14-STOCK-E1F20347-54B6-4248-BA47-C001879ECE77",
+    "caseId": "CASE-FG14-STOCK",
+    "caseVersion": 1,
+    "bindingId": "pile",
+    "recordedAt": "2026-12-19T04:07:34.047Z",
+    "build": "vitest-sha256:c169aca817eb2f902ea3225a32d6c9fc4c65891312b970b2ee9a50796aed8df0",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG14-PILE",
+        "verdict": "PASS",
+        "actual": "passed physical slot piles drops a pile at zero and grows or shrinks with the slot quantity ",
+        "evidence": [
+          "apps/web-game/src/presentation/models/stored-piles.test.ts#drops a pile at zero and grows or shrinks with the slot quantity"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG14-STOCK-9840097C-CC4D-41C5-A7D0-D96167A0893E",
+    "caseId": "CASE-FG14-STOCK",
+    "caseVersion": 1,
+    "bindingId": "total",
+    "recordedAt": "2026-12-19T04:07:34.047Z",
+    "build": "vitest-sha256:c169aca817eb2f902ea3225a32d6c9fc4c65891312b970b2ee9a50796aed8df0",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG14-TOTAL",
+        "verdict": "PASS",
+        "actual": "passed physical slot piles matches the city total and leaves the core state unchanged ",
+        "evidence": [
+          "apps/web-game/src/presentation/models/stored-piles.test.ts#matches the city total and leaves the core state unchanged"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG14-STOCK-A9EC7D86-0E4F-42B3-86EB-D2B0ACA2D40D",
+    "caseId": "CASE-FG14-STOCK",
+    "caseVersion": 1,
+    "bindingId": "shed",
+    "recordedAt": "2026-12-19T04:07:34.047Z",
+    "build": "vitest-sha256:c169aca817eb2f902ea3225a32d6c9fc4c65891312b970b2ee9a50796aed8df0",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG14-SHED",
+        "verdict": "PASS",
+        "actual": "passed physical slot piles places two storehouses on different facility piles ",
+        "evidence": [
+          "apps/web-game/src/presentation/models/stored-piles.test.ts#places two storehouses on different facility piles"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG14-STOCK-5B33E3F6-EEA4-4F4C-A4AB-8256A3FC5043",
+    "caseId": "CASE-FG14-STOCK",
+    "caseVersion": 1,
+    "bindingId": "empty",
+    "recordedAt": "2026-12-19T04:07:34.047Z",
+    "build": "vitest-sha256:c169aca817eb2f902ea3225a32d6c9fc4c65891312b970b2ee9a50796aed8df0",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG14-EMPTY",
+        "verdict": "PASS",
+        "actual": "passed stock stage hides an empty stack and shows at least one tier for any positive quantity ",
+        "evidence": [
+          "apps/web-game/src/presentation/stock/stock-stage.test.ts#hides an empty stack and shows at least one tier for any positive quantity"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG14-STOCK-F6FDA5E7-B03E-4E48-B3BD-8C09BC454166",
+    "caseId": "CASE-FG14-STOCK",
+    "caseVersion": 1,
+    "bindingId": "tier",
+    "recordedAt": "2026-12-19T04:07:34.047Z",
+    "build": "vitest-sha256:c169aca817eb2f902ea3225a32d6c9fc4c65891312b970b2ee9a50796aed8df0",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG14-TIER",
+        "verdict": "PASS",
+        "actual": "passed stock stage follows the 25, 50, and 75 percent boundaries ",
+        "evidence": [
+          "apps/web-game/src/presentation/stock/stock-stage.test.ts#follows the 25, 50, and 75 percent boundaries"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG14-STOCK-8EB8B980-223E-453B-B0F6-5DF289D918B0",
+    "caseId": "CASE-FG14-STOCK",
+    "caseVersion": 1,
+    "bindingId": "clamp",
+    "recordedAt": "2026-12-19T04:07:34.047Z",
+    "build": "vitest-sha256:c169aca817eb2f902ea3225a32d6c9fc4c65891312b970b2ee9a50796aed8df0",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG14-CLAMP",
+        "verdict": "PASS",
+        "actual": "passed stock stage clamps the model at four tiers when the stored quantity exceeds capacity ",
+        "evidence": [
+          "apps/web-game/src/presentation/stock/stock-stage.test.ts#clamps the model at four tiers when the stored quantity exceeds capacity"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG14-STOCK-7EBFFC05-19F8-462B-AF6F-6326C7B54038",
+    "caseId": "CASE-FG14-STOCK",
+    "caseVersion": 1,
+    "bindingId": "show",
+    "recordedAt": "2026-12-19T04:07:34.047Z",
+    "build": "vitest-sha256:c169aca817eb2f902ea3225a32d6c9fc4c65891312b970b2ee9a50796aed8df0",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG14-SHOW",
+        "verdict": "PASS",
+        "actual": "passed stock stage shows every tier up to the current stage together ",
+        "evidence": [
+          "apps/web-game/src/presentation/stock/stock-stage.test.ts#shows every tier up to the current stage together"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG14-STOCK-56A22902-5833-419B-B545-2A84CF56F31B",
+    "caseId": "CASE-FG14-STOCK",
+    "caseVersion": 1,
+    "bindingId": "slot",
+    "recordedAt": "2026-12-19T04:07:34.047Z",
+    "build": "vitest-sha256:c169aca817eb2f902ea3225a32d6c9fc4c65891312b970b2ee9a50796aed8df0",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG14-SLOT",
+        "verdict": "PASS",
+        "actual": "passed slot map uses the wheat stack for a single food id and leaves the other crates empty ",
+        "evidence": [
+          "apps/web-game/src/presentation/stock/slot-map.test.ts#uses the wheat stack for a single food id and leaves the other crates empty"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG14-STOCK-4317D31F-1299-4293-95D0-49C2D3377EDF",
+    "caseId": "CASE-FG14-STOCK",
+    "caseVersion": 1,
+    "bindingId": "mill",
+    "recordedAt": "2026-12-19T04:07:34.047Z",
+    "build": "vitest-sha256:c169aca817eb2f902ea3225a32d6c9fc4c65891312b970b2ee9a50796aed8df0",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG14-MILL",
+        "verdict": "PASS",
+        "actual": "passed slot map keeps sawmill input and output on different piles ",
+        "evidence": [
+          "apps/web-game/src/presentation/stock/slot-map.test.ts#keeps sawmill input and output on different piles"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG14-HOLD-F1E43C86-A561-4D10-A9FC-47CE4300D7E3",
+    "caseId": "CASE-FG14-HOLD",
+    "caseVersion": 1,
+    "bindingId": "reserve",
+    "recordedAt": "2026-12-19T04:07:34.047Z",
+    "build": "vitest-sha256:c169aca817eb2f902ea3225a32d6c9fc4c65891312b970b2ee9a50796aed8df0",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG14-RESERVE",
+        "verdict": "PASS",
+        "actual": "passed building stock keeps a reservation in the physical pile and reports it separately ",
+        "evidence": [
+          "apps/web-game/src/presentation/stock/building-stock.test.ts#keeps a reservation in the physical pile and reports it separately"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG14-HOLD-512A77E3-411E-46BF-B3C9-8D24FFE749E8",
+    "caseId": "CASE-FG14-HOLD",
+    "caseVersion": 1,
+    "bindingId": "copy",
+    "recordedAt": "2026-12-19T04:07:34.047Z",
+    "build": "vitest-sha256:c169aca817eb2f902ea3225a32d6c9fc4c65891312b970b2ee9a50796aed8df0",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG14-COPY",
+        "verdict": "PASS",
+        "actual": "passed building stock does not copy one building stock onto another facility ",
+        "evidence": [
+          "apps/web-game/src/presentation/stock/building-stock.test.ts#does not copy one building stock onto another facility"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG14-OUTFIT-5D2D9546-ACC5-4470-A316-D1A25DB6382D",
+    "caseId": "CASE-FG14-OUTFIT",
+    "caseVersion": 1,
+    "bindingId": "gate",
+    "recordedAt": "2026-12-19T04:07:34.047Z",
+    "build": "vitest-sha256:c169aca817eb2f902ea3225a32d6c9fc4c65891312b970b2ee9a50796aed8df0",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG14-WORK",
+        "verdict": "PASS",
+        "actual": "passed work clothes during staffing and actual tree gathering keeps the visit gate and selects tools only during work ",
+        "evidence": [
+          "apps/web-game/src/presentation/resident-work.test.ts#keeps the visit gate and selects tools only during work"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG14-OUTFIT-D0103775-5B96-4BEC-9A38-539934F479C3",
+    "caseId": "CASE-FG14-OUTFIT",
+    "caseVersion": 1,
+    "bindingId": "morning",
+    "recordedAt": "2026-12-19T04:07:34.047Z",
+    "build": "vitest-sha256:c169aca817eb2f902ea3225a32d6c9fc4c65891312b970b2ee9a50796aed8df0",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG14-MORNING",
+        "verdict": "PASS",
+        "actual": "passed showcase morning village starts ten people at 08:00, dresses adults at the workplace, and leaves children unassigned ",
+        "evidence": [
+          "apps/web-game/src/dev/showcase-morning.test.ts#starts ten people at 08:00, dresses adults at the workplace, and leaves children unassigned"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG14-OUTFIT-2B09BCF9-48C8-4876-B62B-0BB9E230E260",
+    "caseId": "CASE-FG14-OUTFIT",
+    "caseVersion": 1,
+    "bindingId": "visit",
+    "recordedAt": "2026-12-19T04:07:34.047Z",
+    "build": "vitest-sha256:c169aca817eb2f902ea3225a32d6c9fc4c65891312b970b2ee9a50796aed8df0",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG14-VISIT",
+        "verdict": "PASS",
+        "actual": "passed showcase work visits leaves by the south door, changes clothes at the workplace, then builds and cuts ",
+        "evidence": [
+          "apps/web-game/src/dev/showcase-work.test.ts#leaves by the south door, changes clothes at the workplace, then builds and cuts"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG14-OUTFIT-61D94A38-E5E2-4DF3-8928-3D9F16302B18",
+    "caseId": "CASE-FG14-OUTFIT",
+    "caseVersion": 1,
+    "bindingId": "plan",
+    "recordedAt": "2026-12-19T04:07:34.047Z",
+    "build": "vitest-sha256:c169aca817eb2f902ea3225a32d6c9fc4c65891312b970b2ee9a50796aed8df0",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG14-PLAN",
+        "verdict": "PASS",
+        "actual": "passed showcaseVillage=6 dresses and releases every adult worker without persisting props ",
+        "evidence": [
+          "apps/web-game/src/dev/six-plan.test.ts#dresses and releases every adult worker without persisting props"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG14-VILLAGE-54132794-8665-421C-A3CC-A6D573F1D8AF",
+    "caseId": "CASE-FG14-VILLAGE",
+    "caseVersion": 1,
+    "bindingId": "query",
+    "recordedAt": "2026-12-19T11:35:47.882Z",
+    "build": "vitest-sha256:8fed496fc725cba17ee3c914a60083019537ca08192944d195f3ca9421688146",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG14-VILLAGE",
+        "verdict": "PASS",
+        "actual": "passed village summary counts living residents and splits workable people from children ",
+        "evidence": [
+          "apps/web-game/src/application/game-session.test.ts#counts living residents and splits workable people from children"
+        ]
+      }
+    ]
+  },
+  {
+    "caseId": "CASE-FG14-ALERTS",
+    "caseVersion": 1,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T11:51:10.920Z",
+    "build": "inputs-sha256:59146c843deaf02c40979527a94f0204424759f4a7997374a782c6666cd44f91",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG14-ALERTS",
+        "verdict": "PASS",
+        "actual": "PASS volume 4x2/8, labor, materials, stable alert, recovery",
+        "evidence": [
+          "tools/specification/town-browser.mjs#alerts"
+        ]
+      }
+    ],
+    "id": "RUN-CASE-FG14-ALERTS-9C924E94-5C7A-4687-965F-97EF914C9E8A"
+  },
+  {
+    "caseId": "CASE-FG14-SLEEP-MESH",
+    "caseVersion": 1,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T11:51:15.217Z",
+    "build": "inputs-sha256:59146c843deaf02c40979527a94f0204424759f4a7997374a782c6666cd44f91",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG14-SLEEP-MESH",
+        "verdict": "PASS",
+        "actual": "PASS indoor hidden, outdoor sleep, wake 2/2",
+        "evidence": [
+          "tools/specification/town-browser.mjs#sleep"
+        ]
+      }
+    ],
+    "id": "RUN-CASE-FG14-SLEEP-MESH-5355FFCE-D11A-431C-943E-D39A723A251E"
+  }
+]

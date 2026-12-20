@@ -1,0 +1,128 @@
+[
+  {
+    "id": "RUN-CASE-FG16-PAN-D8D581E9-DE78-45E4-896A-2B9BE74C24E5",
+    "caseId": "CASE-FG16-PAN",
+    "caseVersion": 1,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T04:07:06.694Z",
+    "build": "vitest-sha256:d5cb1ea283392d944b7d7bab9113f5f9c44cc53c36460dd4a72f31f1e2362513",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG16-PAN",
+        "verdict": "PASS",
+        "actual": "passed map camera framing pans WASD with the screen and keeps one speed on a diagonal ",
+        "evidence": [
+          "apps/web-game/src/presentation/map-camera.test.ts#pans WASD with the screen and keeps one speed on a diagonal"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG16-FRAME-29BA9073-02F7-4FE2-BE50-357E2FC5AF91",
+    "caseId": "CASE-FG16-FRAME",
+    "caseVersion": 1,
+    "bindingId": "open",
+    "recordedAt": "2026-12-19T04:07:06.694Z",
+    "build": "vitest-sha256:d5cb1ea283392d944b7d7bab9113f5f9c44cc53c36460dd4a72f31f1e2362513",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG16-OPEN",
+        "verdict": "PASS",
+        "actual": "passed map camera framing opens on an axis-aligned view at the checked pitch and zoom ",
+        "evidence": [
+          "apps/web-game/src/presentation/map-camera.test.ts#opens on an axis-aligned view at the checked pitch and zoom"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG16-FRAME-BC3CB088-A31B-4D82-B45D-CB42ACB8E1D2",
+    "caseId": "CASE-FG16-FRAME",
+    "caseVersion": 1,
+    "bindingId": "ortho",
+    "recordedAt": "2026-12-19T04:07:06.694Z",
+    "build": "vitest-sha256:d5cb1ea283392d944b7d7bab9113f5f9c44cc53c36460dd4a72f31f1e2362513",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG16-ORTHO",
+        "verdict": "PASS",
+        "actual": "passed map camera framing sizes the orthographic width from the viewport aspect ",
+        "evidence": [
+          "apps/web-game/src/presentation/map-camera.test.ts#sizes the orthographic width from the viewport aspect"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG16-CLAMP-8947D673-4952-4B21-9656-4B2BCAEBFDB3",
+    "caseId": "CASE-FG16-CLAMP",
+    "caseVersion": 1,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T04:07:06.694Z",
+    "build": "vitest-sha256:d5cb1ea283392d944b7d7bab9113f5f9c44cc53c36460dd4a72f31f1e2362513",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG16-CLAMP",
+        "verdict": "PASS",
+        "actual": "passed world rendering layout clamps the camera target to the map ",
+        "evidence": [
+          "apps/web-game/src/presentation/world-layout.test.ts#clamps the camera target to the map"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG16-SELECT-A4BBF2C7-E9D8-4341-942D-AC1E078B629E",
+    "caseId": "CASE-FG16-SELECT",
+    "caseVersion": 1,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T04:07:06.694Z",
+    "build": "vitest-sha256:d5cb1ea283392d944b7d7bab9113f5f9c44cc53c36460dd4a72f31f1e2362513",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG16-SELECT",
+        "verdict": "PASS",
+        "actual": "passed world rendering layout selects a facility, order, or road from the query without storing that choice in the world ",
+        "evidence": [
+          "apps/web-game/src/presentation/world-layout.test.ts#selects a facility, order, or road from the query without storing that choice in the world"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG16-GRID-E257D4AC-3871-4B41-A144-0D5E9F4893F7",
+    "caseId": "CASE-FG16-GRID",
+    "caseVersion": 1,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T04:07:06.694Z",
+    "build": "vitest-sha256:d5cb1ea283392d944b7d7bab9113f5f9c44cc53c36460dd4a72f31f1e2362513",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG16-GRID",
+        "verdict": "PASS",
+        "actual": "passed grid and Babylon coordinates keeps east on +x and north on +z, and inverts the mouse mapping ",
+        "evidence": [
+          "apps/web-game/src/presentation/grid-coordinates.test.ts#keeps east on +x and north on +z, and inverts the mouse mapping"
+        ]
+      }
+    ]
+  },
+  {
+    "caseId": "CASE-FG16-CAMERA-DOM",
+    "caseVersion": 1,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T08:40:25.243Z",
+    "build": "inputs-sha256:3abd61ba31b4423315ed0d46f03d3d7c6ae152d72fee6ff10a59fea7bf20685f",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG16-CAMERA-DOM-MAIN",
+        "verdict": "PASS",
+        "actual": "PASS camera 14.706 → 13.132975163706352 → 14.703386329142372 / pan / resident-1 selected and dismissed / Day 1 12:00",
+        "evidence": [
+          "tools/specification/town-browser.mjs#camera"
+        ]
+      }
+    ],
+    "id": "RUN-CASE-FG16-CAMERA-DOM-BED66562-775A-49C3-8BA6-39D87CF93E8C"
+  }
+]

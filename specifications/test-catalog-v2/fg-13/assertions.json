@@ -1,0 +1,389 @@
+[
+  {
+    "id": "ASSERT-FG13-PRODUCT-1",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "apps/web-game/src/application/town-balance.product.test.ts",
+      "testName": "loads the product JSON through the same resolver the town play uses"
+    }
+  },
+  {
+    "id": "ASSERT-FG13-PRODUCT-2",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "apps/web-game/src/application/town-balance.product.test.ts",
+      "testName": "records the current product warehouse and day length from the JSON file"
+    }
+  },
+  {
+    "id": "ASSERT-FG13-INHERIT-1",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "apps/web-game/src/application/town-balance.product.test.ts",
+      "testName": "keeps village-nine meal quantity while inheriting the other food defaults"
+    }
+  },
+  {
+    "id": "ASSERT-FG13-INHERIT-2",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "apps/web-game/src/application/town-balance.inject.test.ts",
+      "testName": "applies a stage override and keeps unspecified defaults"
+    }
+  },
+  {
+    "id": "ASSERT-FG13-MVP-1",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "apps/web-game/src/application/town-balance.product.test.ts",
+      "testName": "does not apply town JSON onto the independent MVP fixture"
+    }
+  },
+  {
+    "id": "ASSERT-FG13-INVALID-1",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "apps/web-game/src/application/town-balance.inject.test.ts",
+      "testName": "rejects a missing required default without reading a second loader"
+    }
+  },
+  {
+    "id": "ASSERT-FG13-INVALID-2",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "apps/web-game/src/application/town-balance.inject.test.ts",
+      "testName": "rejects a wrong type, an unknown key, and an out-of-range clock"
+    }
+  },
+  {
+    "id": "ASSERT-FG13-CLOCK-1",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "apps/web-game/src/application/town-balance.inject.test.ts",
+      "testName": "rejects overlapping work and sleep windows and a day that is not 1440 ticks"
+    }
+  },
+  {
+    "id": "ASSERT-FG13-BUFFER-1",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "apps/web-game/src/application/town-balance.inject.test.ts",
+      "testName": "rejects a mill buffer smaller than one production output"
+    }
+  },
+  {
+    "id": "ASSERT-FG13-STAGE-1",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "apps/web-game/src/application/town-balance.inject.test.ts",
+      "testName": "applies injected slot count, crop yield, tree wood, and food research onto the play stage"
+    }
+  },
+  {
+    "id": "ASSERT-FG13-ZERO-1",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "apps/web-game/src/application/town-balance.inject.test.ts",
+      "testName": "treats an allowed zero as a present value rather than a missing key"
+    }
+  },
+  {
+    "id": "ASSERT-FG13-ZERO-2",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "apps/web-game/src/application/town-balance.behavior.test.ts",
+      "testName": "does not start a meal when meal quantity is injected as zero"
+    }
+  },
+  {
+    "id": "ASSERT-FG13-PRIORITY-1",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "apps/web-game/src/application/town-balance.inject.test.ts",
+      "testName": "lets a caller override win over defaults and stage values"
+    }
+  },
+  {
+    "id": "ASSERT-FG13-PRIORITY-2",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "apps/web-game/src/application/town-balance.audit.test.ts",
+      "testName": "keeps JSON settings when a base stage has stale defaults"
+    }
+  },
+  {
+    "id": "ASSERT-FG13-ISOLATE-1",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "apps/web-game/src/application/town-balance.inject.test.ts",
+      "testName": "keeps two plays independent when only one override changes"
+    }
+  },
+  {
+    "id": "ASSERT-FG13-RESTORE-1",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "apps/web-game/src/application/town-balance.inject.test.ts",
+      "testName": "restores a save with its own capacity and fills only a missing shared field"
+    }
+  },
+  {
+    "id": "ASSERT-FG13-SPEED-1",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "apps/web-game/src/application/town-balance.behavior.test.ts",
+      "testName": "advances twice as many game minutes when the day is half as long"
+    }
+  },
+  {
+    "id": "ASSERT-FG13-SPEED-2",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "apps/web-game/src/application/town-balance.behavior.test.ts",
+      "testName": "accepts only the injected speed list"
+    }
+  },
+  {
+    "id": "ASSERT-FG13-SPEED-3",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "apps/web-game/src/application/town-balance.audit.test.ts",
+      "testName": "starts the play at the configured manual speed"
+    }
+  },
+  {
+    "id": "ASSERT-FG13-SHIFT-1",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "apps/web-game/src/application/town-balance.behavior.test.ts",
+      "testName": "uses injected work hours for commute, mill production, and the rest boundary"
+    }
+  },
+  {
+    "id": "ASSERT-FG13-SHIFT-2",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "apps/web-game/src/application/town-balance.behavior.test.ts",
+      "testName": "treats injected rest and sleep windows as the complement of work"
+    }
+  },
+  {
+    "id": "ASSERT-FG13-SLEEP-1",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "apps/web-game/src/application/town-balance.behavior.test.ts",
+      "testName": "runs sleep at the configured automatic rate and restores the manual speed at wake"
+    }
+  },
+  {
+    "id": "ASSERT-FG13-WALK-1",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "apps/web-game/src/application/town-balance.behavior.test.ts",
+      "testName": "walks one open cell in the configured game minutes and halves that on a road"
+    }
+  },
+  {
+    "id": "ASSERT-FG13-STORE-1",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "apps/web-game/src/application/town-balance.behavior.test.ts",
+      "testName": "fills, reserves, withdraws, and marks a 301 warehouse full without touching another play"
+    }
+  },
+  {
+    "id": "ASSERT-FG13-STORE-2",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "apps/web-game/src/application/town-balance.graphics.test.ts",
+      "testName": "marks a warehouse full only when shared remaining volume is zero"
+    }
+  },
+  {
+    "id": "ASSERT-FG13-MILL-1",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "apps/web-game/src/application/town-balance.behavior.test.ts",
+      "testName": "stops mill production when a capacity-3 buffer is full and resumes after a transfer"
+    }
+  },
+  {
+    "id": "ASSERT-FG13-FIELD-1",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "apps/web-game/src/application/town-balance.behavior.test.ts",
+      "testName": "matures grain after the injected crop growth time"
+    }
+  },
+  {
+    "id": "ASSERT-FG13-FIELD-2",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "apps/web-game/src/application/town-balance.behavior.test.ts",
+      "testName": "finishes till and sow sooner when those field times are shortened"
+    }
+  },
+  {
+    "id": "ASSERT-FG13-TREE-1",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "apps/web-game/src/application/town-balance.behavior.test.ts",
+      "testName": "ripens a fruit tree and regenerates fruit on the injected timers"
+    }
+  },
+  {
+    "id": "ASSERT-FG13-TREE-2",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "apps/web-game/src/application/town-balance.behavior.test.ts",
+      "testName": "ripens a pine on the injected tree growth time"
+    }
+  },
+  {
+    "id": "ASSERT-FG13-MEAL-1",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "apps/web-game/src/application/town-balance.behavior.test.ts",
+      "testName": "keeps wheat satiety for the injected minutes after a meal"
+    }
+  },
+  {
+    "id": "ASSERT-FG13-MEAL-2",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "apps/web-game/src/application/town-balance.audit.test.ts",
+      "testName": "uses carrot satiety after consuming carrots"
+    }
+  },
+  {
+    "id": "ASSERT-FG13-MEAL-3",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "apps/web-game/src/application/town-balance.audit.test.ts",
+      "testName": "uses apple satiety after consuming apples"
+    }
+  },
+  {
+    "id": "ASSERT-FG13-LIFE-1",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "apps/web-game/src/application/town-balance.behavior.test.ts",
+      "testName": "keeps wander radius 0 from starting a wander and lets radius 4 wander in rest"
+    }
+  },
+  {
+    "id": "ASSERT-FG13-LIFE-2",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "apps/web-game/src/application/town-balance.behavior.test.ts",
+      "testName": "sends residents home at rest start when early return is certain"
+    }
+  },
+  {
+    "id": "ASSERT-FG13-LIGHT-1",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "apps/web-game/src/application/town-balance.behavior.test.ts",
+      "testName": "uses injected daylight hours for the environment phase"
+    }
+  },
+  {
+    "id": "ASSERT-FG13-BAYS-1",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "apps/web-game/src/application/town-balance.graphics.test.ts",
+      "testName": "packs a warehouse into 6 bays and 4 tiers without a seventh bay"
+    }
+  },
+  {
+    "id": "ASSERT-FG13-BAYS-2",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "apps/web-game/src/application/town-balance.graphics.test.ts",
+      "testName": "keeps the remainder when capacity 301 is packed into 24 layers"
+    }
+  },
+  {
+    "id": "ASSERT-FG13-STACK-1",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "apps/web-game/src/application/town-balance.graphics.test.ts",
+      "testName": "changes mill display stages from the buffer capacity and ignores warehouse capacity"
+    }
+  },
+  {
+    "id": "ASSERT-FG13-STACK-2",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "apps/web-game/src/application/town-balance.graphics.test.ts",
+      "testName": "changes live mill stack stage when the play buffer capacity changes"
+    }
+  },
+  {
+    "id": "ASSERT-FG13-STACK-3",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "apps/web-game/src/application/town-balance.audit.test.ts",
+      "testName": "isolates input display scales from physical capacity across two plays"
+    }
+  },
+  {
+    "id": "ASSERT-FG13-SHOW-1",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "apps/web-game/src/application/town-balance.graphics.test.ts",
+      "testName": "reads G05 and G06 example quantities from the product warehouse capacity"
+    }
+  },
+  {
+    "id": "ASSERT-FG13-RETRY-1",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "apps/web-game/src/application/town-balance.audit.test.ts",
+      "testName": "retries unchanged supply on schedule and immediately after supply grows"
+    }
+  }
+]

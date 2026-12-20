@@ -1,0 +1,164 @@
+[
+  {
+    "id": "CASE-000001",
+    "version": 1,
+    "title": "목재 채집에 나선 주민의 물길 우회",
+    "state": "READY",
+    "level": "L2",
+    "purpose": [
+      "HAPPY"
+    ],
+    "target": [
+      "LOGIC"
+    ],
+    "requirements": [
+      {
+        "id": "UR-09-005",
+        "coverage": "PARTIAL",
+        "scope": "채집원 접근 구간의 이동 조건"
+      },
+      {
+        "id": "SR-09-001",
+        "coverage": "PARTIAL",
+        "scope": "실제 이동 경로 중 1분 간격으로 관찰한 위치"
+      }
+    ],
+    "defectRefs": [],
+    "action": "시작 상태에서 주민의 채집 작업을 진행한다.",
+    "bindings": [
+      {
+        "bindingId": "river",
+        "seedId": "SEED-WORLD-001",
+        "seedVersion": 1,
+        "assertionRefs": [
+          {
+            "assertionId": "ASSERT-CROSS",
+            "version": 1
+          },
+          {
+            "assertionId": "ASSERT-WALKABLE",
+            "version": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "CASE-000002",
+    "version": 1,
+    "title": "운반 동작에서 양손과 석재의 결합",
+    "state": "READY",
+    "level": "L2",
+    "purpose": [
+      "HAPPY"
+    ],
+    "target": [
+      "GRAPHIC"
+    ],
+    "requirements": [],
+    "defectRefs": [],
+    "action": "운반 구간을 정면과 측면에서 저속 재생하고 전후로 탐색한다.",
+    "bindings": [
+      {
+        "bindingId": "carry",
+        "seedId": "SCENE-001",
+        "seedVersion": 1,
+        "assertionRefs": [
+          {
+            "assertionId": "ASSERT-GRIP",
+            "version": 1
+          },
+          {
+            "assertionId": "ASSERT-VISUAL",
+            "version": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "CASE-000003",
+    "version": 1,
+    "title": "잔여 작업 참조 해제 후 동일 주민의 다음 행동",
+    "state": "DRAFT",
+    "level": "L2",
+    "purpose": [
+      "REGRESSION",
+      "EXCEPTION",
+      "RECOVERY"
+    ],
+    "target": [
+      "LOGIC"
+    ],
+    "requirements": [],
+    "defectRefs": [
+      "DEF-0001"
+    ],
+    "action": "고아 노드의 종류를 특정하고 재현한 뒤 동일 주민에게 가능한 다음 작업을 제공한다.",
+    "bindings": []
+  },
+  {
+    "id": "CASE-000004",
+    "version": 1,
+    "title": "작업자 자세 전환 중 목 연결부 확인",
+    "state": "DRAFT",
+    "level": "L2",
+    "purpose": [
+      "REGRESSION"
+    ],
+    "target": [
+      "GRAPHIC"
+    ],
+    "requirements": [],
+    "defectRefs": [
+      "DEF-0002"
+    ],
+    "action": "기존 결함 모델과 일치하는지 확인 후 집기와 운반 전환을 여러 방향에서 확대한다.",
+    "bindings": [
+      {
+        "bindingId": "neck",
+        "seedId": "SCENE-001",
+        "seedVersion": 1,
+        "assertionRefs": [
+          {
+            "assertionId": "ASSERT-NECK",
+            "version": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "CASE-UI-STOCK",
+    "version": 1,
+    "title": "초기 도시의 자원별 HUD 데이터",
+    "state": "READY",
+    "level": "L2",
+    "purpose": [
+      "HAPPY"
+    ],
+    "target": [
+      "UI"
+    ],
+    "requirements": [
+      {
+        "id": "SR-14-001",
+        "coverage": "PARTIAL",
+        "scope": "초기 재고의 자원명과 수량 변환"
+      }
+    ],
+    "defectRefs": [],
+    "action": "MVP 초기 상태의 창고 수량을 읽어 HUD 항목을 생성한다.",
+    "bindings": [
+      {
+        "bindingId": "main",
+        "assertionRefs": [
+          {
+            "assertionId": "ASSERT-UI-STOCK",
+            "version": 1
+          }
+        ]
+      }
+    ]
+  }
+]

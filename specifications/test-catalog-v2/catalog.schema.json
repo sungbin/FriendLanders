@@ -1,0 +1,673 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "FriendLanders TC catalog v2",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "cases": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/testCase"
+      },
+      "minItems": 0,
+      "uniqueItems": true
+    },
+    "seeds": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/seed"
+      },
+      "minItems": 0,
+      "uniqueItems": true
+    },
+    "assertions": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/assertion"
+      },
+      "minItems": 0,
+      "uniqueItems": true
+    },
+    "defects": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/defect"
+      },
+      "minItems": 0,
+      "uniqueItems": true
+    },
+    "results": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/result"
+      },
+      "minItems": 0,
+      "uniqueItems": true
+    }
+  },
+  "required": ["cases", "seeds", "assertions", "defects", "results"],
+  "definitions": {
+    "point": {
+      "type": "array",
+      "items": {
+        "type": "number"
+      },
+      "minItems": 3,
+      "uniqueItems": false,
+      "maxItems": 3
+    },
+    "anchor": {
+      "oneOf": [
+        {
+          "$ref": "#/definitions/point"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "object": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_-]*$"
+            },
+            "socket": {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            "offset": {
+              "$ref": "#/definitions/point"
+            }
+          },
+          "required": ["object", "socket"]
+        }
+      ]
+    },
+    "scene": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "camera": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "target": {
+              "$ref": "#/definitions/point"
+            },
+            "radius": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "alpha": {
+              "type": "number"
+            },
+            "beta": {
+              "type": "number"
+            }
+          },
+          "required": ["target", "radius", "alpha", "beta"]
+        },
+        "objects": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[A-Za-z][A-Za-z0-9_-]*$"
+              },
+              "model": {
+                "type": "string",
+                "pattern": "^[a-zA-Z0-9_-]+(/[a-zA-Z0-9_-]+)*$"
+              },
+              "at": {
+                "$ref": "#/definitions/anchor"
+              },
+              "scale": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "yaw": {
+                "type": "number"
+              }
+            },
+            "required": ["id", "model", "at"]
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "timeline": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[A-Za-z][A-Za-z0-9_-]*$"
+              },
+              "name": {
+                "type": "string",
+                "pattern": "\\S"
+              },
+              "seconds": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "motions": {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z][A-Za-z0-9_-]*$"
+                },
+                "additionalProperties": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "from": {
+                      "$ref": "#/definitions/anchor"
+                    },
+                    "to": {
+                      "$ref": "#/definitions/anchor"
+                    },
+                    "via": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/definitions/anchor"
+                      }
+                    },
+                    "face": {
+                      "$ref": "#/definitions/anchor"
+                    },
+                    "clip": {
+                      "type": "string",
+                      "pattern": "\\S"
+                    },
+                    "cycles": {
+                      "type": "integer",
+                      "minimum": 1
+                    }
+                  },
+                  "required": ["from", "face", "clip"]
+                }
+              }
+            },
+            "required": ["id", "name", "seconds", "motions"]
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "transfers": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[A-Za-z][A-Za-z0-9_-]*$"
+              },
+              "at": {
+                "type": "number",
+                "minimum": 0
+              },
+              "target": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "object": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z][A-Za-z0-9_-]*$"
+                  },
+                  "sockets": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "pattern": "\\S"
+                    },
+                    "minItems": 1,
+                    "uniqueItems": true
+                  }
+                },
+                "required": ["object", "sockets"]
+              }
+            },
+            "required": ["id", "at", "target"]
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        }
+      },
+      "required": ["camera", "objects", "timeline", "transfers"]
+    },
+    "seed": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^(?:SEED|SCENE)-[A-Z0-9]+(-[A-Z0-9]+)*$"
+            },
+            "version": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "name": {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            "world": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "module": {
+                  "type": "string",
+                  "pattern": "^apps/web-game/src/dev/harness/seeds/[a-z0-9-]+\\.ts$"
+                },
+                "export": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z][A-Za-z0-9_-]*$"
+                }
+              },
+              "required": ["module", "export"]
+            }
+          },
+          "required": ["id", "version", "name", "world"]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^(?:SEED|SCENE)-[A-Z0-9]+(-[A-Z0-9]+)*$"
+            },
+            "version": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "name": {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            "world": {
+              "type": "null"
+            },
+            "scene": {
+              "$ref": "#/definitions/scene"
+            }
+          },
+          "required": ["id", "version", "name", "world", "scene"]
+        }
+      ]
+    },
+    "binding": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "bindingId": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9_-]*$"
+        },
+        "seedId": {
+          "type": "string",
+          "pattern": "^(?:SEED|SCENE)-[A-Z0-9]+(-[A-Z0-9]+)*$"
+        },
+        "seedVersion": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "assertionRefs": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "assertionId": {
+                "type": "string",
+                "pattern": "^ASSERT-[A-Z0-9]+(-[A-Z0-9]+)*$"
+              },
+              "version": {
+                "type": "integer",
+                "minimum": 1
+              }
+            },
+            "required": ["assertionId", "version"]
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        }
+      },
+      "required": ["bindingId", "assertionRefs"],
+      "dependencies": {
+        "seedId": ["seedVersion"],
+        "seedVersion": ["seedId"]
+      }
+    },
+    "testCase": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^CASE-[A-Z0-9]+(-[A-Z0-9]+)*$"
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "title": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "state": {
+          "enum": ["DRAFT", "READY", "RETIRED"]
+        },
+        "level": {
+          "enum": ["L1", "L2", "L3", "L4"]
+        },
+        "purpose": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "HAPPY",
+              "EXCEPTION",
+              "BOUNDARY",
+              "RECOVERY",
+              "INTERRUPTION",
+              "CONCURRENCY",
+              "INVARIANT",
+              "REGRESSION",
+              "COMPATIBILITY",
+              "PERFORMANCE"
+            ]
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "target": {
+          "type": "array",
+          "items": {
+            "enum": ["LOGIC", "GRAPHIC", "UI", "PERSISTENCE", "PERFORMANCE"]
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "requirements": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^(F|UR|SR|NFR)-[A-Z0-9-]+$"
+              },
+              "coverage": {
+                "enum": ["DIRECT", "PARTIAL", "REFERENCE"]
+              },
+              "scope": {
+                "type": "string",
+                "pattern": "\\S"
+              }
+            },
+            "required": ["id", "coverage", "scope"]
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        },
+        "defectRefs": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^DEF-[A-Z0-9]+(-[A-Z0-9]+)*$"
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        },
+        "action": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "bindings": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/binding"
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "id",
+        "version",
+        "title",
+        "state",
+        "level",
+        "purpose",
+        "target",
+        "requirements",
+        "defectRefs",
+        "action",
+        "bindings"
+      ]
+    },
+    "assertion": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^ASSERT-[A-Z0-9]+(-[A-Z0-9]+)*$"
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "rule": {
+          "oneOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "kind": {
+                  "const": "WORLD_CHECK"
+                },
+                "checkId": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z][A-Za-z0-9_-]*$"
+                }
+              },
+              "required": ["kind", "checkId"]
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "kind": {
+                  "const": "WALKABLE_SAMPLES"
+                },
+                "residentId": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z][A-Za-z0-9_-]*$"
+                }
+              },
+              "required": ["kind", "residentId"]
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "kind": {
+                  "const": "SCENE_BINDING"
+                },
+                "cutId": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z][A-Za-z0-9_-]*$"
+                },
+                "propId": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z][A-Za-z0-9_-]*$"
+                },
+                "actorId": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z][A-Za-z0-9_-]*$"
+                },
+                "sockets": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "pattern": "\\S"
+                  },
+                  "minItems": 1,
+                  "uniqueItems": true
+                }
+              },
+              "required": ["kind", "cutId", "propId", "actorId", "sockets"]
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "kind": {
+                  "const": "MANUAL"
+                },
+                "cutId": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z][A-Za-z0-9_-]*$"
+                },
+                "expected": {
+                  "type": "string",
+                  "pattern": "\\S"
+                }
+              },
+              "required": ["kind", "expected"]
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["kind", "probe"],
+              "properties": {
+                "kind": { "const": "BROWSER" },
+                "probe": { "enum": ["hud", "order", "camera", "build", "alerts", "sleep"] }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["kind", "file", "testName"],
+              "properties": {
+                "kind": {
+                  "const": "VITEST"
+                },
+                "file": {
+                  "type": "string",
+                  "pattern": "^(apps|packages|tests)/[a-zA-Z0-9_/-]+([.][a-zA-Z0-9_-]+)*[.]test[.]ts$"
+                },
+                "testName": {
+                  "type": "string",
+                  "pattern": "\\S"
+                }
+              }
+            }
+          ]
+        }
+      },
+      "required": ["id", "version", "rule"]
+    },
+    "defect": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^DEF-[A-Z0-9]+(-[A-Z0-9]+)*$"
+        },
+        "title": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "symptom": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "source": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "status": {
+          "enum": ["REPORTED", "CONFIRMED", "FIXED", "VERIFIED"]
+        },
+        "fixRef": {
+          "type": "string",
+          "pattern": "\\S"
+        }
+      },
+      "required": ["id", "title", "symptom", "source", "status"]
+    },
+    "result": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^RUN-[A-Z0-9]+(-[A-Z0-9]+)*$"
+        },
+        "caseId": {
+          "type": "string",
+          "pattern": "^CASE-[A-Z0-9]+(-[A-Z0-9]+)*$"
+        },
+        "caseVersion": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "bindingId": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9_-]*$"
+        },
+        "recordedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "build": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "outcomes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "assertionId": {
+                "type": "string",
+                "pattern": "^ASSERT-[A-Z0-9]+(-[A-Z0-9]+)*$"
+              },
+              "verdict": {
+                "enum": ["PASS", "FAIL", "BLOCKED", "TIMEOUT", "UNOBSERVABLE", "NOT_RUN"]
+              },
+              "actual": {
+                "type": "string",
+                "pattern": "\\S"
+              },
+              "evidence": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "\\S"
+                },
+                "minItems": 0,
+                "uniqueItems": true
+              }
+            },
+            "required": ["assertionId", "verdict", "actual", "evidence"]
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        }
+      },
+      "required": ["id", "caseId", "caseVersion", "bindingId", "recordedAt", "build", "outcomes"]
+    }
+  }
+}

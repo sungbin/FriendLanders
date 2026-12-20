@@ -1,0 +1,65 @@
+[
+  {
+    "id": "SEED-FG09-SLOT",
+    "version": 1,
+    "name": "빈 창고, 슬롯당 부피 4, 미획득 목재 4",
+    "world": {
+      "module": "apps/web-game/src/dev/harness/seeds/fg09.ts",
+      "export": "slot"
+    }
+  },
+  {
+    "id": "SEED-FG09-BUFFER",
+    "name": "완제품 4개와 창고 한 칸",
+    "version": 1,
+    "world": {
+      "module": "apps/web-game/src/dev/harness/seeds/fg09-hauls.ts",
+      "export": "buffer"
+    }
+  },
+  {
+    "id": "SEED-FG09-QUEUE",
+    "name": "제재소 두 곳과 만재된 창고",
+    "version": 1,
+    "world": {
+      "module": "apps/web-game/src/dev/harness/seeds/fg09-hauls.ts",
+      "export": "queue"
+    }
+  },
+  {
+    "id": "SEED-FG09-INTERRUPT",
+    "name": "주민 한 명의 완제품 운반",
+    "version": 1,
+    "world": {
+      "module": "apps/web-game/src/dev/harness/seeds/fg09-hauls.ts",
+      "export": "interrupt"
+    }
+  },
+  {
+    "id": "SEED-FG09-RECOVERY",
+    "name": "운반자와 회수 가능한 주민",
+    "version": 1,
+    "world": {
+      "module": "apps/web-game/src/dev/harness/seeds/fg09-hauls.ts",
+      "export": "recovery"
+    }
+  },
+  {
+    "id": "SEED-FG09-ROUTE",
+    "version": 1,
+    "name": "제재소와 저장소 사이의 평지",
+    "world": {
+      "module": "apps/web-game/src/dev/harness/seeds/fg09-route.ts",
+      "export": "reachable"
+    }
+  },
+  {
+    "id": "SEED-FG09-BARRIER",
+    "version": 1,
+    "name": "제재소와 저장소 사이에 통행 불가 지형 한 열",
+    "world": {
+      "module": "apps/web-game/src/dev/harness/seeds/fg09-route.ts",
+      "export": "blocked"
+    }
+  }
+]

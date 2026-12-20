@@ -1,0 +1,979 @@
+[
+  {
+    "id": "ASSERT-FG09-TYPED",
+    "version": 1,
+    "rule": {
+      "kind": "WORLD_CHECK",
+      "checkId": "typed"
+    }
+  },
+  {
+    "id": "ASSERT-FG09-NOSTOCK",
+    "version": 1,
+    "rule": {
+      "kind": "WORLD_CHECK",
+      "checkId": "noStock"
+    }
+  },
+  {
+    "id": "ASSERT-FG09-LIMIT",
+    "version": 1,
+    "rule": {
+      "kind": "WORLD_CHECK",
+      "checkId": "limit"
+    }
+  },
+  {
+    "id": "ASSERT-FG09-PAIR",
+    "version": 1,
+    "rule": {
+      "kind": "WORLD_CHECK",
+      "checkId": "pair"
+    }
+  },
+  {
+    "id": "ASSERT-FG09-FULL",
+    "version": 1,
+    "rule": {
+      "kind": "WORLD_CHECK",
+      "checkId": "full"
+    }
+  },
+  {
+    "id": "ASSERT-FG09-UNCHANGED",
+    "version": 1,
+    "rule": {
+      "kind": "WORLD_CHECK",
+      "checkId": "unchanged"
+    }
+  },
+  {
+    "id": "ASSERT-FG09-UNLOCK",
+    "version": 1,
+    "rule": {
+      "kind": "WORLD_CHECK",
+      "checkId": "unlock"
+    }
+  },
+  {
+    "id": "ASSERT-FG09-B01",
+    "version": 1,
+    "rule": {
+      "kind": "MANUAL",
+      "expected": "자체 공간을 확보한 주민만 원천 1 획득; 창고 예약 없이 버퍼행 Carry 생성 가능"
+    }
+  },
+  {
+    "id": "ASSERT-FG09-B02",
+    "version": 1,
+    "rule": {
+      "kind": "MANUAL",
+      "expected": "실패한 운반의 버퍼 반출 없음; 별개 산출은 자체 여유 시 가능"
+    }
+  },
+  {
+    "id": "ASSERT-FG09-B03",
+    "version": 1,
+    "rule": {
+      "kind": "MANUAL",
+      "expected": "창고 예약하지 못한 회차의 Carry 없음; 별개 버퍼행 Carry와 혼동하지 않음"
+    }
+  },
+  {
+    "id": "ASSERT-FG09-B04",
+    "version": 1,
+    "rule": {
+      "kind": "MANUAL",
+      "expected": "두 번째 창고행 작업 대기, 그 회차 Carry 및 예약 없음; 점유 해제"
+    }
+  },
+  {
+    "id": "ASSERT-FG09-B05",
+    "version": 1,
+    "rule": {
+      "kind": "MANUAL",
+      "expected": "최초 적격 창고행 대기가 예약 및 반출"
+    }
+  },
+  {
+    "id": "ASSERT-FG09-B06",
+    "version": 1,
+    "rule": {
+      "kind": "MANUAL",
+      "expected": "이번 회차 1만 예약·반출; 버퍼 잔여 3"
+    }
+  },
+  {
+    "id": "ASSERT-FG09-B07",
+    "version": 1,
+    "rule": {
+      "kind": "MANUAL",
+      "expected": "반출 전에 입고 예약이 있고 그 예약이 성공한 뒤에만 내부 보관이 줄어든다"
+    }
+  },
+  {
+    "id": "ASSERT-FG09-B08",
+    "version": 1,
+    "rule": {
+      "kind": "MANUAL",
+      "expected": "빈 버퍼에서는 창고 만재에도 Q를 수확하고 버퍼에 적재한다. 반출·입고 후 다시 수확할 수 있다."
+    }
+  },
+  {
+    "id": "ASSERT-FG09-BLOCKED",
+    "version": 1,
+    "rule": {
+      "kind": "MANUAL",
+      "expected": "창고 예약 실패 시 버퍼 산출량을 유지한다."
+    }
+  },
+  {
+    "id": "ASSERT-FG09-CROP",
+    "version": 1,
+    "rule": {
+      "kind": "MANUAL",
+      "expected": "공간 부족 시 성숙 작물이 남고 Carry가 없다."
+    }
+  },
+  {
+    "id": "ASSERT-FG09-B09",
+    "version": 1,
+    "rule": {
+      "kind": "MANUAL",
+      "expected": "빈 버퍼에서는 창고 만재에도 벌목하고 나무를 제거하며 Q를 보존해 시설에 적재한다. 반출 후 다시 벌목할 수 있다."
+    }
+  },
+  {
+    "id": "ASSERT-FG09-TREE",
+    "version": 1,
+    "rule": {
+      "kind": "MANUAL",
+      "expected": "공간 부족 시 나무가 남고 Carry가 없다."
+    }
+  },
+  {
+    "id": "ASSERT-FG09-C01",
+    "version": 1,
+    "rule": {
+      "kind": "MANUAL",
+      "expected": "해당 예약이 해제되고 출발지 수량은 그대로이며 Carry가 없다."
+    }
+  },
+  {
+    "id": "ASSERT-FG09-C02",
+    "version": 1,
+    "rule": {
+      "kind": "MANUAL",
+      "expected": "이동 중 예약이 남아 있고 저장량은 아직 늘지 않는다"
+    }
+  },
+  {
+    "id": "ASSERT-FG09-C03",
+    "version": 1,
+    "rule": {
+      "kind": "MANUAL",
+      "expected": "예약의 haul id와 운반 자원이 유지되고 보유자는 바뀐다"
+    }
+  },
+  {
+    "id": "ASSERT-FG09-C04",
+    "version": 1,
+    "rule": {
+      "kind": "MANUAL",
+      "expected": "Carry, 예약, 저장량이 그대로다"
+    }
+  },
+  {
+    "id": "ASSERT-FG09-DEATH",
+    "version": 1,
+    "rule": {
+      "kind": "MANUAL",
+      "expected": "사망 위치에 같은 종류·수량의 회수 자원이 남고 Carry와 사망 주민의 점유가 제거되며 총보유량이 유지된다."
+    }
+  },
+  {
+    "id": "ASSERT-FG09-C07",
+    "version": 1,
+    "rule": {
+      "kind": "MANUAL",
+      "expected": "해당 목적지의 입고 예약이 해제된다."
+    }
+  },
+  {
+    "id": "ASSERT-FG09-COMMITTED",
+    "version": 1,
+    "rule": {
+      "kind": "WORLD_CHECK",
+      "checkId": "committed"
+    }
+  },
+  {
+    "id": "ASSERT-FG09-TOTALTWO",
+    "version": 1,
+    "rule": {
+      "kind": "MANUAL",
+      "expected": "이미 획득한 wood 2를 운반하는 상태에서 실제 도착 처리를 진행한다. Carry가 사라지고 입고 전후 총보유량은 모두 2이다."
+    }
+  },
+  {
+    "id": "ASSERT-FG09-MISMATCH",
+    "version": 1,
+    "rule": {
+      "kind": "MANUAL",
+      "expected": "수량 불일치 시 저장량이 늘지 않고 Carry와 예약이 남는다."
+    }
+  },
+  {
+    "id": "ASSERT-FG09-S01",
+    "version": 1,
+    "rule": {
+      "kind": "MANUAL",
+      "expected": "A만 창고행 Carry 1, B는 해당 회차 버퍼 반출 없음; 용량·총량 보존"
+    }
+  },
+  {
+    "id": "ASSERT-FG09-S02",
+    "version": 1,
+    "rule": {
+      "kind": "MANUAL",
+      "expected": "먼저 대기한 작업이 예약하고, 나중에 만든 작업은 대기열에 남는다. 주민 ID 순서는 이 순서를 바꾸지 않는다"
+    }
+  },
+  {
+    "id": "ASSERT-FG09-S03",
+    "version": 1,
+    "rule": {
+      "kind": "MANUAL",
+      "expected": "예약과 운반 자원이 남고 다른 작업이 그 공간을 쓰지 못하며 최종 저장량은 1이다"
+    }
+  },
+  {
+    "id": "ASSERT-FG09-S04",
+    "version": 1,
+    "rule": {
+      "kind": "MANUAL",
+      "expected": "취소는 예약만 해제한다. B의 예약 성공을 확인한다."
+    }
+  },
+  {
+    "id": "ASSERT-FG09-S05",
+    "version": 1,
+    "rule": {
+      "kind": "MANUAL",
+      "expected": "최초 대기 순서가 유지되고, 취소된 작업은 대기열에서 빠지며, 남은 첫 작업이 예약한다. 뒤에 생긴 작업이 기존 적격 대기를 추월하지 않는다"
+    }
+  },
+  {
+    "id": "ASSERT-FG09-SOURCE",
+    "version": 1,
+    "rule": {
+      "kind": "WORLD_CHECK",
+      "checkId": "source"
+    }
+  },
+  {
+    "id": "ASSERT-FG09-E02",
+    "version": 1,
+    "rule": {
+      "kind": "MANUAL",
+      "expected": "걸을 수 있는 칸만 이동하고 막힌 목표는 거부된다"
+    }
+  },
+  {
+    "id": "ASSERT-FG09-CONSUME",
+    "version": 1,
+    "rule": {
+      "kind": "WORLD_CHECK",
+      "checkId": "consume"
+    }
+  },
+  {
+    "id": "ASSERT-FG09-SUM",
+    "version": 1,
+    "rule": {
+      "kind": "WORLD_CHECK",
+      "checkId": "sum"
+    }
+  },
+  {
+    "id": "ASSERT-FG09-SUPPLY",
+    "version": 1,
+    "rule": {
+      "kind": "WORLD_CHECK",
+      "checkId": "supply"
+    }
+  },
+  {
+    "id": "ASSERT-FG09-E06",
+    "version": 1,
+    "rule": {
+      "kind": "MANUAL",
+      "expected": "한 주민은 한 시설에만 배정된다"
+    }
+  },
+  {
+    "id": "ASSERT-FG09-E07",
+    "version": 1,
+    "rule": {
+      "kind": "MANUAL",
+      "expected": "획득 전은 원천이 유지되고, 획득 후는 이미 든 자원을 입고한다"
+    }
+  },
+  {
+    "id": "ASSERT-FG09-E08",
+    "version": 1,
+    "rule": {
+      "kind": "MANUAL",
+      "expected": "내부 보관과 총보유량 규칙이 그대로다"
+    }
+  },
+  {
+    "id": "ASSERT-FG09-E09",
+    "version": 1,
+    "rule": {
+      "kind": "MANUAL",
+      "expected": "기본 도시에는 채집 원천이 없고 시작 창고 재고만 있다"
+    }
+  },
+  {
+    "id": "ASSERT-FG09-S06",
+    "version": 1,
+    "rule": {
+      "kind": "MANUAL",
+      "expected": "신규 예약은 남은 부피가 없다. 유효한 자신의 예약은 입고 확정에서 Carry 제거, 저장량 증가, 예약 해제를 함께 반영한다"
+    }
+  },
+  {
+    "id": "ASSERT-FG09-S08",
+    "version": 1,
+    "rule": {
+      "kind": "MANUAL",
+      "expected": "미획득 대기는 Carry가 없고 수행 점유를 풀며 순번과 노동 배정은 유지된다. 식재가 진행된다. 양립 불가능한 행동을 하는 주민에게 같은 작업을 동시에 배정하지 않는다. 재개는 같은 작업 ID를 쓴다"
+    }
+  },
+  {
+    "id": "ASSERT-FG09-DRAIN",
+    "version": 1,
+    "rule": {
+      "kind": "MANUAL",
+      "expected": "자체 버퍼 부족 대기가 적격 버퍼 비우기를 막지 않는다."
+    }
+  },
+  {
+    "id": "ASSERT-FG09-F01",
+    "version": 1,
+    "rule": {
+      "kind": "MANUAL",
+      "expected": "Carry와 작업과 입고 예약이 남고 식사가 발생하지 않는다. 운반 중 식량과 입고 전 회수 식량은 공급원 조회에 나오지 않는다"
+    }
+  },
+  {
+    "id": "ASSERT-FG09-R01",
+    "version": 1,
+    "rule": {
+      "kind": "MANUAL",
+      "expected": "종료된 작업의 Carry, 예약, 대기는 남지 않는다. 운반 자원은 유효한 작업 또는 회수 상태의 한 위치에만 남고 다른 작업의 입고를 제한하지 않는다"
+    }
+  },
+  {
+    "id": "ASSERT-FG09-R02",
+    "version": 1,
+    "rule": {
+      "kind": "MANUAL",
+      "expected": "수량은 한 번만 획득되고 음수가 되지 않는다. 총보유량은 늘지 않는다. 입고 전에는 신규 공급 가능량에 들어가지 않는다"
+    }
+  },
+  {
+    "id": "ASSERT-FG09-SINGLE",
+    "version": 1,
+    "rule": {
+      "kind": "WORLD_CHECK",
+      "checkId": "single"
+    }
+  },
+  {
+    "id": "ASSERT-FG09-C08",
+    "version": 1,
+    "rule": {
+      "kind": "MANUAL",
+      "expected": "현장 미도착분이 공급 완료로 중복되지 않는다. 공급 예약과 사용 가능량은 실제 위치와 일치한다. 회수 후 창고행에는 입고 예약이 필요하고 현장행 자체에는 강제하지 않는다."
+    }
+  },
+  {
+    "id": "ASSERT-FG09-C09",
+    "version": 1,
+    "rule": {
+      "kind": "MANUAL",
+      "expected": "원료를 도착·소비로 처리하지 않는다. 공급과 예약이 일치하고 중복 획득·공급이 없다. 생산 시설행 자체에는 창고 입고 예약을 강제하지 않는다."
+    }
+  },
+  {
+    "id": "ASSERT-FG09-HANDOFF",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "packages/game-core/src/logistics/inbound-scenarios.test.ts",
+      "testName": "TC-S03 keeps the haul reservation across pause, worker change, and delivery"
+    }
+  },
+  {
+    "id": "ASSERT-FG09-QUANTITY",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "packages/game-core/src/logistics/inbound-scenarios.test.ts",
+      "testName": "TC-S04 keeps an open haul when the seat is cleared and keeps goods when deposit fails"
+    }
+  },
+  {
+    "id": "ASSERT-FG09-ROUTE",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "packages/game-core/src/resident/movement.test.ts",
+      "testName": "walks open ground and restricted terrain, and rejects water or a blocked goal"
+    }
+  },
+  {
+    "id": "ASSERT-FG09-WORKER",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "tests/catalog-pilot.test.ts",
+      "testName": "E06 assigns the sole worker once and releases the assignment"
+    }
+  },
+  {
+    "id": "ASSERT-FG09-OPENING",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "tests/catalog-pilot.test.ts",
+      "testName": "E09 starts without gathering sources and counts only initial storage"
+    }
+  },
+  {
+    "id": "ASSERT-FG09-HAUL-BLOCKED",
+    "version": 1,
+    "rule": {
+      "kind": "WORLD_CHECK",
+      "checkId": "blocked"
+    }
+  },
+  {
+    "id": "ASSERT-FG09-HAUL-CLAIM",
+    "version": 1,
+    "rule": {
+      "kind": "WORLD_CHECK",
+      "checkId": "claim"
+    }
+  },
+  {
+    "id": "ASSERT-FG09-HAUL-FIFO",
+    "version": 1,
+    "rule": {
+      "kind": "WORLD_CHECK",
+      "checkId": "fifo"
+    }
+  },
+  {
+    "id": "ASSERT-FG09-HAUL-WAITING",
+    "version": 1,
+    "rule": {
+      "kind": "WORLD_CHECK",
+      "checkId": "waiting"
+    }
+  },
+  {
+    "id": "ASSERT-FG09-HAUL-FULL",
+    "version": 1,
+    "rule": {
+      "kind": "WORLD_CHECK",
+      "checkId": "full"
+    }
+  },
+  {
+    "id": "ASSERT-FG09-HAUL-COMMIT",
+    "version": 1,
+    "rule": {
+      "kind": "WORLD_CHECK",
+      "checkId": "commit"
+    }
+  },
+  {
+    "id": "ASSERT-FG09-HAUL-BATCH",
+    "version": 1,
+    "rule": {
+      "kind": "WORLD_CHECK",
+      "checkId": "batch"
+    }
+  },
+  {
+    "id": "ASSERT-FG09-HAUL-PAUSE",
+    "version": 1,
+    "rule": {
+      "kind": "WORLD_CHECK",
+      "checkId": "pause"
+    }
+  },
+  {
+    "id": "ASSERT-FG09-HAUL-MISMATCH",
+    "version": 1,
+    "rule": {
+      "kind": "WORLD_CHECK",
+      "checkId": "mismatch"
+    }
+  },
+  {
+    "id": "ASSERT-FG09-HAUL-ORPHAN",
+    "version": 1,
+    "rule": {
+      "kind": "WORLD_CHECK",
+      "checkId": "orphan"
+    }
+  },
+  {
+    "id": "ASSERT-FG09-HAUL-DEATHSITE",
+    "version": 1,
+    "rule": {
+      "kind": "WORLD_CHECK",
+      "checkId": "deathSite"
+    }
+  },
+  {
+    "id": "ASSERT-FG09-HAUL-REDEPOSIT",
+    "version": 1,
+    "rule": {
+      "kind": "WORLD_CHECK",
+      "checkId": "redeposit"
+    }
+  },
+  {
+    "id": "ASSERT-FG09-HAUL-RECOVERYORDER",
+    "version": 1,
+    "rule": {
+      "kind": "WORLD_CHECK",
+      "checkId": "recoveryOrder"
+    }
+  },
+  {
+    "id": "ASSERT-FG09-AUTO-B02",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "tests/fg09-phase9.test.ts",
+      "testName": "B02 keeps blocked output and allows independent production"
+    }
+  },
+  {
+    "id": "ASSERT-FG09-AUTO-S02",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "tests/fg09-phase9.test.ts",
+      "testName": "S02 awards released capacity by wait order across worker IDs"
+    }
+  },
+  {
+    "id": "ASSERT-FG09-AUTO-F01",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "tests/fg09-phase9.test.ts",
+      "testName": "F01 excludes hungry carrier and unrecovered food from edible supply"
+    }
+  },
+  {
+    "id": "ASSERT-FG09-AUTO-C08",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "tests/fg09-phase9.test.ts",
+      "testName": "C08 recovers construction material exactly once"
+    }
+  },
+  {
+    "id": "ASSERT-FG09-AUTO-C09",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "tests/fg09-phase9.test.ts",
+      "testName": "C09 recovers production input exactly once"
+    }
+  },
+  {
+    "id": "ASSERT-FG09-C01-BUFFER",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "tests/fg09-phase10.test.ts",
+      "testName": "C01 buffer withdraws before acquisition"
+    }
+  },
+  {
+    "id": "ASSERT-FG09-C01-WAREHOUSE",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "tests/fg09-phase10.test.ts",
+      "testName": "C01 warehouse withdraws before acquisition"
+    }
+  },
+  {
+    "id": "ASSERT-FG09-E07-BUFFER",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "tests/fg09-phase10.test.ts",
+      "testName": "E07 buffer separates staffing from termination"
+    }
+  },
+  {
+    "id": "ASSERT-FG09-E07-WAREHOUSE",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "tests/fg09-phase10.test.ts",
+      "testName": "E07 warehouse separates staffing from termination"
+    }
+  },
+  {
+    "id": "ASSERT-FG09-S01-COMPETITION",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "tests/fg09-phase10.test.ts",
+      "testName": "S01 independent buffers compete then deliver in two rounds"
+    }
+  },
+  {
+    "id": "ASSERT-FG09-S01-SERIAL",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "tests/fg09-phase10.test.ts",
+      "testName": "S01 single buffer control serializes two rounds"
+    }
+  },
+  {
+    "id": "ASSERT-FG09-S04-BUFFER",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "tests/fg09-phase10.test.ts",
+      "testName": "S04 buffer reuses released space and rejects mismatched delivery"
+    }
+  },
+  {
+    "id": "ASSERT-FG09-S04-WAREHOUSE",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "tests/fg09-phase10.test.ts",
+      "testName": "S04 warehouse reuses released space and rejects mismatched delivery"
+    }
+  },
+  {
+    "id": "ASSERT-FG09-S05-HEAD",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "tests/fg09-phase10.test.ts",
+      "testName": "S05 cancels head after staffing swap"
+    }
+  },
+  {
+    "id": "ASSERT-FG09-S05-MIDDLE",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "tests/fg09-phase10.test.ts",
+      "testName": "S05 cancels middle after staffing swap"
+    }
+  },
+  {
+    "id": "ASSERT-FG09-B01-MAIN",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "packages/game-core/src/logistics/logistics-closure.test.ts",
+      "testName": "B01 reserves local output for only one gatherer"
+    }
+  },
+  {
+    "id": "ASSERT-FG09-B08-EMPTY",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "packages/game-core/src/logistics/logistics-closure.test.ts",
+      "testName": "B08 harvest with initial load 0"
+    }
+  },
+  {
+    "id": "ASSERT-FG09-B08-PARTIAL",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "packages/game-core/src/logistics/logistics-closure.test.ts",
+      "testName": "B08 harvest with initial load 1"
+    }
+  },
+  {
+    "id": "ASSERT-FG09-B09-EMPTY",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "packages/game-core/src/logistics/logistics-closure.test.ts",
+      "testName": "B09 felling with initial load 0"
+    }
+  },
+  {
+    "id": "ASSERT-FG09-B09-PARTIAL",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "packages/game-core/src/logistics/logistics-closure.test.ts",
+      "testName": "B09 felling with initial load 1"
+    }
+  },
+  {
+    "id": "ASSERT-FG09-C02-BUFFER",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "packages/game-core/src/logistics/logistics-closure.test.ts",
+      "testName": "C02 retains the same hold until delivery to the local buffer"
+    }
+  },
+  {
+    "id": "ASSERT-FG09-S03-MAIN",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "packages/game-core/src/logistics/logistics-closure.test.ts",
+      "testName": "S03 hands off one reserved output load across pause and resume"
+    }
+  },
+  {
+    "id": "ASSERT-FG09-E08-MAIN",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "packages/game-core/src/logistics/logistics-closure.test.ts",
+      "testName": "E08 counts reserved mill capacity before producing and preserves stock"
+    }
+  },
+  {
+    "id": "ASSERT-FG09-S08-MAIN",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "packages/game-core/src/logistics/logistics-closure.test.ts",
+      "testName": "S08 releases blocked workers for planting and resumes original waits"
+    }
+  },
+  {
+    "id": "ASSERT-FG09-C07-DELIVERY",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "packages/game-core/src/logistics/logistics-closure.test.ts",
+      "testName": "C07 preserves a local delivery at death and recovers it once"
+    }
+  },
+  {
+    "id": "ASSERT-FG09-D01-DELIVERY",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "packages/game-core/src/logistics/logistics-closure.test.ts",
+      "testName": "D01 deposits two harvested wood units without increasing holdings"
+    }
+  },
+  {
+    "id": "ASSERT-FG09-PATH-ROUTE",
+    "version": 1,
+    "rule": {
+      "kind": "WORLD_CHECK",
+      "checkId": "delivery"
+    }
+  },
+  {
+    "id": "ASSERT-FG09-PATH-BARRIER",
+    "version": 1,
+    "rule": {
+      "kind": "WORLD_CHECK",
+      "checkId": "barrier"
+    }
+  },
+  {
+    "id": "ASSERT-FG09-PATH-TRANSIT",
+    "version": 1,
+    "rule": {
+      "kind": "WORLD_CHECK",
+      "checkId": "exclusive"
+    }
+  },
+  {
+    "id": "ASSERT-FG09-WORK-HOLD-1",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "tests/production-logistics.test.ts",
+      "testName": "protects the full local output of an active cycle from another haul"
+    }
+  },
+  {
+    "id": "ASSERT-FG09-WORK-HOLD-2",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "tests/production-logistics.test.ts",
+      "testName": "holds the whole two-unit batch and releases the hold on completion"
+    }
+  },
+  {
+    "id": "ASSERT-FG09-WORK-HOLD-3",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "tests/production-logistics.test.ts",
+      "testName": "records the transient output and delivery in one advance without changing play"
+    }
+  },
+  {
+    "id": "ASSERT-FG09-WORK-HOLD-4",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "tests/production-logistics.test.ts",
+      "testName": "resumes after an unassigned inbound hold is released"
+    }
+  },
+  {
+    "id": "ASSERT-FG09-PATH-LENGTH-1",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "tests/production-logistics.test.ts",
+      "testName": "chooses three walkable steps over four faster road steps"
+    }
+  },
+  {
+    "id": "ASSERT-FG09-PATH-LENGTH-2",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "tests/production-logistics.test.ts",
+      "testName": "rejects unreachable stores and ranks detours by reachable steps"
+    }
+  },
+  {
+    "id": "ASSERT-FG09-PATH-LENGTH-3",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "tests/production-logistics.test.ts",
+      "testName": "selects the closest eligible output store or warehouse from the pickup point"
+    }
+  },
+  {
+    "id": "ASSERT-FG09-EXTERNAL-BATCH",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "tests/production-batch.test.ts",
+      "testName": "reserves the whole batch at one warehouse before consuming wood and delivers one unit per trip"
+    }
+  },
+  {
+    "id": "ASSERT-FG09-EARLY-TRANSFER",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "tests/production-batch.test.ts",
+      "testName": "retains local stock until full then deposits external batches before restarting"
+    }
+  },
+  {
+    "id": "ASSERT-FG09-EXCLUSIVE",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "tests/cursor-transit-exclusive.test.ts",
+      "testName": "keeps a carried unit out of source and destination stock until deposit"
+    }
+  },
+  {
+    "id": "ASSERT-FG09-SOURCE-HOLD",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "packages/game-core/src/logistics/logistics.test.ts",
+      "testName": "keeps unharvested sources out of city holdings until a resident is carrying them"
+    }
+  },
+  {
+    "id": "ASSERT-FG09-SLOT-REUSE",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "packages/game-core/src/logistics/logistics.test.ts",
+      "testName": "reuses the slot that already holds the resource"
+    }
+  },
+  {
+    "id": "ASSERT-FG09-FULL-RESUME",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "packages/game-core/src/logistics/logistics.test.ts",
+      "testName": "does not pick up when storage is full and resumes after space returns"
+    }
+  },
+  {
+    "id": "ASSERT-FG09-NEAR-STORE",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "packages/game-core/src/work/transport.test.ts",
+      "testName": "delivers to the nearer eligible storage"
+    }
+  },
+  {
+    "id": "ASSERT-FG09-ONE-PLACE",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "packages/game-core/src/work/transport.test.ts",
+      "testName": "acquires a gather load once and keeps it in one place until deposit"
+    }
+  },
+  {
+    "id": "ASSERT-FG09-HARVEST-WAIT",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "packages/game-core/src/agriculture/agriculture.test.ts",
+      "testName": "waits with the load when storage is full and uses another warehouse"
+    }
+  },
+  {
+    "id": "ASSERT-FG09-HARVEST-RETRY",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "packages/game-core/src/agriculture/agriculture.test.ts",
+      "testName": "retries a deposit after every warehouse rejects the load"
+    }
+  },
+  {
+    "id": "ASSERT-FG09-FELL-REJECT",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "packages/game-core/src/forestry/forestry.test.ts",
+      "testName": "keeps wood outside the total when every warehouse rejects the load"
+    }
+  }
+]

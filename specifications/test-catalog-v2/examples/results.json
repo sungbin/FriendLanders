@@ -1,0 +1,120 @@
+[
+  {
+    "id": "RUN-20261218230233009-CASE-000001",
+    "caseId": "CASE-000001",
+    "caseVersion": 1,
+    "bindingId": "river",
+    "recordedAt": "2026-12-18T23:02:33.009Z",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-CROSS",
+        "verdict": "PASS",
+        "actual": "(7,6)",
+        "evidence": [
+          "Day 1, minute 525 · resident-1"
+        ]
+      },
+      {
+        "assertionId": "ASSERT-WALKABLE",
+        "verdict": "PASS",
+        "actual": "115 samples, 0 blocked",
+        "evidence": [
+          "minute 480–593 · 5,8 → 6,8 → 6,7 → 6,6 → 7,6 → 8,6 → 8,7 → 9,7 → 10,7 → 11,7"
+        ]
+      }
+    ],
+    "build": "c38ce68 + local inputs a836f3c1b93f0905"
+  },
+  {
+    "id": "RUN-20261218230233013-CASE-000002",
+    "caseId": "CASE-000002",
+    "caseVersion": 1,
+    "bindingId": "carry",
+    "recordedAt": "2026-12-18T23:02:33.013Z",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-GRIP",
+        "verdict": "PASS",
+        "actual": "[2, 6)s · [{\"object\":\"worker\",\"sockets\":[\"grip-L\",\"grip-R\"]}]",
+        "evidence": [
+          "4 GLBs · clip carry-stone · socket names checked"
+        ]
+      },
+      {
+        "assertionId": "ASSERT-VISUAL",
+        "verdict": "NOT_RUN",
+        "actual": "실제 모델의 화면 검수 대기",
+        "evidence": []
+      }
+    ],
+    "build": "c38ce68 + local inputs a836f3c1b93f0905"
+  },
+  {
+    "id": "RUN-20261218234704150-CASE-000001-RIVER",
+    "caseId": "CASE-000001",
+    "caseVersion": 1,
+    "bindingId": "river",
+    "recordedAt": "2026-12-18T23:47:04.150Z",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-CROSS",
+        "verdict": "PASS",
+        "actual": "(7,6)",
+        "evidence": [
+          "Day 1, minute 525 · resident-1"
+        ]
+      },
+      {
+        "assertionId": "ASSERT-WALKABLE",
+        "verdict": "PASS",
+        "actual": "115 samples, 0 blocked",
+        "evidence": [
+          "minute 480–593 · 5,8 → 6,8 → 6,7 → 6,6 → 7,6 → 8,6 → 8,7 → 9,7 → 10,7 → 11,7"
+        ]
+      }
+    ],
+    "build": "c38ce68 + local inputs fbd4fc3eb192f142"
+  },
+  {
+    "id": "RUN-20261218234704154-CASE-000002-CARRY",
+    "caseId": "CASE-000002",
+    "caseVersion": 1,
+    "bindingId": "carry",
+    "recordedAt": "2026-12-18T23:47:04.154Z",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-GRIP",
+        "verdict": "PASS",
+        "actual": "[2, 6)s · [{\"object\":\"worker\",\"sockets\":[\"grip-L\",\"grip-R\"]}]",
+        "evidence": [
+          "4 GLBs · clip carry-stone · socket names checked"
+        ]
+      },
+      {
+        "assertionId": "ASSERT-VISUAL",
+        "verdict": "NOT_RUN",
+        "actual": "실제 모델의 화면 검수 대기",
+        "evidence": []
+      }
+    ],
+    "build": "c38ce68 + local inputs fbd4fc3eb192f142"
+  },
+  {
+    "id": "RUN-CASE-UI-STOCK-MAIN-1797637623724",
+    "caseId": "CASE-UI-STOCK",
+    "caseVersion": 1,
+    "bindingId": "main",
+    "recordedAt": "2026-12-18T23:47:03.724Z",
+    "build": "vitest-sha256:bc48e4655889c0ed590ade2a6ea1ad8a65222c7b445f2be0fa536d2e648ad417",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-UI-STOCK",
+        "verdict": "PASS",
+        "actual": "passed projects opening stock into labeled HUD rows ",
+        "evidence": [
+          "tests/catalog-pilot.test.ts#projects opening stock into labeled HUD rows"
+        ]
+      }
+    ]
+  }
+]

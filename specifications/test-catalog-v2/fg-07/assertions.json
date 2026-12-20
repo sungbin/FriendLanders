@@ -1,0 +1,350 @@
+[
+  {
+    "id": "ASSERT-FG07-IDLE",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "packages/game-core/src/production/production.test.ts",
+      "testName": "leaves the MVP city idle when the production catalog is empty"
+    }
+  },
+  {
+    "id": "ASSERT-FG07-SHORT",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "packages/game-core/src/production/production.test.ts",
+      "testName": "does not produce when the stored input cannot cover the recipe"
+    }
+  },
+  {
+    "id": "ASSERT-FG07-LOST",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "packages/game-core/src/production/production.test.ts",
+      "testName": "recovers a WU-07 input exactly once if the mill disappears in transit"
+    }
+  },
+  {
+    "id": "ASSERT-FG07-HAUL",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "packages/game-core/src/production/production.test.ts",
+      "testName": "keeps the total steady while wood moves from storage to the mill"
+    }
+  },
+  {
+    "id": "ASSERT-FG07-MAKE",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "packages/game-core/src/production/production.test.ts",
+      "testName": "consumes wood and creates one plank, then stores that plank without changing its total"
+    }
+  },
+  {
+    "id": "ASSERT-FG07-FULL",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "packages/game-core/src/production/production.test.ts",
+      "testName": "pauses production while the output buffer is full and resumes after the plank is stored"
+    }
+  },
+  {
+    "id": "ASSERT-FG07-WAIT",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "packages/game-core/src/production/production.test.ts",
+      "testName": "keeps finished goods when every slot is bound to wood, then deposits after a slot opens"
+    }
+  },
+  {
+    "id": "ASSERT-FG07-CREW",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "packages/game-core/src/production/production.test.ts",
+      "testName": "ticks a facility once even when two workers are present"
+    }
+  },
+  {
+    "id": "ASSERT-FG07-RACE",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "packages/game-core/src/production/production.test.ts",
+      "testName": "gives the last wood to the earlier resident when two mills compete"
+    }
+  },
+  {
+    "id": "ASSERT-FG07-PACE",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "packages/game-core/src/production/production.test.ts",
+      "testName": "follows game time and stops while paused"
+    }
+  },
+  {
+    "id": "ASSERT-FG07-STAFF",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "packages/game-core/src/production/production.test.ts",
+      "testName": "lets an assigned resident produce at the same pace and ignores an unassigned resident"
+    }
+  },
+  {
+    "id": "ASSERT-FG07-UNSTAFF",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "packages/game-core/src/production/production.test.ts",
+      "testName": "cancels a walk before pickup and still delivers a load already taken"
+    }
+  },
+  {
+    "id": "ASSERT-FG07-BUSY",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "packages/game-core/src/production/production.test.ts",
+      "testName": "does not start production while the resident is already gathering"
+    }
+  },
+  {
+    "id": "ASSERT-FG07-QUARRY",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "packages/game-core/src/work/job-units.test.ts",
+      "testName": "AC-04 leaves the rock footprint until the last quarry unit"
+    }
+  },
+  {
+    "id": "ASSERT-FG07-SCENE",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "apps/web-game/src/dev/production-scenario.test.ts",
+      "testName": "keeps its definitions on the scenario stage and leaves the MVP city unchanged"
+    }
+  },
+  {
+    "id": "ASSERT-FG07-MADE",
+    "version": 1,
+    "rule": {
+      "kind": "WORLD_CHECK",
+      "checkId": "made"
+    }
+  },
+  {
+    "id": "ASSERT-FG07-HELD",
+    "version": 1,
+    "rule": {
+      "kind": "WORLD_CHECK",
+      "checkId": "conserved"
+    }
+  },
+  {
+    "id": "ASSERT-FG07-RESUME",
+    "version": 1,
+    "rule": {
+      "kind": "WORLD_CHECK",
+      "checkId": "resumed"
+    }
+  },
+  {
+    "id": "ASSERT-FG07-STAYED",
+    "version": 1,
+    "rule": {
+      "kind": "WORLD_CHECK",
+      "checkId": "stayed"
+    }
+  },
+  {
+    "id": "ASSERT-FG07-DOSE",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "packages/game-core/src/production/production.test.ts",
+      "testName": "consumes the recipe input quantity of two wood for one plank"
+    }
+  },
+  {
+    "id": "ASSERT-FG07-NOFORAGE",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "packages/game-core/src/production/production.test.ts",
+      "testName": "does not define a fruit gathering facility or labor role on the MVP stage"
+    }
+  },
+  {
+    "id": "ASSERT-FG07-RESUME",
+    "version": 2,
+    "rule": {
+      "kind": "WORLD_CHECK",
+      "checkId": "resumed"
+    }
+  },
+  {
+    "id": "ASSERT-FG07-NEAR-MILL",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "tests/production-batch.test.ts",
+      "testName": "uses a closer compatible mill and never forwards its stock without demand"
+    }
+  },
+  {
+    "id": "ASSERT-FG07-ONE-DEST",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "tests/production-batch.test.ts",
+      "testName": "waits when no single destination fits and retries after capacity returns"
+    }
+  },
+  {
+    "id": "ASSERT-FG07-PAUSE-HOLD",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "tests/production-batch.test.ts",
+      "testName": "preserves input and reservations through pause and staffing changes until completion"
+    }
+  },
+  {
+    "id": "ASSERT-FG07-CANCEL",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "tests/production-batch.test.ts",
+      "testName": "recovers unfinished inputs exactly once and releases local and external holds on cancellation"
+    }
+  },
+  {
+    "id": "ASSERT-FG07-CANCEL-REST",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "tests/production-batch.test.ts",
+      "testName": "keeps the assigned load and recovers only the unsent remainder when cancelling mid-trip"
+    }
+  },
+  {
+    "id": "ASSERT-FG07-RELIEF",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "tests/production-batch.test.ts",
+      "testName": "hands off an external trip without duplicating the rest of the batch"
+    }
+  },
+  {
+    "id": "ASSERT-FG07-LOCAL-SOURCE",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "tests/production-batch.test.ts",
+      "testName": "draws production inputs directly from another workshop without warehouse forwarding"
+    }
+  },
+  {
+    "id": "ASSERT-FG07-PARTIAL-ROOM",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "tests/production-batch.test.ts",
+      "testName": "protects partial local stock when the remaining room cannot fit the whole batch"
+    }
+  },
+  {
+    "id": "ASSERT-FG07-SHIFT",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "tests/production-batch.test.ts",
+      "testName": "freezes the remaining work and the batch holds outside working hours"
+    }
+  },
+  {
+    "id": "ASSERT-FG07-DEST-LOSS",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "tests/production-batch.test.ts",
+      "testName": "cancels every trip to a demolished destination without losing uncollected output"
+    }
+  },
+  {
+    "id": "ASSERT-FG07-INPUT-CANCEL",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "tests/production-batch.test.ts",
+      "testName": "withdraws an unfinished input load to recovery when production is cancelled"
+    }
+  },
+  {
+    "id": "ASSERT-FG07-V11-ROUTE",
+    "version": 1,
+    "rule": {
+      "kind": "WORLD_CHECK",
+      "checkId": "route"
+    }
+  },
+  {
+    "id": "ASSERT-FG07-V11-SPACE",
+    "version": 1,
+    "rule": {
+      "kind": "WORLD_CHECK",
+      "checkId": "space"
+    }
+  },
+  {
+    "id": "ASSERT-FG07-V11-BLOCKED",
+    "version": 1,
+    "rule": {
+      "kind": "WORLD_CHECK",
+      "checkId": "blocked"
+    }
+  },
+  {
+    "id": "ASSERT-FG07-V11-RELIEF",
+    "version": 1,
+    "rule": {
+      "kind": "WORLD_CHECK",
+      "checkId": "relief"
+    }
+  },
+  {
+    "id": "ASSERT-FG07-V11-VACANT",
+    "version": 1,
+    "rule": {
+      "kind": "WORLD_CHECK",
+      "checkId": "vacant"
+    }
+  },
+  {
+    "id": "ASSERT-FG07-V11-REMOVE",
+    "version": 1,
+    "rule": {
+      "kind": "WORLD_CHECK",
+      "checkId": "remove"
+    }
+  },
+  {
+    "id": "ASSERT-FG07-V11-BALANCE",
+    "version": 1,
+    "rule": {
+      "kind": "WORLD_CHECK",
+      "checkId": "balance"
+    }
+  }
+]

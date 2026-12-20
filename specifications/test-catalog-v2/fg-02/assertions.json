@@ -1,0 +1,63 @@
+[
+  {
+    "id": "ASSERT-FG02-STAGE",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "packages/game-core/src/world/world.test.ts",
+      "testName": "builds each play from its own stage world and keeps plays independent"
+    }
+  },
+  {
+    "id": "ASSERT-FG02-NATURE",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "packages/game-core/src/world/world.test.ts",
+      "testName": "returns natural elements in the world query without using them for placement"
+    }
+  },
+  {
+    "id": "ASSERT-FG02-START",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "packages/game-core/src/resident/movement.test.ts",
+      "testName": "rejects duplicate ids, out-of-bounds starts, and cells that cannot be walked"
+    }
+  },
+  {
+    "id": "ASSERT-FG02-WATER",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "packages/game-core/src/resident/movement.test.ts",
+      "testName": "walks open ground and restricted terrain, and rejects water or a blocked goal"
+    }
+  },
+  {
+    "id": "ASSERT-FG02-FOOT",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "packages/game-core/src/resident/movement.test.ts",
+      "testName": "walks around a building instead of through its footprint"
+    }
+  },
+  {
+    "id": "ASSERT-FG02-AROUND",
+    "version": 1,
+    "rule": {
+      "kind": "WORLD_CHECK",
+      "checkId": "around"
+    }
+  },
+  {
+    "id": "ASSERT-FG02-SCENERY",
+    "version": 1,
+    "rule": {
+      "kind": "MANUAL",
+      "expected": "플레이 영역 바깥이 이어지는 경관으로 보이는지, 그 경관 위에 건설이나 이동이 생기지 않는지 본다. 지형 데이터만으로 통과 처리하지 않는다."
+    }
+  }
+]

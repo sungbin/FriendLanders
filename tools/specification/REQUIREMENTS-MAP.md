@@ -1,4 +1,6 @@
-# Requirements Map — v0.6 — 검증 결과 탐색
+# Requirements Map — 검증 결과와 진행률
+
+상단 **검증 현황**에서 작업 대상과 보류 포함 전체를 전환한다. FG 행을 누르면 해당 그룹의 직접 PASS 근거가 없는 요구를 볼 수 있다. 필터에서 요구나 TC를 누르면 상세로 이동한다. 최신 READY TC의 직접 PARTIAL·DIRECT만 요구별로 한 번 집계한다. 통과 근거가 있어도 부분 검증일 수 있다. 미구현·기획 필요·충분 검증은 [조사표](../../specifications/test-catalog-v2/CORE-COVERAGE-AUDIT.md) 기준이고 중복 가능하다. FG-13은 보류 표시를 유지하며 UR-13-016과 SR-13-004만 작업 대상에 포함한다. 전체 범위에서는 FG-13의 모든 CORE를 표시한다. 보류 해제는 requirements-map.html 템플릿의 heldGroups에서 해당 ID를 제거한 뒤 다시 생성한다. 생성 후 Chrome 검사는 `node tools/specification/progress-browser.mjs`를 사용한다.
 
 기존 Requirements Map v0.5 프로젝트 루트에 v0.6 업데이트 ZIP을 풀어 포함 파일을 덮어쓴다. 명세와 파서는 변경하지 않는다. Node.js 외 별도 설치는 필요 없다.
 
@@ -27,7 +29,7 @@ Start-Process .\generated\requirements-map.html
 - 첫 클릭은 선택/상세 정보, 같은 항목을 다시 클릭하면 해당 항목으로 진입한다. 휠 위는 마우스 아래 항목 확대(빈 공간에서는 선택 항목), 휠 아래는 상위 수준으로 이동한다. 이는 연속적인 픽셀 배율 변경이 아니라 단계별 semantic zoom이다. L4에서 다른 UR/F로 진입하면 같은 수준의 관계 중심이 변경된다.
 - 빈 공간 드래그 또는 Space+드래그로 스크롤 가능한 범위 내 이동. Shift+휠/스크롤바로 스크롤. 미니맵 클릭으로 위치 이동. ⊡는 현재 단계 시작 위치로 복귀. 전체 지도 버튼은 초기 화면 복귀, 이전 버튼은 탐색 이력 복귀, 상단 경로 클릭은 상위 단계로 직접 이동한다.
 - FG 필터에는 ID와 이름을 표시한다. 검색은 CAT, FG, F, UR, 철회 UR을 포함한다. 기존 탐색기·Matrix는 우측 상단 링크에서 연다.
-- 키보드: / 검색, + 선택 항목 확대, - 축소, Backspace 이전, Home 전체 지도, Esc 선택 해제.
+- 키보드: / 검색, + 선택 항목 확대, - 축소, Backspace 이전, Home 전체 지도, Esc 선택 해제. 확대·축소·맞춤 버튼은 지도 위가 아니라 탐색 경로 막대에 둔다. 미니맵은 하단 막대에 둔다. 화면 너비가 줄면 막대 안에서 다음 줄로 접히며 카드 클릭을 가로채지 않는다. 아주 좁은 화면에서는 미니맵을 숨긴다.
 - 전체 18개 FG가 세부 파싱 대상이다. FG-12와 FG-17은 활성 명세에서 빠지고 FG-20이 포함된다. 미연결 Feature는 검토 후보이며 결함으로 자동 확정하지 않는다. F–F 및 UR–UR의 선택적 의미 관계는 오른쪽 상세 패널에서 탐색한다. 관계 매핑은 분석 결과이며 기획 승인과 구분한다.
 - 기존의 단순 SVG 관계 그래프와 계층 카드에 DOM/SVG를 활용한다. Cytoscape.js 등의 신규 의존성은 이 시범 버전에서 추가하지 않는다. 확대는 단계 전환 방식이며 자유로운 연속 배율 캔버스는 포함하지 않는다.
 
@@ -67,3 +69,11 @@ node --test tools/specification/traceability.test.mjs tools/specification/relati
 - 우측 상세 패널에서 SR 본문·UR 근거·Priority·상태·출처를 확인할 수 있다. 오류/경고에서 정확한 원본 행과 연결된 노드로 이동한다.
 - 현재 FG-01 SR 7개는 Draft이며 DEFERRED UR-01-007은 작성하지 않았다. 자정 SR의 다른 FG 참조는 부분 관계이며 해당 FG의 검토 완료를 뜻하지 않는다.
 - 스키마 버전 2에서 SR 추적은 `srEdges`로 분리한다. 기존 `edges`는 F–UR, `semanticRelations`는 기존 F–F/UR–UR 관계로 유지한다. NFR/TC 노드의 실제 파싱 및 UI는 미구현.
+
+## 테스트 카탈로그 v2
+
+요구사항 맵은 `specifications/test-catalog-v2/fg-NN`을 이름순으로 읽는다. 폴더가 없는 FG는 미작성이고, 다섯 JSON이 빈 배열이면 빈 카탈로그다. 잘못된 요구사항·Seed·Assertion·Defect 참조와 중복 ID는 진단으로 표시하며, 그 FG만 건너뛰고 지도 생성은 계속한다. 과거 실행 결과만 있는 TC는 미실행으로 둔다.
+
+FG를 선택하면 해당 카탈로그의 TC 수와 저장된 통과 수를 본다. 이 비율은 실행 결과이며 요구사항 충족률이 아니다. F·UR·SR에서는 직접 연결과 다른 경로의 TC를 나누어 보여 주고, 같은 TC는 한 번만 센다. TC가 없는 요구사항은 연결된 것으로 세지 않는다.
+
+변경안 JSON의 TC는 `source`에 적힌 그 FG의 `cases.json`에만 반영한다. 적용 방법은 [CHANGES.md](catalog-v2/CHANGES.md)를 따른다.

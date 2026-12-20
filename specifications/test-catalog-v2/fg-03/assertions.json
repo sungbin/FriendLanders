@@ -1,0 +1,191 @@
+[
+  {
+    "id": "ASSERT-FG03-CONTENT",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "packages/game-core/src/economy/mvp-content.test.ts",
+      "testName": "stocks the finished storehouse without giving the workshop storage slots"
+    }
+  },
+  {
+    "id": "ASSERT-FG03-CITYSTOCK",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "packages/game-core/src/economy/economy.test.ts",
+      "testName": "starts the MVP city from the provisional resource content"
+    }
+  },
+  {
+    "id": "ASSERT-FG03-SLOTS",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "packages/game-core/src/economy/economy.test.ts",
+      "testName": "gives finished storage facilities deterministic empty slots"
+    }
+  },
+  {
+    "id": "ASSERT-FG03-CATALOG",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "packages/game-core/src/economy/economy.test.ts",
+      "testName": "keeps two plays and their stage catalogs independent"
+    }
+  },
+  {
+    "id": "ASSERT-FG03-ISOLATED",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "packages/game-core/src/economy/economy.test.ts",
+      "testName": "keeps one city play from changing another city play"
+    }
+  },
+  {
+    "id": "ASSERT-FG03-ONCE",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "packages/game-core/src/economy/economy.test.ts",
+      "testName": "stores and consumes one slot without counting that quantity twice"
+    }
+  },
+  {
+    "id": "ASSERT-FG03-SUM",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "packages/game-core/src/economy/economy.test.ts",
+      "testName": "sums each slot of each storage facility once"
+    }
+  },
+  {
+    "id": "ASSERT-FG03-VOLUME",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "packages/game-core/src/economy/economy.test.ts",
+      "testName": "uses the same unit volume for every deposit of one resource"
+    }
+  },
+  {
+    "id": "ASSERT-FG03-MIX",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "packages/game-core/src/economy/economy.test.ts",
+      "testName": "rejects an unknown resource, a mixed slot, and a deposit past the slot capacity"
+    }
+  },
+  {
+    "id": "ASSERT-FG03-QTY",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "packages/game-core/src/economy/economy.test.ts",
+      "testName": "rejects a quantity that is not a positive safe integer"
+    }
+  },
+  {
+    "id": "ASSERT-FG03-SAFE",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "packages/game-core/src/economy/economy.test.ts",
+      "testName": "rejects a volume product that is not a safe integer"
+    }
+  },
+  {
+    "id": "ASSERT-FG03-SHORT",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "packages/game-core/src/economy/economy.test.ts",
+      "testName": "rejects consumption beyond the slot and clears an empty slot for another resource"
+    }
+  },
+  {
+    "id": "ASSERT-FG03-PLACE",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "packages/game-core/src/economy/economy.test.ts",
+      "testName": "does not treat a construction order or a workshop as storage"
+    }
+  },
+  {
+    "id": "ASSERT-FG03-ALLOW",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "packages/game-core/src/economy/economy.test.ts",
+      "testName": "rejects a resource the storage definition does not allow"
+    }
+  },
+  {
+    "id": "ASSERT-FG03-HOLD",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "packages/game-core/src/economy/economy.test.ts",
+      "testName": "keeps stock unchanged when only time advances"
+    }
+  },
+  {
+    "id": "ASSERT-FG03-FOOD",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "packages/game-core/src/economy/mvp-content.test.ts",
+      "testName": "keeps the starting stock across time and across plays"
+    }
+  },
+  {
+    "id": "ASSERT-FG03-QUERY",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "apps/web-game/src/application/game-session.test.ts",
+      "testName": "reads resource totals without changing them"
+    }
+  },
+  {
+    "id": "ASSERT-FG03-AVAIL",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "packages/game-core/src/economy/economy.test.ts",
+      "testName": "separates stored quantity from a directly supplied reservation record"
+    }
+  },
+  {
+    "id": "ASSERT-FG03-DEF",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "packages/game-core/src/economy/economy.test.ts",
+      "testName": "rejects duplicate, unknown, and non-integer economy definitions"
+    }
+  },
+  {
+    "id": "ASSERT-FG03-CURRENCY",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "tests/cursor-currency-free.test.ts",
+      "testName": "produces a plank, consumes stored wood, and supplies gathered wood without a currency field"
+    }
+  },
+  {
+    "id": "ASSERT-FG03-CONSERVE",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "tests/cursor-resource-conserve.test.ts",
+      "testName": "hauls warehouse wood into the mill, consumes it once, and stores one plank"
+    }
+  }
+]

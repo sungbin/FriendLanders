@@ -1,0 +1,496 @@
+[
+  {
+    "legacyId": "TC-A01",
+    "caseId": "CASE-FG09-A01",
+    "line": 7,
+    "scenarios": [
+      "SCN-02-04"
+    ],
+    "priority": "Critical"
+  },
+  {
+    "legacyId": "TC-A02",
+    "caseId": "CASE-FG09-A02",
+    "line": 8,
+    "scenarios": [
+      "SCN-02-04",
+      "SCN-02-05"
+    ],
+    "priority": "Critical"
+  },
+  {
+    "legacyId": "TC-A03",
+    "caseId": "CASE-FG09-A03",
+    "line": 9,
+    "scenarios": [
+      "SCN-02-04",
+      "SCN-02-05"
+    ],
+    "priority": "Critical"
+  },
+  {
+    "legacyId": "TC-A04",
+    "caseId": "CASE-FG09-A04",
+    "line": 10,
+    "scenarios": [
+      "SCN-02-04",
+      "SCN-02-05"
+    ],
+    "priority": "Critical"
+  },
+  {
+    "legacyId": "TC-A05",
+    "caseId": "CASE-FG09-A05",
+    "line": 11,
+    "scenarios": [
+      "SCN-02-04"
+    ],
+    "priority": "High"
+  },
+  {
+    "legacyId": "TC-A06",
+    "caseId": "CASE-FG09-A06",
+    "line": 12,
+    "scenarios": [
+      "SCN-02-04",
+      "SCN-02-05"
+    ],
+    "priority": "Critical"
+  },
+  {
+    "legacyId": "TC-A07",
+    "caseId": "CASE-FG09-A07",
+    "line": 13,
+    "scenarios": [
+      "SCN-02-04"
+    ],
+    "priority": "High"
+  },
+  {
+    "legacyId": "TC-A08",
+    "caseId": "CASE-FG09-A08",
+    "line": 14,
+    "scenarios": [
+      "SCN-02-04",
+      "SCN-02-05"
+    ],
+    "priority": "High"
+  },
+  {
+    "legacyId": "TC-B01",
+    "caseId": "CASE-FG09-B01",
+    "line": 15,
+    "scenarios": [
+      "SCN-02-04"
+    ],
+    "priority": "Critical"
+  },
+  {
+    "legacyId": "TC-B02",
+    "caseId": "CASE-FG09-B02",
+    "line": 16,
+    "scenarios": [
+      "SCN-02-05"
+    ],
+    "priority": "Critical"
+  },
+  {
+    "legacyId": "TC-B03",
+    "caseId": "CASE-FG09-B03",
+    "line": 17,
+    "scenarios": [
+      "SCN-02-05"
+    ],
+    "priority": "Critical"
+  },
+  {
+    "legacyId": "TC-B04",
+    "caseId": "CASE-FG09-B04",
+    "line": 18,
+    "scenarios": [
+      "SCN-02-05"
+    ],
+    "priority": "Critical"
+  },
+  {
+    "legacyId": "TC-B05",
+    "caseId": "CASE-FG09-B05",
+    "line": 19,
+    "scenarios": [
+      "SCN-02-05"
+    ],
+    "priority": "High"
+  },
+  {
+    "legacyId": "TC-B06",
+    "caseId": "CASE-FG09-B06",
+    "line": 20,
+    "scenarios": [
+      "SCN-02-04"
+    ],
+    "priority": "Critical"
+  },
+  {
+    "legacyId": "TC-B07",
+    "caseId": "CASE-FG09-B07",
+    "line": 21,
+    "scenarios": [
+      "SCN-03-01"
+    ],
+    "priority": "Critical"
+  },
+  {
+    "legacyId": "TC-B08",
+    "caseId": "CASE-FG09-B08",
+    "line": 22,
+    "scenarios": [
+      "SCN-03-02"
+    ],
+    "priority": "Critical"
+  },
+  {
+    "legacyId": "TC-B09",
+    "caseId": "CASE-FG09-B09",
+    "line": 23,
+    "scenarios": [
+      "SCN-03-03"
+    ],
+    "priority": "Critical"
+  },
+  {
+    "legacyId": "TC-C01",
+    "caseId": "CASE-FG09-C01",
+    "line": 24,
+    "scenarios": [
+      "SCN-02-06"
+    ],
+    "priority": "High",
+    "migrationNote": "원천 자원은 획득 전 수량 그대로 유지, Carry는 생성되지 않음으로 해석(원문 문장 모호)."
+  },
+  {
+    "legacyId": "TC-C02",
+    "caseId": "CASE-FG09-C02",
+    "line": 25,
+    "scenarios": [
+      "SCN-02-04",
+      "SCN-02-06"
+    ],
+    "priority": "High"
+  },
+  {
+    "legacyId": "TC-C03",
+    "caseId": "CASE-FG09-C03",
+    "line": 26,
+    "scenarios": [
+      "SCN-02-06"
+    ],
+    "priority": "High",
+    "migrationNote": "인계 함수는 기존 구현 후보; 현재 제품의 인계 선택 정책을 임의로 확정하지 않는다."
+  },
+  {
+    "legacyId": "TC-C04",
+    "caseId": "CASE-FG09-C04",
+    "line": 27,
+    "scenarios": [
+      "SCN-02-06"
+    ],
+    "priority": "High"
+  },
+  {
+    "legacyId": "TC-C05",
+    "caseId": "CASE-FG09-C05",
+    "line": 28,
+    "scenarios": [
+      "SCN-02-06"
+    ],
+    "priority": "Critical"
+  },
+  {
+    "legacyId": "TC-C06",
+    "caseId": "CASE-FG09-C06",
+    "line": 29,
+    "scenarios": [
+      "SCN-02-06"
+    ],
+    "priority": "Critical"
+  },
+  {
+    "legacyId": "TC-C07",
+    "caseId": "CASE-FG09-C07",
+    "line": 30,
+    "scenarios": [
+      "SCN-02-07",
+      "SCN-05-05"
+    ],
+    "priority": "High"
+  },
+  {
+    "legacyId": "TC-D01",
+    "caseId": "CASE-FG09-D01",
+    "line": 31,
+    "scenarios": [
+      "SCN-02-04",
+      "SCN-02-06"
+    ],
+    "priority": "Critical",
+    "migrationNote": "총보유량 2는 입고 전 이미 획득된 자원 2를 전제로 한다. 입고만으로 총보유량이 증가하는 것은 불가."
+  },
+  {
+    "legacyId": "TC-D02",
+    "caseId": "CASE-FG09-D02",
+    "line": 32,
+    "scenarios": [
+      "SCN-02-04",
+      "SCN-02-06"
+    ],
+    "priority": "Critical"
+  },
+  {
+    "legacyId": "TC-D03",
+    "caseId": "CASE-FG09-D03",
+    "line": 33,
+    "scenarios": [
+      "SCN-02-04",
+      "SCN-02-06"
+    ],
+    "priority": "Critical"
+  },
+  {
+    "legacyId": "TC-D04",
+    "caseId": "CASE-FG09-D04",
+    "line": 34,
+    "scenarios": [
+      "SCN-02-04",
+      "SCN-02-06"
+    ],
+    "priority": "Critical"
+  },
+  {
+    "legacyId": "TC-D05",
+    "caseId": "CASE-FG09-D05",
+    "line": 35,
+    "scenarios": [
+      "SCN-02-04",
+      "SCN-02-06"
+    ],
+    "priority": "Critical"
+  },
+  {
+    "legacyId": "TC-D06",
+    "caseId": "CASE-FG09-D06",
+    "line": 36,
+    "scenarios": [
+      "SCN-02-04",
+      "SCN-02-06"
+    ],
+    "priority": "Critical",
+    "migrationNote": "원문의 commit 1회는 명령 실행 횟수; 예약 수량 2와 혼동하지 않는다."
+  },
+  {
+    "legacyId": "TC-S01",
+    "caseId": "CASE-FG09-S01",
+    "line": 37,
+    "scenarios": [
+      "SCN-02-04",
+      "SCN-02-05"
+    ],
+    "priority": "Critical"
+  },
+  {
+    "legacyId": "TC-S02",
+    "caseId": "CASE-FG09-S02",
+    "line": 38,
+    "scenarios": [
+      "SCN-02-05"
+    ],
+    "priority": "Critical",
+    "migrationNote": "FIFO의 적격 작업 조건을 적용. 부적격 선두 건너뛰기는 신규 TC에서 따로 확인."
+  },
+  {
+    "legacyId": "TC-S03",
+    "caseId": "CASE-FG09-S03",
+    "line": 39,
+    "scenarios": [
+      "SCN-02-06"
+    ],
+    "priority": "Critical"
+  },
+  {
+    "legacyId": "TC-S04",
+    "caseId": "CASE-FG09-S04",
+    "line": 40,
+    "scenarios": [
+      "SCN-02-06"
+    ],
+    "priority": "Critical"
+  },
+  {
+    "legacyId": "TC-S05",
+    "caseId": "CASE-FG09-S05",
+    "line": 41,
+    "scenarios": [
+      "SCN-02-05"
+    ],
+    "priority": "Critical"
+  },
+  {
+    "legacyId": "TC-E01",
+    "caseId": "CASE-FG09-E01",
+    "line": 42,
+    "scenarios": [
+      "SCN-02-04"
+    ],
+    "priority": "High"
+  },
+  {
+    "legacyId": "TC-E02",
+    "caseId": "CASE-FG09-E02",
+    "line": 43,
+    "scenarios": [
+      "SCN-01-03"
+    ],
+    "priority": "Medium"
+  },
+  {
+    "legacyId": "TC-E03",
+    "caseId": "CASE-FG09-E03",
+    "line": 44,
+    "scenarios": [
+      "SCN-02-04"
+    ],
+    "priority": "High"
+  },
+  {
+    "legacyId": "TC-E04",
+    "caseId": "CASE-FG09-E04",
+    "line": 45,
+    "scenarios": [
+      "SCN-02-04"
+    ],
+    "priority": "High"
+  },
+  {
+    "legacyId": "TC-E05",
+    "caseId": "CASE-FG09-E05",
+    "line": 46,
+    "scenarios": [
+      "SCN-02-04"
+    ],
+    "priority": "High"
+  },
+  {
+    "legacyId": "TC-E06",
+    "caseId": "CASE-FG09-E06",
+    "line": 47,
+    "scenarios": [
+      "SCN-02-01"
+    ],
+    "priority": "Medium"
+  },
+  {
+    "legacyId": "TC-E07",
+    "caseId": "CASE-FG09-E07",
+    "line": 48,
+    "scenarios": [
+      "SCN-02-06"
+    ],
+    "priority": "High"
+  },
+  {
+    "legacyId": "TC-E08",
+    "caseId": "CASE-FG09-E08",
+    "line": 49,
+    "scenarios": [
+      "SCN-03-01"
+    ],
+    "priority": "Medium"
+  },
+  {
+    "legacyId": "TC-E09",
+    "caseId": "CASE-FG09-E09",
+    "line": 50,
+    "scenarios": [
+      "SCN-02-04"
+    ],
+    "priority": "High",
+    "migrationNote": "MVP 기본 무대 정의에만 해당하는 회귀. 새 제품의 모든 스테이지에 자연 원천이 없어야 한다는 요구가 아니다. 해당 테스트 설정으로만 실행."
+  },
+  {
+    "legacyId": "TC-S06",
+    "caseId": "CASE-FG09-S06",
+    "line": 51,
+    "scenarios": [
+      "SCN-02-04"
+    ],
+    "priority": "Critical"
+  },
+  {
+    "legacyId": "TC-S08",
+    "caseId": "CASE-FG09-S08",
+    "line": 52,
+    "scenarios": [
+      "SCN-02-05"
+    ],
+    "priority": "Critical"
+  },
+  {
+    "legacyId": "TC-F01",
+    "caseId": "CASE-FG09-F01",
+    "line": 53,
+    "scenarios": [
+      "SCN-03-04"
+    ],
+    "priority": "Critical",
+    "migrationNote": "다른 이용 가능한 저장·내부 식량이 없는 대조 상태에서 식사 없음. 운반/회수 식량이 공급원에서 제외된다는 범위만 판정."
+  },
+  {
+    "legacyId": "TC-R01",
+    "caseId": "CASE-FG09-R01",
+    "line": 54,
+    "scenarios": [
+      "SCN-02-05",
+      "SCN-02-06"
+    ],
+    "priority": "Critical"
+  },
+  {
+    "legacyId": "TC-R02",
+    "caseId": "CASE-FG09-R02",
+    "line": 55,
+    "scenarios": [
+      "SCN-02-07",
+      "SCN-05-05"
+    ],
+    "priority": "High"
+  },
+  {
+    "legacyId": "TC-S07",
+    "caseId": "CASE-FG09-S07",
+    "line": 56,
+    "scenarios": [
+      "SCN-02-04",
+      "SCN-02-06"
+    ],
+    "priority": "Critical"
+  },
+  {
+    "legacyId": "TC-C08",
+    "caseId": "CASE-FG09-C08",
+    "line": 57,
+    "scenarios": [
+      "SCN-02-07",
+      "SCN-05-05"
+    ],
+    "priority": "High"
+  },
+  {
+    "legacyId": "TC-C09",
+    "caseId": "CASE-FG09-C09",
+    "line": 58,
+    "scenarios": [
+      "SCN-02-07",
+      "SCN-05-05"
+    ],
+    "priority": "High"
+  }
+]

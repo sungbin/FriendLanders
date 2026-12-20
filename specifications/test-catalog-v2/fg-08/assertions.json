@@ -1,0 +1,470 @@
+[
+  {
+    "id": "ASSERT-FG08-EMPTY-PLOT",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "packages/game-core/src/agriculture/agriculture.test.ts",
+      "testName": "leaves the MVP city without plots or extra stock"
+    }
+  },
+  {
+    "id": "ASSERT-FG08-EMPTY-TREE",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "packages/game-core/src/forestry/forestry.test.ts",
+      "testName": "leaves the MVP city without trees or extra stock"
+    }
+  },
+  {
+    "id": "ASSERT-FG08-SCENE-AG",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "apps/web-game/src/dev/agriculture-scenario.test.ts",
+      "testName": "keeps its crop definitions off the MVP city"
+    }
+  },
+  {
+    "id": "ASSERT-FG08-SCENE-FOREST",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "apps/web-game/src/dev/forestry-scenario.test.ts",
+      "testName": "starts with the quantities and species the Chrome check compares"
+    }
+  },
+  {
+    "id": "ASSERT-FG08-PLOT-REJECT",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "packages/game-core/src/agriculture/agriculture.test.ts",
+      "testName": "rejects water, restricted ground, facilities, orders, roads, natural elements, and a second plot"
+    }
+  },
+  {
+    "id": "ASSERT-FG08-FARM-ONLY",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "packages/game-core/src/agriculture/farm-range.test.ts",
+      "testName": "gives every plot to the only farm"
+    }
+  },
+  {
+    "id": "ASSERT-FG08-FARM-NEAR",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "packages/game-core/src/agriculture/farm-range.test.ts",
+      "testName": "gives a plot to the nearer farm and shares a tie"
+    }
+  },
+  {
+    "id": "ASSERT-FG08-RESERVE",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "packages/game-core/src/agriculture/agriculture.test.ts",
+      "testName": "keeps one reservation per plot and one resident per reservation"
+    }
+  },
+  {
+    "id": "ASSERT-FG08-QUERY",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "packages/game-core/src/agriculture/agriculture.test.ts",
+      "testName": "reports remaining growth, expected yield, and the reservation from the query"
+    }
+  },
+  {
+    "id": "ASSERT-FG08-TILL",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "packages/game-core/src/agriculture/agriculture.test.ts",
+      "testName": "tills for an hour, sows for an hour, then ripens over two days"
+    }
+  },
+  {
+    "id": "ASSERT-FG08-GROW-CLOCK",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "packages/game-core/src/agriculture/agriculture.test.ts",
+      "testName": "grows on game time across midnight and ignores pause and speed differences"
+    }
+  },
+  {
+    "id": "ASSERT-FG08-SOW-SHIFT",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "packages/game-core/src/work/job-units.test.ts",
+      "testName": "AC-12 finishes an open sow after the shift and then grows alone"
+    }
+  },
+  {
+    "id": "ASSERT-FG08-CREW",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "packages/game-core/src/agriculture/agriculture.test.ts",
+      "testName": "sends an assigned farm crew to harvest a mature plot"
+    }
+  },
+  {
+    "id": "ASSERT-FG08-POST",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "packages/game-core/src/agriculture/agriculture.test.ts",
+      "testName": "lets an unassigned resident work and leaves assigned residents on their posts"
+    }
+  },
+  {
+    "id": "ASSERT-FG08-PATH",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "packages/game-core/src/agriculture/agriculture.test.ts",
+      "testName": "cancels a reservation when the plot cannot be reached"
+    }
+  },
+  {
+    "id": "ASSERT-FG08-YIELD",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "packages/game-core/src/agriculture/agriculture.test.ts",
+      "testName": "puts yield on the field before a resident picks it up"
+    }
+  },
+  {
+    "id": "ASSERT-FG08-REPLANT",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "packages/game-core/src/agriculture/agriculture.test.ts",
+      "testName": "replants the same plot after the yield is gone and rejects a second sowing while reserved"
+    }
+  },
+  {
+    "id": "ASSERT-FG08-PLANT-REJECT",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "packages/game-core/src/forestry/forestry.test.ts",
+      "testName": "rejects cells that are not open ground"
+    }
+  },
+  {
+    "id": "ASSERT-FG08-PLANT-CANCEL",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "packages/game-core/src/forestry/forestry.test.ts",
+      "testName": "does not treat its own reservation as a blocker and cancels when a facility appears"
+    }
+  },
+  {
+    "id": "ASSERT-FG08-TREE-PLANT",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "packages/game-core/src/forestry/forestry.test.ts",
+      "testName": "plants when adjacent and grows through the remaining game minute"
+    }
+  },
+  {
+    "id": "ASSERT-FG08-TREE-CLOCK",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "packages/game-core/src/forestry/forestry.test.ts",
+      "testName": "grows on the game clock across pause, speed, and midnight"
+    }
+  },
+  {
+    "id": "ASSERT-FG08-FELL-PILE",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "packages/game-core/src/forestry/forestry.test.ts",
+      "testName": "keeps ground wood outside the total until pickup and does not grow the tree back"
+    }
+  },
+  {
+    "id": "ASSERT-FG08-FELL-CELL",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "packages/game-core/src/forestry/forestry.test.ts",
+      "testName": "rejects facilities and roads on a grown tree, then allows the cell after the pile is gone"
+    }
+  },
+  {
+    "id": "ASSERT-FG08-FELL-CUT",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "packages/game-core/src/work/job-units.test.ts",
+      "testName": "times cuts independently of yield and frame count"
+    }
+  },
+  {
+    "id": "ASSERT-FG08-FELL-UNIT",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "packages/game-core/src/work/job-units.test.ts",
+      "testName": "AC-03 confirms one fell unit and leaves the rest of the tree"
+    }
+  },
+  {
+    "id": "ASSERT-FG08-FRUIT",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "packages/game-core/src/forestry/forestry.test.ts",
+      "testName": "harvests fruit at maturity, waits out regen, and refuses a simultaneous fell"
+    }
+  },
+  {
+    "id": "ASSERT-FG08-FRUIT-DAYS",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "apps/web-game/src/dev/forestry-scenario.test.ts",
+      "testName": "harvests fruit for several days and can fell while the next fruit is growing"
+    }
+  },
+  {
+    "id": "ASSERT-FG08-FOREST-ONE",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "packages/game-core/src/forestry/forestry.test.ts",
+      "testName": "gives one resident one forestry task and lets an unassigned resident work"
+    }
+  },
+  {
+    "id": "ASSERT-FG08-FOREST-MOVE",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "packages/game-core/src/forestry/forestry.test.ts",
+      "testName": "rejects a player move during forestry work and still allows one during farm work"
+    }
+  },
+  {
+    "id": "ASSERT-FG08-POT",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "packages/game-core/src/work/job-units.test.ts",
+      "testName": "AC-14 grows each pot after the worker leaves"
+    }
+  },
+  {
+    "id": "ASSERT-FG08-SEEDLING",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "packages/game-core/src/work/job-units.test.ts",
+      "testName": "AC-15 replans or returns a seedling and does not plant twice"
+    }
+  },
+  {
+    "id": "ASSERT-FG08-VIS-EMPTY",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "apps/web-game/src/presentation/crop-visual.test.ts",
+      "testName": "draws furrows on an empty plot and no carried goods"
+    }
+  },
+  {
+    "id": "ASSERT-FG08-VIS-RESERVE",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "apps/web-game/src/presentation/crop-visual.test.ts",
+      "testName": "keeps a sow reservation as a sand tile until a farmer tills it"
+    }
+  },
+  {
+    "id": "ASSERT-FG08-VIS-GROW",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "apps/web-game/src/presentation/crop-visual.test.ts",
+      "testName": "grows stalk height from the query progress and keeps mature stalks full"
+    }
+  },
+  {
+    "id": "ASSERT-FG08-VIS-YIELD",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "apps/web-game/src/presentation/crop-visual.test.ts",
+      "testName": "uses one yield token per unit of the queried resource after harvest"
+    }
+  },
+  {
+    "id": "ASSERT-FG08-RESOW",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "tests/cursor-agri-rules.test.ts",
+      "testName": "lets the assigned farm crew sow again after harvest yield is stored"
+    }
+  },
+  {
+    "id": "ASSERT-FG08-FULL-GROW",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "tests/cursor-agri-rules.test.ts",
+      "testName": "grows a sown crop to maturity while the only food store is already full"
+    }
+  },
+  {
+    "id": "ASSERT-FG08-FRUIT-FELL",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "tests/cursor-fruit-fell.test.ts",
+      "testName": "removes ready fruit with the felled tree and does not turn that fruit into stock"
+    }
+  },
+  {
+    "id": "ASSERT-FG08-TREE-SAPLING",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "apps/web-game/src/presentation/tree-visual.test.ts",
+      "testName": "draws a short sapling at progress 0 and a full trunk when mature"
+    }
+  },
+  {
+    "id": "ASSERT-FG08-TREE-FRUIT",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "apps/web-game/src/presentation/tree-visual.test.ts",
+      "testName": "draws fruit only while the query says it can be picked"
+    }
+  },
+  {
+    "id": "ASSERT-FG08-FRUIT",
+    "version": 2,
+    "rule": {
+      "kind": "VITEST",
+      "file": "packages/game-core/src/forestry/forestry.test.ts",
+      "testName": "eats mature fruit on site and regenerates exactly one interval after eating"
+    }
+  },
+  {
+    "id": "ASSERT-FG08-FRUIT-DAYS",
+    "version": 2,
+    "rule": {
+      "kind": "VITEST",
+      "file": "apps/web-game/src/dev/forestry-scenario.test.ts",
+      "testName": "eats fruit on site for several days and can fell while the next fruit is growing"
+    }
+  },
+  {
+    "id": "ASSERT-FG08-V12",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "apps/web-game/src/dev/showcase-twelve.test.ts",
+      "testName": "integrates orchard meals with warehouse recovery and repeat sowing"
+    }
+  },
+  {
+    "id": "ASSERT-FG08-RESOW-STOP",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "apps/web-game/src/dev/showcase-twelve.test.ts",
+      "testName": "finishes the crop after stopping the order without resowing"
+    }
+  },
+  {
+    "id": "ASSERT-FG08-V12-LONG",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "apps/web-game/src/dev/showcase-twelve.test.ts",
+      "testName": "keeps orchard harvests, meals, and berry conservation across three days"
+    }
+  },
+  {
+    "id": "ASSERT-FG08-FARM-MEAL",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "tests/cursor-work-meal.test.ts",
+      "testName": "eats after a farm work unit, keeps the plot reservation, and stores the harvest once"
+    }
+  },
+  {
+    "id": "ASSERT-FG08-FARM-EMPTY",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "tests/cursor-work-meal.test.ts",
+      "testName": "marks a hungry farmer without food as no-supply and keeps the sown plot"
+    }
+  },
+  {
+    "id": "ASSERT-FG08-FOREST-MEAL",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "tests/cursor-work-meal.test.ts",
+      "testName": "eats after forestry work, keeps the office assignment, and stores wood once"
+    }
+  },
+  {
+    "id": "ASSERT-FG08-FRUIT-NEAR",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "tests/cursor-fruit-path.test.ts",
+      "testName": "walks to the nearer fruit tree instead of farther stored food"
+    }
+  },
+  {
+    "id": "ASSERT-FG08-FRUIT-BLOCKED",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "tests/cursor-fruit-path.test.ts",
+      "testName": "uses stored food when the fruit tree cannot be reached"
+    }
+  },
+  {
+    "id": "ASSERT-FG08-FRUIT-GONE",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "tests/cursor-fruit-path.test.ts",
+      "testName": "releases a fruit walk when the fruit is gone before arrival"
+    }
+  },
+  {
+    "id": "ASSERT-FG08-FRUIT-CAP",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "tests/cursor-fruit-path.test.ts",
+      "testName": "does not bank extra fruit past the species maximum"
+    }
+  }
+]

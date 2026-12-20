@@ -1,0 +1,281 @@
+[
+  {
+    "id": "ASSERT-FG10-EMPTY",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "packages/game-core/src/food/food.test.ts",
+      "testName": "leaves the MVP city without food behavior"
+    }
+  },
+  {
+    "id": "ASSERT-FG10-SCENARIO",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "apps/web-game/src/dev/food-scenario.test.ts",
+      "testName": "keeps its food definitions off the MVP city"
+    }
+  },
+  {
+    "id": "ASSERT-FG10-NEAR",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "packages/game-core/src/food/food.test.ts",
+      "testName": "eats the nearer output food and leaves other goods in place"
+    }
+  },
+  {
+    "id": "ASSERT-FG10-PREFER",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "packages/game-core/src/food/food.test.ts",
+      "testName": "prefers the nearer food over a farther meal with longer satiety"
+    }
+  },
+  {
+    "id": "ASSERT-FG10-WALK",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "packages/game-core/src/food/food.test.ts",
+      "testName": "does not change totals while walking and then reduces storage once"
+    }
+  },
+  {
+    "id": "ASSERT-FG10-HERO",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "packages/game-core/src/food/food.test.ts",
+      "testName": "feeds a resident under the same meal rule"
+    }
+  },
+  {
+    "id": "ASSERT-FG10-TAKEN",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "packages/game-core/src/food/food.test.ts",
+      "testName": "releases a meal when the stock is taken and does not go negative"
+    }
+  },
+  {
+    "id": "ASSERT-FG10-LAST",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "packages/game-core/src/food/food.test.ts",
+      "testName": "gives the last unit to the earlier resident id"
+    }
+  },
+  {
+    "id": "ASSERT-FG10-MARK",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "packages/game-core/src/food/food.test.ts",
+      "testName": "does not search again while edible stock is unchanged"
+    }
+  },
+  {
+    "id": "ASSERT-FG10-CARRY",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "packages/game-core/src/food/food.test.ts",
+      "testName": "does not start a meal for a resident who is already carrying goods"
+    }
+  },
+  {
+    "id": "ASSERT-FG10-KEEP",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "packages/game-core/src/food/food.test.ts",
+      "testName": "keeps the labor assignment after eating"
+    }
+  },
+  {
+    "id": "ASSERT-FG10-NIGHT",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "packages/game-core/src/food/food.test.ts",
+      "testName": "stops a meal walk at 23:00 and does not eat overnight"
+    }
+  },
+  {
+    "id": "ASSERT-FG10-PAUSE",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "packages/game-core/src/food/food.test.ts",
+      "testName": "pauses meal progress and keeps the same game time across speeds"
+    }
+  },
+  {
+    "id": "ASSERT-FG10-ORDER",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "packages/game-core/src/housing/housing.test.ts",
+      "testName": "assigns in creation order and leaves the overflow resident unhoused"
+    }
+  },
+  {
+    "id": "ASSERT-FG10-CAP",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "packages/game-core/src/housing/housing.test.ts",
+      "testName": "applies the same housing capacity to every resident"
+    }
+  },
+  {
+    "id": "ASSERT-FG10-SEEDHOME",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "packages/game-core/src/housing/housing.test.ts",
+      "testName": "keeps the same house for the same seed and refills after death"
+    }
+  },
+  {
+    "id": "ASSERT-FG10-LEAVE",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "packages/game-core/src/housing/housing.test.ts",
+      "testName": "stays put before the back-timed departure and leaves once that minute arrives"
+    }
+  },
+  {
+    "id": "ASSERT-FG10-ARRIVE",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "packages/game-core/src/housing/housing.test.ts",
+      "testName": "finishes a walk that fits before sleep on the approach cell at 23:00"
+    }
+  },
+  {
+    "id": "ASSERT-FG10-LATE",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "packages/game-core/src/housing/housing.test.ts",
+      "testName": "AC-27/35 midnight leaves the late walker on the road and the homeless resident asleep"
+    }
+  },
+  {
+    "id": "ASSERT-FG10-LONG",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "packages/game-core/src/housing/housing.test.ts",
+      "testName": "starts a long walk at 17:00 and is still walking home at 23:00"
+    }
+  },
+  {
+    "id": "ASSERT-FG10-BLOCK",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "packages/game-core/src/housing/housing.test.ts",
+      "testName": "keeps an unreachable assignment and does not walk"
+    }
+  },
+  {
+    "id": "ASSERT-FG10-AFTERHAUL",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "packages/game-core/src/housing/housing.test.ts",
+      "testName": "walks home after a rest deposit finishes before 23:00"
+    }
+  },
+  {
+    "id": "ASSERT-FG10-LIFE16",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "apps/web-game/src/dev/harness/resident-life.test.ts",
+      "testName": "runs the 16 seeds against Core activity"
+    }
+  },
+  {
+    "id": "ASSERT-FG10-SLEEP8",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "apps/web-game/src/dev/harness/resident-life.test.ts",
+      "testName": "reproduces SEED-SLEEP-008 at 1x, 2x, 4x, pause, and uneven steps"
+    }
+  },
+  {
+    "id": "ASSERT-FG10-LIFE001",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "apps/web-game/src/dev/harness/harness.test.ts",
+      "testName": "AC-26 verifies LIFE-001 at 21:00, 23:00, midnight and next morning"
+    }
+  },
+  {
+    "id": "ASSERT-FG10-HOUSLEEP",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "apps/web-game/src/dev/harness/harness.test.ts",
+      "testName": "passes housing sleep at the house and the next work assignment"
+    }
+  },
+  {
+    "id": "ASSERT-FG10-HARVEST-MEAL",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "packages/game-core/src/agriculture/agriculture.test.ts",
+      "testName": "stores harvested food once and lets a hungry resident eat it"
+    }
+  },
+  {
+    "id": "ASSERT-FG10-HUNGRY-SLOT",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "packages/game-core/src/forestry/forestry.test.ts",
+      "testName": "lets a hungry resident eat instead of waiting forever with a full food slot"
+    }
+  },
+  {
+    "id": "ASSERT-FG10-HUNGRY-STORE",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "packages/game-core/src/forestry/forestry.test.ts",
+      "testName": "stores another fruit after the diner has starved so the hauler can take the next job"
+    }
+  },
+  {
+    "id": "ASSERT-FG10-HUNGRY-WOOD",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "packages/game-core/src/forestry/forestry.test.ts",
+      "testName": "lets one hungry hauler leave a wood-blocked warehouse so a queued fell starts"
+    }
+  },
+  {
+    "id": "ASSERT-FG10-HUNGRY-STORE",
+    "version": 2,
+    "rule": {
+      "kind": "VITEST",
+      "file": "packages/game-core/src/forestry/forestry.test.ts",
+      "testName": "stores a prepared food load after the diner has starved so the hauler can take the next job"
+    }
+  }
+]

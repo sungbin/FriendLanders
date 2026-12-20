@@ -1,4 +1,5 @@
-import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { testMap } from './catalog-v2/test-map.mjs';
+import { existsSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { cells, run } from './traceability.mjs';
@@ -132,15 +133,31 @@ function render(template, model) {
       .replaceAll('\u2029', '\\u2029'),
   );
 }
+// Audit annotations are a dated human review, independent of current TC results.
+export function auditNotes(root) {
+  const file = resolve(root, 'test-catalog-v2/CORE-COVERAGE-AUDIT.md');
+  const tags = {};
+  if (!existsSync(file)) return { tags, date: null };
+  const text = readFileSync(file, 'utf8');
+  for (const line of text.split(/\r?\n/)) {
+    const parts = line.split('|').map((v) => v.trim());
+    if (!/^(UR|SR)-\d{2}-\d{3}$/.test(parts[1] ?? '')) continue;
+    const code = parts.at(-2);
+    if (/^[A-H](?:\+[A-H])*$/.test(code)) tags[parts[1]] = code.split('+');
+  }
+  return { tags, date: text.match(/\d{4}-\d{2}-\d{2}/)?.[0] ?? null };
+}
 export function generate(root, output) {
   const catalog = readCatalog(readFileSync(resolve(root, catalogPath), 'utf8'));
   const folder = dirname(output);
   const model = run(root, resolve(folder, 'traceability.json'));
   const data = diagnosticMap(model, catalog);
-  const map = render(
-    readFileSync(new URL('./requirements-map.html', import.meta.url), 'utf8'),
-    data,
-  );
+  const tests = testMap(root, data);
+  const map = render(readFileSync(new URL('./requirements-map.html', import.meta.url), 'utf8'), {
+    ...data,
+    tests,
+    audit: auditNotes(root),
+  });
   mkdirSync(folder, { recursive: true });
   if (!model.stats.errors) {
     const explorer = render(
@@ -150,10 +167,13 @@ export function generate(root, output) {
     writeFileSync(resolve(folder, 'traceability.html'), explorer, 'utf8');
   } else console.error('Validation failed: diagnostic map regenerated; explorer not refreshed.');
   writeFileSync(output, map, 'utf8');
+  const catalogErrors = tests.diagnostics.filter((item) => item.severity === 'error');
+  for (const item of catalogErrors) console.error(`[${item.code}] ${item.message}`);
+  const loaded = tests.groups.filter((group) => group.present && !group.failed);
   console.log(
-    `Map generated: ${output} (${catalog.categories.length} CAT, ${catalog.groups.length} FG; ${data.catalog.groups.filter((g) => g.imported).length} imported)`,
+    `Map generated: ${output} (${catalog.categories.length} CAT, ${catalog.groups.length} FG; ${data.catalog.groups.filter((g) => g.imported).length} imported; catalogs ${loaded.length}, catalog errors ${catalogErrors.length})`,
   );
-  return data;
+  return { ...data, tests };
 }
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   try {
@@ -161,7 +181,8 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
       resolve(process.argv[2] || 'specifications'),
       resolve(process.argv[3] || 'generated/requirements-map.html'),
     );
-    process.exitCode = data.stats.errors ? 1 : 0;
+    process.exitCode =
+      data.stats.errors || data.tests.diagnostics.some((item) => item.severity === 'error') ? 1 : 0;
   } catch (e) {
     console.error(e.message);
     process.exitCode = 1;

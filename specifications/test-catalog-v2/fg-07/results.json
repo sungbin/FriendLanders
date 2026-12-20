@@ -1,0 +1,1532 @@
+[
+  {
+    "caseId": "CASE-FG07-CYCLE",
+    "caseVersion": 1,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T02:13:57.966Z",
+    "build": "inputs-sha256:844218dd22015d0e79ae113f8e2ed2139023929f70e86df970a829e7ba5588ff",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG07-MADE",
+        "verdict": "PASS",
+        "actual": "{\"ready\":76,\"supplied\":38,\"worked\":75,\"hold\":76,\"at\":{\"wood\":2,\"plank\":1,\"storedWood\":2,\"storedPlank\":0,\"buffer\":1,\"input\":0,\"carryIn\":0,\"carryOut\":0,\"work\":0},\"end\":{\"wood\":1,\"plank\":2,\"storedWood\":1,\"storedPlank\":1,\"buffer\":0,\"input\":0,\"carryIn\":0,\"carryOut\":1,\"work\":0}}",
+        "evidence": [
+          "SEED-FG07-CYCLE v1 / made · 240 × 50ms"
+        ]
+      },
+      {
+        "assertionId": "ASSERT-FG07-HELD",
+        "verdict": "PASS",
+        "actual": "{\"samples\":241,\"broken\":-1}",
+        "evidence": [
+          "SEED-FG07-CYCLE v1 / conserved · 240 × 50ms"
+        ]
+      }
+    ],
+    "id": "RUN-CASE-FG07-CYCLE-4F914CC0-6ADF-4FD9-BF6B-A2D1A13DBAE3"
+  },
+  {
+    "id": "RUN-CASE-FG07-IDLE-01965619-FF7F-4B15-9B53-B77673A74078",
+    "caseId": "CASE-FG07-IDLE",
+    "caseVersion": 1,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T02:13:59.996Z",
+    "build": "vitest-sha256:bfcce35e5950318d9cc4aea29a2a6905dab867d05c3e8825ae979ed48482aadd",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG07-IDLE",
+        "verdict": "PASS",
+        "actual": "passed production catalog and supply leaves the MVP city idle when the production catalog is empty ",
+        "evidence": [
+          "packages/game-core/src/production/production.test.ts#leaves the MVP city idle when the production catalog is empty"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG07-SHORT-5D091B1D-3E93-4366-AEFF-836D0DABD4FC",
+    "caseId": "CASE-FG07-SHORT",
+    "caseVersion": 1,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T02:13:59.996Z",
+    "build": "vitest-sha256:bfcce35e5950318d9cc4aea29a2a6905dab867d05c3e8825ae979ed48482aadd",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG07-SHORT",
+        "verdict": "PASS",
+        "actual": "passed production catalog and supply does not produce when the stored input cannot cover the recipe ",
+        "evidence": [
+          "packages/game-core/src/production/production.test.ts#does not produce when the stored input cannot cover the recipe"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG07-LOST-E7BB7CF6-7999-4E15-A21B-949073137936",
+    "caseId": "CASE-FG07-LOST",
+    "caseVersion": 1,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T02:13:59.996Z",
+    "build": "vitest-sha256:bfcce35e5950318d9cc4aea29a2a6905dab867d05c3e8825ae979ed48482aadd",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG07-LOST",
+        "verdict": "PASS",
+        "actual": "passed production catalog and supply recovers a WU-07 input exactly once if the mill disappears in transit ",
+        "evidence": [
+          "packages/game-core/src/production/production.test.ts#recovers a WU-07 input exactly once if the mill disappears in transit"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG07-HAUL-2742093C-500F-43EB-8EFD-A9B47489EC42",
+    "caseId": "CASE-FG07-HAUL",
+    "caseVersion": 1,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T02:13:59.996Z",
+    "build": "vitest-sha256:bfcce35e5950318d9cc4aea29a2a6905dab867d05c3e8825ae979ed48482aadd",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG07-HAUL",
+        "verdict": "PASS",
+        "actual": "passed production catalog and supply keeps the total steady while wood moves from storage to the mill ",
+        "evidence": [
+          "packages/game-core/src/production/production.test.ts#keeps the total steady while wood moves from storage to the mill"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG07-MAKE-E62DD0EA-993B-4192-BB76-5D1E5867ADB7",
+    "caseId": "CASE-FG07-MAKE",
+    "caseVersion": 1,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T02:13:59.996Z",
+    "build": "vitest-sha256:bfcce35e5950318d9cc4aea29a2a6905dab867d05c3e8825ae979ed48482aadd",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG07-MAKE",
+        "verdict": "PASS",
+        "actual": "passed production completion and output consumes wood and creates one plank, then stores that plank without changing its total ",
+        "evidence": [
+          "packages/game-core/src/production/production.test.ts#consumes wood and creates one plank, then stores that plank without changing its total"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG07-FULL-DAC4B874-CD1F-4C25-A56C-6B051D9263F2",
+    "caseId": "CASE-FG07-FULL",
+    "caseVersion": 1,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T02:13:59.996Z",
+    "build": "vitest-sha256:bfcce35e5950318d9cc4aea29a2a6905dab867d05c3e8825ae979ed48482aadd",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG07-FULL",
+        "verdict": "PASS",
+        "actual": "passed production completion and output pauses production while the output buffer is full and resumes after the plank is stored ",
+        "evidence": [
+          "packages/game-core/src/production/production.test.ts#pauses production while the output buffer is full and resumes after the plank is stored"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG07-WAIT-2B381E26-5F50-4C4E-92B8-2C75666A07E9",
+    "caseId": "CASE-FG07-WAIT",
+    "caseVersion": 1,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T02:13:59.996Z",
+    "build": "vitest-sha256:bfcce35e5950318d9cc4aea29a2a6905dab867d05c3e8825ae979ed48482aadd",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG07-WAIT",
+        "verdict": "PASS",
+        "actual": "passed production completion and output keeps finished goods when every slot is bound to wood, then deposits after a slot opens ",
+        "evidence": [
+          "packages/game-core/src/production/production.test.ts#keeps finished goods when every slot is bound to wood, then deposits after a slot opens"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG07-CREW-103C912D-308C-4A1E-BA52-CACCCE1D0D68",
+    "caseId": "CASE-FG07-CREW",
+    "caseVersion": 1,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T02:13:59.996Z",
+    "build": "vitest-sha256:bfcce35e5950318d9cc4aea29a2a6905dab867d05c3e8825ae979ed48482aadd",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG07-CREW",
+        "verdict": "PASS",
+        "actual": "passed production completion and output ticks a facility once even when two workers are present ",
+        "evidence": [
+          "packages/game-core/src/production/production.test.ts#ticks a facility once even when two workers are present"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG07-RACE-541678F5-D782-4EAC-9368-23B5678374E2",
+    "caseId": "CASE-FG07-RACE",
+    "caseVersion": 1,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T02:13:59.996Z",
+    "build": "vitest-sha256:bfcce35e5950318d9cc4aea29a2a6905dab867d05c3e8825ae979ed48482aadd",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG07-RACE",
+        "verdict": "PASS",
+        "actual": "passed production completion and output gives the last wood to the earlier resident when two mills compete ",
+        "evidence": [
+          "packages/game-core/src/production/production.test.ts#gives the last wood to the earlier resident when two mills compete"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG07-PACE-03BB2978-EF34-4A6D-B4EF-6BD84DBABFD7",
+    "caseId": "CASE-FG07-PACE",
+    "caseVersion": 1,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T02:13:59.996Z",
+    "build": "vitest-sha256:bfcce35e5950318d9cc4aea29a2a6905dab867d05c3e8825ae979ed48482aadd",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG07-PACE",
+        "verdict": "PASS",
+        "actual": "passed production completion and output follows game time and stops while paused ",
+        "evidence": [
+          "packages/game-core/src/production/production.test.ts#follows game time and stops while paused"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG07-STAFF-878CD910-590E-4589-BD2C-2D713CCF80D9",
+    "caseId": "CASE-FG07-STAFF",
+    "caseVersion": 1,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T02:13:59.996Z",
+    "build": "vitest-sha256:bfcce35e5950318d9cc4aea29a2a6905dab867d05c3e8825ae979ed48482aadd",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG07-STAFF",
+        "verdict": "PASS",
+        "actual": "passed production completion and output lets an assigned resident produce at the same pace and ignores an unassigned resident ",
+        "evidence": [
+          "packages/game-core/src/production/production.test.ts#lets an assigned resident produce at the same pace and ignores an unassigned resident"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG07-UNSTAFF-677A23EE-8748-431C-9D13-303B6C23EEA3",
+    "caseId": "CASE-FG07-UNSTAFF",
+    "caseVersion": 1,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T02:13:59.996Z",
+    "build": "vitest-sha256:bfcce35e5950318d9cc4aea29a2a6905dab867d05c3e8825ae979ed48482aadd",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG07-UNSTAFF",
+        "verdict": "PASS",
+        "actual": "passed production completion and output cancels a walk before pickup and still delivers a load already taken ",
+        "evidence": [
+          "packages/game-core/src/production/production.test.ts#cancels a walk before pickup and still delivers a load already taken"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG07-BUSY-24EF946E-C8BE-4CFD-B895-90D6BB3268F4",
+    "caseId": "CASE-FG07-BUSY",
+    "caseVersion": 1,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T02:13:59.996Z",
+    "build": "vitest-sha256:bfcce35e5950318d9cc4aea29a2a6905dab867d05c3e8825ae979ed48482aadd",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG07-BUSY",
+        "verdict": "PASS",
+        "actual": "passed production completion and output does not start production while the resident is already gathering ",
+        "evidence": [
+          "packages/game-core/src/production/production.test.ts#does not start production while the resident is already gathering"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG07-QUARRY-6717B8DF-1829-44C7-AB8A-CB3A7A7D0089",
+    "caseId": "CASE-FG07-QUARRY",
+    "caseVersion": 1,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T02:13:59.996Z",
+    "build": "vitest-sha256:bfcce35e5950318d9cc4aea29a2a6905dab867d05c3e8825ae979ed48482aadd",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG07-QUARRY",
+        "verdict": "PASS",
+        "actual": "passed phase 6 fell and quarry AC-04 leaves the rock footprint until the last quarry unit ",
+        "evidence": [
+          "packages/game-core/src/work/job-units.test.ts#AC-04 leaves the rock footprint until the last quarry unit"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG07-SCENE-5FACF000-85D7-4008-9D33-C9B4A15D48FD",
+    "caseId": "CASE-FG07-SCENE",
+    "caseVersion": 1,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T02:13:59.996Z",
+    "build": "vitest-sha256:bfcce35e5950318d9cc4aea29a2a6905dab867d05c3e8825ae979ed48482aadd",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG07-SCENE",
+        "verdict": "PASS",
+        "actual": "passed dev production scenario keeps its definitions on the scenario stage and leaves the MVP city unchanged ",
+        "evidence": [
+          "apps/web-game/src/dev/production-scenario.test.ts#keeps its definitions on the scenario stage and leaves the MVP city unchanged"
+        ]
+      }
+    ]
+  },
+  {
+    "caseId": "CASE-FG07-CYCLE",
+    "caseVersion": 1,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T02:33:27.259Z",
+    "build": "inputs-sha256:293c40f8b9d5b1d13fef7409f6611326ed6d75d35a02354692d103721fe5b523",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG07-MADE",
+        "verdict": "PASS",
+        "actual": "{\"ready\":76,\"supplied\":38,\"worked\":75,\"hold\":76,\"at\":{\"wood\":2,\"plank\":1,\"storedWood\":2,\"storedPlank\":0,\"buffer\":1,\"input\":0,\"carryIn\":0,\"carryOut\":0,\"work\":0},\"end\":{\"wood\":1,\"plank\":2,\"storedWood\":1,\"storedPlank\":1,\"buffer\":0,\"input\":0,\"carryIn\":0,\"carryOut\":1,\"work\":0}}",
+        "evidence": [
+          "SEED-FG07-CYCLE v1 / made · 240 × 50ms"
+        ]
+      },
+      {
+        "assertionId": "ASSERT-FG07-HELD",
+        "verdict": "PASS",
+        "actual": "{\"samples\":241,\"broken\":-1}",
+        "evidence": [
+          "SEED-FG07-CYCLE v1 / conserved · 240 × 50ms"
+        ]
+      }
+    ],
+    "id": "RUN-CASE-FG07-CYCLE-143CD61F-E2F3-48F9-B01D-92D448408C86"
+  },
+  {
+    "caseId": "CASE-FG07-RESUME",
+    "caseVersion": 1,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T02:33:27.259Z",
+    "build": "inputs-sha256:293c40f8b9d5b1d13fef7409f6611326ed6d75d35a02354692d103721fe5b523",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG07-RESUME",
+        "verdict": "PASS",
+        "actual": "{\"held\":76,\"fed\":151,\"stored\":189,\"again\":226,\"second\":227,\"at\":{\"wood\":2,\"plank\":1,\"storedWood\":1,\"storedPlank\":1,\"buffer\":0,\"input\":1,\"carryIn\":0,\"carryOut\":0,\"work\":1},\"end\":{\"wood\":1,\"plank\":2,\"storedWood\":1,\"storedPlank\":1,\"buffer\":0,\"input\":0,\"carryIn\":0,\"carryOut\":1,\"work\":0}}",
+        "evidence": [
+          "SEED-FG07-CYCLE v1 / resumed · 240 × 50ms"
+        ]
+      }
+    ],
+    "id": "RUN-CASE-FG07-RESUME-6A950DD3-BC30-482C-B9A1-2B561DE1D6C8"
+  },
+  {
+    "caseId": "CASE-FG07-STAY",
+    "caseVersion": 1,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T02:33:27.259Z",
+    "build": "inputs-sha256:293c40f8b9d5b1d13fef7409f6611326ed6d75d35a02354692d103721fe5b523",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG07-STAYED",
+        "verdict": "PASS",
+        "actual": "{\"held\":151,\"end\":{\"wood\":2,\"plank\":1,\"storedWood\":1,\"storedPlank\":0,\"buffer\":1,\"input\":1,\"carryIn\":0,\"carryOut\":0,\"work\":0}}",
+        "evidence": [
+          "SEED-FG07-STAY v1 / stayed · 240 × 50ms"
+        ]
+      }
+    ],
+    "id": "RUN-CASE-FG07-STAY-70302AFD-ED36-412C-84D1-093B9B26E4AC"
+  },
+  {
+    "id": "RUN-CASE-FG07-IDLE-2A9F55F0-FBB4-4D48-94DB-82453184B2DE",
+    "caseId": "CASE-FG07-IDLE",
+    "caseVersion": 1,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T02:33:29.788Z",
+    "build": "vitest-sha256:cf8864dd075334746ae33dc03b52aa29ecf06a35e00c34df31fa576d979f0e24",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG07-IDLE",
+        "verdict": "PASS",
+        "actual": "passed production catalog and supply leaves the MVP city idle when the production catalog is empty ",
+        "evidence": [
+          "packages/game-core/src/production/production.test.ts#leaves the MVP city idle when the production catalog is empty"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG07-SHORT-FA31CA6C-4F2F-43D2-AA38-705F2C68DB1B",
+    "caseId": "CASE-FG07-SHORT",
+    "caseVersion": 1,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T02:33:29.788Z",
+    "build": "vitest-sha256:cf8864dd075334746ae33dc03b52aa29ecf06a35e00c34df31fa576d979f0e24",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG07-SHORT",
+        "verdict": "PASS",
+        "actual": "passed production catalog and supply does not produce when the stored input cannot cover the recipe ",
+        "evidence": [
+          "packages/game-core/src/production/production.test.ts#does not produce when the stored input cannot cover the recipe"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG07-LOST-D8996EA5-9B2D-41FC-9C44-D79DB377BE06",
+    "caseId": "CASE-FG07-LOST",
+    "caseVersion": 1,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T02:33:29.788Z",
+    "build": "vitest-sha256:cf8864dd075334746ae33dc03b52aa29ecf06a35e00c34df31fa576d979f0e24",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG07-LOST",
+        "verdict": "PASS",
+        "actual": "passed production catalog and supply recovers a WU-07 input exactly once if the mill disappears in transit ",
+        "evidence": [
+          "packages/game-core/src/production/production.test.ts#recovers a WU-07 input exactly once if the mill disappears in transit"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG07-HAUL-4B67FC5C-4CA4-4E86-849A-D47F05C1E9D0",
+    "caseId": "CASE-FG07-HAUL",
+    "caseVersion": 1,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T02:33:29.788Z",
+    "build": "vitest-sha256:cf8864dd075334746ae33dc03b52aa29ecf06a35e00c34df31fa576d979f0e24",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG07-HAUL",
+        "verdict": "PASS",
+        "actual": "passed production catalog and supply keeps the total steady while wood moves from storage to the mill ",
+        "evidence": [
+          "packages/game-core/src/production/production.test.ts#keeps the total steady while wood moves from storage to the mill"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG07-MAKE-409F7672-EB69-465F-BA47-CE9A13C1DAEC",
+    "caseId": "CASE-FG07-MAKE",
+    "caseVersion": 1,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T02:33:29.788Z",
+    "build": "vitest-sha256:cf8864dd075334746ae33dc03b52aa29ecf06a35e00c34df31fa576d979f0e24",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG07-MAKE",
+        "verdict": "PASS",
+        "actual": "passed production completion and output consumes wood and creates one plank, then stores that plank without changing its total ",
+        "evidence": [
+          "packages/game-core/src/production/production.test.ts#consumes wood and creates one plank, then stores that plank without changing its total"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG07-FULL-2BF34D8B-D067-4142-9B17-33EEE0AFF541",
+    "caseId": "CASE-FG07-FULL",
+    "caseVersion": 1,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T02:33:29.788Z",
+    "build": "vitest-sha256:cf8864dd075334746ae33dc03b52aa29ecf06a35e00c34df31fa576d979f0e24",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG07-FULL",
+        "verdict": "PASS",
+        "actual": "passed production completion and output pauses production while the output buffer is full and resumes after the plank is stored ",
+        "evidence": [
+          "packages/game-core/src/production/production.test.ts#pauses production while the output buffer is full and resumes after the plank is stored"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG07-WAIT-2CED24FF-3FF5-406B-933E-8A26234D47BF",
+    "caseId": "CASE-FG07-WAIT",
+    "caseVersion": 1,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T02:33:29.788Z",
+    "build": "vitest-sha256:cf8864dd075334746ae33dc03b52aa29ecf06a35e00c34df31fa576d979f0e24",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG07-WAIT",
+        "verdict": "PASS",
+        "actual": "passed production completion and output keeps finished goods when every slot is bound to wood, then deposits after a slot opens ",
+        "evidence": [
+          "packages/game-core/src/production/production.test.ts#keeps finished goods when every slot is bound to wood, then deposits after a slot opens"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG07-CREW-78D70F74-9516-4EF6-8E7D-230CFD7CA1AE",
+    "caseId": "CASE-FG07-CREW",
+    "caseVersion": 1,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T02:33:29.788Z",
+    "build": "vitest-sha256:cf8864dd075334746ae33dc03b52aa29ecf06a35e00c34df31fa576d979f0e24",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG07-CREW",
+        "verdict": "PASS",
+        "actual": "passed production completion and output ticks a facility once even when two workers are present ",
+        "evidence": [
+          "packages/game-core/src/production/production.test.ts#ticks a facility once even when two workers are present"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG07-RACE-EE52507E-944C-4DC2-9CD7-DF5871319AFB",
+    "caseId": "CASE-FG07-RACE",
+    "caseVersion": 1,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T02:33:29.788Z",
+    "build": "vitest-sha256:cf8864dd075334746ae33dc03b52aa29ecf06a35e00c34df31fa576d979f0e24",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG07-RACE",
+        "verdict": "PASS",
+        "actual": "passed production completion and output gives the last wood to the earlier resident when two mills compete ",
+        "evidence": [
+          "packages/game-core/src/production/production.test.ts#gives the last wood to the earlier resident when two mills compete"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG07-PACE-CCE257DE-C2CB-4AFE-BC62-392F7C654E79",
+    "caseId": "CASE-FG07-PACE",
+    "caseVersion": 1,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T02:33:29.788Z",
+    "build": "vitest-sha256:cf8864dd075334746ae33dc03b52aa29ecf06a35e00c34df31fa576d979f0e24",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG07-PACE",
+        "verdict": "PASS",
+        "actual": "passed production completion and output follows game time and stops while paused ",
+        "evidence": [
+          "packages/game-core/src/production/production.test.ts#follows game time and stops while paused"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG07-STAFF-2EC5FBE1-5240-4952-9B3D-620C8A152CBF",
+    "caseId": "CASE-FG07-STAFF",
+    "caseVersion": 1,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T02:33:29.788Z",
+    "build": "vitest-sha256:cf8864dd075334746ae33dc03b52aa29ecf06a35e00c34df31fa576d979f0e24",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG07-STAFF",
+        "verdict": "PASS",
+        "actual": "passed production completion and output lets an assigned resident produce at the same pace and ignores an unassigned resident ",
+        "evidence": [
+          "packages/game-core/src/production/production.test.ts#lets an assigned resident produce at the same pace and ignores an unassigned resident"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG07-UNSTAFF-6C7F7F02-8ECC-471D-8F50-0C1B70D1F313",
+    "caseId": "CASE-FG07-UNSTAFF",
+    "caseVersion": 1,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T02:33:29.788Z",
+    "build": "vitest-sha256:cf8864dd075334746ae33dc03b52aa29ecf06a35e00c34df31fa576d979f0e24",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG07-UNSTAFF",
+        "verdict": "PASS",
+        "actual": "passed production completion and output cancels a walk before pickup and still delivers a load already taken ",
+        "evidence": [
+          "packages/game-core/src/production/production.test.ts#cancels a walk before pickup and still delivers a load already taken"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG07-BUSY-9BD2539D-29BB-4274-AB95-5C826A56AFAF",
+    "caseId": "CASE-FG07-BUSY",
+    "caseVersion": 1,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T02:33:29.788Z",
+    "build": "vitest-sha256:cf8864dd075334746ae33dc03b52aa29ecf06a35e00c34df31fa576d979f0e24",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG07-BUSY",
+        "verdict": "PASS",
+        "actual": "passed production completion and output does not start production while the resident is already gathering ",
+        "evidence": [
+          "packages/game-core/src/production/production.test.ts#does not start production while the resident is already gathering"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG07-QUARRY-CD04E239-A1C5-4F8A-AB4C-5DD00F0D2212",
+    "caseId": "CASE-FG07-QUARRY",
+    "caseVersion": 1,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T02:33:29.788Z",
+    "build": "vitest-sha256:cf8864dd075334746ae33dc03b52aa29ecf06a35e00c34df31fa576d979f0e24",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG07-QUARRY",
+        "verdict": "PASS",
+        "actual": "passed phase 6 fell and quarry AC-04 leaves the rock footprint until the last quarry unit ",
+        "evidence": [
+          "packages/game-core/src/work/job-units.test.ts#AC-04 leaves the rock footprint until the last quarry unit"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG07-SCENE-BE5E6683-3B99-4DCE-86BA-2924FE6B1200",
+    "caseId": "CASE-FG07-SCENE",
+    "caseVersion": 1,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T02:33:29.788Z",
+    "build": "vitest-sha256:cf8864dd075334746ae33dc03b52aa29ecf06a35e00c34df31fa576d979f0e24",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG07-SCENE",
+        "verdict": "PASS",
+        "actual": "passed dev production scenario keeps its definitions on the scenario stage and leaves the MVP city unchanged ",
+        "evidence": [
+          "apps/web-game/src/dev/production-scenario.test.ts#keeps its definitions on the scenario stage and leaves the MVP city unchanged"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG07-DOSE-28C68CF1-1737-4D1F-84E7-184B88F78932",
+    "caseId": "CASE-FG07-DOSE",
+    "caseVersion": 1,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T02:33:29.788Z",
+    "build": "vitest-sha256:cf8864dd075334746ae33dc03b52aa29ecf06a35e00c34df31fa576d979f0e24",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG07-DOSE",
+        "verdict": "PASS",
+        "actual": "passed production catalog and supply consumes the recipe input quantity of two wood for one plank ",
+        "evidence": [
+          "packages/game-core/src/production/production.test.ts#consumes the recipe input quantity of two wood for one plank"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG07-NOFORAGE-3E9F273A-3443-4B85-80AF-319828A1DAB5",
+    "caseId": "CASE-FG07-NOFORAGE",
+    "caseVersion": 1,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T02:33:29.788Z",
+    "build": "vitest-sha256:cf8864dd075334746ae33dc03b52aa29ecf06a35e00c34df31fa576d979f0e24",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG07-NOFORAGE",
+        "verdict": "PASS",
+        "actual": "passed production catalog and supply does not define a fruit gathering facility or labor role on the MVP stage ",
+        "evidence": [
+          "packages/game-core/src/production/production.test.ts#does not define a fruit gathering facility or labor role on the MVP stage"
+        ]
+      }
+    ]
+  },
+  {
+    "caseId": "CASE-FG07-CYCLE",
+    "caseVersion": 1,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T02:55:55.260Z",
+    "build": "inputs-sha256:2960e3ef444efba2c683767d9e103015758b8e2daf2439abdd5f88b42d477b14",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG07-MADE",
+        "verdict": "PASS",
+        "actual": "{\"ready\":76,\"supplied\":38,\"worked\":75,\"hold\":76,\"at\":{\"reserved\":0,\"wood\":2,\"plank\":1,\"storedWood\":2,\"storedPlank\":0,\"buffer\":1,\"input\":0,\"carryIn\":0,\"carryOut\":0,\"work\":0},\"end\":{\"reserved\":1,\"wood\":0,\"plank\":3,\"storedWood\":0,\"storedPlank\":1,\"buffer\":1,\"input\":0,\"carryIn\":0,\"carryOut\":1,\"work\":0}}",
+        "evidence": [
+          "SEED-FG07-CYCLE v1 / made · 240 × 50ms"
+        ]
+      },
+      {
+        "assertionId": "ASSERT-FG07-HELD",
+        "verdict": "PASS",
+        "actual": "{\"samples\":241,\"broken\":-1}",
+        "evidence": [
+          "SEED-FG07-CYCLE v1 / conserved · 240 × 50ms"
+        ]
+      }
+    ],
+    "id": "RUN-CASE-FG07-CYCLE-F2457143-B6CC-4CB0-981E-4F8E3F590426"
+  },
+  {
+    "caseId": "CASE-FG07-RESUME",
+    "caseVersion": 2,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T02:55:55.260Z",
+    "build": "inputs-sha256:2960e3ef444efba2c683767d9e103015758b8e2daf2439abdd5f88b42d477b14",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG07-RESUME",
+        "verdict": "PASS",
+        "actual": "{\"held\":76,\"again\":151,\"second\":152,\"stored\":190,\"at\":{\"reserved\":1,\"wood\":2,\"plank\":1,\"storedWood\":1,\"storedPlank\":0,\"buffer\":1,\"input\":1,\"carryIn\":0,\"carryOut\":0,\"work\":1},\"end\":{\"reserved\":1,\"wood\":0,\"plank\":3,\"storedWood\":0,\"storedPlank\":1,\"buffer\":1,\"input\":0,\"carryIn\":0,\"carryOut\":1,\"work\":0}}",
+        "evidence": [
+          "SEED-FG07-CYCLE v1 / resumed · 240 × 50ms"
+        ]
+      }
+    ],
+    "id": "RUN-CASE-FG07-RESUME-9B6634F4-BA34-4F8A-BEDE-D421A97B04BB"
+  },
+  {
+    "caseId": "CASE-FG07-STAY",
+    "caseVersion": 1,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T02:55:55.260Z",
+    "build": "inputs-sha256:2960e3ef444efba2c683767d9e103015758b8e2daf2439abdd5f88b42d477b14",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG07-STAYED",
+        "verdict": "PASS",
+        "actual": "{\"held\":151,\"end\":{\"reserved\":0,\"wood\":2,\"plank\":1,\"storedWood\":1,\"storedPlank\":0,\"buffer\":1,\"input\":1,\"carryIn\":0,\"carryOut\":0,\"work\":0}}",
+        "evidence": [
+          "SEED-FG07-STAY v1 / stayed · 240 × 50ms"
+        ]
+      }
+    ],
+    "id": "RUN-CASE-FG07-STAY-DB00B501-F59D-431A-A238-5D05342D0360"
+  },
+  {
+    "id": "RUN-CASE-FG07-IDLE-33DEA0AB-74E6-4E6B-8C85-9F1E6B85185A",
+    "caseId": "CASE-FG07-IDLE",
+    "caseVersion": 1,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T02:55:58.277Z",
+    "build": "vitest-sha256:a6e08f106ca86690030378575e2044c27127dfa8b774d1b6f22af62501b02e1f",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG07-IDLE",
+        "verdict": "PASS",
+        "actual": "passed production catalog and supply leaves the MVP city idle when the production catalog is empty ",
+        "evidence": [
+          "packages/game-core/src/production/production.test.ts#leaves the MVP city idle when the production catalog is empty"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG07-SHORT-AE8786CF-FB62-420B-9D5D-89E2F1E8F85B",
+    "caseId": "CASE-FG07-SHORT",
+    "caseVersion": 1,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T02:55:58.277Z",
+    "build": "vitest-sha256:a6e08f106ca86690030378575e2044c27127dfa8b774d1b6f22af62501b02e1f",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG07-SHORT",
+        "verdict": "PASS",
+        "actual": "passed production catalog and supply does not produce when the stored input cannot cover the recipe ",
+        "evidence": [
+          "packages/game-core/src/production/production.test.ts#does not produce when the stored input cannot cover the recipe"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG07-LOST-5C0DBA03-674C-4226-98D0-90D205AF3AE2",
+    "caseId": "CASE-FG07-LOST",
+    "caseVersion": 1,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T02:55:58.277Z",
+    "build": "vitest-sha256:a6e08f106ca86690030378575e2044c27127dfa8b774d1b6f22af62501b02e1f",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG07-LOST",
+        "verdict": "PASS",
+        "actual": "passed production catalog and supply recovers a WU-07 input exactly once if the mill disappears in transit ",
+        "evidence": [
+          "packages/game-core/src/production/production.test.ts#recovers a WU-07 input exactly once if the mill disappears in transit"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG07-HAUL-647384E9-B0EC-429C-9973-0C58C907B1D6",
+    "caseId": "CASE-FG07-HAUL",
+    "caseVersion": 1,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T02:55:58.277Z",
+    "build": "vitest-sha256:a6e08f106ca86690030378575e2044c27127dfa8b774d1b6f22af62501b02e1f",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG07-HAUL",
+        "verdict": "PASS",
+        "actual": "passed production catalog and supply keeps the total steady while wood moves from storage to the mill ",
+        "evidence": [
+          "packages/game-core/src/production/production.test.ts#keeps the total steady while wood moves from storage to the mill"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG07-MAKE-4C432301-3E44-439D-B865-5EA13D0E2E2D",
+    "caseId": "CASE-FG07-MAKE",
+    "caseVersion": 2,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T02:55:58.277Z",
+    "build": "vitest-sha256:a6e08f106ca86690030378575e2044c27127dfa8b774d1b6f22af62501b02e1f",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG07-MAKE",
+        "verdict": "PASS",
+        "actual": "passed production completion and output consumes wood and creates one plank, then stores that plank without changing its total ",
+        "evidence": [
+          "packages/game-core/src/production/production.test.ts#consumes wood and creates one plank, then stores that plank without changing its total"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG07-FULL-A78DDEB6-ECDC-4AEA-82A2-018911239E93",
+    "caseId": "CASE-FG07-FULL",
+    "caseVersion": 2,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T02:55:58.277Z",
+    "build": "vitest-sha256:a6e08f106ca86690030378575e2044c27127dfa8b774d1b6f22af62501b02e1f",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG07-FULL",
+        "verdict": "PASS",
+        "actual": "passed production completion and output pauses production while the output buffer is full and resumes after the plank is stored ",
+        "evidence": [
+          "packages/game-core/src/production/production.test.ts#pauses production while the output buffer is full and resumes after the plank is stored"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG07-WAIT-05E61BDB-D96E-474D-A610-8128C9D95CB7",
+    "caseId": "CASE-FG07-WAIT",
+    "caseVersion": 2,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T02:55:58.277Z",
+    "build": "vitest-sha256:a6e08f106ca86690030378575e2044c27127dfa8b774d1b6f22af62501b02e1f",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG07-WAIT",
+        "verdict": "PASS",
+        "actual": "passed production completion and output keeps finished goods when every slot is bound to wood, then deposits after a slot opens ",
+        "evidence": [
+          "packages/game-core/src/production/production.test.ts#keeps finished goods when every slot is bound to wood, then deposits after a slot opens"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG07-CREW-F399B663-D072-4C89-838D-0A9FE63BA69D",
+    "caseId": "CASE-FG07-CREW",
+    "caseVersion": 1,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T02:55:58.277Z",
+    "build": "vitest-sha256:a6e08f106ca86690030378575e2044c27127dfa8b774d1b6f22af62501b02e1f",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG07-CREW",
+        "verdict": "PASS",
+        "actual": "passed production completion and output ticks a facility once even when two workers are present ",
+        "evidence": [
+          "packages/game-core/src/production/production.test.ts#ticks a facility once even when two workers are present"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG07-RACE-1CFB0737-1FED-46B8-BD92-06CFBD415D92",
+    "caseId": "CASE-FG07-RACE",
+    "caseVersion": 1,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T02:55:58.277Z",
+    "build": "vitest-sha256:a6e08f106ca86690030378575e2044c27127dfa8b774d1b6f22af62501b02e1f",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG07-RACE",
+        "verdict": "PASS",
+        "actual": "passed production completion and output gives the last wood to the earlier resident when two mills compete ",
+        "evidence": [
+          "packages/game-core/src/production/production.test.ts#gives the last wood to the earlier resident when two mills compete"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG07-PACE-3C597B01-3BF0-4705-B0B1-9F6E57568FB4",
+    "caseId": "CASE-FG07-PACE",
+    "caseVersion": 1,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T02:55:58.277Z",
+    "build": "vitest-sha256:a6e08f106ca86690030378575e2044c27127dfa8b774d1b6f22af62501b02e1f",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG07-PACE",
+        "verdict": "PASS",
+        "actual": "passed production completion and output follows game time and stops while paused ",
+        "evidence": [
+          "packages/game-core/src/production/production.test.ts#follows game time and stops while paused"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG07-STAFF-BCE1CC69-362B-49C8-8C9F-14AD844E4D36",
+    "caseId": "CASE-FG07-STAFF",
+    "caseVersion": 1,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T02:55:58.277Z",
+    "build": "vitest-sha256:a6e08f106ca86690030378575e2044c27127dfa8b774d1b6f22af62501b02e1f",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG07-STAFF",
+        "verdict": "PASS",
+        "actual": "passed production completion and output lets an assigned resident produce at the same pace and ignores an unassigned resident ",
+        "evidence": [
+          "packages/game-core/src/production/production.test.ts#lets an assigned resident produce at the same pace and ignores an unassigned resident"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG07-UNSTAFF-2DD638E8-312C-4F55-BF35-9083149A07A4",
+    "caseId": "CASE-FG07-UNSTAFF",
+    "caseVersion": 1,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T02:55:58.277Z",
+    "build": "vitest-sha256:a6e08f106ca86690030378575e2044c27127dfa8b774d1b6f22af62501b02e1f",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG07-UNSTAFF",
+        "verdict": "PASS",
+        "actual": "passed production completion and output cancels a walk before pickup and still delivers a load already taken ",
+        "evidence": [
+          "packages/game-core/src/production/production.test.ts#cancels a walk before pickup and still delivers a load already taken"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG07-BUSY-607540C7-F9A7-4F5D-B873-FC365DC3A3AB",
+    "caseId": "CASE-FG07-BUSY",
+    "caseVersion": 1,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T02:55:58.277Z",
+    "build": "vitest-sha256:a6e08f106ca86690030378575e2044c27127dfa8b774d1b6f22af62501b02e1f",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG07-BUSY",
+        "verdict": "PASS",
+        "actual": "passed production completion and output does not start production while the resident is already gathering ",
+        "evidence": [
+          "packages/game-core/src/production/production.test.ts#does not start production while the resident is already gathering"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG07-QUARRY-2C0025E2-8413-499F-9289-C11AA818DC3C",
+    "caseId": "CASE-FG07-QUARRY",
+    "caseVersion": 1,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T02:55:58.277Z",
+    "build": "vitest-sha256:a6e08f106ca86690030378575e2044c27127dfa8b774d1b6f22af62501b02e1f",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG07-QUARRY",
+        "verdict": "PASS",
+        "actual": "passed phase 6 fell and quarry AC-04 leaves the rock footprint until the last quarry unit ",
+        "evidence": [
+          "packages/game-core/src/work/job-units.test.ts#AC-04 leaves the rock footprint until the last quarry unit"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG07-SCENE-09945745-D7D7-4E2B-93F1-27431855BDCB",
+    "caseId": "CASE-FG07-SCENE",
+    "caseVersion": 1,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T02:55:58.277Z",
+    "build": "vitest-sha256:a6e08f106ca86690030378575e2044c27127dfa8b774d1b6f22af62501b02e1f",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG07-SCENE",
+        "verdict": "PASS",
+        "actual": "passed dev production scenario keeps its definitions on the scenario stage and leaves the MVP city unchanged ",
+        "evidence": [
+          "apps/web-game/src/dev/production-scenario.test.ts#keeps its definitions on the scenario stage and leaves the MVP city unchanged"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG07-DOSE-BDFACF87-C1FB-4484-80C9-21F86548DA20",
+    "caseId": "CASE-FG07-DOSE",
+    "caseVersion": 1,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T02:55:58.277Z",
+    "build": "vitest-sha256:a6e08f106ca86690030378575e2044c27127dfa8b774d1b6f22af62501b02e1f",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG07-DOSE",
+        "verdict": "PASS",
+        "actual": "passed production catalog and supply consumes the recipe input quantity of two wood for one plank ",
+        "evidence": [
+          "packages/game-core/src/production/production.test.ts#consumes the recipe input quantity of two wood for one plank"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG07-NOFORAGE-20C85E1D-1F06-4806-8041-AA548B2C12B6",
+    "caseId": "CASE-FG07-NOFORAGE",
+    "caseVersion": 1,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T02:55:58.277Z",
+    "build": "vitest-sha256:a6e08f106ca86690030378575e2044c27127dfa8b774d1b6f22af62501b02e1f",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG07-NOFORAGE",
+        "verdict": "PASS",
+        "actual": "passed production catalog and supply does not define a fruit gathering facility or labor role on the MVP stage ",
+        "evidence": [
+          "packages/game-core/src/production/production.test.ts#does not define a fruit gathering facility or labor role on the MVP stage"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG07-NEAR-MILL-D4CDA0D5-94D8-4AD7-B767-683E7943F98F",
+    "caseId": "CASE-FG07-NEAR-MILL",
+    "caseVersion": 1,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T02:55:58.277Z",
+    "build": "vitest-sha256:a6e08f106ca86690030378575e2044c27127dfa8b774d1b6f22af62501b02e1f",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG07-NEAR-MILL",
+        "verdict": "PASS",
+        "actual": "passed uses a closer compatible mill and never forwards its stock without demand ",
+        "evidence": [
+          "tests/production-batch.test.ts#uses a closer compatible mill and never forwards its stock without demand"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG07-ONE-DEST-8E59CF18-7AA7-4DFC-ADC5-FFCF470CB79B",
+    "caseId": "CASE-FG07-ONE-DEST",
+    "caseVersion": 1,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T02:55:58.277Z",
+    "build": "vitest-sha256:a6e08f106ca86690030378575e2044c27127dfa8b774d1b6f22af62501b02e1f",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG07-ONE-DEST",
+        "verdict": "PASS",
+        "actual": "passed waits when no single destination fits and retries after capacity returns ",
+        "evidence": [
+          "tests/production-batch.test.ts#waits when no single destination fits and retries after capacity returns"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG07-PAUSE-HOLD-BBB351EE-3619-42FD-BEA6-58D13E88601B",
+    "caseId": "CASE-FG07-PAUSE-HOLD",
+    "caseVersion": 1,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T02:55:58.277Z",
+    "build": "vitest-sha256:a6e08f106ca86690030378575e2044c27127dfa8b774d1b6f22af62501b02e1f",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG07-PAUSE-HOLD",
+        "verdict": "PASS",
+        "actual": "passed preserves input and reservations through pause and staffing changes until completion ",
+        "evidence": [
+          "tests/production-batch.test.ts#preserves input and reservations through pause and staffing changes until completion"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG07-CANCEL-C003E917-8A59-4543-B045-823481DA2080",
+    "caseId": "CASE-FG07-CANCEL",
+    "caseVersion": 1,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T02:55:58.277Z",
+    "build": "vitest-sha256:a6e08f106ca86690030378575e2044c27127dfa8b774d1b6f22af62501b02e1f",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG07-CANCEL",
+        "verdict": "PASS",
+        "actual": "passed recovers unfinished inputs exactly once and releases local and external holds on cancellation ",
+        "evidence": [
+          "tests/production-batch.test.ts#recovers unfinished inputs exactly once and releases local and external holds on cancellation"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG07-CANCEL-REST-53F3733D-27A7-422F-892B-E4C49BFBDAB6",
+    "caseId": "CASE-FG07-CANCEL-REST",
+    "caseVersion": 1,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T02:55:58.277Z",
+    "build": "vitest-sha256:a6e08f106ca86690030378575e2044c27127dfa8b774d1b6f22af62501b02e1f",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG07-CANCEL-REST",
+        "verdict": "PASS",
+        "actual": "passed keeps the assigned load and recovers only the unsent remainder when cancelling mid-trip ",
+        "evidence": [
+          "tests/production-batch.test.ts#keeps the assigned load and recovers only the unsent remainder when cancelling mid-trip"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG07-RELIEF-4DF5FC61-BEEB-41AB-BC85-89B2BB2B4045",
+    "caseId": "CASE-FG07-RELIEF",
+    "caseVersion": 1,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T02:55:58.277Z",
+    "build": "vitest-sha256:a6e08f106ca86690030378575e2044c27127dfa8b774d1b6f22af62501b02e1f",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG07-RELIEF",
+        "verdict": "PASS",
+        "actual": "passed hands off an external trip without duplicating the rest of the batch ",
+        "evidence": [
+          "tests/production-batch.test.ts#hands off an external trip without duplicating the rest of the batch"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG07-LOCAL-SOURCE-E6C291DD-BA5F-47F2-9D69-07A429DA0C87",
+    "caseId": "CASE-FG07-LOCAL-SOURCE",
+    "caseVersion": 1,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T02:55:58.277Z",
+    "build": "vitest-sha256:a6e08f106ca86690030378575e2044c27127dfa8b774d1b6f22af62501b02e1f",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG07-LOCAL-SOURCE",
+        "verdict": "PASS",
+        "actual": "passed draws production inputs directly from another workshop without warehouse forwarding ",
+        "evidence": [
+          "tests/production-batch.test.ts#draws production inputs directly from another workshop without warehouse forwarding"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG07-PARTIAL-ROOM-480F4F77-CECD-4A5A-A386-4BB97A9746E6",
+    "caseId": "CASE-FG07-PARTIAL-ROOM",
+    "caseVersion": 1,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T02:55:58.277Z",
+    "build": "vitest-sha256:a6e08f106ca86690030378575e2044c27127dfa8b774d1b6f22af62501b02e1f",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG07-PARTIAL-ROOM",
+        "verdict": "PASS",
+        "actual": "passed protects partial local stock when the remaining room cannot fit the whole batch ",
+        "evidence": [
+          "tests/production-batch.test.ts#protects partial local stock when the remaining room cannot fit the whole batch"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG07-SHIFT-7C4F7682-6F37-489F-B5F3-BCD9A3460985",
+    "caseId": "CASE-FG07-SHIFT",
+    "caseVersion": 1,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T02:55:58.277Z",
+    "build": "vitest-sha256:a6e08f106ca86690030378575e2044c27127dfa8b774d1b6f22af62501b02e1f",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG07-SHIFT",
+        "verdict": "PASS",
+        "actual": "passed freezes the remaining work and the batch holds outside working hours ",
+        "evidence": [
+          "tests/production-batch.test.ts#freezes the remaining work and the batch holds outside working hours"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG07-DEST-LOSS-69D41B79-4002-4E53-8E99-23B314BBB863",
+    "caseId": "CASE-FG07-DEST-LOSS",
+    "caseVersion": 1,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T02:55:58.277Z",
+    "build": "vitest-sha256:a6e08f106ca86690030378575e2044c27127dfa8b774d1b6f22af62501b02e1f",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG07-DEST-LOSS",
+        "verdict": "PASS",
+        "actual": "passed cancels every trip to a demolished destination without losing uncollected output ",
+        "evidence": [
+          "tests/production-batch.test.ts#cancels every trip to a demolished destination without losing uncollected output"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG07-INPUT-CANCEL-11038E69-57ED-4E06-89C8-394ED2F4CF43",
+    "caseId": "CASE-FG07-INPUT-CANCEL",
+    "caseVersion": 1,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T02:55:58.277Z",
+    "build": "vitest-sha256:a6e08f106ca86690030378575e2044c27127dfa8b774d1b6f22af62501b02e1f",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG07-INPUT-CANCEL",
+        "verdict": "PASS",
+        "actual": "passed withdraws an unfinished input load to recovery when production is cancelled ",
+        "evidence": [
+          "tests/production-batch.test.ts#withdraws an unfinished input load to recovery when production is cancelled"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG07-PACE-FD4E9AEF-FFBA-45A0-89B8-57913CAD1185",
+    "caseId": "CASE-FG07-PACE",
+    "caseVersion": 2,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T03:13:45.415Z",
+    "build": "vitest-sha256:b302051ca380a87eb0e9e346cdde1f42b0e3393c9f88fdda6166dca60649e58a",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG07-PACE",
+        "verdict": "PASS",
+        "actual": "passed production completion and output follows game time and stops while paused ",
+        "evidence": [
+          "packages/game-core/src/production/production.test.ts#follows game time and stops while paused"
+        ]
+      }
+    ]
+  },
+  {
+    "caseId": "CASE-FG07-V11-ROUTE",
+    "caseVersion": 1,
+    "bindingId": "route",
+    "build": "inputs-sha256:128bcd9ae9cc5a5181c8ed35709bbc96ff1b37c0e4704a8cb3f15362c9d6e293",
+    "recordedAt": "2026-12-19T03:56:16.036Z",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG07-V11-ROUTE",
+        "verdict": "PASS",
+        "actual": "PASS 09시 이후 출근 → 환복 → 생산 @10:00 / PASS 시설·배정 주민 09~17시 근무 @09:00 / PASS 첫 3회 자체 보관 @12:03 / PASS 작업장 우선 → 창고 직송 @14:01 / PASS 17시 퇴근 → 작업복 반납 @17:00 / PASS 한 번에 1개 운반·입고 @12:44",
+        "evidence": [
+          "SEED-FG07-V11-ROUTE v1 · apps/web-game/src/dev/eleven-plan.ts",
+          "?showcaseVillage=11&mode=route&frame=0 · 07:45 개장 · 배정 A · 진행 0% · 목재 5(투입 0, 회수 0) · 판자(제재소/작업장/창고) 0/2/0 · 예약 0   · 운반 0 · 미발송 0",
+          "?showcaseVillage=11&mode=route&frame=125 · 09:00 A대기 · 배정 A · 진행 0% · 목재 5(투입 0, 회수 0) · 판자(제재소/작업장/창고) 0/2/0 · 예약 0   · 운반 0 · 미발송 0",
+          "?showcaseVillage=11&mode=route&frame=126 · 09:00 A출근 중 · 배정 A · 진행 0% · 목재 5(투입 0, 회수 0) · 판자(제재소/작업장/창고) 0/2/0 · 예약 0   · 운반 0 · 미발송 0",
+          "?showcaseVillage=11&mode=route&frame=172 · 09:28 A환복 중 · 배정 A · 진행 0% · 목재 5(투입 0, 회수 0) · 판자(제재소/작업장/창고) 0/2/0 · 예약 0   · 운반 0 · 미발송 0",
+          "?showcaseVillage=11&mode=route&frame=225 · 10:00 A근무 · 배정 A · 진행 0% · 목재 5(투입 0, 회수 0) · 판자(제재소/작업장/창고) 0/2/0 · 예약 0   · 운반 0 · 미발송 0",
+          "?showcaseVillage=11&mode=route&frame=259 · 10:20 A근무 · 배정 A · 진행 0% · 목재 5(투입 0, 회수 0) · 판자(제재소/작업장/창고) 0/2/0 · 예약 0   · 운반 1 · 미발송 0",
+          "?showcaseVillage=11&mode=route&frame=292 · 10:40 start · 배정 A · 진행 20% · 목재 5(투입 1, 회수 0) · 판자(제재소/작업장/창고) 0/2/0 · 예약 0   · 운반 0 · 미발송 0",
+          "?showcaseVillage=11&mode=route&frame=294 · 10:41 commit · 배정 A · 진행 0% · 목재 4(투입 0, 회수 0) · 판자(제재소/작업장/창고) 1/2/0 · 예약 0   · 운반 0 · 미발송 0",
+          "?showcaseVillage=11&mode=route&frame=327 · 11:01 A근무 · 배정 A · 진행 0% · 목재 4(투입 0, 회수 0) · 판자(제재소/작업장/창고) 1/2/0 · 예약 0   · 운반 1 · 미발송 0",
+          "?showcaseVillage=11&mode=route&frame=360 · 11:21 start · 배정 A · 진행 0% · 목재 4(투입 1, 회수 0) · 판자(제재소/작업장/창고) 1/2/0 · 예약 0   · 운반 0 · 미발송 0",
+          "?showcaseVillage=11&mode=route&frame=362 · 11:22 commit · 배정 A · 진행 0% · 목재 3(투입 0, 회수 0) · 판자(제재소/작업장/창고) 2/2/0 · 예약 0   · 운반 0 · 미발송 0",
+          "?showcaseVillage=11&mode=route&frame=395 · 11:42 A근무 · 배정 A · 진행 0% · 목재 3(투입 0, 회수 0) · 판자(제재소/작업장/창고) 2/2/0 · 예약 0   · 운반 1 · 미발송 0",
+          "?showcaseVillage=11&mode=route&frame=429 · 12:02 start · 배정 A · 진행 40% · 목재 3(투입 1, 회수 0) · 판자(제재소/작업장/창고) 2/2/0 · 예약 0   · 운반 0 · 미발송 0",
+          "?showcaseVillage=11&mode=route&frame=430 · 12:03 commit · 배정 A · 진행 0% · 목재 2(투입 0, 회수 0) · 판자(제재소/작업장/창고) 3/2/0 · 예약 0   · 운반 0 · 미발송 0",
+          "?showcaseVillage=11&mode=route&frame=464 · 12:23 A근무 · 배정 A · 진행 0% · 목재 2(투입 0, 회수 0) · 판자(제재소/작업장/창고) 3/2/0 · 예약 0   · 운반 1 · 미발송 0",
+          "?showcaseVillage=11&mode=route&frame=497 · 12:43 reserved+start · 배정 A · 진행 20% · 목재 2(투입 1, 회수 0) · 판자(제재소/작업장/창고) 3/2/0 · 예약 1 mill-2 haul-1 · 운반 0 · 미발송 0",
+          "?showcaseVillage=11&mode=route&frame=499 · 12:44 commit+pickup · 배정 A · 진행 0% · 목재 1(투입 0, 회수 0) · 판자(제재소/작업장/창고) 3/2/0 · 예약 1 mill-2 haul-1 · 운반 1 · 미발송 0",
+          "?showcaseVillage=11&mode=route&frame=519 · 12:56 deposit · 배정 A · 진행 0% · 목재 1(투입 0, 회수 0) · 판자(제재소/작업장/창고) 3/3/0 · 예약 0   · 운반 0 · 미발송 0",
+          "?showcaseVillage=11&mode=route&frame=559 · 13:20 A근무 · 배정 A · 진행 0% · 목재 1(투입 0, 회수 0) · 판자(제재소/작업장/창고) 3/3/0 · 예약 0   · 운반 1 · 미발송 0",
+          "?showcaseVillage=11&mode=route&frame=592 · 13:40 reserved+start · 배정 A · 진행 20% · 목재 1(투입 1, 회수 0) · 판자(제재소/작업장/창고) 3/3/0 · 예약 1 storage-1 haul-2 · 운반 0 · 미발송 0",
+          "?showcaseVillage=11&mode=route&frame=594 · 13:41 commit+pickup · 배정 A · 진행 0% · 목재 0(투입 0, 회수 0) · 판자(제재소/작업장/창고) 3/3/0 · 예약 1 storage-1 haul-2 · 운반 1 · 미발송 0",
+          "?showcaseVillage=11&mode=route&frame=627 · 14:01 deposit · 배정 A · 진행 0% · 목재 0(투입 0, 회수 0) · 판자(제재소/작업장/창고) 3/3/1 · 예약 0   · 운반 0 · 미발송 0",
+          "?showcaseVillage=11&mode=route&frame=925 · 17:00 A퇴근 중 · 배정 A · 진행 0% · 목재 0(투입 0, 회수 0) · 판자(제재소/작업장/창고) 3/3/1 · 예약 0   · 운반 0 · 미발송 0",
+          "?showcaseVillage=11&mode=route&frame=1012 · 17:52 A대기 · 배정 A · 진행 0% · 목재 0(투입 0, 회수 0) · 판자(제재소/작업장/창고) 3/3/1 · 예약 0   · 운반 0 · 미발송 0",
+          "?showcaseVillage=11&mode=route&frame=1050 · 18:15 A대기 · 배정 A · 진행 0% · 목재 0(투입 0, 회수 0) · 판자(제재소/작업장/창고) 3/3/1 · 예약 0   · 운반 0 · 미발송 0"
+        ]
+      },
+      {
+        "assertionId": "ASSERT-FG07-V11-BALANCE",
+        "verdict": "PASS",
+        "actual": "전 구간 자원 보존·물류 무결성 · 1051 표본 · 18:15 A대기 · 배정 A · 진행 0% · 목재 0(투입 0, 회수 0) · 판자(제재소/작업장/창고) 3/3/1 · 예약 0   · 운반 0 · 미발송 0",
+        "evidence": [
+          "SEED-FG07-V11-ROUTE v1 · apps/web-game/src/dev/eleven-plan.ts",
+          "?showcaseVillage=11&mode=route&frame=1050"
+        ]
+      }
+    ],
+    "id": "RUN-CASE-FG07-V11-ROUTE-47DA93DD-F924-4D95-A4D9-1728C97F54B8"
+  },
+  {
+    "caseId": "CASE-FG07-V11-SPACE",
+    "caseVersion": 1,
+    "bindingId": "space",
+    "build": "inputs-sha256:128bcd9ae9cc5a5181c8ed35709bbc96ff1b37c0e4704a8cb3f15362c9d6e293",
+    "recordedAt": "2026-12-19T03:56:16.655Z",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG07-V11-SPACE",
+        "verdict": "PASS",
+        "actual": "PASS 09시 이후 출근 → 환복 → 생산 @10:08 / PASS 한 곳에 2칸이 없어 대기 @10:48 / PASS 창고 회복 후 전량 예약 @12:12 / PASS 한 번에 1개 운반·입고 @12:13",
+        "evidence": [
+          "SEED-FG07-V11-SPACE v1 · apps/web-game/src/dev/eleven-plan.ts",
+          "?showcaseVillage=11&mode=space&frame=0 · 07:45 개장 · 배정 A · 진행 0% · 목재 2(투입 0, 회수 0) · 판자(제재소/작업장/창고) 0/0/1 · 예약 0   · 운반 0 · 미발송 0",
+          "?showcaseVillage=11&mode=space&frame=132 · 09:04 A출근 중 · 배정 A · 진행 0% · 목재 2(투입 0, 회수 0) · 판자(제재소/작업장/창고) 0/0/1 · 예약 0   · 운반 0 · 미발송 0",
+          "?showcaseVillage=11&mode=space&frame=185 · 09:36 A환복 중 · 배정 A · 진행 0% · 목재 2(투입 0, 회수 0) · 판자(제재소/작업장/창고) 0/0/1 · 예약 0   · 운반 0 · 미발송 0",
+          "?showcaseVillage=11&mode=space&frame=239 · 10:08 A근무 · 배정 A · 진행 0% · 목재 2(투입 0, 회수 0) · 판자(제재소/작업장/창고) 0/0/1 · 예약 0   · 운반 0 · 미발송 0",
+          "?showcaseVillage=11&mode=space&frame=272 · 10:28 A근무 · 배정 A · 진행 0% · 목재 2(투입 0, 회수 0) · 판자(제재소/작업장/창고) 0/0/1 · 예약 0   · 운반 1 · 미발송 0",
+          "?showcaseVillage=11&mode=space&frame=305 · 10:48 A근무 · 배정 A · 진행 0% · 목재 2(투입 1, 회수 0) · 판자(제재소/작업장/창고) 0/0/1 · 예약 0   · 운반 0 · 미발송 0",
+          "?showcaseVillage=11&mode=space&frame=426 · 12:00 창고 판자 1개 사용 · 배정 A · 진행 0% · 목재 2(투입 1, 회수 0) · 판자(제재소/작업장/창고) 0/0/0 · 예약 0   · 운반 0 · 미발송 0",
+          "?showcaseVillage=11&mode=space&frame=447 · 12:12 reserved+reserved+start · 배정 A · 진행 20% · 목재 2(투입 1, 회수 0) · 판자(제재소/작업장/창고) 0/0/0 · 예약 2 storage-1 haul-1,haul-2 · 운반 0 · 미발송 0",
+          "?showcaseVillage=11&mode=space&frame=449 · 12:13 commit+pickup · 배정 A · 진행 0% · 목재 1(투입 0, 회수 0) · 판자(제재소/작업장/창고) 0/0/0 · 예약 2 storage-1 haul-1,haul-2 · 운반 1 · 미발송 1",
+          "?showcaseVillage=11&mode=space&frame=482 · 12:33 deposit · 배정 A · 진행 0% · 목재 1(투입 0, 회수 0) · 판자(제재소/작업장/창고) 0/0/1 · 예약 1 storage-1 haul-2 · 운반 0 · 미발송 1",
+          "?showcaseVillage=11&mode=space&frame=515 · 12:53 pickup · 배정 A · 진행 0% · 목재 1(투입 0, 회수 0) · 판자(제재소/작업장/창고) 0/0/1 · 예약 1 storage-1 haul-2 · 운반 1 · 미발송 0",
+          "?showcaseVillage=11&mode=space&frame=549 · 13:13 deposit · 배정 A · 진행 0% · 목재 1(투입 0, 회수 0) · 판자(제재소/작업장/창고) 0/0/2 · 예약 0   · 운반 1 · 미발송 0",
+          "?showcaseVillage=11&mode=space&frame=582 · 13:33 reserved+reserved+start · 배정 A · 진행 20% · 목재 1(투입 1, 회수 0) · 판자(제재소/작업장/창고) 0/0/2 · 예약 2 storage-1 haul-3,haul-4 · 운반 0 · 미발송 0",
+          "?showcaseVillage=11&mode=space&frame=584 · 13:34 commit+pickup · 배정 A · 진행 0% · 목재 0(투입 0, 회수 0) · 판자(제재소/작업장/창고) 0/0/2 · 예약 2 storage-1 haul-3,haul-4 · 운반 1 · 미발송 1",
+          "?showcaseVillage=11&mode=space&frame=617 · 13:54 deposit · 배정 A · 진행 0% · 목재 0(투입 0, 회수 0) · 판자(제재소/작업장/창고) 0/0/3 · 예약 1 storage-1 haul-4 · 운반 0 · 미발송 1",
+          "?showcaseVillage=11&mode=space&frame=650 · 14:14 pickup · 배정 A · 진행 0% · 목재 0(투입 0, 회수 0) · 판자(제재소/작업장/창고) 0/0/3 · 예약 1 storage-1 haul-4 · 운반 1 · 미발송 0",
+          "?showcaseVillage=11&mode=space&frame=684 · 14:34 deposit · 배정 A · 진행 0% · 목재 0(투입 0, 회수 0) · 판자(제재소/작업장/창고) 0/0/4 · 예약 0   · 운반 0 · 미발송 0",
+          "?showcaseVillage=11&mode=space&frame=926 · 17:00 A퇴근 중 · 배정 A · 진행 0% · 목재 0(투입 0, 회수 0) · 판자(제재소/작업장/창고) 0/0/4 · 예약 0   · 운반 0 · 미발송 0",
+          "?showcaseVillage=11&mode=space&frame=1006 · 17:48 A대기 · 배정 A · 진행 0% · 목재 0(투입 0, 회수 0) · 판자(제재소/작업장/창고) 0/0/4 · 예약 0   · 운반 0 · 미발송 0",
+          "?showcaseVillage=11&mode=space&frame=1051 · 18:15 A대기 · 배정 A · 진행 0% · 목재 0(투입 0, 회수 0) · 판자(제재소/작업장/창고) 0/0/4 · 예약 0   · 운반 0 · 미발송 0"
+        ]
+      },
+      {
+        "assertionId": "ASSERT-FG07-V11-BALANCE",
+        "verdict": "PASS",
+        "actual": "전 구간 자원 보존·물류 무결성 · 1052 표본 · 18:15 A대기 · 배정 A · 진행 0% · 목재 0(투입 0, 회수 0) · 판자(제재소/작업장/창고) 0/0/4 · 예약 0   · 운반 0 · 미발송 0",
+        "evidence": [
+          "SEED-FG07-V11-SPACE v1 · apps/web-game/src/dev/eleven-plan.ts",
+          "?showcaseVillage=11&mode=space&frame=1051"
+        ]
+      }
+    ],
+    "id": "RUN-CASE-FG07-V11-SPACE-1C5AD9E5-9E0C-41C2-94BA-1738168BFBE8"
+  },
+  {
+    "caseId": "CASE-FG07-V11-SPACE",
+    "caseVersion": 1,
+    "bindingId": "blocked",
+    "build": "inputs-sha256:128bcd9ae9cc5a5181c8ed35709bbc96ff1b37c0e4704a8cb3f15362c9d6e293",
+    "recordedAt": "2026-12-19T03:56:16.655Z",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG07-V11-BLOCKED",
+        "verdict": "PASS",
+        "actual": "PASS 09시 이후 출근 → 환복 → 대기 @10:08 / PASS 정오 이후에도 한 곳에 두 칸이 없어 대기 @12:00 / PASS 마감까지 예약·가공·출고 없음 @18:15",
+        "evidence": [
+          "SEED-FG07-V11-BLOCKED v1 · apps/web-game/src/dev/eleven-plan.ts",
+          "?showcaseVillage=11&mode=blocked&frame=0 · 07:45 개장 · 배정 A · 진행 0% · 목재 2(투입 0, 회수 0) · 판자(제재소/작업장/창고) 0/0/1 · 예약 0   · 운반 0 · 미발송 0",
+          "?showcaseVillage=11&mode=blocked&frame=132 · 09:04 A출근 중 · 배정 A · 진행 0% · 목재 2(투입 0, 회수 0) · 판자(제재소/작업장/창고) 0/0/1 · 예약 0   · 운반 0 · 미발송 0",
+          "?showcaseVillage=11&mode=blocked&frame=185 · 09:36 A환복 중 · 배정 A · 진행 0% · 목재 2(투입 0, 회수 0) · 판자(제재소/작업장/창고) 0/0/1 · 예약 0   · 운반 0 · 미발송 0",
+          "?showcaseVillage=11&mode=blocked&frame=239 · 10:08 A근무 · 배정 A · 진행 0% · 목재 2(투입 0, 회수 0) · 판자(제재소/작업장/창고) 0/0/1 · 예약 0   · 운반 0 · 미발송 0",
+          "?showcaseVillage=11&mode=blocked&frame=272 · 10:28 A근무 · 배정 A · 진행 0% · 목재 2(투입 0, 회수 0) · 판자(제재소/작업장/창고) 0/0/1 · 예약 0   · 운반 1 · 미발송 0",
+          "?showcaseVillage=11&mode=blocked&frame=305 · 10:48 A근무 · 배정 A · 진행 0% · 목재 2(투입 1, 회수 0) · 판자(제재소/작업장/창고) 0/0/1 · 예약 0   · 운반 0 · 미발송 0",
+          "?showcaseVillage=11&mode=blocked&frame=425 · 12:00 A근무 · 배정 A · 진행 0% · 목재 2(투입 1, 회수 0) · 판자(제재소/작업장/창고) 0/0/1 · 예약 0   · 운반 0 · 미발송 0",
+          "?showcaseVillage=11&mode=blocked&frame=925 · 17:00 A퇴근 중 · 배정 A · 진행 0% · 목재 2(투입 1, 회수 0) · 판자(제재소/작업장/창고) 0/0/1 · 예약 0   · 운반 0 · 미발송 0",
+          "?showcaseVillage=11&mode=blocked&frame=999 · 17:44 A대기 · 배정 A · 진행 0% · 목재 2(투입 1, 회수 0) · 판자(제재소/작업장/창고) 0/0/1 · 예약 0   · 운반 0 · 미발송 0",
+          "?showcaseVillage=11&mode=blocked&frame=1050 · 18:15 A대기 · 배정 A · 진행 0% · 목재 2(투입 1, 회수 0) · 판자(제재소/작업장/창고) 0/0/1 · 예약 0   · 운반 0 · 미발송 0"
+        ]
+      },
+      {
+        "assertionId": "ASSERT-FG07-V11-BALANCE",
+        "verdict": "PASS",
+        "actual": "전 구간 자원 보존·물류 무결성 · 1051 표본 · 18:15 A대기 · 배정 A · 진행 0% · 목재 2(투입 1, 회수 0) · 판자(제재소/작업장/창고) 0/0/1 · 예약 0   · 운반 0 · 미발송 0",
+        "evidence": [
+          "SEED-FG07-V11-BLOCKED v1 · apps/web-game/src/dev/eleven-plan.ts",
+          "?showcaseVillage=11&mode=blocked&frame=1050"
+        ]
+      }
+    ],
+    "id": "RUN-CASE-FG07-V11-SPACE-FAEDCD74-C7ED-466F-80AD-A9206C5CE68E"
+  },
+  {
+    "caseId": "CASE-FG07-V11-RELIEF",
+    "caseVersion": 1,
+    "bindingId": "relief",
+    "build": "inputs-sha256:128bcd9ae9cc5a5181c8ed35709bbc96ff1b37c0e4704a8cb3f15362c9d6e293",
+    "recordedAt": "2026-12-19T03:56:17.196Z",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG07-V11-RELIEF",
+        "verdict": "PASS",
+        "actual": "PASS 09시 이후 출근 → 환복 → 생산 @10:08 / PASS 교체 중 원료·진행도·예약 유지 @10:48 / PASS B 출근 후 1회 완료 @11:36 / PASS 한 번에 1개 운반·입고 @11:36",
+        "evidence": [
+          "SEED-FG07-V11-RELIEF v1 · apps/web-game/src/dev/eleven-plan.ts",
+          "?showcaseVillage=11&mode=relief&frame=0 · 07:45 개장 · 배정 A · 진행 0% · 목재 1(투입 0, 회수 0) · 판자(제재소/작업장/창고) 0/0/0 · 예약 0   · 운반 0 · 미발송 0",
+          "?showcaseVillage=11&mode=relief&frame=132 · 09:04 A출근 중/B대기 · 배정 A · 진행 0% · 목재 1(투입 0, 회수 0) · 판자(제재소/작업장/창고) 0/0/0 · 예약 0   · 운반 0 · 미발송 0",
+          "?showcaseVillage=11&mode=relief&frame=185 · 09:36 A환복 중/B대기 · 배정 A · 진행 0% · 목재 1(투입 0, 회수 0) · 판자(제재소/작업장/창고) 0/0/0 · 예약 0   · 운반 0 · 미발송 0",
+          "?showcaseVillage=11&mode=relief&frame=239 · 10:08 A근무/B대기 · 배정 A · 진행 0% · 목재 1(투입 0, 회수 0) · 판자(제재소/작업장/창고) 0/0/0 · 예약 0   · 운반 0 · 미발송 0",
+          "?showcaseVillage=11&mode=relief&frame=272 · 10:28 A근무/B대기 · 배정 A · 진행 0% · 목재 1(투입 0, 회수 0) · 판자(제재소/작업장/창고) 0/0/0 · 예약 0   · 운반 1 · 미발송 0",
+          "?showcaseVillage=11&mode=relief&frame=305 · 10:48 reserved+reserved+start · 배정 A · 진행 0% · 목재 1(투입 1, 회수 0) · 판자(제재소/작업장/창고) 0/0/0 · 예약 2 storage-1 haul-1,haul-2 · 운반 0 · 미발송 0",
+          "?showcaseVillage=11&mode=relief&frame=306 · 10:48 교체 직전 · 배정 A · 진행 60% · 목재 1(투입 1, 회수 0) · 판자(제재소/작업장/창고) 0/0/0 · 예약 2 storage-1 haul-1,haul-2 · 운반 0 · 미발송 0",
+          "?showcaseVillage=11&mode=relief&frame=307 · 10:48 교체 · 배정 B · 진행 60% · 목재 1(투입 1, 회수 0) · 판자(제재소/작업장/창고) 0/0/0 · 예약 2 storage-1 haul-1,haul-2 · 운반 0 · 미발송 0",
+          "?showcaseVillage=11&mode=relief&frame=308 · 10:49 A퇴근 중/B출근 중 · 배정 B · 진행 60% · 목재 1(투입 1, 회수 0) · 판자(제재소/작업장/창고) 0/0/0 · 예약 2 storage-1 haul-1,haul-2 · 운반 0 · 미발송 0",
+          "?showcaseVillage=11&mode=relief&frame=334 · 11:04 A퇴근 중/B환복 중 · 배정 B · 진행 60% · 목재 1(투입 1, 회수 0) · 판자(제재소/작업장/창고) 0/0/0 · 예약 2 storage-1 haul-1,haul-2 · 운반 0 · 미발송 0",
+          "?showcaseVillage=11&mode=relief&frame=361 · 11:21 A대기/B환복 중 · 배정 B · 진행 60% · 목재 1(투입 1, 회수 0) · 판자(제재소/작업장/창고) 0/0/0 · 예약 2 storage-1 haul-1,haul-2 · 운반 0 · 미발송 0",
+          "?showcaseVillage=11&mode=relief&frame=386 · 11:36 commit · 배정 B · 진행 0% · 목재 0(투입 0, 회수 0) · 판자(제재소/작업장/창고) 0/0/0 · 예약 2 storage-1 haul-1,haul-2 · 운반 0 · 미발송 2",
+          "?showcaseVillage=11&mode=relief&frame=387 · 11:36 pickup · 배정 B · 진행 0% · 목재 0(투입 0, 회수 0) · 판자(제재소/작업장/창고) 0/0/0 · 예약 2 storage-1 haul-1,haul-2 · 운반 1 · 미발송 1",
+          "?showcaseVillage=11&mode=relief&frame=420 · 11:56 deposit · 배정 B · 진행 0% · 목재 0(투입 0, 회수 0) · 판자(제재소/작업장/창고) 0/0/1 · 예약 1 storage-1 haul-2 · 운반 0 · 미발송 1",
+          "?showcaseVillage=11&mode=relief&frame=453 · 12:16 pickup · 배정 B · 진행 0% · 목재 0(투입 0, 회수 0) · 판자(제재소/작업장/창고) 0/0/1 · 예약 1 storage-1 haul-2 · 운반 1 · 미발송 0",
+          "?showcaseVillage=11&mode=relief&frame=486 · 12:36 deposit · 배정 B · 진행 0% · 목재 0(투입 0, 회수 0) · 판자(제재소/작업장/창고) 0/0/2 · 예약 0   · 운반 0 · 미발송 0",
+          "?showcaseVillage=11&mode=relief&frame=926 · 17:00 A대기/B퇴근 중 · 배정 B · 진행 0% · 목재 0(투입 0, 회수 0) · 판자(제재소/작업장/창고) 0/0/2 · 예약 0   · 운반 0 · 미발송 0",
+          "?showcaseVillage=11&mode=relief&frame=986 · 17:36 A대기/B대기 · 배정 B · 진행 0% · 목재 0(투입 0, 회수 0) · 판자(제재소/작업장/창고) 0/0/2 · 예약 0   · 운반 0 · 미발송 0",
+          "?showcaseVillage=11&mode=relief&frame=1051 · 18:15 A대기/B대기 · 배정 B · 진행 0% · 목재 0(투입 0, 회수 0) · 판자(제재소/작업장/창고) 0/0/2 · 예약 0   · 운반 0 · 미발송 0"
+        ]
+      },
+      {
+        "assertionId": "ASSERT-FG07-V11-BALANCE",
+        "verdict": "PASS",
+        "actual": "전 구간 자원 보존·물류 무결성 · 1052 표본 · 18:15 A대기/B대기 · 배정 B · 진행 0% · 목재 0(투입 0, 회수 0) · 판자(제재소/작업장/창고) 0/0/2 · 예약 0   · 운반 0 · 미발송 0",
+        "evidence": [
+          "SEED-FG07-V11-RELIEF v1 · apps/web-game/src/dev/eleven-plan.ts",
+          "?showcaseVillage=11&mode=relief&frame=1051"
+        ]
+      }
+    ],
+    "id": "RUN-CASE-FG07-V11-RELIEF-0D42BC84-5B51-4445-8A66-B3CDD5BD3CEA"
+  },
+  {
+    "caseId": "CASE-FG07-V11-RELIEF",
+    "caseVersion": 1,
+    "bindingId": "vacant",
+    "build": "inputs-sha256:128bcd9ae9cc5a5181c8ed35709bbc96ff1b37c0e4704a8cb3f15362c9d6e293",
+    "recordedAt": "2026-12-19T03:56:17.196Z",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG07-V11-VACANT",
+        "verdict": "PASS",
+        "actual": "PASS 09시 이후 출근 → 환복 → 생산 @10:08 / PASS 배정 공백 동안 60%와 예약 2건 유지 @10:48 / PASS 마감까지 원료 소비·생산 없음 @18:15",
+        "evidence": [
+          "SEED-FG07-V11-VACANT v1 · apps/web-game/src/dev/eleven-plan.ts",
+          "?showcaseVillage=11&mode=vacant&frame=0 · 07:45 개장 · 배정 A · 진행 0% · 목재 1(투입 0, 회수 0) · 판자(제재소/작업장/창고) 0/0/0 · 예약 0   · 운반 0 · 미발송 0",
+          "?showcaseVillage=11&mode=vacant&frame=132 · 09:04 A출근 중/B대기 · 배정 A · 진행 0% · 목재 1(투입 0, 회수 0) · 판자(제재소/작업장/창고) 0/0/0 · 예약 0   · 운반 0 · 미발송 0",
+          "?showcaseVillage=11&mode=vacant&frame=185 · 09:36 A환복 중/B대기 · 배정 A · 진행 0% · 목재 1(투입 0, 회수 0) · 판자(제재소/작업장/창고) 0/0/0 · 예약 0   · 운반 0 · 미발송 0",
+          "?showcaseVillage=11&mode=vacant&frame=239 · 10:08 A근무/B대기 · 배정 A · 진행 0% · 목재 1(투입 0, 회수 0) · 판자(제재소/작업장/창고) 0/0/0 · 예약 0   · 운반 0 · 미발송 0",
+          "?showcaseVillage=11&mode=vacant&frame=272 · 10:28 A근무/B대기 · 배정 A · 진행 0% · 목재 1(투입 0, 회수 0) · 판자(제재소/작업장/창고) 0/0/0 · 예약 0   · 운반 1 · 미발송 0",
+          "?showcaseVillage=11&mode=vacant&frame=305 · 10:48 reserved+reserved+start · 배정 A · 진행 0% · 목재 1(투입 1, 회수 0) · 판자(제재소/작업장/창고) 0/0/0 · 예약 2 storage-1 haul-1,haul-2 · 운반 0 · 미발송 0",
+          "?showcaseVillage=11&mode=vacant&frame=306 · 10:48 교체 직전 · 배정 A · 진행 60% · 목재 1(투입 1, 회수 0) · 판자(제재소/작업장/창고) 0/0/0 · 예약 2 storage-1 haul-1,haul-2 · 운반 0 · 미발송 0",
+          "?showcaseVillage=11&mode=vacant&frame=307 · 10:48 미충원 · 배정 없음 · 진행 60% · 목재 1(투입 1, 회수 0) · 판자(제재소/작업장/창고) 0/0/0 · 예약 2 storage-1 haul-1,haul-2 · 운반 0 · 미발송 0",
+          "?showcaseVillage=11&mode=vacant&frame=361 · 11:21 A대기/B대기 · 배정 없음 · 진행 60% · 목재 1(투입 1, 회수 0) · 판자(제재소/작업장/창고) 0/0/0 · 예약 2 storage-1 haul-1,haul-2 · 운반 0 · 미발송 0",
+          "?showcaseVillage=11&mode=vacant&frame=1051 · 18:15 A대기/B대기 · 배정 없음 · 진행 60% · 목재 1(투입 1, 회수 0) · 판자(제재소/작업장/창고) 0/0/0 · 예약 2 storage-1 haul-1,haul-2 · 운반 0 · 미발송 0"
+        ]
+      },
+      {
+        "assertionId": "ASSERT-FG07-V11-BALANCE",
+        "verdict": "PASS",
+        "actual": "전 구간 자원 보존·물류 무결성 · 1052 표본 · 18:15 A대기/B대기 · 배정 없음 · 진행 60% · 목재 1(투입 1, 회수 0) · 판자(제재소/작업장/창고) 0/0/0 · 예약 2 storage-1 haul-1,haul-2 · 운반 0 · 미발송 0",
+        "evidence": [
+          "SEED-FG07-V11-VACANT v1 · apps/web-game/src/dev/eleven-plan.ts",
+          "?showcaseVillage=11&mode=vacant&frame=1051"
+        ]
+      }
+    ],
+    "id": "RUN-CASE-FG07-V11-RELIEF-30C81D37-5187-4C5A-A564-DCB9C531D0D1"
+  },
+  {
+    "caseId": "CASE-FG07-V11-REMOVE",
+    "caseVersion": 1,
+    "bindingId": "remove",
+    "build": "inputs-sha256:128bcd9ae9cc5a5181c8ed35709bbc96ff1b37c0e4704a8cb3f15362c9d6e293",
+    "recordedAt": "2026-12-19T03:56:17.740Z",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG07-V11-REMOVE",
+        "verdict": "PASS",
+        "actual": "PASS 09시 이후 출근 → 환복 → 생산 @10:08 / PASS 취소 시 원료 회수·예약 해제 @10:48 / PASS 건설공 C 철거 완료 @11:52",
+        "evidence": [
+          "SEED-FG07-V11-REMOVE v1 · apps/web-game/src/dev/eleven-plan.ts",
+          "?showcaseVillage=11&mode=remove&frame=0 · 07:45 개장 · 배정 A · 진행 0% · 목재 1(투입 0, 회수 0) · 판자(제재소/작업장/창고) 0/0/0 · 예약 0   · 운반 0 · 미발송 0",
+          "?showcaseVillage=11&mode=remove&frame=65 · 08:24 A대기/C출근 중 · 배정 A · 진행 0% · 목재 1(투입 0, 회수 0) · 판자(제재소/작업장/창고) 0/0/0 · 예약 0   · 운반 0 · 미발송 0",
+          "?showcaseVillage=11&mode=remove&frame=92 · 08:40 A대기/C환복 중 · 배정 A · 진행 0% · 목재 1(투입 0, 회수 0) · 판자(제재소/작업장/창고) 0/0/0 · 예약 0   · 운반 0 · 미발송 0",
+          "?showcaseVillage=11&mode=remove&frame=132 · 09:04 A출근 중/C환복 중 · 배정 A · 진행 0% · 목재 1(투입 0, 회수 0) · 판자(제재소/작업장/창고) 0/0/0 · 예약 0   · 운반 0 · 미발송 0",
+          "?showcaseVillage=11&mode=remove&frame=145 · 09:12 A출근 중/C근무 · 배정 A · 진행 0% · 목재 1(투입 0, 회수 0) · 판자(제재소/작업장/창고) 0/0/0 · 예약 0   · 운반 0 · 미발송 0",
+          "?showcaseVillage=11&mode=remove&frame=185 · 09:36 A환복 중/C근무 · 배정 A · 진행 0% · 목재 1(투입 0, 회수 0) · 판자(제재소/작업장/창고) 0/0/0 · 예약 0   · 운반 0 · 미발송 0",
+          "?showcaseVillage=11&mode=remove&frame=239 · 10:08 A근무/C근무 · 배정 A · 진행 0% · 목재 1(투입 0, 회수 0) · 판자(제재소/작업장/창고) 0/0/0 · 예약 0   · 운반 0 · 미발송 0",
+          "?showcaseVillage=11&mode=remove&frame=272 · 10:28 A근무/C근무 · 배정 A · 진행 0% · 목재 1(투입 0, 회수 0) · 판자(제재소/작업장/창고) 0/0/0 · 예약 0   · 운반 1 · 미발송 0",
+          "?showcaseVillage=11&mode=remove&frame=305 · 10:48 reserved+reserved+start · 배정 A · 진행 0% · 목재 1(투입 1, 회수 0) · 판자(제재소/작업장/창고) 0/0/0 · 예약 2 storage-1 haul-1,haul-2 · 운반 0 · 미발송 0",
+          "?showcaseVillage=11&mode=remove&frame=306 · 10:48 취소 직전 · 배정 A · 진행 60% · 목재 1(투입 1, 회수 0) · 판자(제재소/작업장/창고) 0/0/0 · 예약 2 storage-1 haul-1,haul-2 · 운반 0 · 미발송 0",
+          "?showcaseVillage=11&mode=remove&frame=307 · 10:48 취소 · 배정 없음 · 진행 0% · 목재 1(투입 0, 회수 1) · 판자(제재소/작업장/창고) 0/0/0 · 예약 0   · 운반 0 · 미발송 0",
+          "?showcaseVillage=11&mode=remove&frame=360 · 11:20 A대기/C근무 · 배정 없음 · 진행 0% · 목재 1(투입 0, 회수 0) · 판자(제재소/작업장/창고) 0/0/0 · 예약 1 storage-1 haul-3 · 운반 1 · 미발송 0",
+          "?showcaseVillage=11&mode=remove&frame=361 · 11:20 철거 요청 · 배정 없음 · 진행 0% · 목재 1(투입 0, 회수 0) · 판자(제재소/작업장/창고) 0/0/0 · 예약 1 storage-1 haul-3 · 운반 1 · 미발송 0",
+          "?showcaseVillage=11&mode=remove&frame=394 · 11:40 A대기/C근무 · 배정 없음 · 진행 0% · 목재 1(투입 0, 회수 0) · 판자(제재소/작업장/창고) 0/0/0 · 예약 0   · 운반 0 · 미발송 0",
+          "?showcaseVillage=11&mode=remove&frame=415 · 11:52 A대기/C근무 · 배정 없음 · 진행 0% · 목재 1(투입 0, 회수 0) · 판자(제재소/작업장/창고) 0/0/0 · 예약 0   · 운반 0 · 미발송 0",
+          "?showcaseVillage=11&mode=remove&frame=927 · 17:00 A대기/C퇴근 중 · 배정 없음 · 진행 0% · 목재 1(투입 0, 회수 0) · 판자(제재소/작업장/창고) 0/0/0 · 예약 0   · 운반 0 · 미발송 0",
+          "?showcaseVillage=11&mode=remove&frame=1001 · 17:44 A대기/C대기 · 배정 없음 · 진행 0% · 목재 1(투입 0, 회수 0) · 판자(제재소/작업장/창고) 0/0/0 · 예약 0   · 운반 0 · 미발송 0",
+          "?showcaseVillage=11&mode=remove&frame=1052 · 18:15 A대기/C대기 · 배정 없음 · 진행 0% · 목재 1(투입 0, 회수 0) · 판자(제재소/작업장/창고) 0/0/0 · 예약 0   · 운반 0 · 미발송 0"
+        ]
+      },
+      {
+        "assertionId": "ASSERT-FG07-V11-BALANCE",
+        "verdict": "PASS",
+        "actual": "전 구간 자원 보존·물류 무결성 · 1053 표본 · 18:15 A대기/C대기 · 배정 없음 · 진행 0% · 목재 1(투입 0, 회수 0) · 판자(제재소/작업장/창고) 0/0/0 · 예약 0   · 운반 0 · 미발송 0",
+        "evidence": [
+          "SEED-FG07-V11-REMOVE v1 · apps/web-game/src/dev/eleven-plan.ts",
+          "?showcaseVillage=11&mode=remove&frame=1052"
+        ]
+      }
+    ],
+    "id": "RUN-CASE-FG07-V11-REMOVE-A221EDF1-3D4E-4D29-B91B-35777D749F57"
+  },
+  {
+    "id": "RUN-CASE-FG07-HAUL-8F3400CD-7884-43BF-8A4E-393816835F95",
+    "caseId": "CASE-FG07-HAUL",
+    "caseVersion": 2,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T09:02:23.750Z",
+    "build": "vitest-sha256:6ac84318fcd207a717910a39eb6ada412c656b9eb3778ede5377fec63a6da693",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG07-HAUL",
+        "verdict": "PASS",
+        "actual": "passed production catalog and supply keeps the total steady while wood moves from storage to the mill ",
+        "evidence": [
+          "packages/game-core/src/production/production.test.ts#keeps the total steady while wood moves from storage to the mill"
+        ]
+      }
+    ]
+  }
+]

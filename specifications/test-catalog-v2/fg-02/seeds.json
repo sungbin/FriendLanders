@@ -1,0 +1,11 @@
+[
+  {
+    "id": "SEED-FG02-DETOUR",
+    "version": 1,
+    "name": "물 칸을 우회하는 주민",
+    "world": {
+      "module": "apps/web-game/src/dev/harness/seeds/fg02-detour.ts",
+      "export": "detour"
+    }
+  }
+]

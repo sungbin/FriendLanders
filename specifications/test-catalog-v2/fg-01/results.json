@@ -1,0 +1,1276 @@
+[
+  {
+    "caseId": "CASE-FG01-HUD",
+    "caseVersion": 1,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T02:51:30.977Z",
+    "build": "inputs-sha256:7030509e27e1eab687d5b530984f881d7433aa3d910917708894eb295c2731d5",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG01-HUD",
+        "verdict": "NOT_RUN",
+        "actual": "수동 확인 대기",
+        "evidence": []
+      }
+    ],
+    "id": "RUN-CASE-FG01-HUD-36F92691-6B29-4E7C-8D4B-9692FCD4EAFF"
+  },
+  {
+    "id": "RUN-CASE-FG01-START-8B44B74D-D722-4E47-A0DF-A09C54C8F734",
+    "caseId": "CASE-FG01-START",
+    "caseVersion": 1,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T02:51:33.986Z",
+    "build": "vitest-sha256:1f646a4a66ebf962f27f60d97e124bc5d25783c723c3c4309571a4ed13daaffc",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG01-START",
+        "verdict": "PASS",
+        "actual": "passed createPlay (SR-13-001, SR-13-004) starts a new play at day 1 00:00, 1x, running ",
+        "evidence": [
+          "packages/game-core/src/time/time.test.ts#starts a new play at day 1 00:00, 1x, running"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG01-STAGE-397C6072-8156-4D92-83D8-F65E18031963",
+    "caseId": "CASE-FG01-STAGE",
+    "caseVersion": 1,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T02:51:33.986Z",
+    "build": "vitest-sha256:1f646a4a66ebf962f27f60d97e124bc5d25783c723c3c4309571a4ed13daaffc",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG01-STAGE",
+        "verdict": "PASS",
+        "actual": "passed createPlay (SR-13-001, SR-13-004) rejects a stage whose speed list does not include 1 ",
+        "evidence": [
+          "packages/game-core/src/time/time.test.ts#rejects a stage whose speed list does not include 1"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG01-RATE-9B7FD34E-1C95-4AE8-9894-53CA2D10C25F",
+    "caseId": "CASE-FG01-RATE",
+    "caseVersion": 1,
+    "bindingId": "day",
+    "recordedAt": "2026-12-19T02:51:33.986Z",
+    "build": "vitest-sha256:1f646a4a66ebf962f27f60d97e124bc5d25783c723c3c4309571a4ed13daaffc",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG01-DAY",
+        "verdict": "PASS",
+        "actual": "passed advance fixed timestep (SR-01-001, NFR-PERF-002, SIM-V01) advances one game day in 60 real seconds at 1x ",
+        "evidence": [
+          "packages/game-core/src/time/time.test.ts#advances one game day in 60 real seconds at 1x"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG01-RATE-DCAE2F24-7344-441C-BEAA-0159308503FA",
+    "caseId": "CASE-FG01-RATE",
+    "caseVersion": 1,
+    "bindingId": "minute",
+    "recordedAt": "2026-12-19T02:51:33.986Z",
+    "build": "vitest-sha256:1f646a4a66ebf962f27f60d97e124bc5d25783c723c3c4309571a4ed13daaffc",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG01-MINUTE",
+        "verdict": "PASS",
+        "actual": "passed advance fixed timestep (SR-01-001, NFR-PERF-002, SIM-V01) advances 24 game minutes per real second at 1x ",
+        "evidence": [
+          "packages/game-core/src/time/time.test.ts#advances 24 game minutes per real second at 1x"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG01-SPLIT-A4902E04-659B-4A37-9B8F-E15FD143E9E7",
+    "caseId": "CASE-FG01-SPLIT",
+    "caseVersion": 1,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T02:51:33.986Z",
+    "build": "vitest-sha256:1f646a4a66ebf962f27f60d97e124bc5d25783c723c3c4309571a4ed13daaffc",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG01-SPLIT",
+        "verdict": "PASS",
+        "actual": "passed advance fixed timestep (SR-01-001, NFR-PERF-002, SIM-V01) matches a single 60 second advance when the same total is split ",
+        "evidence": [
+          "packages/game-core/src/time/time.test.ts#matches a single 60 second advance when the same total is split"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG01-FRACTION-9421CE85-8CEE-4CC6-B74B-A66E02FDE8DE",
+    "caseId": "CASE-FG01-FRACTION",
+    "caseVersion": 1,
+    "bindingId": "half",
+    "recordedAt": "2026-12-19T02:51:33.986Z",
+    "build": "vitest-sha256:1f646a4a66ebf962f27f60d97e124bc5d25783c723c3c4309571a4ed13daaffc",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG01-HALF",
+        "verdict": "PASS",
+        "actual": "passed advance fixed timestep (SR-01-001, NFR-PERF-002, SIM-V01) keeps fractional milliseconds instead of truncating each sample ",
+        "evidence": [
+          "packages/game-core/src/time/time.test.ts#keeps fractional milliseconds instead of truncating each sample"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG01-FRACTION-06CA2595-CEEB-4D8F-88D7-EAA4B90C7A11",
+    "caseId": "CASE-FG01-FRACTION",
+    "caseVersion": 1,
+    "bindingId": "remainder",
+    "recordedAt": "2026-12-19T02:51:33.986Z",
+    "build": "vitest-sha256:1f646a4a66ebf962f27f60d97e124bc5d25783c723c3c4309571a4ed13daaffc",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG01-REMAINDER",
+        "verdict": "PASS",
+        "actual": "passed advance fixed timestep (SR-01-001, NFR-PERF-002, SIM-V01) keeps a sub-millisecond remainder that an integer truncation would drop ",
+        "evidence": [
+          "packages/game-core/src/time/time.test.ts#keeps a sub-millisecond remainder that an integer truncation would drop"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG01-QUIET-6E47E77E-A7E2-4708-BB9C-7B82A6619664",
+    "caseId": "CASE-FG01-QUIET",
+    "caseVersion": 1,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T02:51:33.986Z",
+    "build": "vitest-sha256:1f646a4a66ebf962f27f60d97e124bc5d25783c723c3c4309571a4ed13daaffc",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG01-QUIET",
+        "verdict": "PASS",
+        "actual": "passed time boundaries (SR-01-007, SIM-V03) does not emit the initial midnight and does not repeat a boundary while time stays there ",
+        "evidence": [
+          "packages/game-core/src/time/time.test.ts#does not emit the initial midnight and does not repeat a boundary while time stays there"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG01-EDGE-30B1F7B4-CB0B-4E6D-A36E-ABB1EE5CB646",
+    "caseId": "CASE-FG01-EDGE",
+    "caseVersion": 1,
+    "bindingId": "order",
+    "recordedAt": "2026-12-19T02:51:33.986Z",
+    "build": "vitest-sha256:1f646a4a66ebf962f27f60d97e124bc5d25783c723c3c4309571a4ed13daaffc",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG01-ORDER",
+        "verdict": "PASS",
+        "actual": "passed time boundaries (SR-01-007, SIM-V03) emits 23:00 and the following midnight once each, in that order ",
+        "evidence": [
+          "packages/game-core/src/time/time.test.ts#emits 23:00 and the following midnight once each, in that order"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG01-EDGE-1797B685-B810-4E32-A28D-3B13D848C19B",
+    "caseId": "CASE-FG01-EDGE",
+    "caseVersion": 1,
+    "bindingId": "split",
+    "recordedAt": "2026-12-19T02:51:33.986Z",
+    "build": "vitest-sha256:1f646a4a66ebf962f27f60d97e124bc5d25783c723c3c4309571a4ed13daaffc",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG01-AROUND",
+        "verdict": "PASS",
+        "actual": "passed time boundaries (SR-01-007, SIM-V03) produces the same boundaries when a day is split around 23:00 and midnight ",
+        "evidence": [
+          "packages/game-core/src/time/time.test.ts#produces the same boundaries when a day is split around 23:00 and midnight"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG01-SPAN-20D444AC-A0C7-4C2B-A4BC-90C2CEC8AA39",
+    "caseId": "CASE-FG01-SPAN",
+    "caseVersion": 1,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T02:51:33.986Z",
+    "build": "vitest-sha256:1f646a4a66ebf962f27f60d97e124bc5d25783c723c3c4309571a4ed13daaffc",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG01-SPAN",
+        "verdict": "PASS",
+        "actual": "passed time boundaries (SR-01-007, SIM-V03) emits every daily boundary twice across two game days and skips none ",
+        "evidence": [
+          "packages/game-core/src/time/time.test.ts#emits every daily boundary twice across two game days and skips none"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG01-PAUSE-22B2B60F-D4D9-4D0E-A737-484899362800",
+    "caseId": "CASE-FG01-PAUSE",
+    "caseVersion": 1,
+    "bindingId": "resume",
+    "recordedAt": "2026-12-19T02:51:33.986Z",
+    "build": "vitest-sha256:1f646a4a66ebf962f27f60d97e124bc5d25783c723c3c4309571a4ed13daaffc",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG01-RESUME",
+        "verdict": "PASS",
+        "actual": "passed pause, resume, and speed (SR-01-002, SR-01-003, SR-01-005, SIM-V02) does not move time while paused and continues from the stopped clock ",
+        "evidence": [
+          "packages/game-core/src/time/time.test.ts#does not move time while paused and continues from the stopped clock"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG01-PAUSE-6AA610EB-6F0F-4475-B6C5-630FB5BD66BE",
+    "caseId": "CASE-FG01-PAUSE",
+    "caseVersion": 1,
+    "bindingId": "label",
+    "recordedAt": "2026-12-19T02:51:33.986Z",
+    "build": "vitest-sha256:1f646a4a66ebf962f27f60d97e124bc5d25783c723c3c4309571a4ed13daaffc",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG01-LABEL",
+        "verdict": "PASS",
+        "actual": "passed pause, resume, and speed (SR-01-002, SR-01-003, SR-01-005, SIM-V02) holds the displayed clock while paused ",
+        "evidence": [
+          "packages/game-core/src/time/time.test.ts#holds the displayed clock while paused"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG01-REJECT-24A6CCB2-04B2-43D5-8BD1-D84F8B9F410B",
+    "caseId": "CASE-FG01-REJECT",
+    "caseVersion": 1,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T02:51:33.986Z",
+    "build": "vitest-sha256:1f646a4a66ebf962f27f60d97e124bc5d25783c723c3c4309571a4ed13daaffc",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG01-REJECT",
+        "verdict": "PASS",
+        "actual": "passed pause, resume, and speed (SR-01-002, SR-01-003, SR-01-005, SIM-V02) rejects unsupported and invalid speeds without changing time or pause ",
+        "evidence": [
+          "packages/game-core/src/time/time.test.ts#rejects unsupported and invalid speeds without changing time or pause"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG01-SET-D51023B2-7978-4524-AC87-129AFB5405DC",
+    "caseId": "CASE-FG01-SET",
+    "caseVersion": 1,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T02:51:33.986Z",
+    "build": "vitest-sha256:1f646a4a66ebf962f27f60d97e124bc5d25783c723c3c4309571a4ed13daaffc",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG01-SET",
+        "verdict": "PASS",
+        "actual": "passed pause, resume, and speed (SR-01-002, SR-01-003, SR-01-005, SIM-V02) accepts a speed from the stage setting and does not unpause or jump ",
+        "evidence": [
+          "packages/game-core/src/time/time.test.ts#accepts a speed from the stage setting and does not unpause or jump"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG01-SWITCH-34577D7B-508A-425E-9CB3-F0AA025A2208",
+    "caseId": "CASE-FG01-SWITCH",
+    "caseVersion": 1,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T02:51:33.986Z",
+    "build": "vitest-sha256:1f646a4a66ebf962f27f60d97e124bc5d25783c723c3c4309571a4ed13daaffc",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG01-SWITCH",
+        "verdict": "PASS",
+        "actual": "passed pause, resume, and speed (SR-01-002, SR-01-003, SR-01-005, SIM-V02) keeps accumulated game time when the speed changes and applies only later time at the new speed ",
+        "evidence": [
+          "packages/game-core/src/time/time.test.ts#keeps accumulated game time when the speed changes and applies only later time at the new speed"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG01-SCALE-DB9FCF1C-6833-43B1-A7A5-6A77F676286F",
+    "caseId": "CASE-FG01-SCALE",
+    "caseVersion": 1,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T02:51:33.986Z",
+    "build": "vitest-sha256:1f646a4a66ebf962f27f60d97e124bc5d25783c723c3c4309571a4ed13daaffc",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG01-SCALE",
+        "verdict": "PASS",
+        "actual": "passed pause, resume, and speed (SR-01-002, SR-01-003, SR-01-005, SIM-V02) scales a full day by the selected speed ",
+        "evidence": [
+          "packages/game-core/src/time/time.test.ts#scales a full day by the selected speed"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG01-CAP-92BC1D20-056B-4450-8FC1-E30542AE8A12",
+    "caseId": "CASE-FG01-CAP",
+    "caseVersion": 1,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T02:51:33.986Z",
+    "build": "vitest-sha256:1f646a4a66ebf962f27f60d97e124bc5d25783c723c3c4309571a4ed13daaffc",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG01-CAP",
+        "verdict": "PASS",
+        "actual": "passed checkpoint cap reports the real milliseconds that land a 4x step on 08:00 ",
+        "evidence": [
+          "packages/game-core/src/time/time.test.ts#reports the real milliseconds that land a 4x step on 08:00"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG01-DELTA-921D8FCC-58A3-4C8B-A81A-0239B6E73C26",
+    "caseId": "CASE-FG01-DELTA",
+    "caseVersion": 1,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T02:51:33.986Z",
+    "build": "vitest-sha256:1f646a4a66ebf962f27f60d97e124bc5d25783c723c3c4309571a4ed13daaffc",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG01-DELTA",
+        "verdict": "PASS",
+        "actual": "passed invalid elapsed time rejects NaN, Infinity, and negative deltas without changing state ",
+        "evidence": [
+          "packages/game-core/src/time/time.test.ts#rejects NaN, Infinity, and negative deltas without changing state"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG01-HEADLESS-04B77C54-D730-44F2-9916-40858EABB545",
+    "caseId": "CASE-FG01-HEADLESS",
+    "caseVersion": 1,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T02:51:33.986Z",
+    "build": "vitest-sha256:1f646a4a66ebf962f27f60d97e124bc5d25783c723c3c4309571a4ed13daaffc",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG01-HEADLESS",
+        "verdict": "PASS",
+        "actual": "passed platform independence (NFR-MAINT-001, TC-005, SIM-V07) advances time without a renderer or DOM ",
+        "evidence": [
+          "packages/game-core/src/time/platform.test.ts#advances time without a renderer or DOM"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG01-HIDDEN-52A6531E-9660-4E57-A58C-F3848E475164",
+    "caseId": "CASE-FG01-HIDDEN",
+    "caseVersion": 1,
+    "bindingId": "gap",
+    "recordedAt": "2026-12-19T02:51:33.986Z",
+    "build": "vitest-sha256:1f646a4a66ebf962f27f60d97e124bc5d25783c723c3c4309571a4ed13daaffc",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG01-GAP",
+        "verdict": "PASS",
+        "actual": "passed GameSession clock control (SR-01-001, SR-01-002, SR-01-003, SIM-V02, SIM-V06) advances only after a visible baseline and keeps long visible gaps ",
+        "evidence": [
+          "apps/web-game/src/application/game-session.test.ts#advances only after a visible baseline and keeps long visible gaps"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG01-HIDDEN-F4FBA054-E0B7-4503-85F0-35300E35DCF1",
+    "caseId": "CASE-FG01-HIDDEN",
+    "caseVersion": 1,
+    "bindingId": "tab",
+    "recordedAt": "2026-12-19T02:51:33.986Z",
+    "build": "vitest-sha256:1f646a4a66ebf962f27f60d97e124bc5d25783c723c3c4309571a4ed13daaffc",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG01-TAB",
+        "verdict": "PASS",
+        "actual": "passed GameSession clock control (SR-01-001, SR-01-002, SR-01-003, SIM-V02, SIM-V06) does not catch up hidden time or change a user pause when the tab is hidden ",
+        "evidence": [
+          "apps/web-game/src/application/game-session.test.ts#does not catch up hidden time or change a user pause when the tab is hidden"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG01-FRAME-28DC11FB-BE8C-4A49-8FA7-7B493B53518E",
+    "caseId": "CASE-FG01-FRAME",
+    "caseVersion": 1,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T02:51:33.986Z",
+    "build": "vitest-sha256:1f646a4a66ebf962f27f60d97e124bc5d25783c723c3c4309571a4ed13daaffc",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG01-FRAME",
+        "verdict": "PASS",
+        "actual": "passed GameSession clock control (SR-01-001, SR-01-002, SR-01-003, SIM-V02, SIM-V06) stops a 4x frame on 08:00 instead of running past the checkpoint ",
+        "evidence": [
+          "apps/web-game/src/application/game-session.test.ts#stops a 4x frame on 08:00 instead of running past the checkpoint"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG01-CONTROL-83FFD188-9294-4A68-A4AE-6E5B3AB2FA3D",
+    "caseId": "CASE-FG01-CONTROL",
+    "caseVersion": 1,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T02:51:33.986Z",
+    "build": "vitest-sha256:1f646a4a66ebf962f27f60d97e124bc5d25783c723c3c4309571a4ed13daaffc",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG01-CONTROL",
+        "verdict": "PASS",
+        "actual": "passed GameSession clock control (SR-01-001, SR-01-002, SR-01-003, SIM-V02, SIM-V06) applies time before pause and speed changes, then uses the new control ",
+        "evidence": [
+          "apps/web-game/src/application/game-session.test.ts#applies time before pause and speed changes, then uses the new control"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG01-KEEP-8D5E34C0-4834-4DF8-ACA6-EF51B92C82BD",
+    "caseId": "CASE-FG01-KEEP",
+    "caseVersion": 1,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T02:51:33.986Z",
+    "build": "vitest-sha256:1f646a4a66ebf962f27f60d97e124bc5d25783c723c3c4309571a4ed13daaffc",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG01-KEEP",
+        "verdict": "PASS",
+        "actual": "passed GameSession clock control (SR-01-001, SR-01-002, SR-01-003, SIM-V02, SIM-V06) keeps the chosen speed through the night and restores it at 08:00 ",
+        "evidence": [
+          "apps/web-game/src/application/game-session.test.ts#keeps the chosen speed through the night and restores it at 08:00"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG01-FLUSH-CFB8C42A-4EA0-41BF-93FC-2FD817B7FF28",
+    "caseId": "CASE-FG01-FLUSH",
+    "caseVersion": 1,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T02:51:33.986Z",
+    "build": "vitest-sha256:1f646a4a66ebf962f27f60d97e124bc5d25783c723c3c4309571a4ed13daaffc",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG01-FLUSH",
+        "verdict": "PASS",
+        "actual": "passed GameSession clock control (SR-01-001, SR-01-002, SR-01-003, SIM-V02, SIM-V06) rejects an unsupported speed after flushing elapsed time at the old speed ",
+        "evidence": [
+          "apps/web-game/src/application/game-session.test.ts#rejects an unsupported speed after flushing elapsed time at the old speed"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG01-ORDER-FB4F3D76-D8A2-444E-9034-97DE493EE2E1",
+    "caseId": "CASE-FG01-ORDER",
+    "caseVersion": 1,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T02:51:33.986Z",
+    "build": "vitest-sha256:1f646a4a66ebf962f27f60d97e124bc5d25783c723c3c4309571a4ed13daaffc",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG01-BUILD",
+        "verdict": "PASS",
+        "actual": "passed GameSession clock control (SR-01-001, SR-01-002, SR-01-003, SIM-V02, SIM-V06) places a facility while paused without advancing time ",
+        "evidence": [
+          "apps/web-game/src/application/game-session.test.ts#places a facility while paused without advancing time"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG01-WALK-393A2D01-4E92-4F6C-B668-A0DD3D92962A",
+    "caseId": "CASE-FG01-WALK",
+    "caseVersion": 1,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T02:51:33.986Z",
+    "build": "vitest-sha256:1f646a4a66ebf962f27f60d97e124bc5d25783c723c3c4309571a4ed13daaffc",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG01-WALK",
+        "verdict": "PASS",
+        "actual": "passed GameSession clock control (SR-01-001, SR-01-002, SR-01-003, SIM-V02, SIM-V06) sets a destination without advancing time and keeps moving only while the clock runs ",
+        "evidence": [
+          "apps/web-game/src/application/game-session.test.ts#sets a destination without advancing time and keeps moving only while the clock runs"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG01-NAN-82913A28-2438-4BEB-96FF-7473C5D936B6",
+    "caseId": "CASE-FG01-NAN",
+    "caseVersion": 1,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T02:51:33.986Z",
+    "build": "vitest-sha256:1f646a4a66ebf962f27f60d97e124bc5d25783c723c3c4309571a4ed13daaffc",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG01-NAN",
+        "verdict": "PASS",
+        "actual": "passed GameSession clock control (SR-01-001, SR-01-002, SR-01-003, SIM-V02, SIM-V06) ignores a non-finite frame time ",
+        "evidence": [
+          "apps/web-game/src/application/game-session.test.ts#ignores a non-finite frame time"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG01-STILL-59245EA0-032C-4404-80C1-4BECD33F020F",
+    "caseId": "CASE-FG01-STILL",
+    "caseVersion": 1,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T02:51:33.986Z",
+    "build": "vitest-sha256:1f646a4a66ebf962f27f60d97e124bc5d25783c723c3c4309571a4ed13daaffc",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG01-STILL",
+        "verdict": "PASS",
+        "actual": "passed movement time does not move while paused or when the delta is rejected ",
+        "evidence": [
+          "packages/game-core/src/resident/movement.test.ts#does not move while paused or when the delta is rejected"
+        ]
+      }
+    ]
+  },
+  {
+    "caseId": "CASE-FG01-HUD",
+    "caseVersion": 2,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T03:12:32.811Z",
+    "build": "inputs-sha256:b10ad5a82b50a19230ece3d688a7bfaccc2bce413430894d71942f0bb9194e13",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG01-HUD",
+        "verdict": "NOT_RUN",
+        "actual": "수동 확인 대기",
+        "evidence": []
+      }
+    ],
+    "id": "RUN-CASE-FG01-HUD-9F9544B7-8260-4489-9ADC-932A26F546ED"
+  },
+  {
+    "id": "RUN-CASE-FG01-START-FBA21438-5BDC-47D7-9B4C-2A03630AB6B2",
+    "caseId": "CASE-FG01-START",
+    "caseVersion": 1,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T03:12:36.219Z",
+    "build": "vitest-sha256:7cfc86fe41e77f9172c01ddbb406de64d67cce246c086e0399321f32864646e6",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG01-START",
+        "verdict": "PASS",
+        "actual": "passed createPlay (SR-13-001, SR-13-004) starts a new play at day 1 00:00, 1x, running ",
+        "evidence": [
+          "packages/game-core/src/time/time.test.ts#starts a new play at day 1 00:00, 1x, running"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG01-STAGE-7B42354F-DBF4-4B83-9841-7A232F363A14",
+    "caseId": "CASE-FG01-STAGE",
+    "caseVersion": 1,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T03:12:36.219Z",
+    "build": "vitest-sha256:7cfc86fe41e77f9172c01ddbb406de64d67cce246c086e0399321f32864646e6",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG01-STAGE",
+        "verdict": "PASS",
+        "actual": "passed createPlay (SR-13-001, SR-13-004) rejects a stage whose speed list does not include 1 ",
+        "evidence": [
+          "packages/game-core/src/time/time.test.ts#rejects a stage whose speed list does not include 1"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG01-RATE-719AF88E-7B8E-4DD2-8347-E8618893205F",
+    "caseId": "CASE-FG01-RATE",
+    "caseVersion": 1,
+    "bindingId": "day",
+    "recordedAt": "2026-12-19T03:12:36.219Z",
+    "build": "vitest-sha256:7cfc86fe41e77f9172c01ddbb406de64d67cce246c086e0399321f32864646e6",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG01-DAY",
+        "verdict": "PASS",
+        "actual": "passed advance fixed timestep (SR-01-001, NFR-PERF-002, SIM-V01) advances one game day in 60 real seconds at 1x ",
+        "evidence": [
+          "packages/game-core/src/time/time.test.ts#advances one game day in 60 real seconds at 1x"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG01-RATE-FC15F590-D43D-4A41-8AA4-B15BF3CC8A08",
+    "caseId": "CASE-FG01-RATE",
+    "caseVersion": 1,
+    "bindingId": "minute",
+    "recordedAt": "2026-12-19T03:12:36.219Z",
+    "build": "vitest-sha256:7cfc86fe41e77f9172c01ddbb406de64d67cce246c086e0399321f32864646e6",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG01-MINUTE",
+        "verdict": "PASS",
+        "actual": "passed advance fixed timestep (SR-01-001, NFR-PERF-002, SIM-V01) advances 24 game minutes per real second at 1x ",
+        "evidence": [
+          "packages/game-core/src/time/time.test.ts#advances 24 game minutes per real second at 1x"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG01-SPLIT-6834279B-AF9F-4C67-862E-A916CA4D709C",
+    "caseId": "CASE-FG01-SPLIT",
+    "caseVersion": 1,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T03:12:36.219Z",
+    "build": "vitest-sha256:7cfc86fe41e77f9172c01ddbb406de64d67cce246c086e0399321f32864646e6",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG01-SPLIT",
+        "verdict": "PASS",
+        "actual": "passed advance fixed timestep (SR-01-001, NFR-PERF-002, SIM-V01) matches a single 60 second advance when the same total is split ",
+        "evidence": [
+          "packages/game-core/src/time/time.test.ts#matches a single 60 second advance when the same total is split"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG01-FRACTION-55C00841-A46B-41C4-AD6C-B0AE33473820",
+    "caseId": "CASE-FG01-FRACTION",
+    "caseVersion": 1,
+    "bindingId": "half",
+    "recordedAt": "2026-12-19T03:12:36.219Z",
+    "build": "vitest-sha256:7cfc86fe41e77f9172c01ddbb406de64d67cce246c086e0399321f32864646e6",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG01-HALF",
+        "verdict": "PASS",
+        "actual": "passed advance fixed timestep (SR-01-001, NFR-PERF-002, SIM-V01) keeps fractional milliseconds instead of truncating each sample ",
+        "evidence": [
+          "packages/game-core/src/time/time.test.ts#keeps fractional milliseconds instead of truncating each sample"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG01-FRACTION-70DCC0EC-AD17-413D-9C37-20830895255A",
+    "caseId": "CASE-FG01-FRACTION",
+    "caseVersion": 1,
+    "bindingId": "remainder",
+    "recordedAt": "2026-12-19T03:12:36.219Z",
+    "build": "vitest-sha256:7cfc86fe41e77f9172c01ddbb406de64d67cce246c086e0399321f32864646e6",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG01-REMAINDER",
+        "verdict": "PASS",
+        "actual": "passed advance fixed timestep (SR-01-001, NFR-PERF-002, SIM-V01) keeps a sub-millisecond remainder that an integer truncation would drop ",
+        "evidence": [
+          "packages/game-core/src/time/time.test.ts#keeps a sub-millisecond remainder that an integer truncation would drop"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG01-QUIET-11A7AD3A-D685-4DB5-828D-71B9A7828DB9",
+    "caseId": "CASE-FG01-QUIET",
+    "caseVersion": 1,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T03:12:36.219Z",
+    "build": "vitest-sha256:7cfc86fe41e77f9172c01ddbb406de64d67cce246c086e0399321f32864646e6",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG01-QUIET",
+        "verdict": "PASS",
+        "actual": "passed time boundaries (SR-01-007, SIM-V03) does not emit the initial midnight and does not repeat a boundary while time stays there ",
+        "evidence": [
+          "packages/game-core/src/time/time.test.ts#does not emit the initial midnight and does not repeat a boundary while time stays there"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG01-EDGE-24639EBE-A976-44D3-8DB8-807208F7CBAA",
+    "caseId": "CASE-FG01-EDGE",
+    "caseVersion": 1,
+    "bindingId": "order",
+    "recordedAt": "2026-12-19T03:12:36.219Z",
+    "build": "vitest-sha256:7cfc86fe41e77f9172c01ddbb406de64d67cce246c086e0399321f32864646e6",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG01-ORDER",
+        "verdict": "PASS",
+        "actual": "passed time boundaries (SR-01-007, SIM-V03) emits 23:00 and the following midnight once each, in that order ",
+        "evidence": [
+          "packages/game-core/src/time/time.test.ts#emits 23:00 and the following midnight once each, in that order"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG01-EDGE-F3641AB1-622A-4C79-9FB9-EAC9A2D4AA9A",
+    "caseId": "CASE-FG01-EDGE",
+    "caseVersion": 1,
+    "bindingId": "split",
+    "recordedAt": "2026-12-19T03:12:36.219Z",
+    "build": "vitest-sha256:7cfc86fe41e77f9172c01ddbb406de64d67cce246c086e0399321f32864646e6",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG01-AROUND",
+        "verdict": "PASS",
+        "actual": "passed time boundaries (SR-01-007, SIM-V03) produces the same boundaries when a day is split around 23:00 and midnight ",
+        "evidence": [
+          "packages/game-core/src/time/time.test.ts#produces the same boundaries when a day is split around 23:00 and midnight"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG01-SPAN-28FC2225-A4BA-4D30-8340-ED4409007506",
+    "caseId": "CASE-FG01-SPAN",
+    "caseVersion": 1,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T03:12:36.219Z",
+    "build": "vitest-sha256:7cfc86fe41e77f9172c01ddbb406de64d67cce246c086e0399321f32864646e6",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG01-SPAN",
+        "verdict": "PASS",
+        "actual": "passed time boundaries (SR-01-007, SIM-V03) emits every daily boundary twice across two game days and skips none ",
+        "evidence": [
+          "packages/game-core/src/time/time.test.ts#emits every daily boundary twice across two game days and skips none"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG01-PAUSE-396CE4FD-55DD-4F11-8BB9-B3802E5802CC",
+    "caseId": "CASE-FG01-PAUSE",
+    "caseVersion": 1,
+    "bindingId": "resume",
+    "recordedAt": "2026-12-19T03:12:36.219Z",
+    "build": "vitest-sha256:7cfc86fe41e77f9172c01ddbb406de64d67cce246c086e0399321f32864646e6",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG01-RESUME",
+        "verdict": "PASS",
+        "actual": "passed pause, resume, and speed (SR-01-002, SR-01-003, SR-01-005, SIM-V02) does not move time while paused and continues from the stopped clock ",
+        "evidence": [
+          "packages/game-core/src/time/time.test.ts#does not move time while paused and continues from the stopped clock"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG01-PAUSE-CFBA0C3D-F470-432A-9819-3434E3D28B89",
+    "caseId": "CASE-FG01-PAUSE",
+    "caseVersion": 1,
+    "bindingId": "label",
+    "recordedAt": "2026-12-19T03:12:36.219Z",
+    "build": "vitest-sha256:7cfc86fe41e77f9172c01ddbb406de64d67cce246c086e0399321f32864646e6",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG01-LABEL",
+        "verdict": "PASS",
+        "actual": "passed pause, resume, and speed (SR-01-002, SR-01-003, SR-01-005, SIM-V02) holds the displayed clock while paused ",
+        "evidence": [
+          "packages/game-core/src/time/time.test.ts#holds the displayed clock while paused"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG01-REJECT-6FAF1F5B-ADF0-4B1E-A02F-CFEDA3F31F18",
+    "caseId": "CASE-FG01-REJECT",
+    "caseVersion": 1,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T03:12:36.219Z",
+    "build": "vitest-sha256:7cfc86fe41e77f9172c01ddbb406de64d67cce246c086e0399321f32864646e6",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG01-REJECT",
+        "verdict": "PASS",
+        "actual": "passed pause, resume, and speed (SR-01-002, SR-01-003, SR-01-005, SIM-V02) rejects unsupported and invalid speeds without changing time or pause ",
+        "evidence": [
+          "packages/game-core/src/time/time.test.ts#rejects unsupported and invalid speeds without changing time or pause"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG01-SET-4E9C6977-15D9-45E7-84EB-366BFC1240A7",
+    "caseId": "CASE-FG01-SET",
+    "caseVersion": 1,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T03:12:36.219Z",
+    "build": "vitest-sha256:7cfc86fe41e77f9172c01ddbb406de64d67cce246c086e0399321f32864646e6",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG01-SET",
+        "verdict": "PASS",
+        "actual": "passed pause, resume, and speed (SR-01-002, SR-01-003, SR-01-005, SIM-V02) accepts a speed from the stage setting and does not unpause or jump ",
+        "evidence": [
+          "packages/game-core/src/time/time.test.ts#accepts a speed from the stage setting and does not unpause or jump"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG01-SWITCH-A36BA92F-475C-4442-BF34-73020FC2B1F3",
+    "caseId": "CASE-FG01-SWITCH",
+    "caseVersion": 1,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T03:12:36.219Z",
+    "build": "vitest-sha256:7cfc86fe41e77f9172c01ddbb406de64d67cce246c086e0399321f32864646e6",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG01-SWITCH",
+        "verdict": "PASS",
+        "actual": "passed pause, resume, and speed (SR-01-002, SR-01-003, SR-01-005, SIM-V02) keeps accumulated game time when the speed changes and applies only later time at the new speed ",
+        "evidence": [
+          "packages/game-core/src/time/time.test.ts#keeps accumulated game time when the speed changes and applies only later time at the new speed"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG01-SCALE-237477AB-F336-455A-A740-FD0B75732F19",
+    "caseId": "CASE-FG01-SCALE",
+    "caseVersion": 1,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T03:12:36.219Z",
+    "build": "vitest-sha256:7cfc86fe41e77f9172c01ddbb406de64d67cce246c086e0399321f32864646e6",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG01-SCALE",
+        "verdict": "PASS",
+        "actual": "passed pause, resume, and speed (SR-01-002, SR-01-003, SR-01-005, SIM-V02) scales a full day by the selected speed ",
+        "evidence": [
+          "packages/game-core/src/time/time.test.ts#scales a full day by the selected speed"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG01-CAP-ED3B2728-D9AF-483E-9100-45F034839F36",
+    "caseId": "CASE-FG01-CAP",
+    "caseVersion": 1,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T03:12:36.219Z",
+    "build": "vitest-sha256:7cfc86fe41e77f9172c01ddbb406de64d67cce246c086e0399321f32864646e6",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG01-CAP",
+        "verdict": "PASS",
+        "actual": "passed checkpoint cap reports the real milliseconds that land a 4x step on 08:00 ",
+        "evidence": [
+          "packages/game-core/src/time/time.test.ts#reports the real milliseconds that land a 4x step on 08:00"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG01-DELTA-6A1FD937-DE2B-448C-8624-5D2204795BCC",
+    "caseId": "CASE-FG01-DELTA",
+    "caseVersion": 1,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T03:12:36.219Z",
+    "build": "vitest-sha256:7cfc86fe41e77f9172c01ddbb406de64d67cce246c086e0399321f32864646e6",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG01-DELTA",
+        "verdict": "PASS",
+        "actual": "passed invalid elapsed time rejects NaN, Infinity, and negative deltas without changing state ",
+        "evidence": [
+          "packages/game-core/src/time/time.test.ts#rejects NaN, Infinity, and negative deltas without changing state"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG01-HEADLESS-BD4653F6-55DB-40D3-AF66-72E2713BA938",
+    "caseId": "CASE-FG01-HEADLESS",
+    "caseVersion": 1,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T03:12:36.219Z",
+    "build": "vitest-sha256:7cfc86fe41e77f9172c01ddbb406de64d67cce246c086e0399321f32864646e6",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG01-HEADLESS",
+        "verdict": "PASS",
+        "actual": "passed platform independence (NFR-MAINT-001, TC-005, SIM-V07) advances time without a renderer or DOM ",
+        "evidence": [
+          "packages/game-core/src/time/platform.test.ts#advances time without a renderer or DOM"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG01-HIDDEN-9FAB0F21-FEF5-4259-A184-2A5CE73CD789",
+    "caseId": "CASE-FG01-HIDDEN",
+    "caseVersion": 1,
+    "bindingId": "gap",
+    "recordedAt": "2026-12-19T03:12:36.219Z",
+    "build": "vitest-sha256:7cfc86fe41e77f9172c01ddbb406de64d67cce246c086e0399321f32864646e6",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG01-GAP",
+        "verdict": "PASS",
+        "actual": "passed GameSession clock control (SR-01-001, SR-01-002, SR-01-003, SIM-V02, SIM-V06) advances only after a visible baseline and keeps long visible gaps ",
+        "evidence": [
+          "apps/web-game/src/application/game-session.test.ts#advances only after a visible baseline and keeps long visible gaps"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG01-HIDDEN-F04658BE-547A-4F95-B867-F324C0A9E0EE",
+    "caseId": "CASE-FG01-HIDDEN",
+    "caseVersion": 1,
+    "bindingId": "tab",
+    "recordedAt": "2026-12-19T03:12:36.219Z",
+    "build": "vitest-sha256:7cfc86fe41e77f9172c01ddbb406de64d67cce246c086e0399321f32864646e6",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG01-TAB",
+        "verdict": "PASS",
+        "actual": "passed GameSession clock control (SR-01-001, SR-01-002, SR-01-003, SIM-V02, SIM-V06) does not catch up hidden time or change a user pause when the tab is hidden ",
+        "evidence": [
+          "apps/web-game/src/application/game-session.test.ts#does not catch up hidden time or change a user pause when the tab is hidden"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG01-FRAME-857A3748-8BFB-41CF-A012-595635E131F7",
+    "caseId": "CASE-FG01-FRAME",
+    "caseVersion": 1,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T03:12:36.219Z",
+    "build": "vitest-sha256:7cfc86fe41e77f9172c01ddbb406de64d67cce246c086e0399321f32864646e6",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG01-FRAME",
+        "verdict": "PASS",
+        "actual": "passed GameSession clock control (SR-01-001, SR-01-002, SR-01-003, SIM-V02, SIM-V06) stops a 4x frame on 08:00 instead of running past the checkpoint ",
+        "evidence": [
+          "apps/web-game/src/application/game-session.test.ts#stops a 4x frame on 08:00 instead of running past the checkpoint"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG01-CONTROL-D5049350-63A6-4921-833D-0AB159B94A22",
+    "caseId": "CASE-FG01-CONTROL",
+    "caseVersion": 2,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T03:12:36.219Z",
+    "build": "vitest-sha256:7cfc86fe41e77f9172c01ddbb406de64d67cce246c086e0399321f32864646e6",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG01-CONTROL",
+        "verdict": "PASS",
+        "actual": "passed GameSession clock control (SR-01-001, SR-01-002, SR-01-003, SIM-V02, SIM-V06) applies time before pause and speed changes, then uses the new control ",
+        "evidence": [
+          "apps/web-game/src/application/game-session.test.ts#applies time before pause and speed changes, then uses the new control"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG01-KEEP-9ACCC945-1393-401F-809A-20574C5D5E32",
+    "caseId": "CASE-FG01-KEEP",
+    "caseVersion": 2,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T03:12:36.219Z",
+    "build": "vitest-sha256:7cfc86fe41e77f9172c01ddbb406de64d67cce246c086e0399321f32864646e6",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG01-KEEP",
+        "verdict": "PASS",
+        "actual": "passed GameSession clock control (SR-01-001, SR-01-002, SR-01-003, SIM-V02, SIM-V06) keeps the chosen speed through the night and restores it at 08:00 ",
+        "evidence": [
+          "apps/web-game/src/application/game-session.test.ts#keeps the chosen speed through the night and restores it at 08:00"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG01-FLUSH-0874AB3A-F84A-4096-BC53-57201BAA8670",
+    "caseId": "CASE-FG01-FLUSH",
+    "caseVersion": 1,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T03:12:36.219Z",
+    "build": "vitest-sha256:7cfc86fe41e77f9172c01ddbb406de64d67cce246c086e0399321f32864646e6",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG01-FLUSH",
+        "verdict": "PASS",
+        "actual": "passed GameSession clock control (SR-01-001, SR-01-002, SR-01-003, SIM-V02, SIM-V06) rejects an unsupported speed after flushing elapsed time at the old speed ",
+        "evidence": [
+          "apps/web-game/src/application/game-session.test.ts#rejects an unsupported speed after flushing elapsed time at the old speed"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG01-ORDER-834FF00C-488A-4A71-A114-786745B1B4F2",
+    "caseId": "CASE-FG01-ORDER",
+    "caseVersion": 1,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T03:12:36.219Z",
+    "build": "vitest-sha256:7cfc86fe41e77f9172c01ddbb406de64d67cce246c086e0399321f32864646e6",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG01-BUILD",
+        "verdict": "PASS",
+        "actual": "passed GameSession clock control (SR-01-001, SR-01-002, SR-01-003, SIM-V02, SIM-V06) places a facility while paused without advancing time ",
+        "evidence": [
+          "apps/web-game/src/application/game-session.test.ts#places a facility while paused without advancing time"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG01-WALK-2201ACE1-2F6C-44FC-9E4F-C964627652E5",
+    "caseId": "CASE-FG01-WALK",
+    "caseVersion": 1,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T03:12:36.219Z",
+    "build": "vitest-sha256:7cfc86fe41e77f9172c01ddbb406de64d67cce246c086e0399321f32864646e6",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG01-WALK",
+        "verdict": "PASS",
+        "actual": "passed GameSession clock control (SR-01-001, SR-01-002, SR-01-003, SIM-V02, SIM-V06) sets a destination without advancing time and keeps moving only while the clock runs ",
+        "evidence": [
+          "apps/web-game/src/application/game-session.test.ts#sets a destination without advancing time and keeps moving only while the clock runs"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG01-NAN-90C2DCE8-82CF-4A4D-A9C0-892D05CF7831",
+    "caseId": "CASE-FG01-NAN",
+    "caseVersion": 1,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T03:12:36.219Z",
+    "build": "vitest-sha256:7cfc86fe41e77f9172c01ddbb406de64d67cce246c086e0399321f32864646e6",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG01-NAN",
+        "verdict": "PASS",
+        "actual": "passed GameSession clock control (SR-01-001, SR-01-002, SR-01-003, SIM-V02, SIM-V06) ignores a non-finite frame time ",
+        "evidence": [
+          "apps/web-game/src/application/game-session.test.ts#ignores a non-finite frame time"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG01-STILL-8B422368-6699-41F5-ACCC-A9D06E751674",
+    "caseId": "CASE-FG01-STILL",
+    "caseVersion": 1,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T03:12:36.219Z",
+    "build": "vitest-sha256:7cfc86fe41e77f9172c01ddbb406de64d67cce246c086e0399321f32864646e6",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG01-STILL",
+        "verdict": "PASS",
+        "actual": "passed movement time does not move while paused or when the delta is rejected ",
+        "evidence": [
+          "packages/game-core/src/resident/movement.test.ts#does not move while paused or when the delta is rejected"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG01-WAKE-C09E998E-BCBC-4A76-9706-5A657ECC65E7",
+    "caseId": "CASE-FG01-WAKE",
+    "caseVersion": 1,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T03:12:36.219Z",
+    "build": "vitest-sha256:7cfc86fe41e77f9172c01ddbb406de64d67cce246c086e0399321f32864646e6",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG01-WAKE",
+        "verdict": "PASS",
+        "actual": "passed restores selected speed after sleep across midnight ",
+        "evidence": [
+          "apps/web-game/src/application/time-policy.test.ts#restores selected speed after sleep across midnight"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG01-SLEEP-LOCK-AC5EE901-7E05-4589-BACA-4DF5A9DD6EFD",
+    "caseId": "CASE-FG01-SLEEP-LOCK",
+    "caseVersion": 1,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T03:12:36.219Z",
+    "build": "vitest-sha256:7cfc86fe41e77f9172c01ddbb406de64d67cce246c086e0399321f32864646e6",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG01-SLEEP-LOCK",
+        "verdict": "PASS",
+        "actual": "passed allows pause and locks speed during auto sleep ",
+        "evidence": [
+          "apps/web-game/src/application/time-policy.test.ts#allows pause and locks speed during auto sleep"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG01-DAYLIGHT-17E4684E-4070-49B9-BF26-5FF33B60C60C",
+    "caseId": "CASE-FG01-DAYLIGHT",
+    "caseVersion": 1,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T03:12:36.219Z",
+    "build": "vitest-sha256:7cfc86fe41e77f9172c01ddbb406de64d67cce246c086e0399321f32864646e6",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG01-DAYLIGHT",
+        "verdict": "PASS",
+        "actual": "passed separates environmental night from work and sleep ",
+        "evidence": [
+          "apps/web-game/src/application/time-policy.test.ts#separates environmental night from work and sleep"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG01-RATES-D05E766A-093A-4FF2-874A-2FECC2E2A39B",
+    "caseId": "CASE-FG01-RATES",
+    "caseVersion": 1,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T03:12:36.219Z",
+    "build": "vitest-sha256:7cfc86fe41e77f9172c01ddbb406de64d67cce246c086e0399321f32864646e6",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG01-RATES",
+        "verdict": "PASS",
+        "actual": "passed offers only product rates in MVP ",
+        "evidence": [
+          "apps/web-game/src/application/time-policy.test.ts#offers only product rates in MVP"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG01-LONG-EC04AF13-A788-4CE5-8D8D-C86E6E587E5F",
+    "caseId": "CASE-FG01-LONG",
+    "caseVersion": 1,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T03:12:36.219Z",
+    "build": "vitest-sha256:7cfc86fe41e77f9172c01ddbb406de64d67cce246c086e0399321f32864646e6",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG01-LONG",
+        "verdict": "PASS",
+        "actual": "passed keeps visible elapsed time through more than eight sleep transitions ",
+        "evidence": [
+          "apps/web-game/src/application/time-policy.test.ts#keeps visible elapsed time through more than eight sleep transitions"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG01-SHIFT-011B97CA-6812-4FB1-9F30-06D7CA3E70F9",
+    "caseId": "CASE-FG01-SHIFT",
+    "caseVersion": 1,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T03:12:36.219Z",
+    "build": "vitest-sha256:7cfc86fe41e77f9172c01ddbb406de64d67cce246c086e0399321f32864646e6",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG01-SHIFT",
+        "verdict": "PASS",
+        "actual": "passed emits configured shift events and a single midnight ",
+        "evidence": [
+          "apps/web-game/src/application/time-policy.test.ts#emits configured shift events and a single midnight"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG01-AUTO-LABEL-E682CCDF-BB6D-4EE9-AB81-6EB070CA49F8",
+    "caseId": "CASE-FG01-AUTO-LABEL",
+    "caseVersion": 1,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T03:12:36.219Z",
+    "build": "vitest-sha256:7cfc86fe41e77f9172c01ddbb406de64d67cce246c086e0399321f32864646e6",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG01-AUTO-LABEL",
+        "verdict": "PASS",
+        "actual": "passed shows the selected rate and the automatic rate together ",
+        "evidence": [
+          "apps/web-game/src/application/time-policy.test.ts#shows the selected rate and the automatic rate together"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG01-MILL-69F758F4-0003-4769-B70A-7BAB5BA4F594",
+    "caseId": "CASE-FG01-MILL",
+    "caseVersion": 1,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T03:12:36.219Z",
+    "build": "vitest-sha256:7cfc86fe41e77f9172c01ddbb406de64d67cce246c086e0399321f32864646e6",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG01-MILL",
+        "verdict": "PASS",
+        "actual": "passed uses the mill shift independently of stage working hours ",
+        "evidence": [
+          "tests/production-batch.test.ts#uses the mill shift independently of stage working hours"
+        ]
+      }
+    ]
+  },
+  {
+    "caseId": "CASE-FG01-CLOCK-DOM",
+    "caseVersion": 1,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T08:40:16.973Z",
+    "build": "inputs-sha256:04f0290bcd0191cf92c4582922583945ea4f482f192d4a06ab424eb7035fbdfc",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG01-CLOCK-DOM-MAIN",
+        "verdict": "PASS",
+        "actual": "PASS HUD 1일차 · 00:08 / 밤 · 수면 자동 ×4 → 기상 ×2 / 2일차 · 08:12",
+        "evidence": [
+          "tools/specification/town-browser.mjs#hud"
+        ]
+      }
+    ],
+    "id": "RUN-CASE-FG01-CLOCK-DOM-288B37F0-11B0-4F1D-A9AC-B21156A786CD"
+  }
+]

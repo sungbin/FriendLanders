@@ -1,0 +1,164 @@
+[
+  {
+    "id": "ASSERT-FG06-EMPTY",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "packages/game-core/src/labor/labor.test.ts",
+      "testName": "starts the current city with definitions only and no labor sites"
+    }
+  },
+  {
+    "id": "ASSERT-FG06-COPY",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "packages/game-core/src/labor/labor.test.ts",
+      "testName": "copies start snapshots into the play"
+    }
+  },
+  {
+    "id": "ASSERT-FG06-SHORT",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "packages/game-core/src/labor/labor.test.ts",
+      "testName": "keeps a target above the residents who can fill it"
+    }
+  },
+  {
+    "id": "ASSERT-FG06-ONE",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "packages/game-core/src/labor/labor.test.ts",
+      "testName": "assigns one resident to one facility and releases the latest assignment first"
+    }
+  },
+  {
+    "id": "ASSERT-FG06-CAP",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "packages/game-core/src/labor/labor.test.ts",
+      "testName": "rejects a target the facility cannot hold and leaves the same state"
+    }
+  },
+  {
+    "id": "ASSERT-FG06-FIFO",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "packages/game-core/src/labor/labor.test.ts",
+      "testName": "keeps earlier labor requests in place when a later request is cancelled"
+    }
+  },
+  {
+    "id": "ASSERT-FG06-SURPLUS",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "packages/game-core/src/labor/labor.test.ts",
+      "testName": "cancels only the surplus seats of the newest request"
+    }
+  },
+  {
+    "id": "ASSERT-FG06-FILL",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "packages/game-core/src/labor/labor.test.ts",
+      "testName": "fills the oldest open seats when eligibility changes"
+    }
+  },
+  {
+    "id": "ASSERT-FG06-SITE",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "packages/game-core/src/labor/labor.test.ts",
+      "testName": "creates and removes facility labor without a construction command"
+    }
+  },
+  {
+    "id": "ASSERT-FG06-MOVE",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "packages/game-core/src/labor/labor.test.ts",
+      "testName": "keeps assignments when residents move and does not move them when assigning"
+    }
+  },
+  {
+    "id": "ASSERT-FG06-PHASE",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "packages/game-core/src/labor/schedule.test.ts",
+      "testName": "splits the approved day into work, rest, and sleep"
+    }
+  },
+  {
+    "id": "ASSERT-FG06-REST",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "packages/game-core/src/labor/schedule.test.ts",
+      "testName": "stores a labor target during pause and rest without a step"
+    }
+  },
+  {
+    "id": "ASSERT-FG06-HIDDEN",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "apps/web-game/src/presentation/labor-panel.test.ts",
+      "testName": "stays hidden for the current city and for an empty selection"
+    }
+  },
+  {
+    "id": "ASSERT-FG06-STAFFED",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "apps/web-game/src/presentation/labor-panel.test.ts",
+      "testName": "shows the facility, assignment list, and available residents after the target changes"
+    }
+  },
+  {
+    "id": "ASSERT-FG06-QUEUE",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "apps/web-game/src/presentation/labor-panel.test.ts",
+      "testName": "shows the labor queue in query order when seats remain"
+    }
+  },
+  {
+    "id": "ASSERT-FG06-SECOND",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "apps/web-game/src/presentation/labor-panel.test.ts",
+      "testName": "does not assign the same resident to a second facility"
+    }
+  },
+  {
+    "id": "ASSERT-FG06-MEAL",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "tests/cursor-labor-interrupt.test.ts",
+      "testName": "pauses mill labor for a meal, keeps the assignment, and resumes without a second wood"
+    }
+  },
+  {
+    "id": "ASSERT-FG06-CONFLICT",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "tests/cursor-labor-interrupt.test.ts",
+      "testName": "keeps one resident on the first facility when a second facility requests the same worker"
+    }
+  }
+]

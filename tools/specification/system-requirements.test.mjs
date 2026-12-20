@@ -35,6 +35,21 @@ test('CAT-02: eighteen SRs, forty-one links, all seven CORE FG-01 URs; existing 
   );
   assert.ok(!m.srEdges.some((e) => e.target === 'UR-01-007'));
 });
+test('sleep visibility and night restrictions refine the resident life requirements', () => {
+  const m = attachSR(base, sources);
+  for (const [source, target] of [
+    ['SR-14-006', 'UR-14-010'],
+    ['SR-14-006', 'UR-14-004'],
+    ['SR-14-006', 'UR-10-018'],
+    ['SR-06-004', 'UR-10-018'],
+    ['SR-06-005', 'UR-10-018'],
+  ]) {
+    assert.ok(
+      m.srEdges.some((e) => e.source === source && e.target === target),
+      source + ' -> ' + target,
+    );
+  }
+});
 test('SR can be absent while UR remains valid', () => {
   const m = attachSR(base, []);
   assert.equal(m.srStats.activeSR, 0);

@@ -1,0 +1,350 @@
+[
+  {
+    "id": "ASSERT-FG04-SPACE",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "packages/game-core/src/construction/construction.test.ts",
+      "testName": "registers an order with no materials and still rejects a blocked cell"
+    }
+  },
+  {
+    "id": "ASSERT-FG04-QUEUE",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "packages/game-core/src/construction/construction.test.ts",
+      "testName": "keeps a short order and selects the next one that fits available supply"
+    }
+  },
+  {
+    "id": "ASSERT-FG04-SUPPLY",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "packages/game-core/src/construction/construction.test.ts",
+      "testName": "does not ask for supply already committed to the same order"
+    }
+  },
+  {
+    "id": "ASSERT-FG04-HAUL",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "packages/game-core/src/construction/construction.test.ts",
+      "testName": "carries stored wood onto the site without changing the total, then consumes it on completion"
+    }
+  },
+  {
+    "id": "ASSERT-FG04-CREW",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "packages/game-core/src/construction/construction.test.ts",
+      "testName": "lets two builders split one order and refuses a third unit"
+    }
+  },
+  {
+    "id": "ASSERT-FG04-STORAGE",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "packages/game-core/src/construction/construction.test.ts",
+      "testName": "activates storage only after the storage order is completed"
+    }
+  },
+  {
+    "id": "ASSERT-FG04-CARRY",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "packages/game-core/src/construction/construction.test.ts",
+      "testName": "cancels a haul before pickup and still delivers a load already taken"
+    }
+  },
+  {
+    "id": "ASSERT-FG04-STAFF",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "packages/game-core/src/construction/construction.test.ts",
+      "testName": "builds with an assigned resident and ignores an unassigned one"
+    }
+  },
+  {
+    "id": "ASSERT-FG04-PACE",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "packages/game-core/src/construction/construction.test.ts",
+      "testName": "holds the build timer while paused and follows game time at a new speed"
+    }
+  },
+  {
+    "id": "ASSERT-FG04-BUSY",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "packages/game-core/src/construction/construction.test.ts",
+      "testName": "does not start a construction haul while the resident is already gathering"
+    }
+  },
+  {
+    "id": "ASSERT-FG04-MVP",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "packages/game-core/src/construction/construction.test.ts",
+      "testName": "does not build orders on the MVP stage"
+    }
+  },
+  {
+    "id": "ASSERT-FG04-SITE",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "packages/game-core/src/construction/construction.test.ts",
+      "testName": "walks a builder to the building and leaves its materials on that cell"
+    }
+  },
+  {
+    "id": "ASSERT-FG04-CLEAR",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "packages/game-core/src/construction/construction.test.ts",
+      "testName": "drops only the materials already at an unfinished site"
+    }
+  },
+  {
+    "id": "ASSERT-FG04-TURN",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "packages/game-core/src/world/world.test.ts",
+      "testName": "rotates footprint offsets clockwise around a fixed anchor"
+    }
+  },
+  {
+    "id": "ASSERT-FG04-BOUNDS",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "packages/game-core/src/world/world.test.ts",
+      "testName": "checks the rotated rectangle and rejects a footprint that leaves the map"
+    }
+  },
+  {
+    "id": "ASSERT-FG04-CHECK",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "packages/game-core/src/world/world.test.ts",
+      "testName": "records a construction order only when the same facility check passes"
+    }
+  },
+  {
+    "id": "ASSERT-FG04-BLOCK",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "packages/game-core/src/world/world.test.ts",
+      "testName": "rejects terrain, occupancy, and disallowed rotation without changing state"
+    }
+  },
+  {
+    "id": "ASSERT-FG04-WAIT",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "packages/game-core/src/world/world.test.ts",
+      "testName": "does not turn a construction order into a facility when time advances"
+    }
+  },
+  {
+    "id": "ASSERT-FG04-YARD",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "packages/game-core/src/world/world.test.ts",
+      "testName": "places the initial completed workshop from the stage and occupies those cells"
+    }
+  },
+  {
+    "id": "ASSERT-FG04-ROAD",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "packages/game-core/src/world/world.test.ts",
+      "testName": "checks one cell and keeps that check separate from a facility footprint"
+    }
+  },
+  {
+    "id": "ASSERT-FG04-OPEN",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "packages/game-core/src/world/world.test.ts",
+      "testName": "keeps the provisional map walkable where it is not buildable, with or without a road"
+    }
+  },
+  {
+    "id": "ASSERT-FG04-ROUTE",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "packages/game-core/src/resident/movement.test.ts",
+      "testName": "chooses the minimum travel time when a longer road route is faster"
+    }
+  },
+  {
+    "id": "ASSERT-FG04-STEP",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "packages/game-core/src/resident/movement.test.ts",
+      "testName": "charges road time only for the cell being entered"
+    }
+  },
+  {
+    "id": "ASSERT-FG04-PREVIEW",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "apps/web-game/src/application/game-session.test.ts",
+      "testName": "places a facility while paused without advancing time"
+    }
+  },
+  {
+    "id": "ASSERT-FG04-SCENE",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "apps/web-game/src/dev/construction-scenario.test.ts",
+      "testName": "stays off the MVP city and can register an order before it is built"
+    }
+  },
+  {
+    "id": "ASSERT-FG04-UI-ORDER",
+    "version": 1,
+    "rule": {
+      "kind": "MANUAL",
+      "expected": "저장소를 건설 대상으로 고를 수 있고, 확정하면 건설 주문이 생긴다. 완공 전에는 그 건물을 저장 시설로 쓸 수 없다."
+    }
+  },
+  {
+    "id": "ASSERT-FG04-ORDER-DOM-MAIN",
+    "version": 1,
+    "rule": {
+      "kind": "BROWSER",
+      "probe": "order"
+    }
+  },
+  {
+    "id": "ASSERT-FG04-LAST-WORKSHOP-BATCH",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "tests/workshop-boundary.test.ts",
+      "testName": "protects the last finished workshop across batch and pending demolition requests"
+    }
+  },
+  {
+    "id": "ASSERT-FG04-LAST-WORKSHOP-PAIR",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "tests/cursor-construction-core.test.ts",
+      "testName": "lets a staffed workshop demolish one of two finished workshops"
+    }
+  },
+  {
+    "id": "ASSERT-FG04-LAST-WORKSHOP-LAST",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "tests/cursor-construction-core.test.ts",
+      "testName": "refuses demolishing the last finished builders workshop"
+    }
+  },
+  {
+    "id": "ASSERT-FG04-ROAD-IMMEDIATE",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "tests/cursor-road-core.test.ts",
+      "testName": "places three consecutive road cells immediately when the catalog has no road facility"
+    }
+  },
+  {
+    "id": "ASSERT-FG04-ROAD-STRIP",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "tests/cursor-road-core.test.ts",
+      "testName": "queues three consecutive road orders and lays each tile only after workshop work"
+    }
+  },
+  {
+    "id": "ASSERT-FG04-ROAD-REMOVE",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "tests/cursor-road-core.test.ts",
+      "testName": "removes a finished road after a staffed workshop receives the cancel request"
+    }
+  },
+  {
+    "id": "ASSERT-FG04-SHORT-CORE",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "tests/cursor-road-core.test.ts",
+      "testName": "keeps a material-short facility order short and does not treat a road order as that same shortage"
+    }
+  },
+  {
+    "id": "ASSERT-FG04-CANCEL-SHORT",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "tests/cursor-construction-cancel.test.ts",
+      "testName": "cancels an unsupplied order and keeps warehouse wood unchanged"
+    }
+  },
+  {
+    "id": "ASSERT-FG04-CANCEL-HAUL",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "tests/cursor-construction-cancel.test.ts",
+      "testName": "cancels during a material haul without duplicating wood and frees the cell after removal"
+    }
+  },
+  {
+    "id": "ASSERT-FG04-CANCEL-ROAD",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "tests/cursor-construction-cancel.test.ts",
+      "testName": "releases a removed road cell so another road can occupy it"
+    }
+  },
+  {
+    "id": "ASSERT-FG04-ROAD-PREVIEW",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "apps/web-game/src/presentation/road-route.test.ts",
+      "testName": "keeps the longer elbow when the ground is open"
+    }
+  },
+  {
+    "id": "ASSERT-FG04-ROAD-DOM",
+    "version": 1,
+    "rule": {
+      "kind": "BROWSER",
+      "probe": "build"
+    }
+  }
+]

@@ -1,0 +1,64 @@
+[
+  {
+    "id": "ASSERT-FG16-PAN",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "apps/web-game/src/presentation/map-camera.test.ts",
+      "testName": "pans WASD with the screen and keeps one speed on a diagonal"
+    }
+  },
+  {
+    "id": "ASSERT-FG16-OPEN",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "apps/web-game/src/presentation/map-camera.test.ts",
+      "testName": "opens on an axis-aligned view at the checked pitch and zoom"
+    }
+  },
+  {
+    "id": "ASSERT-FG16-ORTHO",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "apps/web-game/src/presentation/map-camera.test.ts",
+      "testName": "sizes the orthographic width from the viewport aspect"
+    }
+  },
+  {
+    "id": "ASSERT-FG16-CLAMP",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "apps/web-game/src/presentation/world-layout.test.ts",
+      "testName": "clamps the camera target to the map"
+    }
+  },
+  {
+    "id": "ASSERT-FG16-SELECT",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "apps/web-game/src/presentation/world-layout.test.ts",
+      "testName": "selects a facility, order, or road from the query without storing that choice in the world"
+    }
+  },
+  {
+    "id": "ASSERT-FG16-GRID",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "apps/web-game/src/presentation/grid-coordinates.test.ts",
+      "testName": "keeps east on +x and north on +z, and inverts the mouse mapping"
+    }
+  },
+  {
+    "id": "ASSERT-FG16-CAMERA-DOM-MAIN",
+    "version": 1,
+    "rule": {
+      "kind": "BROWSER",
+      "probe": "camera"
+    }
+  }
+]

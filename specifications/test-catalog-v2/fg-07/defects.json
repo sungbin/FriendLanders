@@ -1,0 +1,18 @@
+[
+  {
+    "id": "DEF-FG07-FRUIT",
+    "title": "열매가 나무에서 섭취되지 않고 수확물로 운반된다",
+    "symptom": "pickFruit이 완료되면 열매 더미와 입고 예약을 만들고 저장소로 운반한다. 음식 조회는 나무를 식사 위치로 보지 않는다.",
+    "source": "packages/game-core/src/forestry/progress.ts completePick · forestry.test.ts harvests fruit at maturity, waits out regen, and refuses a simultaneous fell",
+    "status": "VERIFIED",
+    "fixRef": "forestry/fruit.ts · food/progress.ts · CASE-FG08-FRUIT v2 및 CASE-FG08-V12. 식사 도착 시에만 차감하고 채취 명령을 거부한다."
+  },
+  {
+    "id": "DEF-FG07-V11-RELIEF",
+    "title": "교체 후 작업복을 반납하는 작업자가 생산을 완료한다",
+    "symptom": "11번 마을에서 10:48 가공 60%에 A를 해제하면 B가 출근 중인 10:49에 원료를 소비하고 판자 두 개를 생산했다.",
+    "source": "Phase 24 · apps/web-game/src/dev/eleven-plan.test.ts · 60% 교체와 후임 출근 전 회귀",
+    "status": "VERIFIED",
+    "fixRef": "packages/game-core/src/production/progress.ts producerStanding · 방문 사용 시 현재 배정과 출근 준비 재확인"
+  }
+]

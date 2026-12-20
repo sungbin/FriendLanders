@@ -1,0 +1,1710 @@
+[
+  {
+    "id": "CASE-FG07-IDLE",
+    "version": 1,
+    "title": "생산 목록이 없으면 시간이 지나도 생산이 생기지 않는다",
+    "state": "READY",
+    "level": "L2",
+    "purpose": [
+      "EXCEPTION"
+    ],
+    "target": [
+      "LOGIC"
+    ],
+    "requirements": [
+      {
+        "id": "UR-07-006",
+        "coverage": "PARTIAL",
+        "scope": "MVP 도시의 생산 목록은 비어 있고 20초 뒤에도 생산 작업이 없으며 목재 총량은 24다"
+      },
+      {
+        "id": "SR-07-002",
+        "coverage": "PARTIAL",
+        "scope": "생산 정의가 없으면 진행 상태가 생기지 않는다"
+      }
+    ],
+    "defectRefs": [],
+    "action": "생산 목록이 비어 있는 MVP 도시를 20초 진행하고 생산 작업과 자원 총량을 확인한다",
+    "bindings": [
+      {
+        "bindingId": "main",
+        "assertionRefs": [
+          {
+            "assertionId": "ASSERT-FG07-IDLE",
+            "version": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "CASE-FG07-SHORT",
+    "version": 1,
+    "title": "원료가 부족하면 생산 작업이 시작되지 않는다",
+    "state": "READY",
+    "level": "L2",
+    "purpose": [
+      "EXCEPTION"
+    ],
+    "target": [
+      "LOGIC"
+    ],
+    "requirements": [
+      {
+        "id": "UR-07-003",
+        "coverage": "PARTIAL",
+        "scope": "저장 원료가 없으면 생산 조건이 충족되지 않는다"
+      },
+      {
+        "id": "UR-07-006",
+        "coverage": "PARTIAL",
+        "scope": "20초 동안 생산 작업, 생산 운반, 판재가 생기지 않는다"
+      },
+      {
+        "id": "SR-07-002",
+        "coverage": "PARTIAL",
+        "scope": "원료가 레시피 수량을 채우지 못하면 진행이 없다"
+      }
+    ],
+    "defectRefs": [],
+    "action": "작업자만 배정하고 저장 원료가 없는 제재소를 20초 진행한다",
+    "bindings": [
+      {
+        "bindingId": "main",
+        "assertionRefs": [
+          {
+            "assertionId": "ASSERT-FG07-SHORT",
+            "version": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "CASE-FG07-LOST",
+    "version": 1,
+    "title": "운반 중 시설이 사라지면 원료를 한 번만 회수한다",
+    "state": "READY",
+    "level": "L2",
+    "purpose": [
+      "INTERRUPTION",
+      "INVARIANT"
+    ],
+    "target": [
+      "LOGIC"
+    ],
+    "requirements": [
+      {
+        "id": "UR-07-002",
+        "coverage": "PARTIAL",
+        "scope": "시설이 없어진 원료는 투입 재고가 되지 않고 회수 1건이며 목재 총량은 2다"
+      }
+    ],
+    "defectRefs": [],
+    "action": "제재소로 목재를 들고 가는 중에 그 시설을 제거한 뒤 한 틱을 진행한다",
+    "bindings": [
+      {
+        "bindingId": "main",
+        "assertionRefs": [
+          {
+            "assertionId": "ASSERT-FG07-LOST",
+            "version": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "CASE-FG07-HAUL",
+    "version": 1,
+    "title": "저장 목재가 제재소 투입 재고로 옮겨지는 동안 총량이 유지된다",
+    "state": "READY",
+    "level": "L2",
+    "purpose": [
+      "HAPPY",
+      "INVARIANT"
+    ],
+    "target": [
+      "LOGIC"
+    ],
+    "requirements": [
+      {
+        "id": "UR-07-002",
+        "coverage": "PARTIAL",
+        "scope": "도착 전 목재 총량 2, 저장 1이고 도착 후 투입 재고 1, 총량 2다. 소비는 보지 않는다"
+      },
+      {
+        "id": "SR-09-003",
+        "coverage": "PARTIAL",
+        "scope": "주민이 저장 목재 1을 실제로 들고 제재소 투입 재고로 전달한다"
+      }
+    ],
+    "defectRefs": [],
+    "action": "배정된 주민이 저장 목재를 집어 제재소에 내려놓을 때까지 진행한다",
+    "bindings": [
+      {
+        "bindingId": "main",
+        "assertionRefs": [
+          {
+            "assertionId": "ASSERT-FG07-HAUL",
+            "version": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "CASE-FG07-MAKE",
+    "version": 1,
+    "title": "목재 하나를 소비해 판재 하나를 만들고 총량을 유지한 채 저장한다",
+    "state": "READY",
+    "level": "L2",
+    "purpose": [
+      "HAPPY",
+      "INVARIANT"
+    ],
+    "target": [
+      "LOGIC"
+    ],
+    "requirements": [
+      {
+        "id": "UR-07-002",
+        "coverage": "PARTIAL",
+        "scope": "완료 시 목재 총량은 2에서 1이 된다"
+      },
+      {
+        "id": "UR-07-005",
+        "coverage": "PARTIAL",
+        "scope": "판재 1이 생기고 직후 출력 버퍼 1, 저장 판재 0이다"
+      },
+      {
+        "id": "SR-07-001",
+        "coverage": "PARTIAL",
+        "scope": "정의된 원료 1과 산출 1이다. 문서의 원료 2 수량은 이 레시피에 없다"
+      }
+    ],
+    "defectRefs": [],
+    "action": "투입 재고가 생긴 뒤 남은 작업량을 생산 진행으로 소진하고, 이어서 저장 입고까지 같은 테스트가 확인한다. 운반 경로의 소유 판정은 FG-09다",
+    "bindings": [
+      {
+        "bindingId": "main",
+        "assertionRefs": [
+          {
+            "assertionId": "ASSERT-FG07-MAKE",
+            "version": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "CASE-FG07-CYCLE",
+    "version": 1,
+    "title": "게임 시간 진행으로 원료가 소비되고 판재가 출력 버퍼에 남는다",
+    "state": "READY",
+    "level": "L2",
+    "purpose": [
+      "HAPPY",
+      "BOUNDARY"
+    ],
+    "target": [
+      "LOGIC"
+    ],
+    "requirements": [
+      {
+        "id": "UR-07-004",
+        "coverage": "PARTIAL",
+        "scope": "투입 후 작업 1건이 생기고 그 다음 표본에서 버퍼가 채워진다"
+      },
+      {
+        "id": "UR-07-005",
+        "coverage": "PARTIAL",
+        "scope": "목재 총량 3에서 2, 판재 1, 저장 판재 0, 출력 버퍼 1"
+      },
+      {
+        "id": "UR-07-008",
+        "coverage": "PARTIAL",
+        "scope": "버퍼 수량은 1을 넘지 않고 채워진 뒤 연속 표본 동안 1을 유지한다"
+      },
+      {
+        "id": "SR-07-001",
+        "coverage": "PARTIAL",
+        "scope": "원료 1 소비와 산출 1이 실제 시간 진행에서 함께 관측된다"
+      },
+      {
+        "id": "SR-07-002",
+        "coverage": "PARTIAL",
+        "scope": "투입 재고가 생기기 전에는 판재가 없고, 작업이 진행된 뒤에 산출된다"
+      }
+    ],
+    "defectRefs": [],
+    "action": "저장 슬롯 두 개를 목재로 채운 제재소에 작업자 1명을 배정하고 50ms 간격으로 12초를 진행한다. 저장 슬롯이 목재로 잠겨 같은 진행 안에서 버퍼가 바로 비워지지 않는다",
+    "bindings": [
+      {
+        "bindingId": "main",
+        "seedId": "SEED-FG07-CYCLE",
+        "seedVersion": 1,
+        "assertionRefs": [
+          {
+            "assertionId": "ASSERT-FG07-MADE",
+            "version": 1
+          },
+          {
+            "assertionId": "ASSERT-FG07-HELD",
+            "version": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "CASE-FG07-FULL",
+    "version": 1,
+    "title": "출력 버퍼가 차 있으면 다음 생산 작업이 시작되지 않는다",
+    "state": "READY",
+    "level": "L2",
+    "purpose": [
+      "BOUNDARY"
+    ],
+    "target": [
+      "LOGIC"
+    ],
+    "requirements": [
+      {
+        "id": "UR-07-008",
+        "coverage": "PARTIAL",
+        "scope": "용량 1인 버퍼에 판재 1이 있는 다음 틱의 생산 작업은 비어 있다"
+      },
+      {
+        "id": "UR-07-010",
+        "coverage": "PARTIAL",
+        "scope": "그 틱의 판재 총량은 1이다. 다음 회차 재개는 이 테스트가 보지 않는다"
+      },
+      {
+        "id": "SR-07-003",
+        "coverage": "PARTIAL",
+        "scope": "자체 보관 1칸이 찬 상태다"
+      }
+    ],
+    "defectRefs": [],
+    "action": "한 회차를 완료해 버퍼를 채운 뒤 한 틱을 진행하고, 이어서 그 판재가 저장될 때까지 진행한다",
+    "bindings": [
+      {
+        "bindingId": "main",
+        "assertionRefs": [
+          {
+            "assertionId": "ASSERT-FG07-FULL",
+            "version": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "CASE-FG07-WAIT",
+    "version": 1,
+    "title": "저장 슬롯이 목재로 잠기면 판재는 버퍼에 남고 슬롯이 열리면 입고된다",
+    "state": "READY",
+    "level": "L2",
+    "purpose": [
+      "BOUNDARY",
+      "RECOVERY"
+    ],
+    "target": [
+      "LOGIC"
+    ],
+    "requirements": [
+      {
+        "id": "UR-07-010",
+        "coverage": "PARTIAL",
+        "scope": "슬롯이 모두 목재이면 판재 총량 1, 저장 0, 버퍼 1, 입고 예약 0, 입고 대기 1이다"
+      },
+      {
+        "id": "SR-07-004",
+        "coverage": "PARTIAL",
+        "scope": "목재 1을 소비해 슬롯이 열리면 기존 판재 1이 저장되고 총량은 1이다. 새 회차 재개는 보지 않는다"
+      }
+    ],
+    "defectRefs": [],
+    "action": "저장 슬롯 두 개를 목재로 채운 뒤 한 회차를 만들고, 슬롯 하나를 비운 다음 입고를 확인한다",
+    "bindings": [
+      {
+        "bindingId": "main",
+        "assertionRefs": [
+          {
+            "assertionId": "ASSERT-FG07-WAIT",
+            "version": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "CASE-FG07-CREW",
+    "version": 1,
+    "title": "작업자가 두 명이어도 시설의 생산 시계는 한 번만 줄어든다",
+    "state": "READY",
+    "level": "L2",
+    "purpose": [
+      "BOUNDARY"
+    ],
+    "target": [
+      "LOGIC"
+    ],
+    "requirements": [
+      {
+        "id": "UR-07-004",
+        "coverage": "PARTIAL",
+        "scope": "같은 20ms에서 작업자 2명과 1명의 남은 작업량이 같다. 노동 역량에 따른 효율 변화는 없다"
+      }
+    ],
+    "defectRefs": [],
+    "action": "같은 제재소에 주민 두 명을 배정하고, 투입 후 한 명만 남긴 경우와 남은 작업량을 비교한다",
+    "bindings": [
+      {
+        "bindingId": "main",
+        "assertionRefs": [
+          {
+            "assertionId": "ASSERT-FG07-CREW",
+            "version": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "CASE-FG07-RACE",
+    "version": 1,
+    "title": "마지막 목재는 먼저 배정된 주민만 가져간다",
+    "state": "READY",
+    "level": "L2",
+    "purpose": [
+      "CONCURRENCY"
+    ],
+    "target": [
+      "LOGIC"
+    ],
+    "requirements": [
+      {
+        "id": "SR-07-001",
+        "coverage": "PARTIAL",
+        "scope": "원료가 1이면 운반은 한 건이고 그 주민은 resident-1, 저장 목재는 0이다"
+      }
+    ],
+    "defectRefs": [],
+    "action": "제재소 두 곳에 주민을 한 명씩 배정하고 저장 목재가 1인 상태에서 한 틱을 진행한다",
+    "bindings": [
+      {
+        "bindingId": "main",
+        "assertionRefs": [
+          {
+            "assertionId": "ASSERT-FG07-RACE",
+            "version": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "CASE-FG07-PACE",
+    "version": 1,
+    "title": "생산 진행은 게임 시간을 따르고 일시정지 중에는 멈춘다",
+    "state": "READY",
+    "level": "L2",
+    "purpose": [
+      "HAPPY",
+      "INTERRUPTION"
+    ],
+    "target": [
+      "LOGIC"
+    ],
+    "requirements": [
+      {
+        "id": "UR-07-004",
+        "coverage": "PARTIAL",
+        "scope": "일시정지 후 10초의 남은 작업량은 그대로다. 2배속 10ms와 1배속 20ms의 남은 작업량이 같다"
+      }
+    ],
+    "defectRefs": [],
+    "action": "생산 작업이 생긴 상태에서 일시정지와 배속 두 가지를 각각 진행한다",
+    "bindings": [
+      {
+        "bindingId": "main",
+        "assertionRefs": [
+          {
+            "assertionId": "ASSERT-FG07-PACE",
+            "version": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "CASE-FG07-STAFF",
+    "version": 1,
+    "title": "배정된 주민만 생산하고 배정되지 않은 주민은 시작하지 않는다",
+    "state": "READY",
+    "level": "L2",
+    "purpose": [
+      "HAPPY",
+      "EXCEPTION"
+    ],
+    "target": [
+      "LOGIC"
+    ],
+    "requirements": [
+      {
+        "id": "UR-07-003",
+        "coverage": "PARTIAL",
+        "scope": "배정 전에는 생산 작업이 없고, 배정 후 그 주민이 원료를 집는다"
+      },
+      {
+        "id": "UR-07-006",
+        "coverage": "PARTIAL",
+        "scope": "미배정 주민은 한 틱 뒤에도 생산 작업을 만들지 않는다"
+      },
+      {
+        "id": "SR-07-002",
+        "coverage": "PARTIAL",
+        "scope": "배정된 주민의 42ms 뒤 판재 총량은 일반 배정과 같다"
+      }
+    ],
+    "defectRefs": [],
+    "action": "자격이 있는 주민을 배정하지 않은 도시와 배정한 도시를 각각 진행한다",
+    "bindings": [
+      {
+        "bindingId": "main",
+        "assertionRefs": [
+          {
+            "assertionId": "ASSERT-FG07-STAFF",
+            "version": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "CASE-FG07-UNSTAFF",
+    "version": 1,
+    "title": "집기 전 배정을 해제하면 운반이 없고 집은 뒤에는 투입만 끝난다",
+    "state": "READY",
+    "level": "L2",
+    "purpose": [
+      "INTERRUPTION"
+    ],
+    "target": [
+      "LOGIC"
+    ],
+    "requirements": [
+      {
+        "id": "UR-07-006",
+        "coverage": "PARTIAL",
+        "scope": "집기 전 해제면 생산 운반이 없고 목재 총량은 2다. 집은 뒤 해제면 투입 재고 1이 생기고 생산 작업은 없다"
+      }
+    ],
+    "defectRefs": [],
+    "action": "저장소로 걸어가는 중과 목재를 집은 직후에 각각 배정 인원을 0으로 바꾼다",
+    "bindings": [
+      {
+        "bindingId": "main",
+        "assertionRefs": [
+          {
+            "assertionId": "ASSERT-FG07-UNSTAFF",
+            "version": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "CASE-FG07-BUSY",
+    "version": 1,
+    "title": "채집 운반 중에는 생산을 시작하지 않는다",
+    "state": "READY",
+    "level": "L2",
+    "purpose": [
+      "EXCEPTION"
+    ],
+    "target": [
+      "LOGIC"
+    ],
+    "requirements": [
+      {
+        "id": "UR-07-003",
+        "coverage": "PARTIAL",
+        "scope": "주민이 이미 채집 운반 중이면 생산 조건으로 새 작업을 시작하지 않는다"
+      },
+      {
+        "id": "UR-07-006",
+        "coverage": "PARTIAL",
+        "scope": "물류 운반이 1건인 동안 생산 운반과 생산 작업은 없다"
+      }
+    ],
+    "defectRefs": [],
+    "action": "같은 주민을 채집 시설에 배정하고 원료를 집은 상태를 확인한다",
+    "bindings": [
+      {
+        "bindingId": "main",
+        "assertionRefs": [
+          {
+            "assertionId": "ASSERT-FG07-BUSY",
+            "version": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "CASE-FG07-QUARRY",
+    "version": 1,
+    "title": "암석은 마지막 산출 전까지 남고 석재는 한 번만 얻는다",
+    "state": "READY",
+    "level": "L2",
+    "purpose": [
+      "HAPPY",
+      "BOUNDARY"
+    ],
+    "target": [
+      "LOGIC"
+    ],
+    "requirements": [
+      {
+        "id": "UR-07-001",
+        "coverage": "PARTIAL",
+        "scope": "접근 가능한 암석 잔량 2가 작업 후 1이 되고 마지막 산출 후 암석과 자연물이 사라진다. 석재 합계는 2다. 채석장 건물 종류는 보지 않는다"
+      },
+      {
+        "id": "SR-07-001",
+        "coverage": "PARTIAL",
+        "scope": "잔량 감소와 고갈 제거가 같은 암석에서 일어나고 같은 잔량을 다시 얻지 않는다"
+      }
+    ],
+    "defectRefs": [],
+    "action": "암석 옆에 배정된 주민이 채석 작업을 마치고 암석이 없어질 때까지 진행한다",
+    "bindings": [
+      {
+        "bindingId": "main",
+        "assertionRefs": [
+          {
+            "assertionId": "ASSERT-FG07-QUARRY",
+            "version": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "CASE-FG07-SCENE",
+    "version": 1,
+    "title": "생산 개발 장면은 MVP 도시와 생산 목록을 섞지 않는다",
+    "state": "READY",
+    "level": "L1",
+    "purpose": [
+      "COMPATIBILITY"
+    ],
+    "target": [
+      "LOGIC"
+    ],
+    "requirements": [
+      {
+        "id": "F-07-01",
+        "coverage": "PARTIAL",
+        "scope": "개발 장면은 mill-1과 목재 2를 선언한다. MVP 생산 목록은 비어 있다. 생산 진행은 보지 않는다"
+      }
+    ],
+    "defectRefs": [],
+    "action": "MVP 도시와 생산 개발 장면을 각각 만들고 시설, 목재, 저장 슬롯을 확인한다",
+    "bindings": [
+      {
+        "bindingId": "main",
+        "assertionRefs": [
+          {
+            "assertionId": "ASSERT-FG07-SCENE",
+            "version": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "CASE-FG07-RESUME",
+    "version": 1,
+    "title": "첫 판재가 저장소에 들어간 뒤 다음 생산 작업이 시작된다",
+    "state": "READY",
+    "level": "L3",
+    "purpose": [
+      "RECOVERY"
+    ],
+    "target": [
+      "LOGIC"
+    ],
+    "requirements": [
+      {
+        "id": "UR-07-011",
+        "coverage": "PARTIAL",
+        "scope": "버퍼가 차 있는 동안 작업이 없고, 투입 원료가 다시 준비된 뒤에도 입고 전에는 재개되지 않는다. 판재가 저장된 다음 작업이 생기고 두 번째 판재가 나온다"
+      }
+    ],
+    "defectRefs": [],
+    "action": "슬롯이 목재로 잠긴 제재소를 50ms 간격으로 12초 진행한다. 버퍼 유지, 원료 재투입, 입고, 다음 작업, 두 번째 판재의 순서를 본다. 시작 전 예약 정책은 확정하지 않는다",
+    "bindings": [
+      {
+        "bindingId": "main",
+        "seedId": "SEED-FG07-CYCLE",
+        "seedVersion": 1,
+        "assertionRefs": [
+          {
+            "assertionId": "ASSERT-FG07-RESUME",
+            "version": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "CASE-FG07-STAY",
+    "version": 1,
+    "title": "저장소가 판재를 받지 않으면 원료가 다시 있어도 다음 생산이 없다",
+    "state": "READY",
+    "level": "L3",
+    "purpose": [
+      "EXCEPTION",
+      "INVARIANT"
+    ],
+    "target": [
+      "LOGIC"
+    ],
+    "requirements": [
+      {
+        "id": "UR-07-011",
+        "coverage": "PARTIAL",
+        "scope": "판재를 허용하지 않는 저장소에서는 첫 산출 후 투입 원료가 1이 되어도 12초 동안 작업, 입고, 두 번째 판재가 없다"
+      }
+    ],
+    "defectRefs": [],
+    "action": "같은 제재소에서 저장 허용 자원을 목재로만 두고 12초를 진행한다",
+    "bindings": [
+      {
+        "bindingId": "main",
+        "seedId": "SEED-FG07-STAY",
+        "seedVersion": 1,
+        "assertionRefs": [
+          {
+            "assertionId": "ASSERT-FG07-STAYED",
+            "version": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "CASE-FG07-DOSE",
+    "version": 1,
+    "title": "레시피가 목재 2를 요구하면 2가 소비되고 판재 1이 생긴다",
+    "state": "READY",
+    "level": "L1",
+    "purpose": [
+      "HAPPY"
+    ],
+    "target": [
+      "LOGIC"
+    ],
+    "requirements": [
+      {
+        "id": "UR-07-002",
+        "coverage": "PARTIAL",
+        "scope": "테스트 레시피의 원료 수량 2가 소비된다. 제품 기본 레시피를 2로 바꾸지 않는다"
+      },
+      {
+        "id": "SR-07-001",
+        "coverage": "PARTIAL",
+        "scope": "정의된 원료 2와 산출 1이 완료 시점의 총량에 반영된다"
+      }
+    ],
+    "defectRefs": [],
+    "action": "원료 2, 산출 1인 테스트 레시피로 한 회차를 완료하고 목재와 판재 총량을 확인한다",
+    "bindings": [
+      {
+        "bindingId": "main",
+        "assertionRefs": [
+          {
+            "assertionId": "ASSERT-FG07-DOSE",
+            "version": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "CASE-FG07-NOFORAGE",
+    "version": 1,
+    "title": "MVP 목록에 열매 채집 시설과 직업이 없다",
+    "state": "READY",
+    "level": "L1",
+    "purpose": [
+      "EXCEPTION"
+    ],
+    "target": [
+      "LOGIC"
+    ],
+    "requirements": [
+      {
+        "id": "UR-07-012",
+        "coverage": "PARTIAL",
+        "scope": "MVP 시설, 노동, 채집, 생산 목록의 이름에 열매 채집 시설이나 직업이 없다. 나무에서의 섭취와 운반 부재는 이 판정이 아니다"
+      }
+    ],
+    "defectRefs": [],
+    "action": "MVP 스테이지의 시설, 노동, 채집, 생산 식별자를 확인한다",
+    "bindings": [
+      {
+        "bindingId": "main",
+        "assertionRefs": [
+          {
+            "assertionId": "ASSERT-FG07-NOFORAGE",
+            "version": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "CASE-FG07-MAKE",
+    "version": 2,
+    "title": "목재 하나를 소비해 판재 하나를 만들고 총량을 유지한 채 저장한다",
+    "state": "READY",
+    "level": "L2",
+    "purpose": [
+      "HAPPY",
+      "INVARIANT"
+    ],
+    "target": [
+      "LOGIC"
+    ],
+    "requirements": [
+      {
+        "id": "UR-07-002",
+        "coverage": "PARTIAL",
+        "scope": "완료 시 목재 총량은 2에서 1이 된다"
+      },
+      {
+        "id": "UR-07-005",
+        "coverage": "PARTIAL",
+        "scope": "판재 1이 생기고 직후 출력 버퍼 1, 저장 판재 0이다"
+      },
+      {
+        "id": "SR-07-001",
+        "coverage": "PARTIAL",
+        "scope": "정의된 원료 1과 산출 1이다. 문서의 원료 2 수량은 이 레시피에 없다"
+      }
+    ],
+    "defectRefs": [],
+    "action": "판재 1개에 대해 명시적인 공급 요청을 설정한다. 투입 재고가 생긴 뒤 남은 작업량을 생산 진행으로 소진하고, 이어서 저장 입고까지 같은 테스트가 확인한다. 운반 경로의 소유 판정은 FG-09다",
+    "bindings": [
+      {
+        "bindingId": "main",
+        "assertionRefs": [
+          {
+            "assertionId": "ASSERT-FG07-MAKE",
+            "version": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "CASE-FG07-FULL",
+    "version": 2,
+    "title": "출력 버퍼가 차 있으면 다음 생산 작업이 시작되지 않는다",
+    "state": "READY",
+    "level": "L2",
+    "purpose": [
+      "BOUNDARY"
+    ],
+    "target": [
+      "LOGIC"
+    ],
+    "requirements": [
+      {
+        "id": "UR-07-008",
+        "coverage": "PARTIAL",
+        "scope": "용량 1인 버퍼에 판재 1이 있는 다음 틱의 생산 작업은 비어 있다"
+      },
+      {
+        "id": "UR-07-010",
+        "coverage": "PARTIAL",
+        "scope": "그 틱의 판재 총량은 1이다. 다음 회차 재개는 이 테스트가 보지 않는다"
+      },
+      {
+        "id": "SR-07-003",
+        "coverage": "PARTIAL",
+        "scope": "자체 보관 1칸이 찬 상태다"
+      }
+    ],
+    "defectRefs": [],
+    "action": "판재 1개에 대해 명시적인 공급 요청을 설정한다. 한 회차를 완료해 버퍼를 채운 뒤 한 틱을 진행하고, 이어서 그 판재가 저장될 때까지 진행한다",
+    "bindings": [
+      {
+        "bindingId": "main",
+        "assertionRefs": [
+          {
+            "assertionId": "ASSERT-FG07-FULL",
+            "version": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "CASE-FG07-WAIT",
+    "version": 2,
+    "title": "저장 슬롯이 목재로 잠기면 판재는 버퍼에 남고 슬롯이 열리면 입고된다",
+    "state": "READY",
+    "level": "L2",
+    "purpose": [
+      "BOUNDARY",
+      "RECOVERY"
+    ],
+    "target": [
+      "LOGIC"
+    ],
+    "requirements": [
+      {
+        "id": "UR-07-010",
+        "coverage": "PARTIAL",
+        "scope": "슬롯이 모두 목재이면 판재 총량 1, 저장 0, 버퍼 1, 입고 예약 0, 입고 대기 1이다"
+      },
+      {
+        "id": "SR-07-004",
+        "coverage": "PARTIAL",
+        "scope": "목재 1을 소비해 슬롯이 열리면 기존 판재 1이 저장되고 총량은 1이다. 새 회차 재개는 보지 않는다"
+      }
+    ],
+    "defectRefs": [],
+    "action": "판재 1개에 대해 명시적인 공급 요청을 설정한다. 저장 슬롯 두 개를 목재로 채운 뒤 한 회차를 만들고, 슬롯 하나를 비운 다음 입고를 확인한다",
+    "bindings": [
+      {
+        "bindingId": "main",
+        "assertionRefs": [
+          {
+            "assertionId": "ASSERT-FG07-WAIT",
+            "version": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "CASE-FG07-RESUME",
+    "version": 2,
+    "title": "외부 공간을 확보하면 기존 판재를 옮기지 않고 다음 생산을 재개한다",
+    "state": "READY",
+    "level": "L3",
+    "purpose": [
+      "RECOVERY"
+    ],
+    "target": [
+      "LOGIC"
+    ],
+    "requirements": [
+      {
+        "id": "UR-07-011",
+        "coverage": "PARTIAL",
+        "scope": "제재소 자체 보관 1개를 유지한다. 원료 인출로 창고 슬롯이 비면 다음 생산 시작 시 입고 예약을 확인하고 두 번째 판재를 창고로 직접 운반한다."
+      }
+    ],
+    "defectRefs": [],
+    "action": "제재소 자체 보관 1개를 유지한다. 원료 인출로 창고 슬롯이 비면 다음 생산 시작 시 입고 예약을 확인하고 두 번째 판재를 창고로 직접 운반한다.",
+    "bindings": [
+      {
+        "bindingId": "main",
+        "seedId": "SEED-FG07-CYCLE",
+        "seedVersion": 1,
+        "assertionRefs": [
+          {
+            "assertionId": "ASSERT-FG07-RESUME",
+            "version": 2
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "CASE-FG07-NEAR-MILL",
+    "version": 1,
+    "state": "READY",
+    "level": "L3",
+    "title": "가까운 같은 종류의 작업장에 직접 입고한다",
+    "purpose": [
+      "HAPPY"
+    ],
+    "target": [
+      "LOGIC"
+    ],
+    "requirements": [
+      {
+        "id": "UR-07-009",
+        "coverage": "PARTIAL",
+        "scope": "가까운 같은 종류의 작업장에 직접 입고한다"
+      },
+      {
+        "id": "UR-09-023",
+        "coverage": "PARTIAL",
+        "scope": "가까운 같은 종류의 작업장에 직접 입고한다"
+      }
+    ],
+    "action": "공용 창고보다 가까운 제재소를 배치하고 원래 제재소와 수신 제재소의 보관량을 확인한다.",
+    "defectRefs": [],
+    "bindings": [
+      {
+        "bindingId": "main",
+        "assertionRefs": [
+          {
+            "assertionId": "ASSERT-FG07-NEAR-MILL",
+            "version": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "CASE-FG07-ONE-DEST",
+    "version": 1,
+    "state": "READY",
+    "level": "L3",
+    "title": "한 시설에 회차 전량이 들어갈 때까지 기다린다",
+    "purpose": [
+      "HAPPY"
+    ],
+    "target": [
+      "LOGIC"
+    ],
+    "requirements": [
+      {
+        "id": "UR-07-010",
+        "coverage": "PARTIAL",
+        "scope": "한 시설에 회차 전량이 들어갈 때까지 기다린다"
+      },
+      {
+        "id": "UR-07-011",
+        "coverage": "PARTIAL",
+        "scope": "한 시설에 회차 전량이 들어갈 때까지 기다린다"
+      },
+      {
+        "id": "SR-07-004",
+        "coverage": "PARTIAL",
+        "scope": "한 시설에 회차 전량이 들어갈 때까지 기다린다"
+      }
+    ],
+    "action": "창고 두 곳에 한 칸씩 남겨 판재 2개 생산을 대기시킨 뒤 한 창고의 추가 슬롯을 열고 예약 목적지를 확인한다.",
+    "defectRefs": [],
+    "bindings": [
+      {
+        "bindingId": "main",
+        "assertionRefs": [
+          {
+            "assertionId": "ASSERT-FG07-ONE-DEST",
+            "version": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "CASE-FG07-PAUSE-HOLD",
+    "version": 1,
+    "state": "READY",
+    "level": "L3",
+    "title": "일시정지와 배정 공백에도 원료와 예약을 보존한다",
+    "purpose": [
+      "RECOVERY"
+    ],
+    "target": [
+      "LOGIC"
+    ],
+    "requirements": [
+      {
+        "id": "UR-07-006",
+        "coverage": "PARTIAL",
+        "scope": "일시정지와 배정 공백에도 원료와 예약을 보존한다"
+      },
+      {
+        "id": "SR-07-002",
+        "coverage": "PARTIAL",
+        "scope": "일시정지와 배정 공백에도 원료와 예약을 보존한다"
+      }
+    ],
+    "action": "생산 시작 후 정지·재개와 배정 해제·재배정을 거쳐 작업량과 입고량을 확인한다.",
+    "defectRefs": [],
+    "bindings": [
+      {
+        "bindingId": "main",
+        "assertionRefs": [
+          {
+            "assertionId": "ASSERT-FG07-PAUSE-HOLD",
+            "version": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "CASE-FG07-CANCEL",
+    "version": 1,
+    "state": "READY",
+    "level": "L3",
+    "title": "취소한 생산의 미소비 원료를 한 번만 회수한다",
+    "purpose": [
+      "RECOVERY"
+    ],
+    "target": [
+      "LOGIC"
+    ],
+    "requirements": [
+      {
+        "id": "UR-07-002",
+        "coverage": "PARTIAL",
+        "scope": "취소한 생산의 미소비 원료를 한 번만 회수한다"
+      },
+      {
+        "id": "SR-07-002",
+        "coverage": "PARTIAL",
+        "scope": "취소한 생산의 미소비 원료를 한 번만 회수한다"
+      },
+      {
+        "id": "SR-09-005",
+        "coverage": "PARTIAL",
+        "scope": "취소한 생산의 미소비 원료를 한 번만 회수한다"
+      }
+    ],
+    "action": "자체 및 외부 예약 회차를 각각 두 번 취소하고 회수물, 원료 총량, 예약 해제를 대조한다.",
+    "defectRefs": [],
+    "bindings": [
+      {
+        "bindingId": "main",
+        "assertionRefs": [
+          {
+            "assertionId": "ASSERT-FG07-CANCEL",
+            "version": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "CASE-FG07-CANCEL-REST",
+    "version": 1,
+    "state": "READY",
+    "level": "L3",
+    "title": "운반 중 회차 취소 시 미발송분만 회수한다",
+    "purpose": [
+      "RECOVERY"
+    ],
+    "target": [
+      "LOGIC"
+    ],
+    "requirements": [
+      {
+        "id": "SR-09-005",
+        "coverage": "PARTIAL",
+        "scope": "운반 중 회차 취소 시 미발송분만 회수한다"
+      },
+      {
+        "id": "SR-09-004",
+        "coverage": "PARTIAL",
+        "scope": "운반 중 회차 취소 시 미발송분만 회수한다"
+      }
+    ],
+    "action": "첫 운반 중 남은 작업을 취소한다. 이미 집은 1개는 입고하고 미발송 1개는 회수하는지 검사한다.",
+    "defectRefs": [],
+    "bindings": [
+      {
+        "bindingId": "main",
+        "assertionRefs": [
+          {
+            "assertionId": "ASSERT-FG07-CANCEL-REST",
+            "version": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "CASE-FG07-RELIEF",
+    "version": 1,
+    "state": "READY",
+    "level": "L3",
+    "title": "운반 인계 뒤 분할 산출물을 중복 없이 입고한다",
+    "purpose": [
+      "HAPPY"
+    ],
+    "target": [
+      "LOGIC"
+    ],
+    "requirements": [
+      {
+        "id": "SR-09-005",
+        "coverage": "PARTIAL",
+        "scope": "운반 인계 뒤 분할 산출물을 중복 없이 입고한다"
+      },
+      {
+        "id": "SR-09-004",
+        "coverage": "PARTIAL",
+        "scope": "운반 인계 뒤 분할 산출물을 중복 없이 입고한다"
+      }
+    ],
+    "action": "첫 운반을 다른 주민에게 인계하고 남은 예약과 최종 수량을 확인한다.",
+    "defectRefs": [],
+    "bindings": [
+      {
+        "bindingId": "main",
+        "assertionRefs": [
+          {
+            "assertionId": "ASSERT-FG07-RELIEF",
+            "version": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "CASE-FG07-LOCAL-SOURCE",
+    "version": 1,
+    "state": "READY",
+    "level": "L3",
+    "title": "다른 작업장의 보관 원료를 직접 공급받는다",
+    "purpose": [
+      "HAPPY"
+    ],
+    "target": [
+      "LOGIC"
+    ],
+    "requirements": [
+      {
+        "id": "UR-09-004",
+        "coverage": "PARTIAL",
+        "scope": "다른 작업장의 보관 원료를 직접 공급받는다"
+      },
+      {
+        "id": "SR-09-003",
+        "coverage": "PARTIAL",
+        "scope": "다른 작업장의 보관 원료를 직접 공급받는다"
+      },
+      {
+        "id": "UR-07-002",
+        "coverage": "PARTIAL",
+        "scope": "다른 작업장의 보관 원료를 직접 공급받는다"
+      }
+    ],
+    "action": "창고가 빈 상태에서 다른 시설의 목재를 실제 운반하여 판재를 만들고 창고 경유 여부를 확인한다.",
+    "defectRefs": [],
+    "bindings": [
+      {
+        "bindingId": "main",
+        "assertionRefs": [
+          {
+            "assertionId": "ASSERT-FG07-LOCAL-SOURCE",
+            "version": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "CASE-FG07-PARTIAL-ROOM",
+    "version": 1,
+    "state": "READY",
+    "level": "L3",
+    "title": "회차 전량이 안 들어가면 기존 자체 보관량을 유지한다",
+    "purpose": [
+      "HAPPY"
+    ],
+    "target": [
+      "LOGIC"
+    ],
+    "requirements": [
+      {
+        "id": "UR-07-010",
+        "coverage": "PARTIAL",
+        "scope": "회차 전량이 안 들어가면 기존 자체 보관량을 유지한다"
+      },
+      {
+        "id": "SR-07-004",
+        "coverage": "PARTIAL",
+        "scope": "회차 전량이 안 들어가면 기존 자체 보관량을 유지한다"
+      }
+    ],
+    "action": "자체 용량 2에 판재 1개가 있을 때 회차 산출량 2개를 모두 외부에 예약하고 입고한다.",
+    "defectRefs": [],
+    "bindings": [
+      {
+        "bindingId": "main",
+        "assertionRefs": [
+          {
+            "assertionId": "ASSERT-FG07-PARTIAL-ROOM",
+            "version": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "CASE-FG07-SHIFT",
+    "version": 1,
+    "state": "READY",
+    "level": "L3",
+    "title": "비근무 시간에는 작업 진행과 원료 소비가 멈춘다",
+    "purpose": [
+      "RECOVERY"
+    ],
+    "target": [
+      "LOGIC"
+    ],
+    "requirements": [
+      {
+        "id": "UR-07-006",
+        "coverage": "PARTIAL",
+        "scope": "비근무 시간에는 작업 진행과 원료 소비가 멈춘다"
+      },
+      {
+        "id": "SR-07-002",
+        "coverage": "PARTIAL",
+        "scope": "비근무 시간에는 작업 진행과 원료 소비가 멈춘다"
+      }
+    ],
+    "action": "진행 중인 월드에 비근무 시간표를 적용해 진행도와 예약량을 대조한 뒤 근무 시간표로 복귀한다.",
+    "defectRefs": [],
+    "bindings": [
+      {
+        "bindingId": "main",
+        "assertionRefs": [
+          {
+            "assertionId": "ASSERT-FG07-SHIFT",
+            "version": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "CASE-FG07-DEST-LOSS",
+    "version": 1,
+    "state": "READY",
+    "level": "L3",
+    "title": "목적지 철거 처리 시 분할 운반의 모든 산출물을 회수한다",
+    "purpose": [
+      "RECOVERY"
+    ],
+    "target": [
+      "LOGIC"
+    ],
+    "requirements": [
+      {
+        "id": "SR-09-005",
+        "coverage": "PARTIAL",
+        "scope": "목적지 철거 처리 시 분할 운반의 모든 산출물을 회수한다"
+      }
+    ],
+    "action": "첫 운반 중 목적지 분리 함수를 호출하고 운반분과 대기분의 회수 수량 및 예약 해제를 확인한다.",
+    "defectRefs": [],
+    "bindings": [
+      {
+        "bindingId": "main",
+        "assertionRefs": [
+          {
+            "assertionId": "ASSERT-FG07-DEST-LOSS",
+            "version": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "CASE-FG07-INPUT-CANCEL",
+    "version": 1,
+    "state": "READY",
+    "level": "L3",
+    "title": "이동 중 생산 원료를 취소하면 회수물로 남긴다",
+    "purpose": [
+      "RECOVERY"
+    ],
+    "target": [
+      "LOGIC"
+    ],
+    "requirements": [
+      {
+        "id": "SR-09-005",
+        "coverage": "PARTIAL",
+        "scope": "이동 중 생산 원료를 취소하면 회수물로 남긴다"
+      },
+      {
+        "id": "UR-07-002",
+        "coverage": "PARTIAL",
+        "scope": "이동 중 생산 원료를 취소하면 회수물로 남긴다"
+      }
+    ],
+    "action": "원료를 집은 직후 생산을 취소하고 원료 수량, 이동 작업과 회수물을 확인한다.",
+    "defectRefs": [],
+    "bindings": [
+      {
+        "bindingId": "main",
+        "assertionRefs": [
+          {
+            "assertionId": "ASSERT-FG07-INPUT-CANCEL",
+            "version": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "CASE-FG07-PACE",
+    "version": 2,
+    "title": "생산 진행은 게임 시간을 따르고 일시정지 중에는 멈춘다",
+    "state": "READY",
+    "level": "L2",
+    "purpose": [
+      "HAPPY",
+      "INTERRUPTION"
+    ],
+    "target": [
+      "LOGIC"
+    ],
+    "requirements": [
+      {
+        "id": "UR-07-004",
+        "coverage": "PARTIAL",
+        "scope": "일시정지 후 10초의 남은 작업량은 그대로다. 2배속 10ms와 1배속 20ms의 남은 작업량이 같다"
+      },
+      {
+        "id": "UR-01-003",
+        "scope": "생산 진행의 정지와 배속",
+        "coverage": "PARTIAL"
+      },
+      {
+        "id": "UR-01-005",
+        "scope": "생산 진행의 정지와 배속",
+        "coverage": "PARTIAL"
+      },
+      {
+        "id": "SR-01-004",
+        "scope": "생산 진행의 정지와 배속",
+        "coverage": "PARTIAL"
+      }
+    ],
+    "defectRefs": [],
+    "action": "생산 작업이 생긴 상태에서 일시정지와 배속 두 가지를 각각 진행한다",
+    "bindings": [
+      {
+        "bindingId": "main",
+        "assertionRefs": [
+          {
+            "assertionId": "ASSERT-FG07-PACE",
+            "version": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "CASE-FG07-V11-ROUTE",
+    "version": 1,
+    "title": "제재소 근무표에 따라 출근해 자체 보관 후 두 곳에 차례로 직송하고 퇴근한다",
+    "state": "READY",
+    "level": "L3",
+    "purpose": [
+      "HAPPY",
+      "BOUNDARY"
+    ],
+    "target": [
+      "LOGIC"
+    ],
+    "requirements": [
+      {
+        "id": "SR-01-006",
+        "coverage": "PARTIAL",
+        "scope": "09~17시 직업 근무표의 시작 포함·끝 제외와 시설 및 배정 주민의 근무 상태 일치"
+      },
+      {
+        "id": "UR-06-019",
+        "coverage": "PARTIAL",
+        "scope": "출근·환복 후 가공하며 근무 종료 후 시설 복귀와 반납을 확인"
+      },
+      {
+        "id": "SR-06-007",
+        "coverage": "PARTIAL",
+        "scope": "근무 종료 뒤 퇴근 상태를 거쳐 배정을 유지한 채 대기"
+      },
+      {
+        "id": "UR-07-009",
+        "coverage": "PARTIAL",
+        "scope": "자체 보관 3개를 유지하면서 네 번째는 가까운 작업장, 다섯 번째는 창고에 입고"
+      },
+      {
+        "id": "SR-07-004",
+        "coverage": "PARTIAL",
+        "scope": "두 외부 회차의 선예약과 자체 보관량 확인"
+      },
+      {
+        "id": "SR-09-008",
+        "coverage": "PARTIAL",
+        "scope": "직송 시 목적지와 예약 작업 ID를 입고까지 대조"
+      }
+    ],
+    "defectRefs": [],
+    "action": "11번 마을에서 07:45부터 18:15까지 25ms 간격으로 진행한다. 기본 근무 시작 08시와 제재소 09시를 구분한다. 목재 5개, 자체 용량 3개, 보조 작업장 판자 2개로 시작해 다섯 회차의 예약·운반·입고와 복귀를 확인한다.",
+    "bindings": [
+      {
+        "bindingId": "route",
+        "seedId": "SEED-FG07-V11-ROUTE",
+        "seedVersion": 1,
+        "assertionRefs": [
+          {
+            "assertionId": "ASSERT-FG07-V11-ROUTE",
+            "version": 1
+          },
+          {
+            "assertionId": "ASSERT-FG07-V11-BALANCE",
+            "version": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "CASE-FG07-V11-SPACE",
+    "version": 1,
+    "title": "직송 공간이 부족할 때 정오의 창고 소비 여부에 따라 생산 재개가 갈린다",
+    "state": "READY",
+    "level": "L3",
+    "purpose": [
+      "BOUNDARY",
+      "RECOVERY"
+    ],
+    "target": [
+      "LOGIC"
+    ],
+    "requirements": [
+      {
+        "id": "UR-07-006",
+        "coverage": "PARTIAL",
+        "scope": "공간 미회복 시 투입 후에도 마감까지 가공 없음"
+      },
+      {
+        "id": "UR-07-011",
+        "coverage": "PARTIAL",
+        "scope": "정오에 공간을 확보한 경우에만 두 회차 완료"
+      },
+      {
+        "id": "SR-07-004",
+        "coverage": "PARTIAL",
+        "scope": "분산된 여유 공간을 합치지 않고 창고 한 곳에 두 자리 확보"
+      },
+      {
+        "id": "SR-09-008",
+        "coverage": "PARTIAL",
+        "scope": "회차 전량 예약 후 한 번에 한 개씩 운반"
+      }
+    ],
+    "defectRefs": [],
+    "action": "11번 마을에서 07:45부터 18:15까지 25ms 간격으로 진행한다. 목재 2개, 회차 판자 2개, 창고와 작업장에 여유 1개씩 둔다. 정오에 창고 판자 1개를 소비하는 경우와 소비하지 않는 경우를 비교한다.",
+    "bindings": [
+      {
+        "bindingId": "space",
+        "seedId": "SEED-FG07-V11-SPACE",
+        "seedVersion": 1,
+        "assertionRefs": [
+          {
+            "assertionId": "ASSERT-FG07-V11-SPACE",
+            "version": 1
+          },
+          {
+            "assertionId": "ASSERT-FG07-V11-BALANCE",
+            "version": 1
+          }
+        ]
+      },
+      {
+        "bindingId": "blocked",
+        "seedId": "SEED-FG07-V11-BLOCKED",
+        "seedVersion": 1,
+        "assertionRefs": [
+          {
+            "assertionId": "ASSERT-FG07-V11-BLOCKED",
+            "version": 1
+          },
+          {
+            "assertionId": "ASSERT-FG07-V11-BALANCE",
+            "version": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "CASE-FG07-V11-RELIEF",
+    "version": 1,
+    "title": "가공 60%에 배정을 해제하면 후임의 출근 전까지 원료와 진행도 및 예약을 유지한다",
+    "state": "READY",
+    "level": "L3",
+    "purpose": [
+      "REGRESSION",
+      "INTERRUPTION"
+    ],
+    "target": [
+      "LOGIC"
+    ],
+    "requirements": [
+      {
+        "id": "SR-06-007",
+        "coverage": "PARTIAL",
+        "scope": "B의 시설 방문 전에는 가공을 완료하지 않는다"
+      },
+      {
+        "id": "UR-07-006",
+        "coverage": "PARTIAL",
+        "scope": "작업자가 비면 마감까지 생산 미완료"
+      },
+      {
+        "id": "SR-07-002",
+        "coverage": "PARTIAL",
+        "scope": "교체 중 원료 1개와 남은 작업량 및 예약 2건을 유지하고 B의 출근 후 한 회차만 완료"
+      },
+      {
+        "id": "SR-09-009",
+        "coverage": "PARTIAL",
+        "scope": "가공 중 두 입고 예약의 운반 작업 ID가 바뀌지 않는다"
+      }
+    ],
+    "defectRefs": [
+      "DEF-FG07-V11-RELIEF"
+    ],
+    "action": "11번 마을에서 07:45부터 18:15까지 25ms 간격으로 진행한다. 목재 1개와 직송 예약 2건을 가진 A의 노동 자격을 해제한다. B 충원과 미충원을 대조해 배정·출근·가공 재개와 예약 ID를 추적한다.",
+    "bindings": [
+      {
+        "bindingId": "relief",
+        "seedId": "SEED-FG07-V11-RELIEF",
+        "seedVersion": 1,
+        "assertionRefs": [
+          {
+            "assertionId": "ASSERT-FG07-V11-RELIEF",
+            "version": 1
+          },
+          {
+            "assertionId": "ASSERT-FG07-V11-BALANCE",
+            "version": 1
+          }
+        ]
+      },
+      {
+        "bindingId": "vacant",
+        "seedId": "SEED-FG07-V11-VACANT",
+        "seedVersion": 1,
+        "assertionRefs": [
+          {
+            "assertionId": "ASSERT-FG07-V11-VACANT",
+            "version": 1
+          },
+          {
+            "assertionId": "ASSERT-FG07-V11-BALANCE",
+            "version": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "CASE-FG07-V11-REMOVE",
+    "version": 1,
+    "title": "생산 취소부터 건설공의 제재소 철거까지 목재 총량을 보존한다",
+    "state": "READY",
+    "level": "L3",
+    "purpose": [
+      "INTERRUPTION",
+      "INVARIANT"
+    ],
+    "target": [
+      "LOGIC"
+    ],
+    "requirements": [
+      {
+        "id": "SR-07-002",
+        "coverage": "PARTIAL",
+        "scope": "미소비 목재 회수 및 예약 해제 후 제재소가 실제로 제거된다"
+      },
+      {
+        "id": "SR-09-010",
+        "coverage": "PARTIAL",
+        "scope": "취소부터 회수 운반과 철거까지 목재 총 1개를 보존한다"
+      },
+      {
+        "id": "SR-06-007",
+        "coverage": "PARTIAL",
+        "scope": "작업복 반납 뒤에만 철거 요청"
+      }
+    ],
+    "defectRefs": [],
+    "action": "11번 마을에서 07:45부터 18:15까지 25ms 간격으로 진행한다. 직송 예약 두 건이 있는 가공 중 배정을 해제하고 생산을 취소한다. 작업복 반납 후 철거 명령을 내려 회수와 건설공의 철거 완료를 대조한다.",
+    "bindings": [
+      {
+        "bindingId": "remove",
+        "seedId": "SEED-FG07-V11-REMOVE",
+        "seedVersion": 1,
+        "assertionRefs": [
+          {
+            "assertionId": "ASSERT-FG07-V11-REMOVE",
+            "version": 1
+          },
+          {
+            "assertionId": "ASSERT-FG07-V11-BALANCE",
+            "version": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "CASE-FG07-HAUL",
+    "version": 2,
+    "title": "저장 목재가 제재소 투입 재고로 옮겨지는 동안 총량이 유지된다",
+    "state": "READY",
+    "level": "L2",
+    "purpose": [
+      "HAPPY",
+      "INVARIANT"
+    ],
+    "target": [
+      "LOGIC"
+    ],
+    "requirements": [
+      {
+        "id": "UR-07-002",
+        "coverage": "PARTIAL",
+        "scope": "도착 전 목재 총량 2, 저장 1이고 도착 후 투입 재고 1, 총량 2다. 소비는 보지 않는다"
+      },
+      {
+        "id": "SR-09-003",
+        "coverage": "PARTIAL",
+        "scope": "주민이 저장 목재 1을 실제로 들고 제재소 투입 재고로 전달한다"
+      },
+      {
+        "id": "UR-09-011",
+        "coverage": "PARTIAL",
+        "scope": "배정된 주민이 저장 목재 1을 실제로 들고 제재소 투입 재고로 전달한다. 소비와 다른 생산 시설은 보지 않는다"
+      }
+    ],
+    "defectRefs": [],
+    "action": "배정된 주민이 저장 목재를 집어 제재소에 내려놓을 때까지 진행한다",
+    "bindings": [
+      {
+        "bindingId": "main",
+        "assertionRefs": [
+          {
+            "assertionId": "ASSERT-FG07-HAUL",
+            "version": 1
+          }
+        ]
+      }
+    ]
+  }
+]

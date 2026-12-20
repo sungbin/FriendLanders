@@ -1,0 +1,840 @@
+[
+  {
+    "id": "CASE-FG03-KINDS",
+    "version": 1,
+    "title": "MVP 도시는 서로 다른 자원과 잠정 초기 수량을 가진다",
+    "state": "READY",
+    "level": "L1",
+    "purpose": [
+      "HAPPY"
+    ],
+    "target": [
+      "LOGIC"
+    ],
+    "requirements": [
+      {
+        "id": "UR-03-001",
+        "coverage": "PARTIAL",
+        "scope": "MVP 스테이지 목록은 wood, stone, food를 구별한다. 초기 수량 24, 16, 8은 이 스테이지의 잠정 내용이다"
+      },
+      {
+        "id": "SR-03-001",
+        "coverage": "PARTIAL",
+        "scope": "완공 저장소만 그 수량을 보관하고 건축소에는 저장 슬롯이 없다. 없는 자원의 총량은 0이다"
+      }
+    ],
+    "defectRefs": [],
+    "action": "MVP 스테이지로 플레이를 만들고 자원 목록, 저장 슬롯, 도시 식별자를 본다",
+    "bindings": [
+      {
+        "bindingId": "content",
+        "assertionRefs": [
+          {
+            "assertionId": "ASSERT-FG03-CONTENT",
+            "version": 1
+          }
+        ]
+      },
+      {
+        "bindingId": "city",
+        "assertionRefs": [
+          {
+            "assertionId": "ASSERT-FG03-CITYSTOCK",
+            "version": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "CASE-FG03-SLOTS",
+    "version": 1,
+    "title": "완공된 저장 시설은 비어 있는 슬롯을 확정된 순서로 가진다",
+    "state": "READY",
+    "level": "L1",
+    "purpose": [
+      "HAPPY"
+    ],
+    "target": [
+      "LOGIC"
+    ],
+    "requirements": [
+      {
+        "id": "SR-03-001",
+        "coverage": "PARTIAL",
+        "scope": "시험 저장소는 두 개의 빈 슬롯으로 시작한다. 슬롯 수 자체는 제품 규칙으로 정하지 않는다"
+      }
+    ],
+    "defectRefs": [],
+    "action": "빈 초기 재고의 저장 시설로 플레이를 만들고 슬롯 식별자와 수량을 본다",
+    "bindings": [
+      {
+        "bindingId": "main",
+        "assertionRefs": [
+          {
+            "assertionId": "ASSERT-FG03-SLOTS",
+            "version": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "CASE-FG03-CITY",
+    "version": 1,
+    "title": "한 도시 플레이의 재고 변경이 다른 도시 플레이로 번지지 않는다",
+    "state": "READY",
+    "level": "L2",
+    "purpose": [
+      "INVARIANT"
+    ],
+    "target": [
+      "LOGIC"
+    ],
+    "requirements": [
+      {
+        "id": "UR-03-002",
+        "coverage": "PARTIAL",
+        "scope": "두 플레이는 목록과 재고 객체를 공유하지 않는다. 한쪽에 넣은 수량이 다른 쪽 재고를 바꾸지 않는다"
+      },
+      {
+        "id": "SR-03-001",
+        "coverage": "PARTIAL",
+        "scope": "도시 식별자가 다른 두 플레이에서 저장 명령은 그 플레이의 재고만 바꾼다. 도시 간 운송은 보지 않는다"
+      }
+    ],
+    "defectRefs": [],
+    "action": "같은 스테이지로 두 플레이를 만들고, 별도로 도시 식별자가 다른 두 플레이 중 한쪽에만 자원을 넣는다",
+    "bindings": [
+      {
+        "bindingId": "catalog",
+        "assertionRefs": [
+          {
+            "assertionId": "ASSERT-FG03-CATALOG",
+            "version": 1
+          }
+        ]
+      },
+      {
+        "bindingId": "command",
+        "assertionRefs": [
+          {
+            "assertionId": "ASSERT-FG03-ISOLATED",
+            "version": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "CASE-FG03-ONCE",
+    "version": 1,
+    "title": "같은 슬롯의 입고와 소비는 그 수량만 한 번 반영한다",
+    "state": "READY",
+    "level": "L1",
+    "purpose": [
+      "HAPPY"
+    ],
+    "target": [
+      "LOGIC"
+    ],
+    "requirements": [
+      {
+        "id": "UR-03-003",
+        "coverage": "PARTIAL",
+        "scope": "한 슬롯에 4개를 넣고 1개를 더하면 보관량과 총량이 5다"
+      },
+      {
+        "id": "UR-03-004",
+        "coverage": "PARTIAL",
+        "scope": "2개를 소비하면 보관량과 총량이 3이 된다"
+      },
+      {
+        "id": "SR-03-002",
+        "coverage": "PARTIAL",
+        "scope": "슬롯 수량, 보관량, 총량이 서로 다른 값으로 중복되지 않는다. 물리 이동은 보지 않는다"
+      }
+    ],
+    "defectRefs": [],
+    "action": "빈 슬롯에 같은 자원을 두 번 넣고 일부를 소비한다",
+    "bindings": [
+      {
+        "bindingId": "main",
+        "assertionRefs": [
+          {
+            "assertionId": "ASSERT-FG03-ONCE",
+            "version": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "CASE-FG03-SUM",
+    "version": 1,
+    "title": "여러 저장 시설의 슬롯은 총량에 한 번씩만 더해진다",
+    "state": "READY",
+    "level": "L1",
+    "purpose": [
+      "INVARIANT"
+    ],
+    "target": [
+      "LOGIC"
+    ],
+    "requirements": [
+      {
+        "id": "UR-03-010",
+        "coverage": "PARTIAL",
+        "scope": "두 시설의 세 슬롯 4, 6, 3의 보관량과 총량이 13이다"
+      },
+      {
+        "id": "SR-03-003",
+        "coverage": "PARTIAL",
+        "scope": "각 슬롯이 총량에 한 번만 들어간다. 운반과 회수 상태는 이 시험에 없다"
+      }
+    ],
+    "defectRefs": [],
+    "action": "저장 시설 둘의 서로 다른 슬롯에 같은 자원을 넣고 합계를 본다",
+    "bindings": [
+      {
+        "bindingId": "main",
+        "assertionRefs": [
+          {
+            "assertionId": "ASSERT-FG03-SUM",
+            "version": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "CASE-FG03-VOLUME",
+    "version": 1,
+    "title": "한 자원의 단위 부피는 같은 슬롯의 모든 입고에 같이 적용된다",
+    "state": "READY",
+    "level": "L1",
+    "purpose": [
+      "BOUNDARY"
+    ],
+    "target": [
+      "LOGIC"
+    ],
+    "requirements": [
+      {
+        "id": "UR-03-001",
+        "coverage": "PARTIAL",
+        "scope": "단위 부피 2인 자원을 2개와 3개 넣으면 수량은 5다. 부피 숫자는 이 시험 시설의 값이다"
+      },
+      {
+        "id": "SR-03-001",
+        "coverage": "PARTIAL",
+        "scope": "슬롯 용량을 넘는 다음 1개는 capacity-exceeded로 거부되고 기존 수량이 유지된다"
+      }
+    ],
+    "defectRefs": [],
+    "action": "단위 부피가 2인 자원을 용량 10인 슬롯에 나누어 넣고 한 개를 더 시도한다",
+    "bindings": [
+      {
+        "bindingId": "main",
+        "assertionRefs": [
+          {
+            "assertionId": "ASSERT-FG03-VOLUME",
+            "version": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "CASE-FG03-MIX",
+    "version": 1,
+    "title": "없는 자원, 슬롯 혼합, 용량 초과 입고는 재고를 바꾸지 않는다",
+    "state": "READY",
+    "level": "L1",
+    "purpose": [
+      "EXCEPTION"
+    ],
+    "target": [
+      "LOGIC"
+    ],
+    "requirements": [
+      {
+        "id": "UR-03-001",
+        "coverage": "PARTIAL",
+        "scope": "목록에 없는 자원과 다른 종류의 혼합 입고는 거부된다"
+      },
+      {
+        "id": "SR-03-002",
+        "coverage": "PARTIAL",
+        "scope": "거부된 입고는 같은 상태 객체를 돌려준다. 용량을 넘는 입고도 반영되지 않는다"
+      }
+    ],
+    "defectRefs": [],
+    "action": "없는 자원, 점유된 슬롯에 다른 자원, 용량을 넘는 수량을 각각 넣는다",
+    "bindings": [
+      {
+        "bindingId": "main",
+        "assertionRefs": [
+          {
+            "assertionId": "ASSERT-FG03-MIX",
+            "version": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "CASE-FG03-QTY",
+    "version": 1,
+    "title": "0, 소수, 음수 수량은 재고를 바꾸지 않는다",
+    "state": "READY",
+    "level": "L1",
+    "purpose": [
+      "EXCEPTION"
+    ],
+    "target": [
+      "LOGIC"
+    ],
+    "requirements": [
+      {
+        "id": "UR-03-006",
+        "coverage": "PARTIAL",
+        "scope": "음수 소비는 invalid-quantity로 거부되고 상태가 유지된다"
+      },
+      {
+        "id": "SR-03-002",
+        "coverage": "PARTIAL",
+        "scope": "0개와 소수 입고도 거부된다. 이 입력 제한을 별도의 제품 수량 규칙으로 정하지 않는다"
+      }
+    ],
+    "defectRefs": [],
+    "action": "빈 재고에 0개, 1.5개 입고와 음수 소비를 각각 시도한다",
+    "bindings": [
+      {
+        "bindingId": "main",
+        "assertionRefs": [
+          {
+            "assertionId": "ASSERT-FG03-QTY",
+            "version": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "CASE-FG03-SAFE",
+    "version": 1,
+    "title": "안전한 정수로 표현되지 않는 부피 곱은 입고되지 않는다",
+    "state": "READY",
+    "level": "L1",
+    "purpose": [
+      "EXCEPTION"
+    ],
+    "target": [
+      "LOGIC"
+    ],
+    "requirements": [
+      {
+        "id": "SR-03-002",
+        "coverage": "PARTIAL",
+        "scope": "단위 부피와 수량의 곱이 안전한 정수를 넘으면 invalid-quantity이고 보관량은 0으로 남는다"
+      }
+    ],
+    "defectRefs": [],
+    "action": "최대 안전 정수를 단위 부피로 둔 자원 2개의 입고를 시도한다",
+    "bindings": [
+      {
+        "bindingId": "main",
+        "assertionRefs": [
+          {
+            "assertionId": "ASSERT-FG03-SAFE",
+            "version": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "CASE-FG03-SHORT",
+    "version": 1,
+    "title": "슬롯에 있는 수량보다 많이 소비할 수 없고 빈 슬롯은 다른 자원을 받는다",
+    "state": "READY",
+    "level": "L1",
+    "purpose": [
+      "EXCEPTION",
+      "BOUNDARY"
+    ],
+    "target": [
+      "LOGIC"
+    ],
+    "requirements": [
+      {
+        "id": "UR-03-005",
+        "coverage": "PARTIAL",
+        "scope": "2개가 있는 슬롯에서 3개 소비와 다른 자원 1개 소비는 insufficient-quantity다"
+      },
+      {
+        "id": "UR-03-006",
+        "coverage": "PARTIAL",
+        "scope": "거부 뒤 재고는 그대로다. 가진 2개를 모두 소비하면 수량은 0이고 종류가 비워진다"
+      },
+      {
+        "id": "SR-03-003",
+        "coverage": "PARTIAL",
+        "scope": "비워진 슬롯에는 다른 자원을 다시 넣을 수 있다. 다른 작업의 확보는 이 시험에 없다"
+      }
+    ],
+    "defectRefs": [],
+    "action": "2개가 있는 슬롯에서 초과 소비를 거부한 뒤 모두 소비하고 다른 자원을 넣는다",
+    "bindings": [
+      {
+        "bindingId": "main",
+        "assertionRefs": [
+          {
+            "assertionId": "ASSERT-FG03-SHORT",
+            "version": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "CASE-FG03-PLACE",
+    "version": 1,
+    "title": "건설 주문과 건축소는 자원 저장소가 아니다",
+    "state": "READY",
+    "level": "L2",
+    "purpose": [
+      "EXCEPTION"
+    ],
+    "target": [
+      "LOGIC"
+    ],
+    "requirements": [
+      {
+        "id": "UR-03-003",
+        "coverage": "PARTIAL",
+        "scope": "시설 배치 주문은 저장 목록을 늘리지 않는다. 주문, 건축소, 없는 시설, 없는 슬롯에 넣는 명령은 거부된다"
+      },
+      {
+        "id": "SR-03-002",
+        "coverage": "PARTIAL",
+        "scope": "거부된 명령은 재고 상태를 바꾸지 않는다. 건설 완공 규칙은 보지 않는다"
+      }
+    ],
+    "defectRefs": [],
+    "action": "저장소가 있는 플레이에 저장 시설 주문을 내고, 주문과 건축소와 없는 위치에 입고를 시도한다",
+    "bindings": [
+      {
+        "bindingId": "main",
+        "assertionRefs": [
+          {
+            "assertionId": "ASSERT-FG03-PLACE",
+            "version": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "CASE-FG03-ALLOW",
+    "version": 1,
+    "title": "저장 정의가 허용하지 않은 자원은 슬롯에 들어가지 않는다",
+    "state": "READY",
+    "level": "L1",
+    "purpose": [
+      "EXCEPTION"
+    ],
+    "target": [
+      "LOGIC"
+    ],
+    "requirements": [
+      {
+        "id": "UR-03-001",
+        "coverage": "PARTIAL",
+        "scope": "목록에는 있으나 그 저장소가 허용하지 않은 자원은 resource-not-allowed다"
+      },
+      {
+        "id": "SR-03-001",
+        "coverage": "PARTIAL",
+        "scope": "거부 뒤 상태는 그대로다. 허용 목록의 제품 구성을 새로 정하지 않는다"
+      }
+    ],
+    "defectRefs": [],
+    "action": "자원 목록에만 있는 세 번째 자원을 허용 목록 밖의 슬롯에 넣는다",
+    "bindings": [
+      {
+        "bindingId": "main",
+        "assertionRefs": [
+          {
+            "assertionId": "ASSERT-FG03-ALLOW",
+            "version": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "CASE-FG03-STEADY",
+    "version": 1,
+    "title": "시간만 진행하면 보관 수량과 식량이 줄지 않는다",
+    "state": "READY",
+    "level": "L2",
+    "purpose": [
+      "INVARIANT"
+    ],
+    "target": [
+      "LOGIC"
+    ],
+    "requirements": [
+      {
+        "id": "UR-03-008",
+        "coverage": "PARTIAL",
+        "scope": "실제 60초 뒤 시험 자원의 경제 상태와 식량 8이 유지된다. 식량 8은 잠정 초기 수량이다"
+      },
+      {
+        "id": "SR-03-004",
+        "coverage": "PARTIAL",
+        "scope": "세션에서 5초 프레임 뒤에도 wood 24, stone 16, food 8 조회가 같다. 명시적 소비는 보지 않는다"
+      },
+      {
+        "id": "UR-03-002",
+        "coverage": "PARTIAL",
+        "scope": "한쪽 플레이의 시간 진행이 다른 플레이의 목재 수량을 바꾸지 않는다"
+      }
+    ],
+    "defectRefs": [],
+    "action": "자원을 넣은 뒤 하루를 진행하고, MVP 식량과 세션 조회를 시간 진행 전후와 비교한다",
+    "bindings": [
+      {
+        "bindingId": "hold",
+        "assertionRefs": [
+          {
+            "assertionId": "ASSERT-FG03-HOLD",
+            "version": 1
+          }
+        ]
+      },
+      {
+        "bindingId": "food",
+        "assertionRefs": [
+          {
+            "assertionId": "ASSERT-FG03-FOOD",
+            "version": 1
+          }
+        ]
+      },
+      {
+        "bindingId": "query",
+        "assertionRefs": [
+          {
+            "assertionId": "ASSERT-FG03-QUERY",
+            "version": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "CASE-FG03-AVAIL",
+    "version": 1,
+    "title": "보관량과 총량은 유지되고 신규 공급 가능량만 확보 수량만큼 줄어든다",
+    "state": "READY",
+    "level": "L1",
+    "purpose": [
+      "INVARIANT"
+    ],
+    "target": [
+      "LOGIC"
+    ],
+    "requirements": [
+      {
+        "id": "UR-03-010",
+        "coverage": "PARTIAL",
+        "scope": "보관 10과 직접 기록한 확보 4에서 보관량과 총량은 10이고 신규 공급 가능량은 6이다"
+      },
+      {
+        "id": "UR-03-005",
+        "coverage": "PARTIAL",
+        "scope": "1개를 소비해도 확보 기록은 남고 슬롯 수량은 9가 된다"
+      },
+      {
+        "id": "SR-03-003",
+        "coverage": "PARTIAL",
+        "scope": "이 시험의 확보는 조회에 직접 넣은 기록이다. 운반, 회수, 나무 위 열매는 보지 않는다"
+      }
+    ],
+    "defectRefs": [],
+    "action": "10개가 있는 상태에 확보 4를 기록하고 1개를 소비한다",
+    "bindings": [
+      {
+        "bindingId": "main",
+        "assertionRefs": [
+          {
+            "assertionId": "ASSERT-FG03-AVAIL",
+            "version": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "CASE-FG03-DEF",
+    "version": 1,
+    "title": "중복되거나 정수가 아닌 자원 정의로는 플레이를 만들지 않는다",
+    "state": "READY",
+    "level": "L1",
+    "purpose": [
+      "EXCEPTION"
+    ],
+    "target": [
+      "LOGIC"
+    ],
+    "requirements": [
+      {
+        "id": "SR-03-001",
+        "coverage": "PARTIAL",
+        "scope": "중복 자원, 중복 저장 정의, 없는 자원 참조, 0과 소수와 안전한 정수가 아닌 부피, 잘못된 초기 재고는 플레이 생성을 거부한다"
+      }
+    ],
+    "defectRefs": [],
+    "action": "자원 정의가 깨진 스테이지로 플레이 생성을 각각 시도한다",
+    "bindings": [
+      {
+        "bindingId": "main",
+        "assertionRefs": [
+          {
+            "assertionId": "ASSERT-FG03-DEF",
+            "version": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "CASE-FG03-ALLOW",
+    "version": 2,
+    "title": "저장 정의가 허용하지 않은 자원은 슬롯에 들어가지 않는다",
+    "state": "READY",
+    "level": "L1",
+    "purpose": [
+      "EXCEPTION"
+    ],
+    "target": [
+      "LOGIC"
+    ],
+    "requirements": [
+      {
+        "id": "UR-03-001",
+        "coverage": "PARTIAL",
+        "scope": "목록에는 있으나 그 저장소가 허용하지 않은 자원은 resource-not-allowed다"
+      },
+      {
+        "id": "SR-03-001",
+        "coverage": "PARTIAL",
+        "scope": "거부 뒤 상태는 그대로다. 허용 목록의 제품 구성을 새로 정하지 않는다"
+      },
+      {
+        "id": "UR-09-003",
+        "coverage": "PARTIAL",
+        "scope": "저장 정의가 허용하지 않은 자원은 슬롯에 들어가지 않는다. 용량 한도는 이 시험에 없다"
+      }
+    ],
+    "defectRefs": [],
+    "action": "자원 목록에만 있는 세 번째 자원을 허용 목록 밖의 슬롯에 넣는다",
+    "bindings": [
+      {
+        "bindingId": "main",
+        "assertionRefs": [
+          {
+            "assertionId": "ASSERT-FG03-ALLOW",
+            "version": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "CASE-FG03-VOLUME",
+    "version": 2,
+    "title": "한 자원의 단위 부피는 같은 슬롯의 모든 입고에 같이 적용된다",
+    "state": "READY",
+    "level": "L1",
+    "purpose": [
+      "BOUNDARY"
+    ],
+    "target": [
+      "LOGIC"
+    ],
+    "requirements": [
+      {
+        "id": "UR-03-001",
+        "coverage": "PARTIAL",
+        "scope": "단위 부피 2인 자원을 2개와 3개 넣으면 수량은 5다. 부피 숫자는 이 시험 시설의 값이다"
+      },
+      {
+        "id": "SR-03-001",
+        "coverage": "PARTIAL",
+        "scope": "슬롯 용량을 넘는 다음 1개는 capacity-exceeded로 거부되고 기존 수량이 유지된다"
+      },
+      {
+        "id": "UR-09-015",
+        "coverage": "PARTIAL",
+        "scope": "한 자원의 단위 부피는 같은 슬롯의 모든 입고에 같이 적용된다. 부피 숫자는 이 시험 시설의 값이다"
+      },
+      {
+        "id": "UR-09-016",
+        "coverage": "PARTIAL",
+        "scope": "단위 부피를 반영한 슬롯 용량을 넘는 다음 1개는 거부되고 기존 수량이 유지된다"
+      }
+    ],
+    "defectRefs": [],
+    "action": "단위 부피가 2인 자원을 용량 10인 슬롯에 나누어 넣고 한 개를 더 시도한다",
+    "bindings": [
+      {
+        "bindingId": "main",
+        "assertionRefs": [
+          {
+            "assertionId": "ASSERT-FG03-VOLUME",
+            "version": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "CASE-FG03-MIX",
+    "version": 2,
+    "title": "없는 자원, 슬롯 혼합, 용량 초과 입고는 재고를 바꾸지 않는다",
+    "state": "READY",
+    "level": "L1",
+    "purpose": [
+      "EXCEPTION"
+    ],
+    "target": [
+      "LOGIC"
+    ],
+    "requirements": [
+      {
+        "id": "UR-03-001",
+        "coverage": "PARTIAL",
+        "scope": "목록에 없는 자원과 다른 종류의 혼합 입고는 거부된다"
+      },
+      {
+        "id": "SR-03-002",
+        "coverage": "PARTIAL",
+        "scope": "거부된 입고는 같은 상태 객체를 돌려준다. 용량을 넘는 입고도 반영되지 않는다"
+      },
+      {
+        "id": "UR-09-003",
+        "coverage": "PARTIAL",
+        "scope": "점유된 슬롯에 다른 자원과 용량을 넘는 입고는 재고를 바꾸지 않는다"
+      },
+      {
+        "id": "UR-09-014",
+        "coverage": "PARTIAL",
+        "scope": "점유된 슬롯에 다른 종류의 자원을 넣으면 mixed-resource로 거부된다"
+      },
+      {
+        "id": "UR-09-016",
+        "coverage": "PARTIAL",
+        "scope": "용량을 넘는 입고는 capacity-exceeded로 거부되고 재고가 유지된다"
+      }
+    ],
+    "defectRefs": [],
+    "action": "없는 자원, 점유된 슬롯에 다른 자원, 용량을 넘는 수량을 각각 넣는다",
+    "bindings": [
+      {
+        "bindingId": "main",
+        "assertionRefs": [
+          {
+            "assertionId": "ASSERT-FG03-MIX",
+            "version": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "CASE-FG03-CURRENCY",
+    "version": 1,
+    "title": "생산, 소비, 공급은 화폐 필드 없이 자원 수량만 바꾼다",
+    "state": "READY",
+    "level": "L2",
+    "purpose": [
+      "HAPPY",
+      "INVARIANT"
+    ],
+    "target": [
+      "LOGIC"
+    ],
+    "requirements": [
+      {
+        "id": "UR-03-009",
+        "coverage": "PARTIAL",
+        "scope": "제재 생산, 저장 목재 소비, 채집 공급이 화폐 키 없이 진행되고 목재와 판재 수량만 바뀐다. 비화폐 거래의 추가 여부는 보지 않는다"
+      },
+      {
+        "id": "SR-03-005",
+        "coverage": "PARTIAL",
+        "scope": "생산, 소비, 공급 전후에 currency, money, coin, gold, wallet, cash, balance 키가 없다. 화폐 잔액이나 지출을 요구하는 명령도 이 시험에 없다"
+      }
+    ],
+    "defectRefs": [],
+    "action": "화폐 키가 없는 상태에서 판재 1을 생산하고 저장 목재 1을 소비한 뒤 채집 목재 1을 공급한다",
+    "bindings": [
+      {
+        "bindingId": "main",
+        "assertionRefs": [
+          {
+            "assertionId": "ASSERT-FG03-CURRENCY",
+            "version": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "CASE-FG03-CONSERVE",
+    "version": 1,
+    "title": "창고 목재를 제재소로 옮겨 한 번 소비하고 판재 수량을 보존한다",
+    "state": "READY",
+    "level": "L2",
+    "purpose": [
+      "INVARIANT"
+    ],
+    "target": [
+      "LOGIC"
+    ],
+    "requirements": [
+      {
+        "id": "UR-03-003",
+        "coverage": "PARTIAL",
+        "scope": "제재 산출 판재 1이 총보유량에 한 번 반영된다"
+      },
+      {
+        "id": "UR-03-004",
+        "coverage": "PARTIAL",
+        "scope": "투입 목재 1이 생산 완료 때 한 번 줄어든다"
+      },
+      {
+        "id": "SR-03-002",
+        "coverage": "PARTIAL",
+        "scope": "창고 출고와 생산 투입이 목재 수량을 중복 차감하지 않는다"
+      }
+    ],
+    "defectRefs": [],
+    "action": "저장 목재 2가 있는 제재소에 작업자를 배정하고 판재 1이 생길 때까지 진행한다",
+    "bindings": [
+      {
+        "bindingId": "main",
+        "assertionRefs": [
+          {
+            "assertionId": "ASSERT-FG03-CONSERVE",
+            "version": 1
+          }
+        ]
+      }
+    ]
+  }
+]

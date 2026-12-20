@@ -1,0 +1,10 @@
+[
+  {
+    "id": "DEF-FG04-LAST-WORKSHOP",
+    "title": "코어가 마지막 건축소 철거를 접수한다",
+    "symptom": "단독 완성 건축소의 배정을 해제한 뒤 cancelTargets가 null 대신 철거 대기를 생성했다.",
+    "source": "tests/workshop-boundary.test.ts 및 tests/cursor-construction-core.test.ts",
+    "status": "VERIFIED",
+    "fixRef": "packages/game-core/src/construction/cancel.ts · 일괄 및 대기 중인 철거 제외 후 완성 건축소 확인"
+  }
+]

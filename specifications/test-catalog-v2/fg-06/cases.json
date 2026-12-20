@@ -1,0 +1,524 @@
+[
+  {
+    "id": "CASE-FG06-EMPTY",
+    "version": 1,
+    "title": "MVP 도시에는 노동 정의와 배정 시설이 없다",
+    "state": "READY",
+    "level": "L1",
+    "purpose": ["HAPPY"],
+    "target": ["LOGIC"],
+    "requirements": [
+      {
+        "id": "SR-06-001",
+        "coverage": "PARTIAL",
+        "scope": "MVP 스테이지의 노동 목록과 시설 배정은 비어 있다. 건축소와 저장소 조회도 비어 있다"
+      }
+    ],
+    "defectRefs": [],
+    "action": "MVP 스테이지로 플레이를 만들고 노동 목록과 시설 조회를 본다",
+    "bindings": [
+      {
+        "bindingId": "main",
+        "assertionRefs": [{ "assertionId": "ASSERT-FG06-EMPTY", "version": 1 }]
+      }
+    ]
+  },
+  {
+    "id": "CASE-FG06-COPY",
+    "version": 1,
+    "title": "시작 노동 자격은 플레이마다 따로 복사된다",
+    "state": "READY",
+    "level": "L1",
+    "purpose": ["INVARIANT"],
+    "target": ["LOGIC"],
+    "requirements": [
+      {
+        "id": "SR-06-001",
+        "coverage": "PARTIAL",
+        "scope": "두 플레이는 자격 목록과 노동 목록 객체를 공유하지 않는다. 원본을 바꿔도 이미 만든 플레이의 자격은 유지된다"
+      }
+    ],
+    "defectRefs": [],
+    "action": "같은 스테이지로 두 플레이를 만든 뒤 원본 자격을 바꾼다",
+    "bindings": [
+      {
+        "bindingId": "main",
+        "assertionRefs": [{ "assertionId": "ASSERT-FG06-COPY", "version": 1 }]
+      }
+    ]
+  },
+  {
+    "id": "CASE-FG06-SHORT",
+    "version": 1,
+    "title": "목표 인원은 배정 가능한 주민보다 많아도 유지되고 자격 없는 주민은 빠진다",
+    "state": "READY",
+    "level": "L2",
+    "purpose": ["BOUNDARY"],
+    "target": ["LOGIC"],
+    "requirements": [
+      {
+        "id": "UR-06-016",
+        "coverage": "PARTIAL",
+        "scope": "목표 3은 유지되고 자격 있는 2명만 배정된다. 부족 1은 대기열에 남는다"
+      },
+      {
+        "id": "UR-06-004",
+        "coverage": "PARTIAL",
+        "scope": "eligible이 false인 주민은 배정되지 않는다. 어린이 생애 단계는 이 테스트에 없다"
+      },
+      {
+        "id": "SR-06-001",
+        "coverage": "PARTIAL",
+        "scope": "시설 정원 안에서 목표와 실제 배정 인원이 구분된다"
+      },
+      {
+        "id": "SR-06-003",
+        "coverage": "PARTIAL",
+        "scope": "가용 인원보다 큰 목표가 유지되고 부족 좌석이 대기열에 기록된다"
+      }
+    ],
+    "defectRefs": [],
+    "action": "정원 3인 시설의 목표를 3으로 두고 자격 있는 주민 둘과 자격 없는 주민 하나를 본다",
+    "bindings": [
+      {
+        "bindingId": "main",
+        "assertionRefs": [{ "assertionId": "ASSERT-FG06-SHORT", "version": 1 }]
+      }
+    ]
+  },
+  {
+    "id": "CASE-FG06-ONE",
+    "version": 1,
+    "title": "한 주민은 한 시설에만 배정되고 인원 감소는 최근 배정부터 해제한다",
+    "state": "READY",
+    "level": "L2",
+    "purpose": ["HAPPY"],
+    "target": ["LOGIC"],
+    "requirements": [
+      {
+        "id": "UR-06-001",
+        "coverage": "PARTIAL",
+        "scope": "시설마다 목표 인원을 지정하면 그 수만큼 자격 있는 주민이 배정된다"
+      },
+      {
+        "id": "UR-06-002",
+        "coverage": "PARTIAL",
+        "scope": "목표를 2에서 1로 낮추면 최근 배정 주민이 빠지고 목표는 1이 된다"
+      },
+      {
+        "id": "UR-06-005",
+        "coverage": "PARTIAL",
+        "scope": "두 시설에 한 명씩 배정하면 같은 주민이 양쪽에 들어가지 않는다. 동시에 두 행동을 하는지는 보지 않는다"
+      },
+      {
+        "id": "SR-06-001",
+        "coverage": "PARTIAL",
+        "scope": "배정과 해제가 해당 시설의 배정 목록에 반영된다"
+      }
+    ],
+    "defectRefs": [],
+    "action": "두 시설에 각각 목표 1을 두고, 한 시설의 목표를 2에서 1로 줄인다",
+    "bindings": [
+      {
+        "bindingId": "main",
+        "assertionRefs": [{ "assertionId": "ASSERT-FG06-ONE", "version": 1 }]
+      }
+    ]
+  },
+  {
+    "id": "CASE-FG06-CAP",
+    "version": 1,
+    "title": "시설 정원을 넘는 목표와 노동 시설이 아닌 대상은 상태를 바꾸지 않는다",
+    "state": "READY",
+    "level": "L2",
+    "purpose": ["EXCEPTION"],
+    "target": ["LOGIC"],
+    "requirements": [
+      {
+        "id": "UR-06-003",
+        "coverage": "PARTIAL",
+        "scope": "정원 1인 시설의 목표 2는 capacity-exceeded로 거부되고 같은 상태가 유지된다"
+      },
+      {
+        "id": "SR-06-001",
+        "coverage": "PARTIAL",
+        "scope": "없는 시설, 노동 정의가 없는 건축소, 음수 목표는 배정을 만들지 않는다"
+      }
+    ],
+    "defectRefs": [],
+    "action": "정원 초과, 없는 시설, 건축소, 음수 목표를 각각 지정한다",
+    "bindings": [
+      {
+        "bindingId": "main",
+        "assertionRefs": [{ "assertionId": "ASSERT-FG06-CAP", "version": 1 }]
+      }
+    ]
+  },
+  {
+    "id": "CASE-FG06-FIFO",
+    "version": 1,
+    "title": "나중 요청을 줄여도 먼저 남은 부족 인원과 다른 시설의 대기는 유지된다",
+    "state": "READY",
+    "level": "L2",
+    "purpose": ["INVARIANT"],
+    "target": ["LOGIC"],
+    "requirements": [
+      {
+        "id": "UR-06-017",
+        "coverage": "PARTIAL",
+        "scope": "먼저 기록된 부족 좌석이 나중 요청보다 앞에 남는다. 같은 목표를 다시 지정해도 대기열은 늘지 않는다"
+      },
+      {
+        "id": "SR-06-003",
+        "coverage": "PARTIAL",
+        "scope": "뒤 시설의 대기와 앞 시설의 기존 부족이 목표 감축 뒤에도 순서를 유지한다. 건설 지시 순서는 보지 않는다"
+      }
+    ],
+    "defectRefs": [],
+    "action": "자격 주민이 한 명인 상태에서 두 시설의 부족 요청을 만든 뒤 앞 시설의 나중 요청만 취소한다",
+    "bindings": [
+      {
+        "bindingId": "main",
+        "assertionRefs": [{ "assertionId": "ASSERT-FG06-FIFO", "version": 1 }]
+      }
+    ]
+  },
+  {
+    "id": "CASE-FG06-SURPLUS",
+    "version": 1,
+    "title": "목표를 낮추면 가장 최근 요청의 남는 좌석만 취소된다",
+    "state": "READY",
+    "level": "L2",
+    "purpose": ["BOUNDARY"],
+    "target": ["LOGIC"],
+    "requirements": [
+      {
+        "id": "UR-06-002",
+        "coverage": "PARTIAL",
+        "scope": "배정된 주민이 없는 목표 2를 1로 낮추면 대기 좌석 1과 목표 1이 남는다"
+      },
+      {
+        "id": "SR-06-003",
+        "coverage": "PARTIAL",
+        "scope": "취소는 최근 요청의 초과분이다. 앞선 부족 좌석 하나를 지우지 않는다"
+      }
+    ],
+    "defectRefs": [],
+    "action": "자격 주민이 없는 시설의 목표를 2로 둔 뒤 1로 낮춘다",
+    "bindings": [
+      {
+        "bindingId": "main",
+        "assertionRefs": [{ "assertionId": "ASSERT-FG06-SURPLUS", "version": 1 }]
+      }
+    ]
+  },
+  {
+    "id": "CASE-FG06-FILL",
+    "version": 1,
+    "title": "자격이 생기면 가장 오래된 빈 좌석부터 채우고 자격을 잃어도 목표는 유지된다",
+    "state": "READY",
+    "level": "L2",
+    "purpose": ["RECOVERY"],
+    "target": ["LOGIC"],
+    "requirements": [
+      {
+        "id": "UR-06-011",
+        "coverage": "PARTIAL",
+        "scope": "자격이 생긴 미배정 주민이 비어 있던 목표 좌석에 배정된다"
+      },
+      {
+        "id": "UR-06-016",
+        "coverage": "PARTIAL",
+        "scope": "자격을 잃으면 그 주민만 빠지고 목표는 남으며 빈 좌석이 다시 대기열에 들어간다"
+      },
+      {
+        "id": "UR-06-004",
+        "coverage": "PARTIAL",
+        "scope": "없는 주민의 자격 변경은 상태를 바꾸지 않는다. 어린이 생애 단계는 만들지 않는다"
+      },
+      {
+        "id": "SR-06-001",
+        "coverage": "PARTIAL",
+        "scope": "자격 변경이 목표 인원과 배정 목록에 반영된다. 같은 상태에서는 재배정이 일어나지 않는다"
+      }
+    ],
+    "defectRefs": [],
+    "action": "빈 대기 좌석에 자격을 주고, 배정된 주민의 자격을 뺀 뒤 다른 주민에게 자격을 준다",
+    "bindings": [
+      {
+        "bindingId": "main",
+        "assertionRefs": [{ "assertionId": "ASSERT-FG06-FILL", "version": 1 }]
+      }
+    ]
+  },
+  {
+    "id": "CASE-FG06-SITE",
+    "version": 1,
+    "title": "건설 주문은 노동 시설이 아니고 시설 노동을 지우면 그 배정과 대기만 사라진다",
+    "state": "READY",
+    "level": "L2",
+    "purpose": ["EXCEPTION"],
+    "target": ["LOGIC"],
+    "requirements": [
+      {
+        "id": "SR-06-007",
+        "coverage": "PARTIAL",
+        "scope": "시설 노동 기록을 지우면 그 시설의 목표, 배정, 대기가 사라진다. 출근과 퇴근 이동은 보지 않는다"
+      },
+      {
+        "id": "SR-06-001",
+        "coverage": "PARTIAL",
+        "scope": "이미 있는 노동 시설과 없는 시설, 건설 주문에는 노동 기록이 새로 생기지 않는다. 노동 정의가 없는 시설을 놓아도 배정 목록은 늘지 않는다"
+      }
+    ],
+    "defectRefs": [],
+    "action": "기존 노동 시설과 건설 주문을 노동 기록 생성에 넘기고, 배정이 있는 시설의 노동 기록을 지운 뒤 다시 만든다",
+    "bindings": [
+      {
+        "bindingId": "main",
+        "assertionRefs": [{ "assertionId": "ASSERT-FG06-SITE", "version": 1 }]
+      }
+    ]
+  },
+  {
+    "id": "CASE-FG06-MOVE",
+    "version": 1,
+    "title": "배정은 주민을 옮기지 않고 이동과 시간 진행은 배정을 지우지 않는다",
+    "state": "READY",
+    "level": "L2",
+    "purpose": ["INVARIANT"],
+    "target": ["LOGIC"],
+    "requirements": [
+      {
+        "id": "UR-06-018",
+        "coverage": "PARTIAL",
+        "scope": "배정 명령은 주민 위치와 이동 상태를 바꾸지 않는다. 개발용 이동 명령과 시간 진행 뒤에도 배정과 대기열은 유지된다. 자율 배회 반경과 대기 시간은 보지 않는다"
+      },
+      {
+        "id": "SR-06-005",
+        "coverage": "PARTIAL",
+        "scope": "이동만으로 배정 인원이 줄지 않는다. 식량을 찾지 못한 뒤의 복귀는 보지 않는다"
+      }
+    ],
+    "defectRefs": [],
+    "action": "목표 1을 지정한 뒤 그 주민에게 목적지를 주고 5초를 진행한다. 자격 주민이 없는 대기열도 같이 진행한다",
+    "bindings": [
+      {
+        "bindingId": "main",
+        "assertionRefs": [{ "assertionId": "ASSERT-FG06-MOVE", "version": 1 }]
+      }
+    ]
+  },
+  {
+    "id": "CASE-FG06-PHASE",
+    "version": 1,
+    "title": "스테이지 기본 시간표는 08:00~17:00 근무, 17:00~23:00 휴식, 그 밖은 수면이다",
+    "state": "READY",
+    "level": "L1",
+    "purpose": ["BOUNDARY"],
+    "target": ["LOGIC"],
+    "requirements": [
+      {
+        "id": "UR-06-006",
+        "coverage": "PARTIAL",
+        "scope": "기본 시간표에서 08:00과 16:59는 근무, 17:00과 22:59는 휴식, 23:00과 00:00과 07:59는 수면이다. 직업별 shift는 이 테스트에 없다"
+      },
+      {
+        "id": "SR-06-004",
+        "coverage": "PARTIAL",
+        "scope": "구간은 시작을 포함하고 끝을 포함하지 않는다. 근무 중 욕구 중단과 야간 귀가 예외는 보지 않는다"
+      }
+    ],
+    "defectRefs": [],
+    "action": "MVP 스테이지의 하루 경계 시각을 dayPhase로 구분한다",
+    "bindings": [
+      {
+        "bindingId": "main",
+        "assertionRefs": [{ "assertionId": "ASSERT-FG06-PHASE", "version": 1 }]
+      }
+    ]
+  },
+  {
+    "id": "CASE-FG06-REST",
+    "version": 1,
+    "title": "휴식 시각에 지정한 목표와 배정은 남고 새 운반은 생기지 않는다",
+    "state": "READY",
+    "level": "L2",
+    "purpose": ["BOUNDARY"],
+    "target": ["LOGIC"],
+    "requirements": [
+      {
+        "id": "UR-06-006",
+        "coverage": "PARTIAL",
+        "scope": "18:00에 목표를 지정하면 배정이 저장되고 주민은 대기한다. 자율 휴식의 행동 선택은 보지 않는다"
+      },
+      {
+        "id": "SR-06-004",
+        "coverage": "PARTIAL",
+        "scope": "휴식 구간의 배정은 새 운반을 시작하지 않는다"
+      },
+      {
+        "id": "SR-06-005",
+        "coverage": "PARTIAL",
+        "scope": "일시정지 중에도 배정 인원은 유지된다. 정지 자체의 시간 규칙은 여기서 정하지 않는다"
+      }
+    ],
+    "defectRefs": [],
+    "action": "18:00에 목표 1을 지정하고 일시정지한 뒤 5초를 진행한다",
+    "bindings": [
+      {
+        "bindingId": "main",
+        "assertionRefs": [{ "assertionId": "ASSERT-FG06-REST", "version": 1 }]
+      }
+    ]
+  },
+  {
+    "id": "CASE-FG06-PANEL",
+    "version": 1,
+    "title": "노동 패널은 노동 시설이 아닐 때 숨고 목표와 부족, 대기 순서를 조회와 같이 보여 준다",
+    "state": "READY",
+    "level": "L1",
+    "purpose": ["HAPPY"],
+    "target": ["UI"],
+    "requirements": [
+      {
+        "id": "UR-06-001",
+        "coverage": "PARTIAL",
+        "scope": "세션에서 바꾼 목표가 패널의 목표, 배정, 부족, 대기 순서로 반영된다. 실제 화면 클릭은 보지 않는다"
+      },
+      {
+        "id": "SR-06-001",
+        "coverage": "PARTIAL",
+        "scope": "MVP 도시의 건축소와 저장소, 선택이 없으면 패널이 숨는다"
+      }
+    ],
+    "defectRefs": [],
+    "action": "빈 선택과 MVP 시설을 조회한 뒤 개발 노동 장면에서 목표를 바꾸고 부족 대기열을 본다",
+    "bindings": [
+      {
+        "bindingId": "hidden",
+        "assertionRefs": [{ "assertionId": "ASSERT-FG06-HIDDEN", "version": 1 }]
+      },
+      {
+        "bindingId": "staffed",
+        "assertionRefs": [{ "assertionId": "ASSERT-FG06-STAFFED", "version": 1 }]
+      },
+      {
+        "bindingId": "queue",
+        "assertionRefs": [{ "assertionId": "ASSERT-FG06-QUEUE", "version": 1 }]
+      }
+    ]
+  },
+  {
+    "id": "CASE-FG06-SECOND",
+    "version": 1,
+    "title": "한 주민이 두 시설에 동시에 배정되지 않고 해제된 주민은 대기 시설로 충원된다",
+    "state": "READY",
+    "level": "L2",
+    "purpose": ["RECOVERY"],
+    "target": ["LOGIC"],
+    "requirements": [
+      {
+        "id": "UR-06-005",
+        "coverage": "PARTIAL",
+        "scope": "두 시설의 배정 목록에 같은 주민이 동시에 들어가지 않는다"
+      },
+      {
+        "id": "UR-06-016",
+        "coverage": "PARTIAL",
+        "scope": "앞 시설의 목표를 줄여 풀린 주민이 뒤 시설의 부족 좌석을 채운다"
+      },
+      {
+        "id": "UR-06-017",
+        "coverage": "PARTIAL",
+        "scope": "프레임이 진행된 뒤 대기 시설의 배정 인원이 늘어난다. 요청 시각의 전체 순서는 이 테스트가 따로 세지 않는다"
+      },
+      {
+        "id": "SR-06-003",
+        "coverage": "PARTIAL",
+        "scope": "부족 시설의 목표는 유지된 채 가용 주민이 충원된다"
+      }
+    ],
+    "defectRefs": [],
+    "action": "두 시설의 목표를 2로 둔 뒤 앞 시설을 1로 줄이고 프레임을 진행한다",
+    "bindings": [
+      {
+        "bindingId": "main",
+        "assertionRefs": [{ "assertionId": "ASSERT-FG06-SECOND", "version": 1 }]
+      }
+    ]
+  },
+  {
+    "id": "CASE-FG06-MEAL",
+    "version": 1,
+    "title": "근무 중 식사는 제재 노동을 멈추고 배정을 유지한 채 재개한다",
+    "state": "READY",
+    "level": "L2",
+    "purpose": ["INTERRUPTION", "RECOVERY"],
+    "target": ["LOGIC"],
+    "requirements": [
+      {
+        "id": "UR-06-007",
+        "coverage": "PARTIAL",
+        "scope": "가공 중 배고픔이 생기면 식사 작업이 시작되고 남은 가공량과 투입 목재 1이 유지된다. 농업·임업·열매 식사는 보지 않는다"
+      },
+      {
+        "id": "UR-06-008",
+        "coverage": "PARTIAL",
+        "scope": "식사 뒤 같은 배정으로 판재 1이 생기고 목재를 다시 넣지 않는다. 다른 욕구 종류는 보지 않는다"
+      },
+      {
+        "id": "SR-06-004",
+        "coverage": "PARTIAL",
+        "scope": "근무 창을 연 시험 스테이지에서 식사 중단과 재개가 일어난다. 기본 08~17 경계는 PHASE가 본다"
+      },
+      {
+        "id": "SR-06-007",
+        "coverage": "PARTIAL",
+        "scope": "식사 중에도 제재소 배정 목록은 resident-1을 유지한다. 첫 업무 전 출근 방문은 보지 않는다"
+      }
+    ],
+    "defectRefs": [],
+    "action": "제재 가공을 시작한 뒤 주민을 배고프게 하고 식사와 가공 완료를 본다",
+    "bindings": [
+      {
+        "bindingId": "main",
+        "assertionRefs": [{ "assertionId": "ASSERT-FG06-MEAL", "version": 1 }]
+      }
+    ]
+  },
+  {
+    "id": "CASE-FG06-CONFLICT",
+    "version": 1,
+    "title": "한 주민만 있을 때 두 번째 시설 요청은 그 주민을 가져가지 않는다",
+    "state": "READY",
+    "level": "L2",
+    "purpose": ["EXCEPTION", "INVARIANT"],
+    "target": ["LOGIC"],
+    "requirements": [
+      {
+        "id": "UR-06-005",
+        "coverage": "PARTIAL",
+        "scope": "자격 주민이 한 명이면 첫 시설에만 배정되고 둘째 시설 목록은 비어 있다. 동시에 두 행동을 하는지는 보지 않는다"
+      },
+      {
+        "id": "UR-06-016",
+        "coverage": "PARTIAL",
+        "scope": "둘째 시설의 목표 1은 유지되고 부족 1이 대기열에 남는다"
+      },
+      {
+        "id": "SR-06-003",
+        "coverage": "PARTIAL",
+        "scope": "가용 인원이 없으면 나중 요청의 부족 좌석이 대기열에 기록된다"
+      }
+    ],
+    "defectRefs": [],
+    "action": "주민 한 명인 도시에서 두 시설의 목표를 차례로 1로 둔다",
+    "bindings": [
+      {
+        "bindingId": "main",
+        "assertionRefs": [{ "assertionId": "ASSERT-FG06-CONFLICT", "version": 1 }]
+      }
+    ]
+  }
+]

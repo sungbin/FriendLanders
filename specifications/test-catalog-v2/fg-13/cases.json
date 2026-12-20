@@ -1,0 +1,1123 @@
+[
+  {
+    "id": "CASE-FG13-PRODUCT",
+    "version": 1,
+    "title": "제품 JSON의 하루 길이와 창고 용량을 마을 해석 경로로 읽는다",
+    "state": "READY",
+    "level": "L1",
+    "purpose": [
+      "HAPPY"
+    ],
+    "target": [
+      "LOGIC"
+    ],
+    "requirements": [
+      {
+        "id": "UR-13-016",
+        "coverage": "PARTIAL",
+        "scope": "제품 JSON의 하루 길이와 창고 용량을 마을 해석 경로로 읽는다"
+      },
+      {
+        "id": "SR-13-004",
+        "coverage": "PARTIAL",
+        "scope": "제품 JSON의 하루 길이와 창고 용량을 마을 해석 경로로 읽는다"
+      }
+    ],
+    "defectRefs": [],
+    "action": "마을 설정 시험에서 다음 조건을 확인한다. 제품 JSON의 하루 길이와 창고 용량을 마을 해석 경로로 읽는다",
+    "bindings": [
+      {
+        "bindingId": "check-1",
+        "assertionRefs": [
+          {
+            "assertionId": "ASSERT-FG13-PRODUCT-1",
+            "version": 1
+          }
+        ]
+      },
+      {
+        "bindingId": "check-2",
+        "assertionRefs": [
+          {
+            "assertionId": "ASSERT-FG13-PRODUCT-2",
+            "version": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "CASE-FG13-INHERIT",
+    "version": 1,
+    "title": "마을별 식사량과 미지정 항목의 공통 기본값을 함께 적용한다",
+    "state": "READY",
+    "level": "L1",
+    "purpose": [
+      "HAPPY"
+    ],
+    "target": [
+      "LOGIC"
+    ],
+    "requirements": [
+      {
+        "id": "UR-13-016",
+        "coverage": "PARTIAL",
+        "scope": "마을별 식사량과 미지정 항목의 공통 기본값을 함께 적용한다"
+      },
+      {
+        "id": "SR-13-004",
+        "coverage": "PARTIAL",
+        "scope": "마을별 식사량과 미지정 항목의 공통 기본값을 함께 적용한다"
+      }
+    ],
+    "defectRefs": [],
+    "action": "마을 설정 시험에서 다음 조건을 확인한다. 마을별 식사량과 미지정 항목의 공통 기본값을 함께 적용한다",
+    "bindings": [
+      {
+        "bindingId": "check-1",
+        "assertionRefs": [
+          {
+            "assertionId": "ASSERT-FG13-INHERIT-1",
+            "version": 1
+          }
+        ]
+      },
+      {
+        "bindingId": "check-2",
+        "assertionRefs": [
+          {
+            "assertionId": "ASSERT-FG13-INHERIT-2",
+            "version": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "CASE-FG13-MVP",
+    "version": 1,
+    "title": "독립 MVP에는 마을 설정을 주입하지 않는다",
+    "state": "READY",
+    "level": "L1",
+    "purpose": [
+      "HAPPY"
+    ],
+    "target": [
+      "LOGIC"
+    ],
+    "requirements": [
+      {
+        "id": "UR-13-016",
+        "coverage": "PARTIAL",
+        "scope": "독립 MVP에는 마을 설정을 주입하지 않는다"
+      },
+      {
+        "id": "SR-13-004",
+        "coverage": "PARTIAL",
+        "scope": "독립 MVP에는 마을 설정을 주입하지 않는다"
+      }
+    ],
+    "defectRefs": [],
+    "action": "마을 설정 시험에서 다음 조건을 확인한다. 독립 MVP에는 마을 설정을 주입하지 않는다",
+    "bindings": [
+      {
+        "bindingId": "check-1",
+        "assertionRefs": [
+          {
+            "assertionId": "ASSERT-FG13-MVP-1",
+            "version": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "CASE-FG13-INVALID",
+    "version": 1,
+    "title": "필수값 누락과 형식·키·시각 오류를 거부한다",
+    "state": "READY",
+    "level": "L1",
+    "purpose": [
+      "EXCEPTION"
+    ],
+    "target": [
+      "LOGIC"
+    ],
+    "requirements": [
+      {
+        "id": "SR-13-004",
+        "coverage": "PARTIAL",
+        "scope": "필수값 누락과 형식·키·시각 오류를 거부한다"
+      }
+    ],
+    "defectRefs": [],
+    "action": "마을 설정 시험에서 다음 조건을 확인한다. 필수값 누락과 형식·키·시각 오류를 거부한다",
+    "bindings": [
+      {
+        "bindingId": "check-1",
+        "assertionRefs": [
+          {
+            "assertionId": "ASSERT-FG13-INVALID-1",
+            "version": 1
+          }
+        ]
+      },
+      {
+        "bindingId": "check-2",
+        "assertionRefs": [
+          {
+            "assertionId": "ASSERT-FG13-INVALID-2",
+            "version": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "CASE-FG13-CLOCK",
+    "version": 1,
+    "title": "근무와 수면 중첩 및 잘못된 하루 틱 수를 거부한다",
+    "state": "READY",
+    "level": "L1",
+    "purpose": [
+      "EXCEPTION"
+    ],
+    "target": [
+      "LOGIC"
+    ],
+    "requirements": [
+      {
+        "id": "SR-13-004",
+        "coverage": "PARTIAL",
+        "scope": "근무와 수면 중첩 및 잘못된 하루 틱 수를 거부한다"
+      }
+    ],
+    "defectRefs": [],
+    "action": "마을 설정 시험에서 다음 조건을 확인한다. 근무와 수면 중첩 및 잘못된 하루 틱 수를 거부한다",
+    "bindings": [
+      {
+        "bindingId": "check-1",
+        "assertionRefs": [
+          {
+            "assertionId": "ASSERT-FG13-CLOCK-1",
+            "version": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "CASE-FG13-BUFFER",
+    "version": 1,
+    "title": "제재 한 회 산출량보다 작은 버퍼를 거부한다",
+    "state": "READY",
+    "level": "L1",
+    "purpose": [
+      "EXCEPTION"
+    ],
+    "target": [
+      "LOGIC"
+    ],
+    "requirements": [
+      {
+        "id": "SR-13-004",
+        "coverage": "PARTIAL",
+        "scope": "제재 한 회 산출량보다 작은 버퍼를 거부한다"
+      }
+    ],
+    "defectRefs": [],
+    "action": "마을 설정 시험에서 다음 조건을 확인한다. 제재 한 회 산출량보다 작은 버퍼를 거부한다",
+    "bindings": [
+      {
+        "bindingId": "check-1",
+        "assertionRefs": [
+          {
+            "assertionId": "ASSERT-FG13-BUFFER-1",
+            "version": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "CASE-FG13-STAGE",
+    "version": 1,
+    "title": "슬롯 수와 작물·원목 수량 및 재탐색 간격을 스테이지에 전달한다",
+    "state": "READY",
+    "level": "L1",
+    "purpose": [
+      "HAPPY"
+    ],
+    "target": [
+      "LOGIC"
+    ],
+    "requirements": [
+      {
+        "id": "UR-13-016",
+        "coverage": "PARTIAL",
+        "scope": "슬롯 수와 작물·원목 수량 및 재탐색 간격을 스테이지에 전달한다"
+      },
+      {
+        "id": "SR-13-004",
+        "coverage": "PARTIAL",
+        "scope": "슬롯 수와 작물·원목 수량 및 재탐색 간격을 스테이지에 전달한다"
+      }
+    ],
+    "defectRefs": [],
+    "action": "마을 설정 시험에서 다음 조건을 확인한다. 슬롯 수와 작물·원목 수량 및 재탐색 간격을 스테이지에 전달한다",
+    "bindings": [
+      {
+        "bindingId": "check-1",
+        "assertionRefs": [
+          {
+            "assertionId": "ASSERT-FG13-STAGE-1",
+            "version": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "CASE-FG13-ZERO",
+    "version": 1,
+    "title": "허용된 0을 유지하고 식사량 0이면 식사를 시작하지 않는다",
+    "state": "READY",
+    "level": "L2",
+    "purpose": [
+      "BOUNDARY"
+    ],
+    "target": [
+      "LOGIC"
+    ],
+    "requirements": [
+      {
+        "id": "UR-13-016",
+        "coverage": "PARTIAL",
+        "scope": "허용된 0을 유지하고 식사량 0이면 식사를 시작하지 않는다"
+      },
+      {
+        "id": "SR-13-004",
+        "coverage": "PARTIAL",
+        "scope": "허용된 0을 유지하고 식사량 0이면 식사를 시작하지 않는다"
+      }
+    ],
+    "defectRefs": [],
+    "action": "마을 설정 시험에서 다음 조건을 확인한다. 허용된 0을 유지하고 식사량 0이면 식사를 시작하지 않는다",
+    "bindings": [
+      {
+        "bindingId": "check-1",
+        "assertionRefs": [
+          {
+            "assertionId": "ASSERT-FG13-ZERO-1",
+            "version": 1
+          }
+        ]
+      },
+      {
+        "bindingId": "check-2",
+        "assertionRefs": [
+          {
+            "assertionId": "ASSERT-FG13-ZERO-2",
+            "version": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "CASE-FG13-PRIORITY",
+    "version": 1,
+    "title": "시연 초기값에 가리지 않고 호출자 재정의를 최우선 적용한다",
+    "state": "READY",
+    "level": "L2",
+    "purpose": [
+      "HAPPY"
+    ],
+    "target": [
+      "LOGIC"
+    ],
+    "requirements": [
+      {
+        "id": "UR-13-016",
+        "coverage": "PARTIAL",
+        "scope": "시연 초기값에 가리지 않고 호출자 재정의를 최우선 적용한다"
+      },
+      {
+        "id": "SR-13-004",
+        "coverage": "PARTIAL",
+        "scope": "시연 초기값에 가리지 않고 호출자 재정의를 최우선 적용한다"
+      }
+    ],
+    "defectRefs": [],
+    "action": "마을 설정 시험에서 다음 조건을 확인한다. 시연 초기값에 가리지 않고 호출자 재정의를 최우선 적용한다",
+    "bindings": [
+      {
+        "bindingId": "check-1",
+        "assertionRefs": [
+          {
+            "assertionId": "ASSERT-FG13-PRIORITY-1",
+            "version": 1
+          }
+        ]
+      },
+      {
+        "bindingId": "check-2",
+        "assertionRefs": [
+          {
+            "assertionId": "ASSERT-FG13-PRIORITY-2",
+            "version": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "CASE-FG13-ISOLATE",
+    "version": 1,
+    "title": "한 플레이의 재정의가 다른 플레이에 전파되지 않는다",
+    "state": "READY",
+    "level": "L1",
+    "purpose": [
+      "HAPPY"
+    ],
+    "target": [
+      "LOGIC"
+    ],
+    "requirements": [
+      {
+        "id": "UR-13-016",
+        "coverage": "PARTIAL",
+        "scope": "한 플레이의 재정의가 다른 플레이에 전파되지 않는다"
+      },
+      {
+        "id": "SR-13-004",
+        "coverage": "PARTIAL",
+        "scope": "한 플레이의 재정의가 다른 플레이에 전파되지 않는다"
+      }
+    ],
+    "defectRefs": [],
+    "action": "마을 설정 시험에서 다음 조건을 확인한다. 한 플레이의 재정의가 다른 플레이에 전파되지 않는다",
+    "bindings": [
+      {
+        "bindingId": "check-1",
+        "assertionRefs": [
+          {
+            "assertionId": "ASSERT-FG13-ISOLATE-1",
+            "version": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "CASE-FG13-RESTORE",
+    "version": 1,
+    "title": "저장된 용량을 유지하고 누락된 공유 용량만 채운다",
+    "state": "READY",
+    "level": "L1",
+    "purpose": [
+      "COMPATIBILITY"
+    ],
+    "target": [
+      "LOGIC"
+    ],
+    "requirements": [
+      {
+        "id": "SR-13-004",
+        "coverage": "PARTIAL",
+        "scope": "저장된 용량을 유지하고 누락된 공유 용량만 채운다"
+      }
+    ],
+    "defectRefs": [],
+    "action": "마을 설정 시험에서 다음 조건을 확인한다. 저장된 용량을 유지하고 누락된 공유 용량만 채운다",
+    "bindings": [
+      {
+        "bindingId": "check-1",
+        "assertionRefs": [
+          {
+            "assertionId": "ASSERT-FG13-RESTORE-1",
+            "version": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "CASE-FG13-SPEED",
+    "version": 1,
+    "title": "하루 길이와 초기 배속을 시간 진행에 적용하고 허용 배속을 제한한다",
+    "state": "READY",
+    "level": "L2",
+    "purpose": [
+      "HAPPY"
+    ],
+    "target": [
+      "LOGIC"
+    ],
+    "requirements": [
+      {
+        "id": "UR-13-016",
+        "coverage": "PARTIAL",
+        "scope": "하루 길이와 초기 배속을 시간 진행에 적용하고 허용 배속을 제한한다"
+      },
+      {
+        "id": "SR-13-004",
+        "coverage": "PARTIAL",
+        "scope": "하루 길이와 초기 배속을 시간 진행에 적용하고 허용 배속을 제한한다"
+      }
+    ],
+    "defectRefs": [],
+    "action": "마을 설정 시험에서 다음 조건을 확인한다. 하루 길이와 초기 배속을 시간 진행에 적용하고 허용 배속을 제한한다",
+    "bindings": [
+      {
+        "bindingId": "check-1",
+        "assertionRefs": [
+          {
+            "assertionId": "ASSERT-FG13-SPEED-1",
+            "version": 1
+          }
+        ]
+      },
+      {
+        "bindingId": "check-2",
+        "assertionRefs": [
+          {
+            "assertionId": "ASSERT-FG13-SPEED-2",
+            "version": 1
+          }
+        ]
+      },
+      {
+        "bindingId": "check-3",
+        "assertionRefs": [
+          {
+            "assertionId": "ASSERT-FG13-SPEED-3",
+            "version": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "CASE-FG13-SHIFT",
+    "version": 1,
+    "title": "출근·제재 생산 및 휴식과 수면 경계가 시간표를 따른다",
+    "state": "READY",
+    "level": "L2",
+    "purpose": [
+      "HAPPY"
+    ],
+    "target": [
+      "LOGIC"
+    ],
+    "requirements": [
+      {
+        "id": "UR-13-016",
+        "coverage": "PARTIAL",
+        "scope": "출근·제재 생산 및 휴식과 수면 경계가 시간표를 따른다"
+      },
+      {
+        "id": "SR-13-004",
+        "coverage": "PARTIAL",
+        "scope": "출근·제재 생산 및 휴식과 수면 경계가 시간표를 따른다"
+      }
+    ],
+    "defectRefs": [],
+    "action": "마을 설정 시험에서 다음 조건을 확인한다. 출근·제재 생산 및 휴식과 수면 경계가 시간표를 따른다",
+    "bindings": [
+      {
+        "bindingId": "check-1",
+        "assertionRefs": [
+          {
+            "assertionId": "ASSERT-FG13-SHIFT-1",
+            "version": 1
+          }
+        ]
+      },
+      {
+        "bindingId": "check-2",
+        "assertionRefs": [
+          {
+            "assertionId": "ASSERT-FG13-SHIFT-2",
+            "version": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "CASE-FG13-SLEEP",
+    "version": 1,
+    "title": "수면 자동 배속과 기상 시 수동 배속 복구를 적용한다",
+    "state": "READY",
+    "level": "L2",
+    "purpose": [
+      "HAPPY"
+    ],
+    "target": [
+      "LOGIC"
+    ],
+    "requirements": [
+      {
+        "id": "UR-13-016",
+        "coverage": "PARTIAL",
+        "scope": "수면 자동 배속과 기상 시 수동 배속 복구를 적용한다"
+      },
+      {
+        "id": "SR-13-004",
+        "coverage": "PARTIAL",
+        "scope": "수면 자동 배속과 기상 시 수동 배속 복구를 적용한다"
+      }
+    ],
+    "defectRefs": [],
+    "action": "마을 설정 시험에서 다음 조건을 확인한다. 수면 자동 배속과 기상 시 수동 배속 복구를 적용한다",
+    "bindings": [
+      {
+        "bindingId": "check-1",
+        "assertionRefs": [
+          {
+            "assertionId": "ASSERT-FG13-SLEEP-1",
+            "version": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "CASE-FG13-WALK",
+    "version": 1,
+    "title": "기본 걸음 시간과 도로 배율을 한 칸 이동에 적용한다",
+    "state": "READY",
+    "level": "L2",
+    "purpose": [
+      "HAPPY"
+    ],
+    "target": [
+      "LOGIC"
+    ],
+    "requirements": [
+      {
+        "id": "UR-13-016",
+        "coverage": "PARTIAL",
+        "scope": "기본 걸음 시간과 도로 배율을 한 칸 이동에 적용한다"
+      },
+      {
+        "id": "SR-13-004",
+        "coverage": "PARTIAL",
+        "scope": "기본 걸음 시간과 도로 배율을 한 칸 이동에 적용한다"
+      }
+    ],
+    "defectRefs": [],
+    "action": "마을 설정 시험에서 다음 조건을 확인한다. 기본 걸음 시간과 도로 배율을 한 칸 이동에 적용한다",
+    "bindings": [
+      {
+        "bindingId": "check-1",
+        "assertionRefs": [
+          {
+            "assertionId": "ASSERT-FG13-WALK-1",
+            "version": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "CASE-FG13-STORE",
+    "version": 1,
+    "title": "공유 창고 용량을 예약·출고·만재 판정에 적용한다",
+    "state": "READY",
+    "level": "L2",
+    "purpose": [
+      "BOUNDARY"
+    ],
+    "target": [
+      "LOGIC"
+    ],
+    "requirements": [
+      {
+        "id": "UR-13-016",
+        "coverage": "PARTIAL",
+        "scope": "공유 창고 용량을 예약·출고·만재 판정에 적용한다"
+      },
+      {
+        "id": "SR-13-004",
+        "coverage": "PARTIAL",
+        "scope": "공유 창고 용량을 예약·출고·만재 판정에 적용한다"
+      }
+    ],
+    "defectRefs": [],
+    "action": "마을 설정 시험에서 다음 조건을 확인한다. 공유 창고 용량을 예약·출고·만재 판정에 적용한다",
+    "bindings": [
+      {
+        "bindingId": "check-1",
+        "assertionRefs": [
+          {
+            "assertionId": "ASSERT-FG13-STORE-1",
+            "version": 1
+          }
+        ]
+      },
+      {
+        "bindingId": "check-2",
+        "assertionRefs": [
+          {
+            "assertionId": "ASSERT-FG13-STORE-2",
+            "version": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "CASE-FG13-MILL",
+    "version": 1,
+    "title": "설정한 제재 버퍼가 차면 생산을 멈추고 반출 후 재개한다",
+    "state": "READY",
+    "level": "L2",
+    "purpose": [
+      "HAPPY"
+    ],
+    "target": [
+      "LOGIC"
+    ],
+    "requirements": [
+      {
+        "id": "UR-13-016",
+        "coverage": "PARTIAL",
+        "scope": "설정한 제재 버퍼가 차면 생산을 멈추고 반출 후 재개한다"
+      },
+      {
+        "id": "SR-13-004",
+        "coverage": "PARTIAL",
+        "scope": "설정한 제재 버퍼가 차면 생산을 멈추고 반출 후 재개한다"
+      }
+    ],
+    "defectRefs": [],
+    "action": "마을 설정 시험에서 다음 조건을 확인한다. 설정한 제재 버퍼가 차면 생산을 멈추고 반출 후 재개한다",
+    "bindings": [
+      {
+        "bindingId": "check-1",
+        "assertionRefs": [
+          {
+            "assertionId": "ASSERT-FG13-MILL-1",
+            "version": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "CASE-FG13-FIELD",
+    "version": 1,
+    "title": "경작·파종과 곡물 성숙에 지정 시간을 적용한다",
+    "state": "READY",
+    "level": "L2",
+    "purpose": [
+      "HAPPY"
+    ],
+    "target": [
+      "LOGIC"
+    ],
+    "requirements": [
+      {
+        "id": "UR-13-016",
+        "coverage": "PARTIAL",
+        "scope": "경작·파종과 곡물 성숙에 지정 시간을 적용한다"
+      },
+      {
+        "id": "SR-13-004",
+        "coverage": "PARTIAL",
+        "scope": "경작·파종과 곡물 성숙에 지정 시간을 적용한다"
+      }
+    ],
+    "defectRefs": [],
+    "action": "마을 설정 시험에서 다음 조건을 확인한다. 경작·파종과 곡물 성숙에 지정 시간을 적용한다",
+    "bindings": [
+      {
+        "bindingId": "check-1",
+        "assertionRefs": [
+          {
+            "assertionId": "ASSERT-FG13-FIELD-1",
+            "version": 1
+          }
+        ]
+      },
+      {
+        "bindingId": "check-2",
+        "assertionRefs": [
+          {
+            "assertionId": "ASSERT-FG13-FIELD-2",
+            "version": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "CASE-FG13-TREE",
+    "version": 1,
+    "title": "소나무와 과일나무 성장 및 열매 재생에 지정 시간을 적용한다",
+    "state": "READY",
+    "level": "L2",
+    "purpose": [
+      "HAPPY"
+    ],
+    "target": [
+      "LOGIC"
+    ],
+    "requirements": [
+      {
+        "id": "UR-13-016",
+        "coverage": "PARTIAL",
+        "scope": "소나무와 과일나무 성장 및 열매 재생에 지정 시간을 적용한다"
+      },
+      {
+        "id": "SR-13-004",
+        "coverage": "PARTIAL",
+        "scope": "소나무와 과일나무 성장 및 열매 재생에 지정 시간을 적용한다"
+      }
+    ],
+    "defectRefs": [],
+    "action": "마을 설정 시험에서 다음 조건을 확인한다. 소나무와 과일나무 성장 및 열매 재생에 지정 시간을 적용한다",
+    "bindings": [
+      {
+        "bindingId": "check-1",
+        "assertionRefs": [
+          {
+            "assertionId": "ASSERT-FG13-TREE-1",
+            "version": 1
+          }
+        ]
+      },
+      {
+        "bindingId": "check-2",
+        "assertionRefs": [
+          {
+            "assertionId": "ASSERT-FG13-TREE-2",
+            "version": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "CASE-FG13-MEAL",
+    "version": 1,
+    "title": "밀·당근·사과를 먹으면 음식별 포만 시간이 적용된다",
+    "state": "READY",
+    "level": "L2",
+    "purpose": [
+      "HAPPY"
+    ],
+    "target": [
+      "LOGIC"
+    ],
+    "requirements": [
+      {
+        "id": "UR-13-016",
+        "coverage": "PARTIAL",
+        "scope": "밀·당근·사과를 먹으면 음식별 포만 시간이 적용된다"
+      },
+      {
+        "id": "SR-13-004",
+        "coverage": "PARTIAL",
+        "scope": "밀·당근·사과를 먹으면 음식별 포만 시간이 적용된다"
+      }
+    ],
+    "defectRefs": [],
+    "action": "마을 설정 시험에서 다음 조건을 확인한다. 밀·당근·사과를 먹으면 음식별 포만 시간이 적용된다",
+    "bindings": [
+      {
+        "bindingId": "check-1",
+        "assertionRefs": [
+          {
+            "assertionId": "ASSERT-FG13-MEAL-1",
+            "version": 1
+          }
+        ]
+      },
+      {
+        "bindingId": "check-2",
+        "assertionRefs": [
+          {
+            "assertionId": "ASSERT-FG13-MEAL-2",
+            "version": 1
+          }
+        ]
+      },
+      {
+        "bindingId": "check-3",
+        "assertionRefs": [
+          {
+            "assertionId": "ASSERT-FG13-MEAL-3",
+            "version": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "CASE-FG13-LIFE",
+    "version": 1,
+    "title": "휴식 중 배회 반경과 조기 귀가 확률을 적용한다",
+    "state": "READY",
+    "level": "L2",
+    "purpose": [
+      "HAPPY"
+    ],
+    "target": [
+      "LOGIC"
+    ],
+    "requirements": [
+      {
+        "id": "UR-13-016",
+        "coverage": "PARTIAL",
+        "scope": "휴식 중 배회 반경과 조기 귀가 확률을 적용한다"
+      },
+      {
+        "id": "SR-13-004",
+        "coverage": "PARTIAL",
+        "scope": "휴식 중 배회 반경과 조기 귀가 확률을 적용한다"
+      }
+    ],
+    "defectRefs": [],
+    "action": "마을 설정 시험에서 다음 조건을 확인한다. 휴식 중 배회 반경과 조기 귀가 확률을 적용한다",
+    "bindings": [
+      {
+        "bindingId": "check-1",
+        "assertionRefs": [
+          {
+            "assertionId": "ASSERT-FG13-LIFE-1",
+            "version": 1
+          }
+        ]
+      },
+      {
+        "bindingId": "check-2",
+        "assertionRefs": [
+          {
+            "assertionId": "ASSERT-FG13-LIFE-2",
+            "version": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "CASE-FG13-LIGHT",
+    "version": 1,
+    "title": "낮 시간 설정을 환경 단계에 적용한다",
+    "state": "READY",
+    "level": "L2",
+    "purpose": [
+      "HAPPY"
+    ],
+    "target": [
+      "LOGIC"
+    ],
+    "requirements": [
+      {
+        "id": "UR-13-016",
+        "coverage": "PARTIAL",
+        "scope": "낮 시간 설정을 환경 단계에 적용한다"
+      },
+      {
+        "id": "SR-13-004",
+        "coverage": "PARTIAL",
+        "scope": "낮 시간 설정을 환경 단계에 적용한다"
+      }
+    ],
+    "defectRefs": [],
+    "action": "마을 설정 시험에서 다음 조건을 확인한다. 낮 시간 설정을 환경 단계에 적용한다",
+    "bindings": [
+      {
+        "bindingId": "check-1",
+        "assertionRefs": [
+          {
+            "assertionId": "ASSERT-FG13-LIGHT-1",
+            "version": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "CASE-FG13-BAYS",
+    "version": 1,
+    "title": "창고 용량을 여섯 칸 네 단계에 나누고 나머지를 보존한다",
+    "state": "READY",
+    "level": "L2",
+    "purpose": [
+      "BOUNDARY"
+    ],
+    "target": [
+      "LOGIC"
+    ],
+    "requirements": [
+      {
+        "id": "UR-13-016",
+        "coverage": "PARTIAL",
+        "scope": "창고 용량을 여섯 칸 네 단계에 나누고 나머지를 보존한다"
+      },
+      {
+        "id": "SR-13-004",
+        "coverage": "PARTIAL",
+        "scope": "창고 용량을 여섯 칸 네 단계에 나누고 나머지를 보존한다"
+      }
+    ],
+    "defectRefs": [],
+    "action": "마을 설정 시험에서 다음 조건을 확인한다. 창고 용량을 여섯 칸 네 단계에 나누고 나머지를 보존한다",
+    "bindings": [
+      {
+        "bindingId": "check-1",
+        "assertionRefs": [
+          {
+            "assertionId": "ASSERT-FG13-BAYS-1",
+            "version": 1
+          }
+        ]
+      },
+      {
+        "bindingId": "check-2",
+        "assertionRefs": [
+          {
+            "assertionId": "ASSERT-FG13-BAYS-2",
+            "version": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "CASE-FG13-STACK",
+    "version": 1,
+    "title": "제재소 적재 단계는 해당 버퍼와 플레이별 입력 표시 기준을 따른다",
+    "state": "READY",
+    "level": "L2",
+    "purpose": [
+      "HAPPY"
+    ],
+    "target": [
+      "LOGIC"
+    ],
+    "requirements": [
+      {
+        "id": "UR-13-016",
+        "coverage": "PARTIAL",
+        "scope": "제재소 적재 단계는 해당 버퍼와 플레이별 입력 표시 기준을 따른다"
+      },
+      {
+        "id": "SR-13-004",
+        "coverage": "PARTIAL",
+        "scope": "제재소 적재 단계는 해당 버퍼와 플레이별 입력 표시 기준을 따른다"
+      }
+    ],
+    "defectRefs": [],
+    "action": "마을 설정 시험에서 다음 조건을 확인한다. 제재소 적재 단계는 해당 버퍼와 플레이별 입력 표시 기준을 따른다",
+    "bindings": [
+      {
+        "bindingId": "check-1",
+        "assertionRefs": [
+          {
+            "assertionId": "ASSERT-FG13-STACK-1",
+            "version": 1
+          }
+        ]
+      },
+      {
+        "bindingId": "check-2",
+        "assertionRefs": [
+          {
+            "assertionId": "ASSERT-FG13-STACK-2",
+            "version": 1
+          }
+        ]
+      },
+      {
+        "bindingId": "check-3",
+        "assertionRefs": [
+          {
+            "assertionId": "ASSERT-FG13-STACK-3",
+            "version": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "CASE-FG13-SHOW",
+    "version": 1,
+    "title": "G05·G06 예시 수량은 제품 창고 용량을 따른다",
+    "state": "READY",
+    "level": "L2",
+    "purpose": [
+      "HAPPY"
+    ],
+    "target": [
+      "LOGIC"
+    ],
+    "requirements": [
+      {
+        "id": "UR-13-016",
+        "coverage": "PARTIAL",
+        "scope": "G05·G06 예시 수량은 제품 창고 용량을 따른다"
+      },
+      {
+        "id": "SR-13-004",
+        "coverage": "PARTIAL",
+        "scope": "G05·G06 예시 수량은 제품 창고 용량을 따른다"
+      }
+    ],
+    "defectRefs": [],
+    "action": "마을 설정 시험에서 다음 조건을 확인한다. G05·G06 예시 수량은 제품 창고 용량을 따른다",
+    "bindings": [
+      {
+        "bindingId": "check-1",
+        "assertionRefs": [
+          {
+            "assertionId": "ASSERT-FG13-SHOW-1",
+            "version": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "CASE-FG13-RETRY",
+    "version": 1,
+    "title": "공급이 같으면 지정 간격 후 재탐색하고 증가하면 즉시 재탐색한다",
+    "state": "READY",
+    "level": "L2",
+    "purpose": [
+      "BOUNDARY"
+    ],
+    "target": [
+      "LOGIC"
+    ],
+    "requirements": [
+      {
+        "id": "UR-13-016",
+        "coverage": "PARTIAL",
+        "scope": "공급이 같으면 지정 간격 후 재탐색하고 증가하면 즉시 재탐색한다"
+      },
+      {
+        "id": "SR-13-004",
+        "coverage": "PARTIAL",
+        "scope": "공급이 같으면 지정 간격 후 재탐색하고 증가하면 즉시 재탐색한다"
+      }
+    ],
+    "defectRefs": [],
+    "action": "마을 설정 시험에서 다음 조건을 확인한다. 공급이 같으면 지정 간격 후 재탐색하고 증가하면 즉시 재탐색한다",
+    "bindings": [
+      {
+        "bindingId": "check-1",
+        "assertionRefs": [
+          {
+            "assertionId": "ASSERT-FG13-RETRY-1",
+            "version": 1
+          }
+        ]
+      }
+    ]
+  }
+]

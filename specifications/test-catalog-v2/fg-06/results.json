@@ -1,0 +1,344 @@
+[
+  {
+    "id": "RUN-CASE-FG06-EMPTY-B07D4B98-B3CF-446C-9D20-C2B592A411D4",
+    "caseId": "CASE-FG06-EMPTY",
+    "caseVersion": 1,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T03:23:50.300Z",
+    "build": "vitest-sha256:f92b3146c6cb430c3f7dc4292c5fe9e8fca923f60a9a590154ad4471b54b2187",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG06-EMPTY",
+        "verdict": "PASS",
+        "actual": "passed labor assignment starts the current city with definitions only and no labor sites ",
+        "evidence": [
+          "packages/game-core/src/labor/labor.test.ts#starts the current city with definitions only and no labor sites"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG06-COPY-20AC6707-FAB4-442D-BAD0-0FFA68C7E1F3",
+    "caseId": "CASE-FG06-COPY",
+    "caseVersion": 1,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T03:23:50.300Z",
+    "build": "vitest-sha256:f92b3146c6cb430c3f7dc4292c5fe9e8fca923f60a9a590154ad4471b54b2187",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG06-COPY",
+        "verdict": "PASS",
+        "actual": "passed labor assignment copies start snapshots into the play ",
+        "evidence": [
+          "packages/game-core/src/labor/labor.test.ts#copies start snapshots into the play"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG06-SHORT-9D0A24CE-9F52-4654-9EFD-F30F1ECA987D",
+    "caseId": "CASE-FG06-SHORT",
+    "caseVersion": 1,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T03:23:50.300Z",
+    "build": "vitest-sha256:f92b3146c6cb430c3f7dc4292c5fe9e8fca923f60a9a590154ad4471b54b2187",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG06-SHORT",
+        "verdict": "PASS",
+        "actual": "passed labor assignment keeps a target above the residents who can fill it ",
+        "evidence": [
+          "packages/game-core/src/labor/labor.test.ts#keeps a target above the residents who can fill it"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG06-ONE-B7186CE8-6538-486E-864C-2F5F53BBBE8D",
+    "caseId": "CASE-FG06-ONE",
+    "caseVersion": 1,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T03:23:50.300Z",
+    "build": "vitest-sha256:f92b3146c6cb430c3f7dc4292c5fe9e8fca923f60a9a590154ad4471b54b2187",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG06-ONE",
+        "verdict": "PASS",
+        "actual": "passed labor assignment assigns one resident to one facility and releases the latest assignment first ",
+        "evidence": [
+          "packages/game-core/src/labor/labor.test.ts#assigns one resident to one facility and releases the latest assignment first"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG06-CAP-3349407F-FE16-4A02-971C-B646E9CCF701",
+    "caseId": "CASE-FG06-CAP",
+    "caseVersion": 1,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T03:23:50.300Z",
+    "build": "vitest-sha256:f92b3146c6cb430c3f7dc4292c5fe9e8fca923f60a9a590154ad4471b54b2187",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG06-CAP",
+        "verdict": "PASS",
+        "actual": "passed labor assignment rejects a target the facility cannot hold and leaves the same state ",
+        "evidence": [
+          "packages/game-core/src/labor/labor.test.ts#rejects a target the facility cannot hold and leaves the same state"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG06-FIFO-576026A7-75F8-4E00-8CA5-CC4DA66F543D",
+    "caseId": "CASE-FG06-FIFO",
+    "caseVersion": 1,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T03:23:50.300Z",
+    "build": "vitest-sha256:f92b3146c6cb430c3f7dc4292c5fe9e8fca923f60a9a590154ad4471b54b2187",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG06-FIFO",
+        "verdict": "PASS",
+        "actual": "passed labor assignment keeps earlier labor requests in place when a later request is cancelled ",
+        "evidence": [
+          "packages/game-core/src/labor/labor.test.ts#keeps earlier labor requests in place when a later request is cancelled"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG06-SURPLUS-58CAAC55-B35C-441D-B646-9A35CB343C2F",
+    "caseId": "CASE-FG06-SURPLUS",
+    "caseVersion": 1,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T03:23:50.300Z",
+    "build": "vitest-sha256:f92b3146c6cb430c3f7dc4292c5fe9e8fca923f60a9a590154ad4471b54b2187",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG06-SURPLUS",
+        "verdict": "PASS",
+        "actual": "passed labor assignment cancels only the surplus seats of the newest request ",
+        "evidence": [
+          "packages/game-core/src/labor/labor.test.ts#cancels only the surplus seats of the newest request"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG06-FILL-DB297F33-0B3B-4842-AD64-B8ECACEAC90B",
+    "caseId": "CASE-FG06-FILL",
+    "caseVersion": 1,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T03:23:50.300Z",
+    "build": "vitest-sha256:f92b3146c6cb430c3f7dc4292c5fe9e8fca923f60a9a590154ad4471b54b2187",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG06-FILL",
+        "verdict": "PASS",
+        "actual": "passed labor assignment fills the oldest open seats when eligibility changes ",
+        "evidence": [
+          "packages/game-core/src/labor/labor.test.ts#fills the oldest open seats when eligibility changes"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG06-SITE-DBDA41F0-6026-4327-A573-56E59080E7AE",
+    "caseId": "CASE-FG06-SITE",
+    "caseVersion": 1,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T03:23:50.300Z",
+    "build": "vitest-sha256:f92b3146c6cb430c3f7dc4292c5fe9e8fca923f60a9a590154ad4471b54b2187",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG06-SITE",
+        "verdict": "PASS",
+        "actual": "passed labor assignment creates and removes facility labor without a construction command ",
+        "evidence": [
+          "packages/game-core/src/labor/labor.test.ts#creates and removes facility labor without a construction command"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG06-MOVE-97746DA7-46E2-41DC-BC60-387AB860FBE8",
+    "caseId": "CASE-FG06-MOVE",
+    "caseVersion": 1,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T03:23:50.300Z",
+    "build": "vitest-sha256:f92b3146c6cb430c3f7dc4292c5fe9e8fca923f60a9a590154ad4471b54b2187",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG06-MOVE",
+        "verdict": "PASS",
+        "actual": "passed labor assignment keeps assignments when residents move and does not move them when assigning ",
+        "evidence": [
+          "packages/game-core/src/labor/labor.test.ts#keeps assignments when residents move and does not move them when assigning"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG06-PHASE-95E9266D-5589-4390-95B0-31E101685D7D",
+    "caseId": "CASE-FG06-PHASE",
+    "caseVersion": 1,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T03:23:50.300Z",
+    "build": "vitest-sha256:f92b3146c6cb430c3f7dc4292c5fe9e8fca923f60a9a590154ad4471b54b2187",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG06-PHASE",
+        "verdict": "PASS",
+        "actual": "passed day schedule splits the approved day into work, rest, and sleep ",
+        "evidence": [
+          "packages/game-core/src/labor/schedule.test.ts#splits the approved day into work, rest, and sleep"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG06-REST-0F1C1845-1B73-464D-8350-E49929C218F1",
+    "caseId": "CASE-FG06-REST",
+    "caseVersion": 1,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T03:23:50.300Z",
+    "build": "vitest-sha256:f92b3146c6cb430c3f7dc4292c5fe9e8fca923f60a9a590154ad4471b54b2187",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG06-REST",
+        "verdict": "PASS",
+        "actual": "passed day schedule stores a labor target during pause and rest without a step ",
+        "evidence": [
+          "packages/game-core/src/labor/schedule.test.ts#stores a labor target during pause and rest without a step"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG06-PANEL-080BA46F-CE66-4F5E-9846-96681CA2BF1C",
+    "caseId": "CASE-FG06-PANEL",
+    "caseVersion": 1,
+    "bindingId": "hidden",
+    "recordedAt": "2026-12-19T03:23:50.300Z",
+    "build": "vitest-sha256:f92b3146c6cb430c3f7dc4292c5fe9e8fca923f60a9a590154ad4471b54b2187",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG06-HIDDEN",
+        "verdict": "PASS",
+        "actual": "passed labor panel stays hidden for the current city and for an empty selection ",
+        "evidence": [
+          "apps/web-game/src/presentation/labor-panel.test.ts#stays hidden for the current city and for an empty selection"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG06-PANEL-40B4B4CF-E760-4AE2-9DCF-C0C7F7183B05",
+    "caseId": "CASE-FG06-PANEL",
+    "caseVersion": 1,
+    "bindingId": "staffed",
+    "recordedAt": "2026-12-19T03:23:50.300Z",
+    "build": "vitest-sha256:f92b3146c6cb430c3f7dc4292c5fe9e8fca923f60a9a590154ad4471b54b2187",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG06-STAFFED",
+        "verdict": "PASS",
+        "actual": "passed labor panel shows the facility, assignment list, and available residents after the target changes ",
+        "evidence": [
+          "apps/web-game/src/presentation/labor-panel.test.ts#shows the facility, assignment list, and available residents after the target changes"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG06-PANEL-5EC8D6FC-7BF1-4DAE-AF75-867E06EAE188",
+    "caseId": "CASE-FG06-PANEL",
+    "caseVersion": 1,
+    "bindingId": "queue",
+    "recordedAt": "2026-12-19T03:23:50.300Z",
+    "build": "vitest-sha256:f92b3146c6cb430c3f7dc4292c5fe9e8fca923f60a9a590154ad4471b54b2187",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG06-QUEUE",
+        "verdict": "PASS",
+        "actual": "passed labor panel shows the labor queue in query order when seats remain ",
+        "evidence": [
+          "apps/web-game/src/presentation/labor-panel.test.ts#shows the labor queue in query order when seats remain"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG06-SECOND-28679FA1-5D1E-4369-8834-A13E24180138",
+    "caseId": "CASE-FG06-SECOND",
+    "caseVersion": 1,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T03:23:50.300Z",
+    "build": "vitest-sha256:f92b3146c6cb430c3f7dc4292c5fe9e8fca923f60a9a590154ad4471b54b2187",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG06-SECOND",
+        "verdict": "PASS",
+        "actual": "passed labor panel does not assign the same resident to a second facility ",
+        "evidence": [
+          "apps/web-game/src/presentation/labor-panel.test.ts#does not assign the same resident to a second facility"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG06-MEAL-4CFDEA5A-5044-4560-A2F3-41E4C2651779",
+    "caseId": "CASE-FG06-MEAL",
+    "caseVersion": 1,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T11:13:34.751Z",
+    "build": "vitest-sha256:f318b07101284a37ae3c1ecf089d7f5bf0a6a81b7601d474af681be7ec44c134",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG06-MEAL",
+        "verdict": "PASS",
+        "actual": "passed labor interrupt resume and assignment conflict pauses mill labor for a meal, keeps the assignment, and resumes without a second wood ",
+        "evidence": [
+          "tests/cursor-labor-interrupt.test.ts#pauses mill labor for a meal, keeps the assignment, and resumes without a second wood"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG06-CONFLICT-165AA007-66D4-42D7-8A70-CDEA86CEFCCC",
+    "caseId": "CASE-FG06-CONFLICT",
+    "caseVersion": 1,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T11:13:37.337Z",
+    "build": "vitest-sha256:a9e71cf00272e6ef41d84ce71866e0d064e59c863cfa177fcafbae33dddb432b",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG06-CONFLICT",
+        "verdict": "PASS",
+        "actual": "passed labor interrupt resume and assignment conflict keeps one resident on the first facility when a second facility requests the same worker ",
+        "evidence": [
+          "tests/cursor-labor-interrupt.test.ts#keeps one resident on the first facility when a second facility requests the same worker"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG06-MEAL-5DF7F3AA-6640-43E9-A561-2A0B7434EBC7",
+    "caseId": "CASE-FG06-MEAL",
+    "caseVersion": 1,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T11:35:48.645Z",
+    "build": "vitest-sha256:79923670341aa8843eda29ae43602db4eb369bd1ced2c6635123392bda285058",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG06-MEAL",
+        "verdict": "PASS",
+        "actual": "passed labor interrupt resume and assignment conflict pauses mill labor for a meal, keeps the assignment, and resumes without a second wood ",
+        "evidence": [
+          "tests/cursor-labor-interrupt.test.ts#pauses mill labor for a meal, keeps the assignment, and resumes without a second wood"
+        ]
+      }
+    ]
+  }
+]

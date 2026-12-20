@@ -1,0 +1,650 @@
+[
+  {
+    "id": "RUN-CASE-FG10-EMPTY-DABCB6AB-E096-4BFC-A88B-FCAF0038F81B",
+    "caseId": "CASE-FG10-EMPTY",
+    "caseVersion": 1,
+    "bindingId": "mvp",
+    "recordedAt": "2026-12-19T04:06:35.405Z",
+    "build": "vitest-sha256:b122cf4a31fe09632fd486ee41ecffe3728c04adc0e3e0a01971ed5df3ac4bc9",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG10-EMPTY",
+        "verdict": "PASS",
+        "actual": "passed resident food leaves the MVP city without food behavior ",
+        "evidence": [
+          "packages/game-core/src/food/food.test.ts#leaves the MVP city without food behavior"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG10-EMPTY-F1BC1003-BC10-4ABA-9ADB-BFE392359E75",
+    "caseId": "CASE-FG10-EMPTY",
+    "caseVersion": 1,
+    "bindingId": "scenario",
+    "recordedAt": "2026-12-19T04:06:35.405Z",
+    "build": "vitest-sha256:b122cf4a31fe09632fd486ee41ecffe3728c04adc0e3e0a01971ed5df3ac4bc9",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG10-SCENARIO",
+        "verdict": "PASS",
+        "actual": "passed dev food scenario keeps its food definitions off the MVP city ",
+        "evidence": [
+          "apps/web-game/src/dev/food-scenario.test.ts#keeps its food definitions off the MVP city"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG10-NEAR-33BC9D4A-F1B4-483B-855E-1E74D19A18C8",
+    "caseId": "CASE-FG10-NEAR",
+    "caseVersion": 1,
+    "bindingId": "output",
+    "recordedAt": "2026-12-19T04:06:35.405Z",
+    "build": "vitest-sha256:b122cf4a31fe09632fd486ee41ecffe3728c04adc0e3e0a01971ed5df3ac4bc9",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG10-NEAR",
+        "verdict": "PASS",
+        "actual": "passed resident food eats the nearer output food and leaves other goods in place ",
+        "evidence": [
+          "packages/game-core/src/food/food.test.ts#eats the nearer output food and leaves other goods in place"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG10-NEAR-07EC56EE-AC01-499B-BB7F-ED9CE6FA36D0",
+    "caseId": "CASE-FG10-NEAR",
+    "caseVersion": 1,
+    "bindingId": "prefer",
+    "recordedAt": "2026-12-19T04:06:35.405Z",
+    "build": "vitest-sha256:b122cf4a31fe09632fd486ee41ecffe3728c04adc0e3e0a01971ed5df3ac4bc9",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG10-PREFER",
+        "verdict": "PASS",
+        "actual": "passed resident food prefers the nearer food over a farther meal with longer satiety ",
+        "evidence": [
+          "packages/game-core/src/food/food.test.ts#prefers the nearer food over a farther meal with longer satiety"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG10-NEAR-D4D433FC-627F-460A-AD85-63A6EE978A78",
+    "caseId": "CASE-FG10-NEAR",
+    "caseVersion": 1,
+    "bindingId": "hero",
+    "recordedAt": "2026-12-19T04:06:35.405Z",
+    "build": "vitest-sha256:b122cf4a31fe09632fd486ee41ecffe3728c04adc0e3e0a01971ed5df3ac4bc9",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG10-HERO",
+        "verdict": "PASS",
+        "actual": "passed resident food feeds a resident under the same meal rule ",
+        "evidence": [
+          "packages/game-core/src/food/food.test.ts#feeds a resident under the same meal rule"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG10-WALK-BF4A9E89-A987-4ED6-9336-9408B708A4C2",
+    "caseId": "CASE-FG10-WALK",
+    "caseVersion": 1,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T04:06:35.405Z",
+    "build": "vitest-sha256:b122cf4a31fe09632fd486ee41ecffe3728c04adc0e3e0a01971ed5df3ac4bc9",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG10-WALK",
+        "verdict": "PASS",
+        "actual": "passed resident food does not change totals while walking and then reduces storage once ",
+        "evidence": [
+          "packages/game-core/src/food/food.test.ts#does not change totals while walking and then reduces storage once"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG10-STOCK-C1A20EB4-E6AD-4F63-9C45-0C0260E8716D",
+    "caseId": "CASE-FG10-STOCK",
+    "caseVersion": 1,
+    "bindingId": "taken",
+    "recordedAt": "2026-12-19T04:06:35.405Z",
+    "build": "vitest-sha256:b122cf4a31fe09632fd486ee41ecffe3728c04adc0e3e0a01971ed5df3ac4bc9",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG10-TAKEN",
+        "verdict": "PASS",
+        "actual": "passed resident food releases a meal when the stock is taken and does not go negative ",
+        "evidence": [
+          "packages/game-core/src/food/food.test.ts#releases a meal when the stock is taken and does not go negative"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG10-STOCK-965DD7E6-F2ED-4115-B5EE-78B04E1C87A4",
+    "caseId": "CASE-FG10-STOCK",
+    "caseVersion": 1,
+    "bindingId": "last",
+    "recordedAt": "2026-12-19T04:06:35.405Z",
+    "build": "vitest-sha256:b122cf4a31fe09632fd486ee41ecffe3728c04adc0e3e0a01971ed5df3ac4bc9",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG10-LAST",
+        "verdict": "PASS",
+        "actual": "passed resident food gives the last unit to the earlier resident id ",
+        "evidence": [
+          "packages/game-core/src/food/food.test.ts#gives the last unit to the earlier resident id"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG10-STOCK-DE25B0B9-0930-4579-B2DD-7E4380F25313",
+    "caseId": "CASE-FG10-STOCK",
+    "caseVersion": 1,
+    "bindingId": "mark",
+    "recordedAt": "2026-12-19T04:06:35.405Z",
+    "build": "vitest-sha256:b122cf4a31fe09632fd486ee41ecffe3728c04adc0e3e0a01971ed5df3ac4bc9",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG10-MARK",
+        "verdict": "PASS",
+        "actual": "passed resident food does not search again while edible stock is unchanged ",
+        "evidence": [
+          "packages/game-core/src/food/food.test.ts#does not search again while edible stock is unchanged"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG10-CARRY-DE1BDAF0-7DDB-46BA-BC1D-70870779B777",
+    "caseId": "CASE-FG10-CARRY",
+    "caseVersion": 1,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T04:06:35.405Z",
+    "build": "vitest-sha256:b122cf4a31fe09632fd486ee41ecffe3728c04adc0e3e0a01971ed5df3ac4bc9",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG10-CARRY",
+        "verdict": "PASS",
+        "actual": "passed resident food does not start a meal for a resident who is already carrying goods ",
+        "evidence": [
+          "packages/game-core/src/food/food.test.ts#does not start a meal for a resident who is already carrying goods"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG10-KEEP-EE7D8484-CFCE-4328-9AC3-2E57AA26F650",
+    "caseId": "CASE-FG10-KEEP",
+    "caseVersion": 1,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T04:06:35.405Z",
+    "build": "vitest-sha256:b122cf4a31fe09632fd486ee41ecffe3728c04adc0e3e0a01971ed5df3ac4bc9",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG10-KEEP",
+        "verdict": "PASS",
+        "actual": "passed resident food keeps the labor assignment after eating ",
+        "evidence": [
+          "packages/game-core/src/food/food.test.ts#keeps the labor assignment after eating"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG10-NIGHT-91379BF6-B2E6-49B0-B041-918FFD21B038",
+    "caseId": "CASE-FG10-NIGHT",
+    "caseVersion": 1,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T04:06:35.405Z",
+    "build": "vitest-sha256:b122cf4a31fe09632fd486ee41ecffe3728c04adc0e3e0a01971ed5df3ac4bc9",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG10-NIGHT",
+        "verdict": "PASS",
+        "actual": "passed resident food stops a meal walk at 23:00 and does not eat overnight ",
+        "evidence": [
+          "packages/game-core/src/food/food.test.ts#stops a meal walk at 23:00 and does not eat overnight"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG10-PAUSE-7789FFA3-DD8B-4001-942E-A520D0DAACD5",
+    "caseId": "CASE-FG10-PAUSE",
+    "caseVersion": 1,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T04:06:35.405Z",
+    "build": "vitest-sha256:b122cf4a31fe09632fd486ee41ecffe3728c04adc0e3e0a01971ed5df3ac4bc9",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG10-PAUSE",
+        "verdict": "PASS",
+        "actual": "passed resident food pauses meal progress and keeps the same game time across speeds ",
+        "evidence": [
+          "packages/game-core/src/food/food.test.ts#pauses meal progress and keeps the same game time across speeds"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG10-HOUSE-750DD849-B3A3-46C1-BA3C-AA27CB7F7CA8",
+    "caseId": "CASE-FG10-HOUSE",
+    "caseVersion": 1,
+    "bindingId": "order",
+    "recordedAt": "2026-12-19T04:06:35.405Z",
+    "build": "vitest-sha256:b122cf4a31fe09632fd486ee41ecffe3728c04adc0e3e0a01971ed5df3ac4bc9",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG10-ORDER",
+        "verdict": "PASS",
+        "actual": "passed housing assignment assigns in creation order and leaves the overflow resident unhoused ",
+        "evidence": [
+          "packages/game-core/src/housing/housing.test.ts#assigns in creation order and leaves the overflow resident unhoused"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG10-HOUSE-F3D5B04F-A03C-4AF2-B240-2B640095B80A",
+    "caseId": "CASE-FG10-HOUSE",
+    "caseVersion": 1,
+    "bindingId": "cap",
+    "recordedAt": "2026-12-19T04:06:35.405Z",
+    "build": "vitest-sha256:b122cf4a31fe09632fd486ee41ecffe3728c04adc0e3e0a01971ed5df3ac4bc9",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG10-CAP",
+        "verdict": "PASS",
+        "actual": "passed housing assignment applies the same housing capacity to every resident ",
+        "evidence": [
+          "packages/game-core/src/housing/housing.test.ts#applies the same housing capacity to every resident"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG10-HOUSE-55560CA2-C0A9-4BD2-823E-964F36148474",
+    "caseId": "CASE-FG10-HOUSE",
+    "caseVersion": 1,
+    "bindingId": "seed",
+    "recordedAt": "2026-12-19T04:06:35.405Z",
+    "build": "vitest-sha256:b122cf4a31fe09632fd486ee41ecffe3728c04adc0e3e0a01971ed5df3ac4bc9",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG10-SEEDHOME",
+        "verdict": "PASS",
+        "actual": "passed housing assignment keeps the same house for the same seed and refills after death ",
+        "evidence": [
+          "packages/game-core/src/housing/housing.test.ts#keeps the same house for the same seed and refills after death"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG10-HOME-9BD1C856-CA66-4880-85E0-5CBEFD82BF74",
+    "caseId": "CASE-FG10-HOME",
+    "caseVersion": 1,
+    "bindingId": "leave",
+    "recordedAt": "2026-12-19T04:06:35.405Z",
+    "build": "vitest-sha256:b122cf4a31fe09632fd486ee41ecffe3728c04adc0e3e0a01971ed5df3ac4bc9",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG10-LEAVE",
+        "verdict": "PASS",
+        "actual": "passed going home stays put before the back-timed departure and leaves once that minute arrives ",
+        "evidence": [
+          "packages/game-core/src/housing/housing.test.ts#stays put before the back-timed departure and leaves once that minute arrives"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG10-HOME-9EEBDB22-F315-4040-8310-16FDD8211A6F",
+    "caseId": "CASE-FG10-HOME",
+    "caseVersion": 1,
+    "bindingId": "arrive",
+    "recordedAt": "2026-12-19T04:06:35.405Z",
+    "build": "vitest-sha256:b122cf4a31fe09632fd486ee41ecffe3728c04adc0e3e0a01971ed5df3ac4bc9",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG10-ARRIVE",
+        "verdict": "PASS",
+        "actual": "passed going home finishes a walk that fits before sleep on the approach cell at 23:00 ",
+        "evidence": [
+          "packages/game-core/src/housing/housing.test.ts#finishes a walk that fits before sleep on the approach cell at 23:00"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG10-HOME-53FCE531-43C2-425A-B09B-908B6826C004",
+    "caseId": "CASE-FG10-HOME",
+    "caseVersion": 1,
+    "bindingId": "late",
+    "recordedAt": "2026-12-19T04:06:35.405Z",
+    "build": "vitest-sha256:b122cf4a31fe09632fd486ee41ecffe3728c04adc0e3e0a01971ed5df3ac4bc9",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG10-LATE",
+        "verdict": "PASS",
+        "actual": "passed going home AC-27/35 midnight leaves the late walker on the road and the homeless resident asleep ",
+        "evidence": [
+          "packages/game-core/src/housing/housing.test.ts#AC-27/35 midnight leaves the late walker on the road and the homeless resident asleep"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG10-HOME-2A01D365-2D1A-4D96-989E-31081C5B8BE9",
+    "caseId": "CASE-FG10-HOME",
+    "caseVersion": 1,
+    "bindingId": "long",
+    "recordedAt": "2026-12-19T04:06:35.405Z",
+    "build": "vitest-sha256:b122cf4a31fe09632fd486ee41ecffe3728c04adc0e3e0a01971ed5df3ac4bc9",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG10-LONG",
+        "verdict": "PASS",
+        "actual": "passed going home starts a long walk at 17:00 and is still walking home at 23:00 ",
+        "evidence": [
+          "packages/game-core/src/housing/housing.test.ts#starts a long walk at 17:00 and is still walking home at 23:00"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG10-HOME-DEF65C0C-FA46-4899-B1CD-3D4213463621",
+    "caseId": "CASE-FG10-HOME",
+    "caseVersion": 1,
+    "bindingId": "block",
+    "recordedAt": "2026-12-19T04:06:35.405Z",
+    "build": "vitest-sha256:b122cf4a31fe09632fd486ee41ecffe3728c04adc0e3e0a01971ed5df3ac4bc9",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG10-BLOCK",
+        "verdict": "PASS",
+        "actual": "passed going home keeps an unreachable assignment and does not walk ",
+        "evidence": [
+          "packages/game-core/src/housing/housing.test.ts#keeps an unreachable assignment and does not walk"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG10-HOME-00D12AF6-E876-42A0-8597-66DAEDFF1925",
+    "caseId": "CASE-FG10-HOME",
+    "caseVersion": 1,
+    "bindingId": "haul",
+    "recordedAt": "2026-12-19T04:06:35.405Z",
+    "build": "vitest-sha256:b122cf4a31fe09632fd486ee41ecffe3728c04adc0e3e0a01971ed5df3ac4bc9",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG10-AFTERHAUL",
+        "verdict": "PASS",
+        "actual": "passed going home walks home after a rest deposit finishes before 23:00 ",
+        "evidence": [
+          "packages/game-core/src/housing/housing.test.ts#walks home after a rest deposit finishes before 23:00"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG10-LIFE-0A3F8F23-CAD4-4376-9469-9DF677F54BE1",
+    "caseId": "CASE-FG10-LIFE",
+    "caseVersion": 1,
+    "bindingId": "seeds",
+    "recordedAt": "2026-12-19T04:06:35.405Z",
+    "build": "vitest-sha256:b122cf4a31fe09632fd486ee41ecffe3728c04adc0e3e0a01971ed5df3ac4bc9",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG10-LIFE16",
+        "verdict": "PASS",
+        "actual": "passed resident life seeds runs the 16 seeds against Core activity ",
+        "evidence": [
+          "apps/web-game/src/dev/harness/resident-life.test.ts#runs the 16 seeds against Core activity"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG10-LIFE-FCF7F04F-E6B6-4F76-A339-DCE8975BDA3F",
+    "caseId": "CASE-FG10-LIFE",
+    "caseVersion": 1,
+    "bindingId": "life",
+    "recordedAt": "2026-12-19T04:06:35.405Z",
+    "build": "vitest-sha256:b122cf4a31fe09632fd486ee41ecffe3728c04adc0e3e0a01971ed5df3ac4bc9",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG10-LIFE001",
+        "verdict": "PASS",
+        "actual": "passed scenario seeds AC-26 verifies LIFE-001 at 21:00, 23:00, midnight and next morning ",
+        "evidence": [
+          "apps/web-game/src/dev/harness/harness.test.ts#AC-26 verifies LIFE-001 at 21:00, 23:00, midnight and next morning"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG10-LIFE-FE82D8FC-FFD0-49B6-BE1C-27CC48ADA612",
+    "caseId": "CASE-FG10-LIFE",
+    "caseVersion": 1,
+    "bindingId": "house",
+    "recordedAt": "2026-12-19T04:06:35.405Z",
+    "build": "vitest-sha256:b122cf4a31fe09632fd486ee41ecffe3728c04adc0e3e0a01971ed5df3ac4bc9",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG10-HOUSLEEP",
+        "verdict": "PASS",
+        "actual": "passed scenario seeds passes housing sleep at the house and the next work assignment ",
+        "evidence": [
+          "apps/web-game/src/dev/harness/harness.test.ts#passes housing sleep at the house and the next work assignment"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG10-LIFE-0DDDABFC-03B8-4FF3-AE1A-A0C5F0241A96",
+    "caseId": "CASE-FG10-LIFE",
+    "caseVersion": 1,
+    "bindingId": "speed",
+    "recordedAt": "2026-12-19T04:06:35.405Z",
+    "build": "vitest-sha256:b122cf4a31fe09632fd486ee41ecffe3728c04adc0e3e0a01971ed5df3ac4bc9",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG10-SLEEP8",
+        "verdict": "PASS",
+        "actual": "passed resident life seeds reproduces SEED-SLEEP-008 at 1x, 2x, 4x, pause, and uneven steps ",
+        "evidence": [
+          "apps/web-game/src/dev/harness/resident-life.test.ts#reproduces SEED-SLEEP-008 at 1x, 2x, 4x, pause, and uneven steps"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG10-NEAR-F6D12D9A-1A50-46BD-BD5A-DB6ADB56408D",
+    "caseId": "CASE-FG10-NEAR",
+    "caseVersion": 2,
+    "bindingId": "output",
+    "recordedAt": "2026-12-19T09:02:43.470Z",
+    "build": "vitest-sha256:180ef496f99085516763fcdbd71ca7e3502eae7e34034b5e28f2f9f69261f7de",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG10-NEAR",
+        "verdict": "PASS",
+        "actual": "passed resident food eats the nearer output food and leaves other goods in place ",
+        "evidence": [
+          "packages/game-core/src/food/food.test.ts#eats the nearer output food and leaves other goods in place"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG10-NEAR-7593C3F4-41A6-4E39-BD51-3985E8DABD53",
+    "caseId": "CASE-FG10-NEAR",
+    "caseVersion": 2,
+    "bindingId": "prefer",
+    "recordedAt": "2026-12-19T09:02:43.470Z",
+    "build": "vitest-sha256:180ef496f99085516763fcdbd71ca7e3502eae7e34034b5e28f2f9f69261f7de",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG10-PREFER",
+        "verdict": "PASS",
+        "actual": "passed resident food prefers the nearer food over a farther meal with longer satiety ",
+        "evidence": [
+          "packages/game-core/src/food/food.test.ts#prefers the nearer food over a farther meal with longer satiety"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG10-NEAR-58A67F97-0D32-494B-9040-66BCEDEF689B",
+    "caseId": "CASE-FG10-NEAR",
+    "caseVersion": 2,
+    "bindingId": "hero",
+    "recordedAt": "2026-12-19T09:02:43.470Z",
+    "build": "vitest-sha256:180ef496f99085516763fcdbd71ca7e3502eae7e34034b5e28f2f9f69261f7de",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG10-HERO",
+        "verdict": "PASS",
+        "actual": "passed resident food feeds a resident under the same meal rule ",
+        "evidence": [
+          "packages/game-core/src/food/food.test.ts#feeds a resident under the same meal rule"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG10-HARVEST-MEAL-BF6886C9-3684-4B11-9DC9-5BCCC8140F19",
+    "caseId": "CASE-FG10-HARVEST-MEAL",
+    "caseVersion": 1,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T09:02:44.115Z",
+    "build": "vitest-sha256:a49836720e75876919b6062817729eb84ab74c56b46c5ba3011bb537bf160542",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG10-HARVEST-MEAL",
+        "verdict": "PASS",
+        "actual": "passed agriculture loop stores harvested food once and lets a hungry resident eat it ",
+        "evidence": [
+          "packages/game-core/src/agriculture/agriculture.test.ts#stores harvested food once and lets a hungry resident eat it"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG10-HUNGRY-HAUL-30A67ABC-602F-4FE0-9BB5-4763B465F343",
+    "caseId": "CASE-FG10-HUNGRY-HAUL",
+    "caseVersion": 1,
+    "bindingId": "slot",
+    "recordedAt": "2026-12-19T09:02:44.801Z",
+    "build": "vitest-sha256:8e4a74c0d2a8df2992220e7f5b5ceab0f24b1cf246dc364341622a77e481120c",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG10-HUNGRY-SLOT",
+        "verdict": "PASS",
+        "actual": "passed forestry loop lets a hungry resident eat instead of waiting forever with a full food slot ",
+        "evidence": [
+          "packages/game-core/src/forestry/forestry.test.ts#lets a hungry resident eat instead of waiting forever with a full food slot"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG10-HUNGRY-HAUL-38F30665-18B0-406D-BE07-2FB4C28197E6",
+    "caseId": "CASE-FG10-HUNGRY-HAUL",
+    "caseVersion": 1,
+    "bindingId": "store",
+    "recordedAt": "2026-12-19T09:02:44.801Z",
+    "build": "vitest-sha256:8e4a74c0d2a8df2992220e7f5b5ceab0f24b1cf246dc364341622a77e481120c",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG10-HUNGRY-STORE",
+        "verdict": "PASS",
+        "actual": "passed forestry loop stores another fruit after the diner has starved so the hauler can take the next job ",
+        "evidence": [
+          "packages/game-core/src/forestry/forestry.test.ts#stores another fruit after the diner has starved so the hauler can take the next job"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG10-HUNGRY-HAUL-FEAF1778-F8EA-4CDD-BB37-089ED5B7493F",
+    "caseId": "CASE-FG10-HUNGRY-HAUL",
+    "caseVersion": 1,
+    "bindingId": "wood",
+    "recordedAt": "2026-12-19T09:02:44.801Z",
+    "build": "vitest-sha256:8e4a74c0d2a8df2992220e7f5b5ceab0f24b1cf246dc364341622a77e481120c",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG10-HUNGRY-WOOD",
+        "verdict": "PASS",
+        "actual": "passed forestry loop lets one hungry hauler leave a wood-blocked warehouse so a queued fell starts ",
+        "evidence": [
+          "packages/game-core/src/forestry/forestry.test.ts#lets one hungry hauler leave a wood-blocked warehouse so a queued fell starts"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG10-HUNGRY-HAUL-97436104-1CE0-4AFD-A84D-DD425FA08E0B",
+    "caseId": "CASE-FG10-HUNGRY-HAUL",
+    "caseVersion": 2,
+    "bindingId": "slot",
+    "recordedAt": "2026-12-19T09:26:04.162Z",
+    "build": "vitest-sha256:1adcbafe33fa6705a5da046a4cb673f04ab697a8aa6a66e587fce4267d1ba62b",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG10-HUNGRY-SLOT",
+        "verdict": "PASS",
+        "actual": "passed forestry loop lets a hungry resident eat instead of waiting forever with a full food slot ",
+        "evidence": [
+          "packages/game-core/src/forestry/forestry.test.ts#lets a hungry resident eat instead of waiting forever with a full food slot"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG10-HUNGRY-HAUL-27BCD028-F5E1-41B2-90B8-770730EBF8B9",
+    "caseId": "CASE-FG10-HUNGRY-HAUL",
+    "caseVersion": 2,
+    "bindingId": "store",
+    "recordedAt": "2026-12-19T09:26:04.162Z",
+    "build": "vitest-sha256:1adcbafe33fa6705a5da046a4cb673f04ab697a8aa6a66e587fce4267d1ba62b",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG10-HUNGRY-STORE",
+        "verdict": "PASS",
+        "actual": "passed forestry loop stores a prepared food load after the diner has starved so the hauler can take the next job ",
+        "evidence": [
+          "packages/game-core/src/forestry/forestry.test.ts#stores a prepared food load after the diner has starved so the hauler can take the next job"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG10-HUNGRY-HAUL-6233ADD2-F1C9-4F72-B75D-2F8A6D604C3E",
+    "caseId": "CASE-FG10-HUNGRY-HAUL",
+    "caseVersion": 2,
+    "bindingId": "wood",
+    "recordedAt": "2026-12-19T09:26:04.162Z",
+    "build": "vitest-sha256:1adcbafe33fa6705a5da046a4cb673f04ab697a8aa6a66e587fce4267d1ba62b",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG10-HUNGRY-WOOD",
+        "verdict": "PASS",
+        "actual": "passed forestry loop lets one hungry hauler leave a wood-blocked warehouse so a queued fell starts ",
+        "evidence": [
+          "packages/game-core/src/forestry/forestry.test.ts#lets one hungry hauler leave a wood-blocked warehouse so a queued fell starts"
+        ]
+      }
+    ]
+  }
+]

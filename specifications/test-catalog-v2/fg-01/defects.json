@@ -1,0 +1,18 @@
+[
+  {
+    "id": "DEF-FG01-WAKE",
+    "title": "배속 전환 시 1분 표시 오차",
+    "symptom": "22:50에 2배속으로 시작해 1초 진행하면 00:16 대신 00:15로 표시된다.",
+    "source": "apps/web-game/src/application/game-session.ts applyAdvance",
+    "status": "VERIFIED",
+    "fixRef": "packages/game-core/src/time/advance.ts advancePlayback"
+  },
+  {
+    "id": "DEF-FG01-LONG",
+    "title": "긴 프레임의 경계 초과분 유실",
+    "symptom": "8구간 이후 남은 입력을 버려 분할 실행과 다른 날짜가 된다.",
+    "source": "apps/web-game/src/application/game-session.ts applyAdvance",
+    "status": "VERIFIED",
+    "fixRef": "packages/game-core/src/time/advance.ts advancePlayback"
+  }
+]

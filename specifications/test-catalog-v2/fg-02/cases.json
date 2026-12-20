@@ -1,0 +1,197 @@
+[
+  {
+    "id": "CASE-FG02-STAGE",
+    "version": 1,
+    "title": "스테이지마다 다른 초기 세계를 만들고 서로 섞지 않는다",
+    "state": "READY",
+    "level": "L2",
+    "purpose": ["INVARIANT"],
+    "target": ["LOGIC"],
+    "requirements": [
+      {
+        "id": "UR-02-001",
+        "coverage": "PARTIAL",
+        "scope": "각 플레이는 자기 스테이지의 자연 요소만 가진다"
+      },
+      {
+        "id": "SR-02-001",
+        "coverage": "PARTIAL",
+        "scope": "한 플레이의 배치가 다른 스테이지의 주문 목록을 바꾸지 않는다"
+      }
+    ],
+    "defectRefs": [],
+    "action": "자연 요소가 다른 두 스테이지로 플레이를 만들고 한쪽에만 시설 배치를 시도한다",
+    "bindings": [
+      {
+        "bindingId": "main",
+        "assertionRefs": [{ "assertionId": "ASSERT-FG02-STAGE", "version": 1 }]
+      }
+    ]
+  },
+  {
+    "id": "CASE-FG02-NATURE",
+    "version": 1,
+    "title": "자연 요소는 조회되고 미지정 종류만으로는 건설을 막지 않는다",
+    "state": "READY",
+    "level": "L1",
+    "purpose": ["HAPPY"],
+    "target": ["LOGIC"],
+    "requirements": [
+      {
+        "id": "UR-02-003",
+        "coverage": "PARTIAL",
+        "scope": "스테이지에 적은 자연 요소가 월드 조회에 남는다. 1×1, 2×1, 3×3 암석 점유는 이 판정에 없다"
+      }
+    ],
+    "defectRefs": [],
+    "action": "한 칸에 unspecified 자연 요소를 두고 조회와 그 칸의 건설 가능 여부를 비교한다",
+    "bindings": [
+      {
+        "bindingId": "main",
+        "assertionRefs": [{ "assertionId": "ASSERT-FG02-NATURE", "version": 1 }]
+      }
+    ]
+  },
+  {
+    "id": "CASE-FG02-START",
+    "version": 1,
+    "title": "지도 밖이나 이동 불가 칸에서는 주민이 시작하지 않는다",
+    "state": "READY",
+    "level": "L1",
+    "purpose": ["EXCEPTION"],
+    "target": ["LOGIC"],
+    "requirements": [
+      {
+        "id": "UR-02-001",
+        "coverage": "PARTIAL",
+        "scope": "시작 좌표가 지도 밖이면 플레이를 만들지 않는다"
+      },
+      {
+        "id": "UR-02-005",
+        "coverage": "PARTIAL",
+        "scope": "이동할 수 없는 칸을 시작 위치로 받지 않는다"
+      }
+    ],
+    "defectRefs": [],
+    "action": "중복 ID, 지도 밖, 물 칸에 주민을 두고 플레이 생성을 시도한다",
+    "bindings": [
+      {
+        "bindingId": "main",
+        "assertionRefs": [{ "assertionId": "ASSERT-FG02-START", "version": 1 }]
+      }
+    ]
+  },
+  {
+    "id": "CASE-FG02-WATER",
+    "version": 1,
+    "title": "주민은 열린 땅과 제한 지형을 걷고 물과 막힌 목적지는 거부한다",
+    "state": "READY",
+    "level": "L2",
+    "purpose": ["HAPPY", "EXCEPTION"],
+    "target": ["LOGIC"],
+    "requirements": [
+      {
+        "id": "UR-02-005",
+        "coverage": "PARTIAL",
+        "scope": "제한 지형은 걷고, 물 칸과 경로가 없는 목적지는 이동 명령이 거부된다"
+      },
+      {
+        "id": "SR-02-003",
+        "coverage": "PARTIAL",
+        "scope": "건설 불가인 제한 지형을 도로 없이 통과하는 경로를 만든다"
+      }
+    ],
+    "defectRefs": [],
+    "action": "열린 땅, 제한 지형, 물, 대각으로 막힌 목적지에 이동을 명령한다",
+    "bindings": [
+      {
+        "bindingId": "main",
+        "assertionRefs": [{ "assertionId": "ASSERT-FG02-WATER", "version": 1 }]
+      }
+    ]
+  },
+  {
+    "id": "CASE-FG02-FOOT",
+    "version": 1,
+    "title": "주민은 시설 발자국 안을 통과하지 않고 돌아간다",
+    "state": "READY",
+    "level": "L2",
+    "purpose": ["HAPPY"],
+    "target": ["LOGIC"],
+    "requirements": [
+      {
+        "id": "UR-02-005",
+        "coverage": "PARTIAL",
+        "scope": "건설 주문이 점유한 칸을 피해 목적지에 도달하는 경로를 고른다"
+      }
+    ],
+    "defectRefs": [],
+    "action": "직선 위에 시설 주문을 두고 그 너머로 이동을 명령한다",
+    "bindings": [
+      {
+        "bindingId": "main",
+        "assertionRefs": [{ "assertionId": "ASSERT-FG02-FOOT", "version": 1 }]
+      }
+    ]
+  },
+  {
+    "id": "CASE-FG02-DETOUR",
+    "version": 1,
+    "title": "주민이 물 칸을 밟지 않고 돌아 도착한다",
+    "state": "READY",
+    "level": "L2",
+    "purpose": ["HAPPY"],
+    "target": ["LOGIC"],
+    "requirements": [
+      {
+        "id": "UR-02-005",
+        "coverage": "PARTIAL",
+        "scope": "게임 시간 동안 주민의 현재 칸과 다음 칸이 물에 들어가지 않고 목적지에 도착한다"
+      },
+      {
+        "id": "SR-02-003",
+        "coverage": "PARTIAL",
+        "scope": "직선이 막혀도 다른 이동 가능 줄로 우회한다"
+      }
+    ],
+    "defectRefs": [],
+    "action": "(0,1)에서 (5,1)로 보내고 가운데 물 네 칸을 50ms 간격으로 6초 관찰한다",
+    "bindings": [
+      {
+        "bindingId": "main",
+        "seedId": "SEED-FG02-DETOUR",
+        "seedVersion": 1,
+        "assertionRefs": [{ "assertionId": "ASSERT-FG02-AROUND", "version": 1 }]
+      }
+    ]
+  },
+  {
+    "id": "CASE-FG02-SCENERY",
+    "version": 1,
+    "title": "플레이 영역 바깥 경관을 화면에서 확인한다",
+    "state": "READY",
+    "level": "L4",
+    "purpose": ["HAPPY"],
+    "target": ["GRAPHIC"],
+    "requirements": [
+      {
+        "id": "UR-02-002",
+        "coverage": "PARTIAL",
+        "scope": "플레이 영역 바깥이 이어지는 경관으로 보이는지 직접 본다. 지형 플래그 검사로 대체하지 않는다"
+      },
+      {
+        "id": "SR-02-001",
+        "coverage": "PARTIAL",
+        "scope": "그 경관이 건설, 이동, 자원 생산 칸을 추가하지 않는지 본다"
+      }
+    ],
+    "defectRefs": [],
+    "action": "게임을 실행하고 지도 가장자리 밖을 본다. 바깥 경관 위에 건설이나 이동이 생기는지 확인한다",
+    "bindings": [
+      {
+        "bindingId": "main",
+        "assertionRefs": [{ "assertionId": "ASSERT-FG02-SCENERY", "version": 1 }]
+      }
+    ]
+  }
+]

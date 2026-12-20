@@ -1,0 +1,434 @@
+[
+  {
+    "id": "RUN-CASE-FG03-KINDS-FFD11475-6265-4D8E-8930-537C51A44438",
+    "caseId": "CASE-FG03-KINDS",
+    "caseVersion": 1,
+    "bindingId": "content",
+    "recordedAt": "2026-12-19T03:10:35.265Z",
+    "build": "vitest-sha256:21d1549e00d5d852c5389e9309a66afc67e9abe7216d5f9ce1972579386ce7b1",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG03-CONTENT",
+        "verdict": "PASS",
+        "actual": "passed provisional MVP resource content stocks the finished storehouse without giving the workshop storage slots ",
+        "evidence": [
+          "packages/game-core/src/economy/mvp-content.test.ts#stocks the finished storehouse without giving the workshop storage slots"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG03-KINDS-EA726E05-3884-4732-9591-59F1A85AFFF0",
+    "caseId": "CASE-FG03-KINDS",
+    "caseVersion": 1,
+    "bindingId": "city",
+    "recordedAt": "2026-12-19T03:10:35.265Z",
+    "build": "vitest-sha256:21d1549e00d5d852c5389e9309a66afc67e9abe7216d5f9ce1972579386ce7b1",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG03-CITYSTOCK",
+        "verdict": "PASS",
+        "actual": "passed resource and storage foundation starts the MVP city from the provisional resource content ",
+        "evidence": [
+          "packages/game-core/src/economy/economy.test.ts#starts the MVP city from the provisional resource content"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG03-SLOTS-85457874-5887-428C-AF33-DE21017B5F89",
+    "caseId": "CASE-FG03-SLOTS",
+    "caseVersion": 1,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T03:10:35.265Z",
+    "build": "vitest-sha256:21d1549e00d5d852c5389e9309a66afc67e9abe7216d5f9ce1972579386ce7b1",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG03-SLOTS",
+        "verdict": "PASS",
+        "actual": "passed resource and storage foundation gives finished storage facilities deterministic empty slots ",
+        "evidence": [
+          "packages/game-core/src/economy/economy.test.ts#gives finished storage facilities deterministic empty slots"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG03-CITY-E44D6310-A18B-4D3F-A93D-C79FD00B95D7",
+    "caseId": "CASE-FG03-CITY",
+    "caseVersion": 1,
+    "bindingId": "catalog",
+    "recordedAt": "2026-12-19T03:10:35.265Z",
+    "build": "vitest-sha256:21d1549e00d5d852c5389e9309a66afc67e9abe7216d5f9ce1972579386ce7b1",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG03-CATALOG",
+        "verdict": "PASS",
+        "actual": "passed resource and storage foundation keeps two plays and their stage catalogs independent ",
+        "evidence": [
+          "packages/game-core/src/economy/economy.test.ts#keeps two plays and their stage catalogs independent"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG03-CITY-D2319A65-903A-442F-8C0F-8654923F2768",
+    "caseId": "CASE-FG03-CITY",
+    "caseVersion": 1,
+    "bindingId": "command",
+    "recordedAt": "2026-12-19T03:10:35.265Z",
+    "build": "vitest-sha256:21d1549e00d5d852c5389e9309a66afc67e9abe7216d5f9ce1972579386ce7b1",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG03-ISOLATED",
+        "verdict": "PASS",
+        "actual": "passed resource and storage foundation keeps one city play from changing another city play ",
+        "evidence": [
+          "packages/game-core/src/economy/economy.test.ts#keeps one city play from changing another city play"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG03-ONCE-C989A517-BD52-4F32-BFAE-6EBF3A2F674D",
+    "caseId": "CASE-FG03-ONCE",
+    "caseVersion": 1,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T03:10:35.265Z",
+    "build": "vitest-sha256:21d1549e00d5d852c5389e9309a66afc67e9abe7216d5f9ce1972579386ce7b1",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG03-ONCE",
+        "verdict": "PASS",
+        "actual": "passed resource and storage foundation stores and consumes one slot without counting that quantity twice ",
+        "evidence": [
+          "packages/game-core/src/economy/economy.test.ts#stores and consumes one slot without counting that quantity twice"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG03-SUM-C8BFD3C8-9364-4E4D-91C6-1107E21D5FC1",
+    "caseId": "CASE-FG03-SUM",
+    "caseVersion": 1,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T03:10:35.265Z",
+    "build": "vitest-sha256:21d1549e00d5d852c5389e9309a66afc67e9abe7216d5f9ce1972579386ce7b1",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG03-SUM",
+        "verdict": "PASS",
+        "actual": "passed resource and storage foundation sums each slot of each storage facility once ",
+        "evidence": [
+          "packages/game-core/src/economy/economy.test.ts#sums each slot of each storage facility once"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG03-VOLUME-6AC2DD3D-A71A-4E98-885E-34E71D5CD730",
+    "caseId": "CASE-FG03-VOLUME",
+    "caseVersion": 1,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T03:10:35.265Z",
+    "build": "vitest-sha256:21d1549e00d5d852c5389e9309a66afc67e9abe7216d5f9ce1972579386ce7b1",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG03-VOLUME",
+        "verdict": "PASS",
+        "actual": "passed resource and storage foundation uses the same unit volume for every deposit of one resource ",
+        "evidence": [
+          "packages/game-core/src/economy/economy.test.ts#uses the same unit volume for every deposit of one resource"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG03-MIX-A441BE51-E4F6-47ED-BC2A-BD8912B96584",
+    "caseId": "CASE-FG03-MIX",
+    "caseVersion": 1,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T03:10:35.265Z",
+    "build": "vitest-sha256:21d1549e00d5d852c5389e9309a66afc67e9abe7216d5f9ce1972579386ce7b1",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG03-MIX",
+        "verdict": "PASS",
+        "actual": "passed resource and storage foundation rejects an unknown resource, a mixed slot, and a deposit past the slot capacity ",
+        "evidence": [
+          "packages/game-core/src/economy/economy.test.ts#rejects an unknown resource, a mixed slot, and a deposit past the slot capacity"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG03-QTY-B33473FD-A6C1-4955-872A-1AF71FF7BDCD",
+    "caseId": "CASE-FG03-QTY",
+    "caseVersion": 1,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T03:10:35.265Z",
+    "build": "vitest-sha256:21d1549e00d5d852c5389e9309a66afc67e9abe7216d5f9ce1972579386ce7b1",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG03-QTY",
+        "verdict": "PASS",
+        "actual": "passed resource and storage foundation rejects a quantity that is not a positive safe integer ",
+        "evidence": [
+          "packages/game-core/src/economy/economy.test.ts#rejects a quantity that is not a positive safe integer"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG03-SAFE-87F9B63D-E62E-4C42-A08E-32B82F761622",
+    "caseId": "CASE-FG03-SAFE",
+    "caseVersion": 1,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T03:10:35.265Z",
+    "build": "vitest-sha256:21d1549e00d5d852c5389e9309a66afc67e9abe7216d5f9ce1972579386ce7b1",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG03-SAFE",
+        "verdict": "PASS",
+        "actual": "passed resource and storage foundation rejects a volume product that is not a safe integer ",
+        "evidence": [
+          "packages/game-core/src/economy/economy.test.ts#rejects a volume product that is not a safe integer"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG03-SHORT-71AEF156-1743-41F0-97FD-F3694860F134",
+    "caseId": "CASE-FG03-SHORT",
+    "caseVersion": 1,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T03:10:35.265Z",
+    "build": "vitest-sha256:21d1549e00d5d852c5389e9309a66afc67e9abe7216d5f9ce1972579386ce7b1",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG03-SHORT",
+        "verdict": "PASS",
+        "actual": "passed resource and storage foundation rejects consumption beyond the slot and clears an empty slot for another resource ",
+        "evidence": [
+          "packages/game-core/src/economy/economy.test.ts#rejects consumption beyond the slot and clears an empty slot for another resource"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG03-PLACE-2F9CE5F7-5427-4898-964C-ADCA2217C7B9",
+    "caseId": "CASE-FG03-PLACE",
+    "caseVersion": 1,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T03:10:35.265Z",
+    "build": "vitest-sha256:21d1549e00d5d852c5389e9309a66afc67e9abe7216d5f9ce1972579386ce7b1",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG03-PLACE",
+        "verdict": "PASS",
+        "actual": "passed resource and storage foundation does not treat a construction order or a workshop as storage ",
+        "evidence": [
+          "packages/game-core/src/economy/economy.test.ts#does not treat a construction order or a workshop as storage"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG03-ALLOW-95AAC934-54C2-45EB-BC35-CFFCAC09CC23",
+    "caseId": "CASE-FG03-ALLOW",
+    "caseVersion": 1,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T03:10:35.265Z",
+    "build": "vitest-sha256:21d1549e00d5d852c5389e9309a66afc67e9abe7216d5f9ce1972579386ce7b1",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG03-ALLOW",
+        "verdict": "PASS",
+        "actual": "passed resource and storage foundation rejects a resource the storage definition does not allow ",
+        "evidence": [
+          "packages/game-core/src/economy/economy.test.ts#rejects a resource the storage definition does not allow"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG03-STEADY-4F82D8DA-CD51-4958-ACDE-AA2171A6CBA2",
+    "caseId": "CASE-FG03-STEADY",
+    "caseVersion": 1,
+    "bindingId": "hold",
+    "recordedAt": "2026-12-19T03:10:35.265Z",
+    "build": "vitest-sha256:21d1549e00d5d852c5389e9309a66afc67e9abe7216d5f9ce1972579386ce7b1",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG03-HOLD",
+        "verdict": "PASS",
+        "actual": "passed resource and storage foundation keeps stock unchanged when only time advances ",
+        "evidence": [
+          "packages/game-core/src/economy/economy.test.ts#keeps stock unchanged when only time advances"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG03-STEADY-3E73EBCC-7EB8-40AC-9622-D7719662B9D3",
+    "caseId": "CASE-FG03-STEADY",
+    "caseVersion": 1,
+    "bindingId": "food",
+    "recordedAt": "2026-12-19T03:10:35.265Z",
+    "build": "vitest-sha256:21d1549e00d5d852c5389e9309a66afc67e9abe7216d5f9ce1972579386ce7b1",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG03-FOOD",
+        "verdict": "PASS",
+        "actual": "passed provisional MVP resource content keeps the starting stock across time and across plays ",
+        "evidence": [
+          "packages/game-core/src/economy/mvp-content.test.ts#keeps the starting stock across time and across plays"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG03-STEADY-291FDBC6-ECD5-46AE-9DCF-07D641476DD3",
+    "caseId": "CASE-FG03-STEADY",
+    "caseVersion": 1,
+    "bindingId": "query",
+    "recordedAt": "2026-12-19T03:10:35.265Z",
+    "build": "vitest-sha256:21d1549e00d5d852c5389e9309a66afc67e9abe7216d5f9ce1972579386ce7b1",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG03-QUERY",
+        "verdict": "PASS",
+        "actual": "passed GameSession clock control (SR-01-001, SR-01-002, SR-01-003, SIM-V02, SIM-V06) reads resource totals without changing them ",
+        "evidence": [
+          "apps/web-game/src/application/game-session.test.ts#reads resource totals without changing them"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG03-AVAIL-556D89A5-9C7E-4821-B5CE-6374C3AB87E4",
+    "caseId": "CASE-FG03-AVAIL",
+    "caseVersion": 1,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T03:10:35.265Z",
+    "build": "vitest-sha256:21d1549e00d5d852c5389e9309a66afc67e9abe7216d5f9ce1972579386ce7b1",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG03-AVAIL",
+        "verdict": "PASS",
+        "actual": "passed resource and storage foundation separates stored quantity from a directly supplied reservation record ",
+        "evidence": [
+          "packages/game-core/src/economy/economy.test.ts#separates stored quantity from a directly supplied reservation record"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG03-DEF-9DD9428A-6354-47C1-8A24-A179394C0281",
+    "caseId": "CASE-FG03-DEF",
+    "caseVersion": 1,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T03:10:35.265Z",
+    "build": "vitest-sha256:21d1549e00d5d852c5389e9309a66afc67e9abe7216d5f9ce1972579386ce7b1",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG03-DEF",
+        "verdict": "PASS",
+        "actual": "passed resource and storage foundation rejects duplicate, unknown, and non-integer economy definitions ",
+        "evidence": [
+          "packages/game-core/src/economy/economy.test.ts#rejects duplicate, unknown, and non-integer economy definitions"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG03-MIX-8EAA38B4-F1A8-4CDB-B0E4-13ED1C5B8153",
+    "caseId": "CASE-FG03-MIX",
+    "caseVersion": 2,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T09:02:20.829Z",
+    "build": "vitest-sha256:e3ef428bcd82ec2f403c6bebb49f6224b58c0d89c5ac971985e0b8d187690b18",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG03-MIX",
+        "verdict": "PASS",
+        "actual": "passed resource and storage foundation rejects an unknown resource, a mixed slot, and a deposit past the slot capacity ",
+        "evidence": [
+          "packages/game-core/src/economy/economy.test.ts#rejects an unknown resource, a mixed slot, and a deposit past the slot capacity"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG03-VOLUME-677B92F5-4064-49D3-8ADD-CC5FB3BBC8F2",
+    "caseId": "CASE-FG03-VOLUME",
+    "caseVersion": 2,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T09:02:21.416Z",
+    "build": "vitest-sha256:1ec3b7d55ee76cda2920fe180fce670474584ef176642b43b8f036391ce2a95c",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG03-VOLUME",
+        "verdict": "PASS",
+        "actual": "passed resource and storage foundation uses the same unit volume for every deposit of one resource ",
+        "evidence": [
+          "packages/game-core/src/economy/economy.test.ts#uses the same unit volume for every deposit of one resource"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG03-ALLOW-32A5BD6A-610B-4277-9D5C-258F1A7BF23F",
+    "caseId": "CASE-FG03-ALLOW",
+    "caseVersion": 2,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T09:02:21.986Z",
+    "build": "vitest-sha256:f53d6b67dec6835b51636fbbe7655660c4f56e8677936fbbd52fb1a671ad797c",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG03-ALLOW",
+        "verdict": "PASS",
+        "actual": "passed resource and storage foundation rejects a resource the storage definition does not allow ",
+        "evidence": [
+          "packages/game-core/src/economy/economy.test.ts#rejects a resource the storage definition does not allow"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG03-CURRENCY-1F939B9E-ABE5-4184-A720-5C791523D3AD",
+    "caseId": "CASE-FG03-CURRENCY",
+    "caseVersion": 1,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T11:13:32.453Z",
+    "build": "vitest-sha256:82d93949066d65ab64eaf58d14da42ea6175f5762eb1098839d4d1deef892183",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG03-CURRENCY",
+        "verdict": "PASS",
+        "actual": "passed currency-free production consumption and supply produces a plank, consumes stored wood, and supplies gathered wood without a currency field ",
+        "evidence": [
+          "tests/cursor-currency-free.test.ts#produces a plank, consumes stored wood, and supplies gathered wood without a currency field"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG03-CONSERVE-FBEE0C6B-3DFA-4824-A2FF-7D06F545AF7E",
+    "caseId": "CASE-FG03-CONSERVE",
+    "caseVersion": 1,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T11:35:45.899Z",
+    "build": "vitest-sha256:f7c12208dc1b512909538ce1998f621f4800f5754a2c929b9695d39029f9372b",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG03-CONSERVE",
+        "verdict": "PASS",
+        "actual": "passed resource quantity conservation hauls warehouse wood into the mill, consumes it once, and stores one plank ",
+        "evidence": [
+          "tests/cursor-resource-conserve.test.ts#hauls warehouse wood into the mill, consumes it once, and stores one plank"
+        ]
+      }
+    ]
+  }
+]

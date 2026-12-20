@@ -1,0 +1,776 @@
+[
+  {
+    "id": "RUN-CASE-FG13-PRODUCT-A6BD0EDA-7564-464C-9743-E10E1A867708",
+    "caseId": "CASE-FG13-PRODUCT",
+    "caseVersion": 1,
+    "bindingId": "check-1",
+    "recordedAt": "2026-12-19T19:44:37.532Z",
+    "build": "vitest-sha256:7c4b631467b32a43211a43f07547e0f4bb654c9f77ef307d5d41820a660fb8c2",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG13-PRODUCT-1",
+        "verdict": "PASS",
+        "actual": "passed product town-balance.json loads the product JSON through the same resolver the town play uses ",
+        "evidence": [
+          "apps/web-game/src/application/town-balance.product.test.ts#loads the product JSON through the same resolver the town play uses"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG13-PRODUCT-3CEC1768-2A63-4BD9-AA57-1472CAEF1E34",
+    "caseId": "CASE-FG13-PRODUCT",
+    "caseVersion": 1,
+    "bindingId": "check-2",
+    "recordedAt": "2026-12-19T19:44:37.532Z",
+    "build": "vitest-sha256:7c4b631467b32a43211a43f07547e0f4bb654c9f77ef307d5d41820a660fb8c2",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG13-PRODUCT-2",
+        "verdict": "PASS",
+        "actual": "passed product town-balance.json records the current product warehouse and day length from the JSON file ",
+        "evidence": [
+          "apps/web-game/src/application/town-balance.product.test.ts#records the current product warehouse and day length from the JSON file"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG13-INHERIT-DBF426D8-4D8A-43E7-A9E9-0738B9FA867B",
+    "caseId": "CASE-FG13-INHERIT",
+    "caseVersion": 1,
+    "bindingId": "check-1",
+    "recordedAt": "2026-12-19T19:44:37.532Z",
+    "build": "vitest-sha256:7c4b631467b32a43211a43f07547e0f4bb654c9f77ef307d5d41820a660fb8c2",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG13-INHERIT-1",
+        "verdict": "PASS",
+        "actual": "passed product town-balance.json keeps village-nine meal quantity while inheriting the other food defaults ",
+        "evidence": [
+          "apps/web-game/src/application/town-balance.product.test.ts#keeps village-nine meal quantity while inheriting the other food defaults"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG13-INHERIT-4E14500B-51B4-4AD0-945E-F4D18F658E3B",
+    "caseId": "CASE-FG13-INHERIT",
+    "caseVersion": 1,
+    "bindingId": "check-2",
+    "recordedAt": "2026-12-19T19:44:37.532Z",
+    "build": "vitest-sha256:7c4b631467b32a43211a43f07547e0f4bb654c9f77ef307d5d41820a660fb8c2",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG13-INHERIT-2",
+        "verdict": "PASS",
+        "actual": "passed injected town balance values applies a stage override and keeps unspecified defaults ",
+        "evidence": [
+          "apps/web-game/src/application/town-balance.inject.test.ts#applies a stage override and keeps unspecified defaults"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG13-MVP-BA3A2038-44DB-4392-9877-A0C7810E0331",
+    "caseId": "CASE-FG13-MVP",
+    "caseVersion": 1,
+    "bindingId": "check-1",
+    "recordedAt": "2026-12-19T19:44:37.532Z",
+    "build": "vitest-sha256:7c4b631467b32a43211a43f07547e0f4bb654c9f77ef307d5d41820a660fb8c2",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG13-MVP-1",
+        "verdict": "PASS",
+        "actual": "passed product town-balance.json does not apply town JSON onto the independent MVP fixture ",
+        "evidence": [
+          "apps/web-game/src/application/town-balance.product.test.ts#does not apply town JSON onto the independent MVP fixture"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG13-INVALID-9D0E7EAB-4EF0-42EE-8600-D44C05B224A8",
+    "caseId": "CASE-FG13-INVALID",
+    "caseVersion": 1,
+    "bindingId": "check-1",
+    "recordedAt": "2026-12-19T19:44:37.532Z",
+    "build": "vitest-sha256:7c4b631467b32a43211a43f07547e0f4bb654c9f77ef307d5d41820a660fb8c2",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG13-INVALID-1",
+        "verdict": "PASS",
+        "actual": "passed injected town balance values rejects a missing required default without reading a second loader ",
+        "evidence": [
+          "apps/web-game/src/application/town-balance.inject.test.ts#rejects a missing required default without reading a second loader"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG13-INVALID-C8F9DC2C-44C8-4411-ABE0-5F0B03C07B95",
+    "caseId": "CASE-FG13-INVALID",
+    "caseVersion": 1,
+    "bindingId": "check-2",
+    "recordedAt": "2026-12-19T19:44:37.532Z",
+    "build": "vitest-sha256:7c4b631467b32a43211a43f07547e0f4bb654c9f77ef307d5d41820a660fb8c2",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG13-INVALID-2",
+        "verdict": "PASS",
+        "actual": "passed injected town balance values rejects a wrong type, an unknown key, and an out-of-range clock ",
+        "evidence": [
+          "apps/web-game/src/application/town-balance.inject.test.ts#rejects a wrong type, an unknown key, and an out-of-range clock"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG13-CLOCK-ACA1A95E-FDA1-44EE-9817-3DC1052B13A3",
+    "caseId": "CASE-FG13-CLOCK",
+    "caseVersion": 1,
+    "bindingId": "check-1",
+    "recordedAt": "2026-12-19T19:44:37.532Z",
+    "build": "vitest-sha256:7c4b631467b32a43211a43f07547e0f4bb654c9f77ef307d5d41820a660fb8c2",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG13-CLOCK-1",
+        "verdict": "PASS",
+        "actual": "passed injected town balance values rejects overlapping work and sleep windows and a day that is not 1440 ticks ",
+        "evidence": [
+          "apps/web-game/src/application/town-balance.inject.test.ts#rejects overlapping work and sleep windows and a day that is not 1440 ticks"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG13-BUFFER-1AF214D4-F72C-4C18-B1BB-3DB48284EE10",
+    "caseId": "CASE-FG13-BUFFER",
+    "caseVersion": 1,
+    "bindingId": "check-1",
+    "recordedAt": "2026-12-19T19:44:37.532Z",
+    "build": "vitest-sha256:7c4b631467b32a43211a43f07547e0f4bb654c9f77ef307d5d41820a660fb8c2",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG13-BUFFER-1",
+        "verdict": "PASS",
+        "actual": "passed injected town balance values rejects a mill buffer smaller than one production output ",
+        "evidence": [
+          "apps/web-game/src/application/town-balance.inject.test.ts#rejects a mill buffer smaller than one production output"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG13-STAGE-B65A533D-50D6-4A17-BA1C-CD73A43231DF",
+    "caseId": "CASE-FG13-STAGE",
+    "caseVersion": 1,
+    "bindingId": "check-1",
+    "recordedAt": "2026-12-19T19:44:37.532Z",
+    "build": "vitest-sha256:7c4b631467b32a43211a43f07547e0f4bb654c9f77ef307d5d41820a660fb8c2",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG13-STAGE-1",
+        "verdict": "PASS",
+        "actual": "passed injected town balance values applies injected slot count, crop yield, tree wood, and food research onto the play stage ",
+        "evidence": [
+          "apps/web-game/src/application/town-balance.inject.test.ts#applies injected slot count, crop yield, tree wood, and food research onto the play stage"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG13-ZERO-E9144A4A-9962-4D04-B814-635F2523ACDB",
+    "caseId": "CASE-FG13-ZERO",
+    "caseVersion": 1,
+    "bindingId": "check-1",
+    "recordedAt": "2026-12-19T19:44:37.532Z",
+    "build": "vitest-sha256:7c4b631467b32a43211a43f07547e0f4bb654c9f77ef307d5d41820a660fb8c2",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG13-ZERO-1",
+        "verdict": "PASS",
+        "actual": "passed injected town balance values treats an allowed zero as a present value rather than a missing key ",
+        "evidence": [
+          "apps/web-game/src/application/town-balance.inject.test.ts#treats an allowed zero as a present value rather than a missing key"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG13-ZERO-4657582B-326B-4A40-84B9-FB5A9DA5FC48",
+    "caseId": "CASE-FG13-ZERO",
+    "caseVersion": 1,
+    "bindingId": "check-2",
+    "recordedAt": "2026-12-19T19:44:37.532Z",
+    "build": "vitest-sha256:7c4b631467b32a43211a43f07547e0f4bb654c9f77ef307d5d41820a660fb8c2",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG13-ZERO-2",
+        "verdict": "PASS",
+        "actual": "passed town balance behavior does not start a meal when meal quantity is injected as zero ",
+        "evidence": [
+          "apps/web-game/src/application/town-balance.behavior.test.ts#does not start a meal when meal quantity is injected as zero"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG13-PRIORITY-6920F48B-2E9F-40D6-AA1F-CAC4996EACDC",
+    "caseId": "CASE-FG13-PRIORITY",
+    "caseVersion": 1,
+    "bindingId": "check-1",
+    "recordedAt": "2026-12-19T19:44:37.532Z",
+    "build": "vitest-sha256:7c4b631467b32a43211a43f07547e0f4bb654c9f77ef307d5d41820a660fb8c2",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG13-PRIORITY-1",
+        "verdict": "PASS",
+        "actual": "passed injected town balance values lets a caller override win over defaults and stage values ",
+        "evidence": [
+          "apps/web-game/src/application/town-balance.inject.test.ts#lets a caller override win over defaults and stage values"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG13-PRIORITY-C8D684B4-429D-4F5E-9065-E46388EB1B8E",
+    "caseId": "CASE-FG13-PRIORITY",
+    "caseVersion": 1,
+    "bindingId": "check-2",
+    "recordedAt": "2026-12-19T19:44:37.532Z",
+    "build": "vitest-sha256:7c4b631467b32a43211a43f07547e0f4bb654c9f77ef307d5d41820a660fb8c2",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG13-PRIORITY-2",
+        "verdict": "PASS",
+        "actual": "passed keeps JSON settings when a base stage has stale defaults ",
+        "evidence": [
+          "apps/web-game/src/application/town-balance.audit.test.ts#keeps JSON settings when a base stage has stale defaults"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG13-ISOLATE-B39DD569-92F1-4FBF-928F-8287821B864B",
+    "caseId": "CASE-FG13-ISOLATE",
+    "caseVersion": 1,
+    "bindingId": "check-1",
+    "recordedAt": "2026-12-19T19:44:37.532Z",
+    "build": "vitest-sha256:7c4b631467b32a43211a43f07547e0f4bb654c9f77ef307d5d41820a660fb8c2",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG13-ISOLATE-1",
+        "verdict": "PASS",
+        "actual": "passed injected town balance values keeps two plays independent when only one override changes ",
+        "evidence": [
+          "apps/web-game/src/application/town-balance.inject.test.ts#keeps two plays independent when only one override changes"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG13-RESTORE-641AA0E3-8497-4155-B733-D4959CC2E24D",
+    "caseId": "CASE-FG13-RESTORE",
+    "caseVersion": 1,
+    "bindingId": "check-1",
+    "recordedAt": "2026-12-19T19:44:37.532Z",
+    "build": "vitest-sha256:7c4b631467b32a43211a43f07547e0f4bb654c9f77ef307d5d41820a660fb8c2",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG13-RESTORE-1",
+        "verdict": "PASS",
+        "actual": "passed injected town balance values restores a save with its own capacity and fills only a missing shared field ",
+        "evidence": [
+          "apps/web-game/src/application/town-balance.inject.test.ts#restores a save with its own capacity and fills only a missing shared field"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG13-SPEED-3CD28EB9-912E-41BD-B899-B3D64C4BE7E9",
+    "caseId": "CASE-FG13-SPEED",
+    "caseVersion": 1,
+    "bindingId": "check-1",
+    "recordedAt": "2026-12-19T19:44:37.532Z",
+    "build": "vitest-sha256:7c4b631467b32a43211a43f07547e0f4bb654c9f77ef307d5d41820a660fb8c2",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG13-SPEED-1",
+        "verdict": "PASS",
+        "actual": "passed town balance behavior advances twice as many game minutes when the day is half as long ",
+        "evidence": [
+          "apps/web-game/src/application/town-balance.behavior.test.ts#advances twice as many game minutes when the day is half as long"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG13-SPEED-988A825E-19CA-4B99-8C07-B458890DA069",
+    "caseId": "CASE-FG13-SPEED",
+    "caseVersion": 1,
+    "bindingId": "check-2",
+    "recordedAt": "2026-12-19T19:44:37.532Z",
+    "build": "vitest-sha256:7c4b631467b32a43211a43f07547e0f4bb654c9f77ef307d5d41820a660fb8c2",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG13-SPEED-2",
+        "verdict": "PASS",
+        "actual": "passed town balance behavior accepts only the injected speed list ",
+        "evidence": [
+          "apps/web-game/src/application/town-balance.behavior.test.ts#accepts only the injected speed list"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG13-SPEED-BAA152C1-F9FD-4C48-BBC9-189534DF3099",
+    "caseId": "CASE-FG13-SPEED",
+    "caseVersion": 1,
+    "bindingId": "check-3",
+    "recordedAt": "2026-12-19T19:44:37.532Z",
+    "build": "vitest-sha256:7c4b631467b32a43211a43f07547e0f4bb654c9f77ef307d5d41820a660fb8c2",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG13-SPEED-3",
+        "verdict": "PASS",
+        "actual": "passed starts the play at the configured manual speed ",
+        "evidence": [
+          "apps/web-game/src/application/town-balance.audit.test.ts#starts the play at the configured manual speed"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG13-SHIFT-CBEC8915-42D3-408D-A817-D17950E8188A",
+    "caseId": "CASE-FG13-SHIFT",
+    "caseVersion": 1,
+    "bindingId": "check-1",
+    "recordedAt": "2026-12-19T19:44:37.532Z",
+    "build": "vitest-sha256:7c4b631467b32a43211a43f07547e0f4bb654c9f77ef307d5d41820a660fb8c2",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG13-SHIFT-1",
+        "verdict": "PASS",
+        "actual": "passed town balance behavior uses injected work hours for commute, mill production, and the rest boundary ",
+        "evidence": [
+          "apps/web-game/src/application/town-balance.behavior.test.ts#uses injected work hours for commute, mill production, and the rest boundary"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG13-SHIFT-3D5EA64B-1E8D-49A6-9874-92B30C1A09CC",
+    "caseId": "CASE-FG13-SHIFT",
+    "caseVersion": 1,
+    "bindingId": "check-2",
+    "recordedAt": "2026-12-19T19:44:37.532Z",
+    "build": "vitest-sha256:7c4b631467b32a43211a43f07547e0f4bb654c9f77ef307d5d41820a660fb8c2",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG13-SHIFT-2",
+        "verdict": "PASS",
+        "actual": "passed town balance behavior treats injected rest and sleep windows as the complement of work ",
+        "evidence": [
+          "apps/web-game/src/application/town-balance.behavior.test.ts#treats injected rest and sleep windows as the complement of work"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG13-SLEEP-B4D90A55-4D5F-4038-9DE1-5F8FDD136D7C",
+    "caseId": "CASE-FG13-SLEEP",
+    "caseVersion": 1,
+    "bindingId": "check-1",
+    "recordedAt": "2026-12-19T19:44:37.532Z",
+    "build": "vitest-sha256:7c4b631467b32a43211a43f07547e0f4bb654c9f77ef307d5d41820a660fb8c2",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG13-SLEEP-1",
+        "verdict": "PASS",
+        "actual": "passed town balance behavior runs sleep at the configured automatic rate and restores the manual speed at wake ",
+        "evidence": [
+          "apps/web-game/src/application/town-balance.behavior.test.ts#runs sleep at the configured automatic rate and restores the manual speed at wake"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG13-WALK-04BDB968-9BB0-4BA6-BB89-B97163112327",
+    "caseId": "CASE-FG13-WALK",
+    "caseVersion": 1,
+    "bindingId": "check-1",
+    "recordedAt": "2026-12-19T19:44:37.532Z",
+    "build": "vitest-sha256:7c4b631467b32a43211a43f07547e0f4bb654c9f77ef307d5d41820a660fb8c2",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG13-WALK-1",
+        "verdict": "PASS",
+        "actual": "passed town balance behavior walks one open cell in the configured game minutes and halves that on a road ",
+        "evidence": [
+          "apps/web-game/src/application/town-balance.behavior.test.ts#walks one open cell in the configured game minutes and halves that on a road"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG13-STORE-70C160C8-73CF-4CCC-AB76-044F23B31D6B",
+    "caseId": "CASE-FG13-STORE",
+    "caseVersion": 1,
+    "bindingId": "check-1",
+    "recordedAt": "2026-12-19T19:44:37.532Z",
+    "build": "vitest-sha256:7c4b631467b32a43211a43f07547e0f4bb654c9f77ef307d5d41820a660fb8c2",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG13-STORE-1",
+        "verdict": "PASS",
+        "actual": "passed town balance behavior fills, reserves, withdraws, and marks a 301 warehouse full without touching another play ",
+        "evidence": [
+          "apps/web-game/src/application/town-balance.behavior.test.ts#fills, reserves, withdraws, and marks a 301 warehouse full without touching another play"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG13-STORE-923352D4-B4CF-4601-8BB3-68C5C1E48303",
+    "caseId": "CASE-FG13-STORE",
+    "caseVersion": 1,
+    "bindingId": "check-2",
+    "recordedAt": "2026-12-19T19:44:37.532Z",
+    "build": "vitest-sha256:7c4b631467b32a43211a43f07547e0f4bb654c9f77ef307d5d41820a660fb8c2",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG13-STORE-2",
+        "verdict": "PASS",
+        "actual": "passed town balance graphics marks a warehouse full only when shared remaining volume is zero ",
+        "evidence": [
+          "apps/web-game/src/application/town-balance.graphics.test.ts#marks a warehouse full only when shared remaining volume is zero"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG13-MILL-69C8EA05-48F4-4C79-9C32-3AC7E77EBE00",
+    "caseId": "CASE-FG13-MILL",
+    "caseVersion": 1,
+    "bindingId": "check-1",
+    "recordedAt": "2026-12-19T19:44:37.532Z",
+    "build": "vitest-sha256:7c4b631467b32a43211a43f07547e0f4bb654c9f77ef307d5d41820a660fb8c2",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG13-MILL-1",
+        "verdict": "PASS",
+        "actual": "passed town balance behavior stops mill production when a capacity-3 buffer is full and resumes after a transfer ",
+        "evidence": [
+          "apps/web-game/src/application/town-balance.behavior.test.ts#stops mill production when a capacity-3 buffer is full and resumes after a transfer"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG13-FIELD-6EE5DF34-8D36-4D45-AAED-3D060745A452",
+    "caseId": "CASE-FG13-FIELD",
+    "caseVersion": 1,
+    "bindingId": "check-1",
+    "recordedAt": "2026-12-19T19:44:37.532Z",
+    "build": "vitest-sha256:7c4b631467b32a43211a43f07547e0f4bb654c9f77ef307d5d41820a660fb8c2",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG13-FIELD-1",
+        "verdict": "PASS",
+        "actual": "passed town balance behavior matures grain after the injected crop growth time ",
+        "evidence": [
+          "apps/web-game/src/application/town-balance.behavior.test.ts#matures grain after the injected crop growth time"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG13-FIELD-2473FC09-67B6-4A59-99A0-2B4D14E45595",
+    "caseId": "CASE-FG13-FIELD",
+    "caseVersion": 1,
+    "bindingId": "check-2",
+    "recordedAt": "2026-12-19T19:44:37.532Z",
+    "build": "vitest-sha256:7c4b631467b32a43211a43f07547e0f4bb654c9f77ef307d5d41820a660fb8c2",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG13-FIELD-2",
+        "verdict": "PASS",
+        "actual": "passed town balance behavior finishes till and sow sooner when those field times are shortened ",
+        "evidence": [
+          "apps/web-game/src/application/town-balance.behavior.test.ts#finishes till and sow sooner when those field times are shortened"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG13-TREE-799B77AA-04C9-40A9-A1D9-28EE23CB19F0",
+    "caseId": "CASE-FG13-TREE",
+    "caseVersion": 1,
+    "bindingId": "check-1",
+    "recordedAt": "2026-12-19T19:44:37.532Z",
+    "build": "vitest-sha256:7c4b631467b32a43211a43f07547e0f4bb654c9f77ef307d5d41820a660fb8c2",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG13-TREE-1",
+        "verdict": "PASS",
+        "actual": "passed town balance behavior ripens a fruit tree and regenerates fruit on the injected timers ",
+        "evidence": [
+          "apps/web-game/src/application/town-balance.behavior.test.ts#ripens a fruit tree and regenerates fruit on the injected timers"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG13-TREE-DCD934D5-53E6-4055-BE83-FFA1F68409A4",
+    "caseId": "CASE-FG13-TREE",
+    "caseVersion": 1,
+    "bindingId": "check-2",
+    "recordedAt": "2026-12-19T19:44:37.532Z",
+    "build": "vitest-sha256:7c4b631467b32a43211a43f07547e0f4bb654c9f77ef307d5d41820a660fb8c2",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG13-TREE-2",
+        "verdict": "PASS",
+        "actual": "passed town balance behavior ripens a pine on the injected tree growth time ",
+        "evidence": [
+          "apps/web-game/src/application/town-balance.behavior.test.ts#ripens a pine on the injected tree growth time"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG13-MEAL-4F83AB5C-1449-4973-99E5-88CB68DBF041",
+    "caseId": "CASE-FG13-MEAL",
+    "caseVersion": 1,
+    "bindingId": "check-1",
+    "recordedAt": "2026-12-19T19:44:37.532Z",
+    "build": "vitest-sha256:7c4b631467b32a43211a43f07547e0f4bb654c9f77ef307d5d41820a660fb8c2",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG13-MEAL-1",
+        "verdict": "PASS",
+        "actual": "passed town balance behavior keeps wheat satiety for the injected minutes after a meal ",
+        "evidence": [
+          "apps/web-game/src/application/town-balance.behavior.test.ts#keeps wheat satiety for the injected minutes after a meal"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG13-MEAL-91F89348-D9D2-4A72-9880-C707BEB7D897",
+    "caseId": "CASE-FG13-MEAL",
+    "caseVersion": 1,
+    "bindingId": "check-2",
+    "recordedAt": "2026-12-19T19:44:37.532Z",
+    "build": "vitest-sha256:7c4b631467b32a43211a43f07547e0f4bb654c9f77ef307d5d41820a660fb8c2",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG13-MEAL-2",
+        "verdict": "PASS",
+        "actual": "passed uses carrot satiety after consuming carrots ",
+        "evidence": [
+          "apps/web-game/src/application/town-balance.audit.test.ts#uses carrot satiety after consuming carrots"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG13-MEAL-C63A49BE-B706-4636-BAFA-37778D04FC43",
+    "caseId": "CASE-FG13-MEAL",
+    "caseVersion": 1,
+    "bindingId": "check-3",
+    "recordedAt": "2026-12-19T19:44:37.532Z",
+    "build": "vitest-sha256:7c4b631467b32a43211a43f07547e0f4bb654c9f77ef307d5d41820a660fb8c2",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG13-MEAL-3",
+        "verdict": "PASS",
+        "actual": "passed uses apple satiety after consuming apples ",
+        "evidence": [
+          "apps/web-game/src/application/town-balance.audit.test.ts#uses apple satiety after consuming apples"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG13-LIFE-3800D623-26D1-4156-A55E-6D0FF0A3C8AF",
+    "caseId": "CASE-FG13-LIFE",
+    "caseVersion": 1,
+    "bindingId": "check-1",
+    "recordedAt": "2026-12-19T19:44:37.532Z",
+    "build": "vitest-sha256:7c4b631467b32a43211a43f07547e0f4bb654c9f77ef307d5d41820a660fb8c2",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG13-LIFE-1",
+        "verdict": "PASS",
+        "actual": "passed town balance behavior keeps wander radius 0 from starting a wander and lets radius 4 wander in rest ",
+        "evidence": [
+          "apps/web-game/src/application/town-balance.behavior.test.ts#keeps wander radius 0 from starting a wander and lets radius 4 wander in rest"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG13-LIFE-EE60C814-2880-4CB6-8F26-2F46C37CDD44",
+    "caseId": "CASE-FG13-LIFE",
+    "caseVersion": 1,
+    "bindingId": "check-2",
+    "recordedAt": "2026-12-19T19:44:37.532Z",
+    "build": "vitest-sha256:7c4b631467b32a43211a43f07547e0f4bb654c9f77ef307d5d41820a660fb8c2",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG13-LIFE-2",
+        "verdict": "PASS",
+        "actual": "passed town balance behavior sends residents home at rest start when early return is certain ",
+        "evidence": [
+          "apps/web-game/src/application/town-balance.behavior.test.ts#sends residents home at rest start when early return is certain"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG13-LIGHT-2BACE726-06D8-47BF-ABC2-EC020C670B1C",
+    "caseId": "CASE-FG13-LIGHT",
+    "caseVersion": 1,
+    "bindingId": "check-1",
+    "recordedAt": "2026-12-19T19:44:37.532Z",
+    "build": "vitest-sha256:7c4b631467b32a43211a43f07547e0f4bb654c9f77ef307d5d41820a660fb8c2",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG13-LIGHT-1",
+        "verdict": "PASS",
+        "actual": "passed town balance behavior uses injected daylight hours for the environment phase ",
+        "evidence": [
+          "apps/web-game/src/application/town-balance.behavior.test.ts#uses injected daylight hours for the environment phase"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG13-BAYS-06F1EA29-EF99-43F7-A0B3-D9CCB1E937C8",
+    "caseId": "CASE-FG13-BAYS",
+    "caseVersion": 1,
+    "bindingId": "check-1",
+    "recordedAt": "2026-12-19T19:44:37.532Z",
+    "build": "vitest-sha256:7c4b631467b32a43211a43f07547e0f4bb654c9f77ef307d5d41820a660fb8c2",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG13-BAYS-1",
+        "verdict": "PASS",
+        "actual": "passed town balance graphics packs a warehouse into 6 bays and 4 tiers without a seventh bay ",
+        "evidence": [
+          "apps/web-game/src/application/town-balance.graphics.test.ts#packs a warehouse into 6 bays and 4 tiers without a seventh bay"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG13-BAYS-972AF99F-4834-4061-BA37-91B85C2E5CF8",
+    "caseId": "CASE-FG13-BAYS",
+    "caseVersion": 1,
+    "bindingId": "check-2",
+    "recordedAt": "2026-12-19T19:44:37.532Z",
+    "build": "vitest-sha256:7c4b631467b32a43211a43f07547e0f4bb654c9f77ef307d5d41820a660fb8c2",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG13-BAYS-2",
+        "verdict": "PASS",
+        "actual": "passed town balance graphics keeps the remainder when capacity 301 is packed into 24 layers ",
+        "evidence": [
+          "apps/web-game/src/application/town-balance.graphics.test.ts#keeps the remainder when capacity 301 is packed into 24 layers"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG13-STACK-07B4E15F-4B49-4D3D-845A-A0F99E32F9B4",
+    "caseId": "CASE-FG13-STACK",
+    "caseVersion": 1,
+    "bindingId": "check-1",
+    "recordedAt": "2026-12-19T19:44:37.532Z",
+    "build": "vitest-sha256:7c4b631467b32a43211a43f07547e0f4bb654c9f77ef307d5d41820a660fb8c2",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG13-STACK-1",
+        "verdict": "PASS",
+        "actual": "passed town balance graphics changes mill display stages from the buffer capacity and ignores warehouse capacity ",
+        "evidence": [
+          "apps/web-game/src/application/town-balance.graphics.test.ts#changes mill display stages from the buffer capacity and ignores warehouse capacity"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG13-STACK-1227058B-9771-4E63-BB55-3E992755EB79",
+    "caseId": "CASE-FG13-STACK",
+    "caseVersion": 1,
+    "bindingId": "check-2",
+    "recordedAt": "2026-12-19T19:44:37.532Z",
+    "build": "vitest-sha256:7c4b631467b32a43211a43f07547e0f4bb654c9f77ef307d5d41820a660fb8c2",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG13-STACK-2",
+        "verdict": "PASS",
+        "actual": "passed town balance graphics changes live mill stack stage when the play buffer capacity changes ",
+        "evidence": [
+          "apps/web-game/src/application/town-balance.graphics.test.ts#changes live mill stack stage when the play buffer capacity changes"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG13-STACK-39D86D6F-8CD0-473B-ADB8-FF2C9B44BD89",
+    "caseId": "CASE-FG13-STACK",
+    "caseVersion": 1,
+    "bindingId": "check-3",
+    "recordedAt": "2026-12-19T19:44:37.532Z",
+    "build": "vitest-sha256:7c4b631467b32a43211a43f07547e0f4bb654c9f77ef307d5d41820a660fb8c2",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG13-STACK-3",
+        "verdict": "PASS",
+        "actual": "passed isolates input display scales from physical capacity across two plays ",
+        "evidence": [
+          "apps/web-game/src/application/town-balance.audit.test.ts#isolates input display scales from physical capacity across two plays"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG13-SHOW-748A0778-9DC6-44CE-97EE-9043138161DC",
+    "caseId": "CASE-FG13-SHOW",
+    "caseVersion": 1,
+    "bindingId": "check-1",
+    "recordedAt": "2026-12-19T19:44:37.532Z",
+    "build": "vitest-sha256:7c4b631467b32a43211a43f07547e0f4bb654c9f77ef307d5d41820a660fb8c2",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG13-SHOW-1",
+        "verdict": "PASS",
+        "actual": "passed town balance graphics reads G05 and G06 example quantities from the product warehouse capacity ",
+        "evidence": [
+          "apps/web-game/src/application/town-balance.graphics.test.ts#reads G05 and G06 example quantities from the product warehouse capacity"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG13-RETRY-6C28CE6A-01CD-495D-A3B6-1083B65881DE",
+    "caseId": "CASE-FG13-RETRY",
+    "caseVersion": 1,
+    "bindingId": "check-1",
+    "recordedAt": "2026-12-19T19:44:37.532Z",
+    "build": "vitest-sha256:7c4b631467b32a43211a43f07547e0f4bb654c9f77ef307d5d41820a660fb8c2",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG13-RETRY-1",
+        "verdict": "PASS",
+        "actual": "passed retries unchanged supply on schedule and immediately after supply grows ",
+        "evidence": [
+          "apps/web-game/src/application/town-balance.audit.test.ts#retries unchanged supply on schedule and immediately after supply grows"
+        ]
+      }
+    ]
+  }
+]

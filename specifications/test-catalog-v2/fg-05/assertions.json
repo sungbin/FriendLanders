@@ -1,0 +1,182 @@
+[
+  {
+    "id": "ASSERT-FG05-SEED",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "packages/game-core/src/population/population.test.ts",
+      "testName": "repeats the same child for the same seed and skips a morning that has already started"
+    }
+  },
+  {
+    "id": "ASSERT-FG05-RATIO",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "packages/game-core/src/population/population.test.ts",
+      "testName": "does not give birth when either adult sex, children, or the elderly are the whole population"
+    }
+  },
+  {
+    "id": "ASSERT-FG05-ROLL",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "packages/game-core/src/population/population.test.ts",
+      "testName": "lowers the chance when the adult sexes are unbalanced and keeps that roll"
+    }
+  },
+  {
+    "id": "ASSERT-FG05-MORNING",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "packages/game-core/src/population/population.test.ts",
+      "testName": "judges once for each morning a long step crosses"
+    }
+  },
+  {
+    "id": "ASSERT-FG05-HOME",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "packages/game-core/src/population/population.test.ts",
+      "testName": "fills an open house and leaves a birth unhoused when the house is full"
+    }
+  },
+  {
+    "id": "ASSERT-FG05-ORDER",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "packages/game-core/src/population/population.test.ts",
+      "testName": "counts a death before the birth roll"
+    }
+  },
+  {
+    "id": "ASSERT-FG05-CHILD",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "packages/game-core/src/population/population.test.ts",
+      "testName": "keeps a child off the labor list until the adult age and then fills the open seat"
+    }
+  },
+  {
+    "id": "ASSERT-FG05-ELDER",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "packages/game-core/src/population/population.test.ts",
+      "testName": "lets an elderly resident take the same labor seat as an adult"
+    }
+  },
+  {
+    "id": "ASSERT-FG05-AGING",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "packages/game-core/src/population/population.test.ts",
+      "testName": "frees the home when aging kills a resident"
+    }
+  },
+  {
+    "id": "ASSERT-FG05-ADULT",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "packages/game-core/src/population/population.test.ts",
+      "testName": "counts every adult in the birth ratio"
+    }
+  },
+  {
+    "id": "ASSERT-FG05-WAKE",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "packages/game-core/src/food/food.test.ts",
+      "testName": "judges starvation only when an 08:00 boundary is reached"
+    }
+  },
+  {
+    "id": "ASSERT-FG05-FAST",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "packages/game-core/src/food/food.test.ts",
+      "testName": "AC-33 AC-34 stays hungry for less than three days and clears that count after eating"
+    }
+  },
+  {
+    "id": "ASSERT-FG05-RECENT",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "packages/game-core/src/food/food.test.ts",
+      "testName": "lets a recent meal survive the next 08:00 and then eat"
+    }
+  },
+  {
+    "id": "ASSERT-FG05-COUNT",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "apps/web-game/src/application/game-session.test.ts",
+      "testName": "counts living residents and splits workable people from children"
+    }
+  },
+  {
+    "id": "ASSERT-FG05-DEATH-RELIEF-IMMEDIATE",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "tests/death-relief.test.ts",
+      "testName": "reassigns an open seat immediately when relief is already eligible"
+    }
+  },
+  {
+    "id": "ASSERT-FG05-DEATH-RELIEF-DELAYED",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "tests/death-relief.test.ts",
+      "testName": "SR-05-007 stops the deceased mill worker and resumes the reserved batch only after relief arrives"
+    }
+  },
+  {
+    "id": "ASSERT-FG05-DEATH-RELIEF-MILL",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "tests/death-relief.test.ts",
+      "testName": "lets the sole survivor deposit the dropped plank at the nearest mill before filling the mill seat"
+    }
+  },
+  {
+    "id": "ASSERT-FG05-DEATH-RELIEF-STORAGE",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "tests/death-relief.test.ts",
+      "testName": "lets the sole survivor deposit the dropped plank at the nearest storage before filling the mill seat"
+    }
+  },
+  {
+    "id": "ASSERT-FG05-LIFE-BIRTH",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "tests/cursor-population-status.test.ts",
+      "testName": "counts a newborn immediately and keeps children off the labor seat"
+    }
+  },
+  {
+    "id": "ASSERT-FG05-LIFE-DEATH",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "tests/cursor-population-status.test.ts",
+      "testName": "drops the living count after starvation and clears the mill assignment"
+    }
+  }
+]

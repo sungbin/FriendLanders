@@ -1,0 +1,74 @@
+[
+  {
+    "id": "SEED-FG07-CYCLE",
+    "version": 1,
+    "name": "목재가 잠긴 제재소와 저장소",
+    "world": {
+      "module": "apps/web-game/src/dev/harness/seeds/fg07-production.ts",
+      "export": "cycle"
+    }
+  },
+  {
+    "id": "SEED-FG07-STAY",
+    "version": 1,
+    "name": "판재를 받지 않는 저장소",
+    "world": {
+      "module": "apps/web-game/src/dev/harness/seeds/fg07-production.ts",
+      "export": "stay"
+    }
+  },
+  {
+    "id": "SEED-FG07-V11-ROUTE",
+    "version": 1,
+    "name": "11번 마을 · 출퇴근과 연속 직송",
+    "world": {
+      "module": "apps/web-game/src/dev/harness/seeds/fg07-eleven.ts",
+      "export": "route"
+    }
+  },
+  {
+    "id": "SEED-FG07-V11-SPACE",
+    "version": 1,
+    "name": "11번 마을 · 정오에 창고 공간 확보",
+    "world": {
+      "module": "apps/web-game/src/dev/harness/seeds/fg07-eleven.ts",
+      "export": "space"
+    }
+  },
+  {
+    "id": "SEED-FG07-V11-BLOCKED",
+    "version": 1,
+    "name": "11번 마을 · 공간 부족 유지",
+    "world": {
+      "module": "apps/web-game/src/dev/harness/seeds/fg07-eleven.ts",
+      "export": "blocked"
+    }
+  },
+  {
+    "id": "SEED-FG07-V11-RELIEF",
+    "version": 1,
+    "name": "11번 마을 · 작업자 B 충원",
+    "world": {
+      "module": "apps/web-game/src/dev/harness/seeds/fg07-eleven.ts",
+      "export": "relief"
+    }
+  },
+  {
+    "id": "SEED-FG07-V11-VACANT",
+    "version": 1,
+    "name": "11번 마을 · 작업자 미충원",
+    "world": {
+      "module": "apps/web-game/src/dev/harness/seeds/fg07-eleven.ts",
+      "export": "vacant"
+    }
+  },
+  {
+    "id": "SEED-FG07-V11-REMOVE",
+    "version": 1,
+    "name": "11번 마을 · 생산 중단 후 건설공 철거",
+    "world": {
+      "module": "apps/web-game/src/dev/harness/seeds/fg07-eleven.ts",
+      "export": "remove"
+    }
+  }
+]

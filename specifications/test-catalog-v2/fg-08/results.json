@@ -1,0 +1,1064 @@
+[
+  {
+    "id": "RUN-CASE-FG08-EMPTY-0C023685-2A46-43D6-9538-0AEAE68EDB3A",
+    "caseId": "CASE-FG08-EMPTY",
+    "caseVersion": 1,
+    "bindingId": "plot",
+    "recordedAt": "2026-12-19T04:24:35.692Z",
+    "build": "vitest-sha256:e3ccaa9f9102c893949f303c03935039549d87d8152843655d59cce0327ecdb2",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG08-EMPTY-PLOT",
+        "verdict": "PASS",
+        "actual": "passed agriculture loop leaves the MVP city without plots or extra stock ",
+        "evidence": [
+          "packages/game-core/src/agriculture/agriculture.test.ts#leaves the MVP city without plots or extra stock"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG08-EMPTY-2B373C2E-EEDA-47D2-AEB9-25EFF3DD5901",
+    "caseId": "CASE-FG08-EMPTY",
+    "caseVersion": 1,
+    "bindingId": "tree",
+    "recordedAt": "2026-12-19T04:24:35.692Z",
+    "build": "vitest-sha256:e3ccaa9f9102c893949f303c03935039549d87d8152843655d59cce0327ecdb2",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG08-EMPTY-TREE",
+        "verdict": "PASS",
+        "actual": "passed forestry loop leaves the MVP city without trees or extra stock ",
+        "evidence": [
+          "packages/game-core/src/forestry/forestry.test.ts#leaves the MVP city without trees or extra stock"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG08-EMPTY-1A6997CE-4F6E-4ACD-905D-558A05166A70",
+    "caseId": "CASE-FG08-EMPTY",
+    "caseVersion": 1,
+    "bindingId": "ag-scene",
+    "recordedAt": "2026-12-19T04:24:35.692Z",
+    "build": "vitest-sha256:e3ccaa9f9102c893949f303c03935039549d87d8152843655d59cce0327ecdb2",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG08-SCENE-AG",
+        "verdict": "PASS",
+        "actual": "passed dev agriculture scenario keeps its crop definitions off the MVP city ",
+        "evidence": [
+          "apps/web-game/src/dev/agriculture-scenario.test.ts#keeps its crop definitions off the MVP city"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG08-EMPTY-DA5C28BD-F5BA-4BD8-982A-ED3F6B2D185B",
+    "caseId": "CASE-FG08-EMPTY",
+    "caseVersion": 1,
+    "bindingId": "forest-scene",
+    "recordedAt": "2026-12-19T04:24:35.692Z",
+    "build": "vitest-sha256:e3ccaa9f9102c893949f303c03935039549d87d8152843655d59cce0327ecdb2",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG08-SCENE-FOREST",
+        "verdict": "PASS",
+        "actual": "passed forestry scenario starts with the quantities and species the Chrome check compares ",
+        "evidence": [
+          "apps/web-game/src/dev/forestry-scenario.test.ts#starts with the quantities and species the Chrome check compares"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG08-PLOT-DF0F6591-43AF-4924-8E35-D1337F399561",
+    "caseId": "CASE-FG08-PLOT",
+    "caseVersion": 1,
+    "bindingId": "reject",
+    "recordedAt": "2026-12-19T04:24:35.692Z",
+    "build": "vitest-sha256:e3ccaa9f9102c893949f303c03935039549d87d8152843655d59cce0327ecdb2",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG08-PLOT-REJECT",
+        "verdict": "PASS",
+        "actual": "passed agriculture loop rejects water, restricted ground, facilities, orders, roads, natural elements, and a second plot ",
+        "evidence": [
+          "packages/game-core/src/agriculture/agriculture.test.ts#rejects water, restricted ground, facilities, orders, roads, natural elements, and a second plot"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG08-PLOT-8AACCBB6-33B4-454D-AC4E-15784308DB9A",
+    "caseId": "CASE-FG08-PLOT",
+    "caseVersion": 1,
+    "bindingId": "only",
+    "recordedAt": "2026-12-19T04:24:35.692Z",
+    "build": "vitest-sha256:e3ccaa9f9102c893949f303c03935039549d87d8152843655d59cce0327ecdb2",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG08-FARM-ONLY",
+        "verdict": "PASS",
+        "actual": "passed farmsManagingPlot gives every plot to the only farm ",
+        "evidence": [
+          "packages/game-core/src/agriculture/farm-range.test.ts#gives every plot to the only farm"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG08-PLOT-47D00C23-DC32-40DB-A992-6C0A7A89DD72",
+    "caseId": "CASE-FG08-PLOT",
+    "caseVersion": 1,
+    "bindingId": "near",
+    "recordedAt": "2026-12-19T04:24:35.692Z",
+    "build": "vitest-sha256:e3ccaa9f9102c893949f303c03935039549d87d8152843655d59cce0327ecdb2",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG08-FARM-NEAR",
+        "verdict": "PASS",
+        "actual": "passed farmsManagingPlot gives a plot to the nearer farm and shares a tie ",
+        "evidence": [
+          "packages/game-core/src/agriculture/farm-range.test.ts#gives a plot to the nearer farm and shares a tie"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG08-SOW-F21A6C9D-CDC4-4BB0-A0AD-7A295AE29036",
+    "caseId": "CASE-FG08-SOW",
+    "caseVersion": 1,
+    "bindingId": "reserve",
+    "recordedAt": "2026-12-19T04:24:35.692Z",
+    "build": "vitest-sha256:e3ccaa9f9102c893949f303c03935039549d87d8152843655d59cce0327ecdb2",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG08-RESERVE",
+        "verdict": "PASS",
+        "actual": "passed agriculture loop keeps one reservation per plot and one resident per reservation ",
+        "evidence": [
+          "packages/game-core/src/agriculture/agriculture.test.ts#keeps one reservation per plot and one resident per reservation"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG08-SOW-99650E35-81D6-4078-87D8-784161E8198F",
+    "caseId": "CASE-FG08-SOW",
+    "caseVersion": 1,
+    "bindingId": "query",
+    "recordedAt": "2026-12-19T04:24:35.692Z",
+    "build": "vitest-sha256:e3ccaa9f9102c893949f303c03935039549d87d8152843655d59cce0327ecdb2",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG08-QUERY",
+        "verdict": "PASS",
+        "actual": "passed agriculture loop reports remaining growth, expected yield, and the reservation from the query ",
+        "evidence": [
+          "packages/game-core/src/agriculture/agriculture.test.ts#reports remaining growth, expected yield, and the reservation from the query"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG08-GROW-794F4360-6A6B-44B3-AC61-492FA029464E",
+    "caseId": "CASE-FG08-GROW",
+    "caseVersion": 1,
+    "bindingId": "till",
+    "recordedAt": "2026-12-19T04:24:35.692Z",
+    "build": "vitest-sha256:e3ccaa9f9102c893949f303c03935039549d87d8152843655d59cce0327ecdb2",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG08-TILL",
+        "verdict": "PASS",
+        "actual": "passed agriculture loop tills for an hour, sows for an hour, then ripens over two days ",
+        "evidence": [
+          "packages/game-core/src/agriculture/agriculture.test.ts#tills for an hour, sows for an hour, then ripens over two days"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG08-GROW-A893B785-5A7C-41B0-BEFF-E3342FE9BA54",
+    "caseId": "CASE-FG08-GROW",
+    "caseVersion": 1,
+    "bindingId": "clock",
+    "recordedAt": "2026-12-19T04:24:35.692Z",
+    "build": "vitest-sha256:e3ccaa9f9102c893949f303c03935039549d87d8152843655d59cce0327ecdb2",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG08-GROW-CLOCK",
+        "verdict": "PASS",
+        "actual": "passed agriculture loop grows on game time across midnight and ignores pause and speed differences ",
+        "evidence": [
+          "packages/game-core/src/agriculture/agriculture.test.ts#grows on game time across midnight and ignores pause and speed differences"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG08-GROW-1CF6E1B1-E199-49B4-BDE0-81CB4325A39C",
+    "caseId": "CASE-FG08-GROW",
+    "caseVersion": 1,
+    "bindingId": "shift",
+    "recordedAt": "2026-12-19T04:24:35.692Z",
+    "build": "vitest-sha256:e3ccaa9f9102c893949f303c03935039549d87d8152843655d59cce0327ecdb2",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG08-SOW-SHIFT",
+        "verdict": "PASS",
+        "actual": "passed phase 7 field units and pots AC-12 finishes an open sow after the shift and then grows alone ",
+        "evidence": [
+          "packages/game-core/src/work/job-units.test.ts#AC-12 finishes an open sow after the shift and then grows alone"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG08-CREW-F1F0AAF6-3631-40A4-9772-6B31F626B8E0",
+    "caseId": "CASE-FG08-CREW",
+    "caseVersion": 1,
+    "bindingId": "crew",
+    "recordedAt": "2026-12-19T04:24:35.692Z",
+    "build": "vitest-sha256:e3ccaa9f9102c893949f303c03935039549d87d8152843655d59cce0327ecdb2",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG08-CREW",
+        "verdict": "PASS",
+        "actual": "passed agriculture loop sends an assigned farm crew to harvest a mature plot ",
+        "evidence": [
+          "packages/game-core/src/agriculture/agriculture.test.ts#sends an assigned farm crew to harvest a mature plot"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG08-CREW-F06094D9-5B7C-4A9A-97FC-419E3168FC96",
+    "caseId": "CASE-FG08-CREW",
+    "caseVersion": 1,
+    "bindingId": "post",
+    "recordedAt": "2026-12-19T04:24:35.692Z",
+    "build": "vitest-sha256:e3ccaa9f9102c893949f303c03935039549d87d8152843655d59cce0327ecdb2",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG08-POST",
+        "verdict": "PASS",
+        "actual": "passed agriculture loop lets an unassigned resident work and leaves assigned residents on their posts ",
+        "evidence": [
+          "packages/game-core/src/agriculture/agriculture.test.ts#lets an unassigned resident work and leaves assigned residents on their posts"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG08-PATH-C62F9219-40EC-47D8-88E5-E8C31FB90555",
+    "caseId": "CASE-FG08-PATH",
+    "caseVersion": 1,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T04:24:35.692Z",
+    "build": "vitest-sha256:e3ccaa9f9102c893949f303c03935039549d87d8152843655d59cce0327ecdb2",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG08-PATH",
+        "verdict": "PASS",
+        "actual": "passed agriculture loop cancels a reservation when the plot cannot be reached ",
+        "evidence": [
+          "packages/game-core/src/agriculture/agriculture.test.ts#cancels a reservation when the plot cannot be reached"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG08-HARVEST-043668A8-ADB1-426F-A71C-193AB3377400",
+    "caseId": "CASE-FG08-HARVEST",
+    "caseVersion": 1,
+    "bindingId": "field",
+    "recordedAt": "2026-12-19T04:24:35.692Z",
+    "build": "vitest-sha256:e3ccaa9f9102c893949f303c03935039549d87d8152843655d59cce0327ecdb2",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG08-YIELD",
+        "verdict": "PASS",
+        "actual": "passed agriculture loop puts yield on the field before a resident picks it up ",
+        "evidence": [
+          "packages/game-core/src/agriculture/agriculture.test.ts#puts yield on the field before a resident picks it up"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG08-HARVEST-155EE7B5-703A-4C83-83D0-BBBE22C74A56",
+    "caseId": "CASE-FG08-HARVEST",
+    "caseVersion": 1,
+    "bindingId": "replant",
+    "recordedAt": "2026-12-19T04:24:35.692Z",
+    "build": "vitest-sha256:e3ccaa9f9102c893949f303c03935039549d87d8152843655d59cce0327ecdb2",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG08-REPLANT",
+        "verdict": "PASS",
+        "actual": "passed agriculture loop replants the same plot after the yield is gone and rejects a second sowing while reserved ",
+        "evidence": [
+          "packages/game-core/src/agriculture/agriculture.test.ts#replants the same plot after the yield is gone and rejects a second sowing while reserved"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG08-PLANT-BEB2AB77-9E42-4D6A-A91B-371D20A60B5B",
+    "caseId": "CASE-FG08-PLANT",
+    "caseVersion": 1,
+    "bindingId": "reject",
+    "recordedAt": "2026-12-19T04:24:35.692Z",
+    "build": "vitest-sha256:e3ccaa9f9102c893949f303c03935039549d87d8152843655d59cce0327ecdb2",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG08-PLANT-REJECT",
+        "verdict": "PASS",
+        "actual": "passed forestry loop rejects cells that are not open ground ",
+        "evidence": [
+          "packages/game-core/src/forestry/forestry.test.ts#rejects cells that are not open ground"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG08-PLANT-FE4C7811-BE4E-4578-B60F-B55B8BC13206",
+    "caseId": "CASE-FG08-PLANT",
+    "caseVersion": 1,
+    "bindingId": "cancel",
+    "recordedAt": "2026-12-19T04:24:35.692Z",
+    "build": "vitest-sha256:e3ccaa9f9102c893949f303c03935039549d87d8152843655d59cce0327ecdb2",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG08-PLANT-CANCEL",
+        "verdict": "PASS",
+        "actual": "passed forestry loop does not treat its own reservation as a blocker and cancels when a facility appears ",
+        "evidence": [
+          "packages/game-core/src/forestry/forestry.test.ts#does not treat its own reservation as a blocker and cancels when a facility appears"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG08-TREE-A61F8981-6C61-4937-AF04-E0F6DAF44129",
+    "caseId": "CASE-FG08-TREE",
+    "caseVersion": 1,
+    "bindingId": "plant",
+    "recordedAt": "2026-12-19T04:24:35.692Z",
+    "build": "vitest-sha256:e3ccaa9f9102c893949f303c03935039549d87d8152843655d59cce0327ecdb2",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG08-TREE-PLANT",
+        "verdict": "PASS",
+        "actual": "passed forestry loop plants when adjacent and grows through the remaining game minute ",
+        "evidence": [
+          "packages/game-core/src/forestry/forestry.test.ts#plants when adjacent and grows through the remaining game minute"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG08-TREE-303C31A1-090E-4270-B3F8-0DD2F6783616",
+    "caseId": "CASE-FG08-TREE",
+    "caseVersion": 1,
+    "bindingId": "clock",
+    "recordedAt": "2026-12-19T04:24:35.692Z",
+    "build": "vitest-sha256:e3ccaa9f9102c893949f303c03935039549d87d8152843655d59cce0327ecdb2",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG08-TREE-CLOCK",
+        "verdict": "PASS",
+        "actual": "passed forestry loop grows on the game clock across pause, speed, and midnight ",
+        "evidence": [
+          "packages/game-core/src/forestry/forestry.test.ts#grows on the game clock across pause, speed, and midnight"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG08-FELL-0097ED1B-7AF6-4B62-AF23-B7395B8B6233",
+    "caseId": "CASE-FG08-FELL",
+    "caseVersion": 1,
+    "bindingId": "pile",
+    "recordedAt": "2026-12-19T04:24:35.692Z",
+    "build": "vitest-sha256:e3ccaa9f9102c893949f303c03935039549d87d8152843655d59cce0327ecdb2",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG08-FELL-PILE",
+        "verdict": "PASS",
+        "actual": "passed forestry loop keeps ground wood outside the total until pickup and does not grow the tree back ",
+        "evidence": [
+          "packages/game-core/src/forestry/forestry.test.ts#keeps ground wood outside the total until pickup and does not grow the tree back"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG08-FELL-9510D7D6-7C5C-48E1-B1B2-D327FBFE577B",
+    "caseId": "CASE-FG08-FELL",
+    "caseVersion": 1,
+    "bindingId": "cell",
+    "recordedAt": "2026-12-19T04:24:35.692Z",
+    "build": "vitest-sha256:e3ccaa9f9102c893949f303c03935039549d87d8152843655d59cce0327ecdb2",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG08-FELL-CELL",
+        "verdict": "PASS",
+        "actual": "passed forestry loop rejects facilities and roads on a grown tree, then allows the cell after the pile is gone ",
+        "evidence": [
+          "packages/game-core/src/forestry/forestry.test.ts#rejects facilities and roads on a grown tree, then allows the cell after the pile is gone"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG08-FELL-B6545586-EFB6-4894-8B31-BF034B280F9D",
+    "caseId": "CASE-FG08-FELL",
+    "caseVersion": 1,
+    "bindingId": "cut",
+    "recordedAt": "2026-12-19T04:24:35.692Z",
+    "build": "vitest-sha256:e3ccaa9f9102c893949f303c03935039549d87d8152843655d59cce0327ecdb2",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG08-FELL-CUT",
+        "verdict": "PASS",
+        "actual": "passed phase 6 fell and quarry times cuts independently of yield and frame count ",
+        "evidence": [
+          "packages/game-core/src/work/job-units.test.ts#times cuts independently of yield and frame count"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG08-FELL-14079E2E-6993-4082-B7E6-1AEC16A0C643",
+    "caseId": "CASE-FG08-FELL",
+    "caseVersion": 1,
+    "bindingId": "unit",
+    "recordedAt": "2026-12-19T04:24:35.692Z",
+    "build": "vitest-sha256:e3ccaa9f9102c893949f303c03935039549d87d8152843655d59cce0327ecdb2",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG08-FELL-UNIT",
+        "verdict": "PASS",
+        "actual": "passed phase 6 fell and quarry AC-03 confirms one fell unit and leaves the rest of the tree ",
+        "evidence": [
+          "packages/game-core/src/work/job-units.test.ts#AC-03 confirms one fell unit and leaves the rest of the tree"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG08-FRUIT-AFE109E0-E658-4ADD-8ACD-9ECD7A010962",
+    "caseId": "CASE-FG08-FRUIT",
+    "caseVersion": 1,
+    "bindingId": "regen",
+    "recordedAt": "2026-12-19T04:24:35.692Z",
+    "build": "vitest-sha256:e3ccaa9f9102c893949f303c03935039549d87d8152843655d59cce0327ecdb2",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG08-FRUIT",
+        "verdict": "PASS",
+        "actual": "passed forestry loop harvests fruit at maturity, waits out regen, and refuses a simultaneous fell ",
+        "evidence": [
+          "packages/game-core/src/forestry/forestry.test.ts#harvests fruit at maturity, waits out regen, and refuses a simultaneous fell"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG08-FRUIT-089689BE-0C2F-4A21-BD12-6027925513B5",
+    "caseId": "CASE-FG08-FRUIT",
+    "caseVersion": 1,
+    "bindingId": "days",
+    "recordedAt": "2026-12-19T04:24:35.692Z",
+    "build": "vitest-sha256:e3ccaa9f9102c893949f303c03935039549d87d8152843655d59cce0327ecdb2",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG08-FRUIT-DAYS",
+        "verdict": "PASS",
+        "actual": "passed forestry scenario harvests fruit for several days and can fell while the next fruit is growing ",
+        "evidence": [
+          "apps/web-game/src/dev/forestry-scenario.test.ts#harvests fruit for several days and can fell while the next fruit is growing"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG08-FOREST-WORKER-3939BF6E-1DB3-4353-A3F0-61A0417C01E7",
+    "caseId": "CASE-FG08-FOREST-WORKER",
+    "caseVersion": 1,
+    "bindingId": "one",
+    "recordedAt": "2026-12-19T04:24:35.692Z",
+    "build": "vitest-sha256:e3ccaa9f9102c893949f303c03935039549d87d8152843655d59cce0327ecdb2",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG08-FOREST-ONE",
+        "verdict": "PASS",
+        "actual": "passed forestry loop gives one resident one forestry task and lets an unassigned resident work ",
+        "evidence": [
+          "packages/game-core/src/forestry/forestry.test.ts#gives one resident one forestry task and lets an unassigned resident work"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG08-FOREST-WORKER-5AFAA230-DD36-45DE-A419-89A795862F29",
+    "caseId": "CASE-FG08-FOREST-WORKER",
+    "caseVersion": 1,
+    "bindingId": "move",
+    "recordedAt": "2026-12-19T04:24:35.692Z",
+    "build": "vitest-sha256:e3ccaa9f9102c893949f303c03935039549d87d8152843655d59cce0327ecdb2",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG08-FOREST-MOVE",
+        "verdict": "PASS",
+        "actual": "passed forestry loop rejects a player move during forestry work and still allows one during farm work ",
+        "evidence": [
+          "packages/game-core/src/forestry/forestry.test.ts#rejects a player move during forestry work and still allows one during farm work"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG08-NURSERY-4ED22183-BE31-40F0-B8FD-D047135FB9EC",
+    "caseId": "CASE-FG08-NURSERY",
+    "caseVersion": 1,
+    "bindingId": "pot",
+    "recordedAt": "2026-12-19T04:24:35.692Z",
+    "build": "vitest-sha256:e3ccaa9f9102c893949f303c03935039549d87d8152843655d59cce0327ecdb2",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG08-POT",
+        "verdict": "PASS",
+        "actual": "passed phase 7 field units and pots AC-14 grows each pot after the worker leaves ",
+        "evidence": [
+          "packages/game-core/src/work/job-units.test.ts#AC-14 grows each pot after the worker leaves"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG08-NURSERY-D482238C-12A7-41BA-A3AA-AAB54142927A",
+    "caseId": "CASE-FG08-NURSERY",
+    "caseVersion": 1,
+    "bindingId": "seedling",
+    "recordedAt": "2026-12-19T04:24:35.692Z",
+    "build": "vitest-sha256:e3ccaa9f9102c893949f303c03935039549d87d8152843655d59cce0327ecdb2",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG08-SEEDLING",
+        "verdict": "PASS",
+        "actual": "passed phase 7 field units and pots AC-15 replans or returns a seedling and does not plant twice ",
+        "evidence": [
+          "packages/game-core/src/work/job-units.test.ts#AC-15 replans or returns a seedling and does not plant twice"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG08-VISUAL-DCCF6779-9629-4EDA-B714-2D1C333FB407",
+    "caseId": "CASE-FG08-VISUAL",
+    "caseVersion": 1,
+    "bindingId": "empty",
+    "recordedAt": "2026-12-19T04:24:35.692Z",
+    "build": "vitest-sha256:e3ccaa9f9102c893949f303c03935039549d87d8152843655d59cce0327ecdb2",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG08-VIS-EMPTY",
+        "verdict": "PASS",
+        "actual": "passed crop visual parts draws furrows on an empty plot and no carried goods ",
+        "evidence": [
+          "apps/web-game/src/presentation/crop-visual.test.ts#draws furrows on an empty plot and no carried goods"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG08-VISUAL-49D82C88-B1BA-418B-9096-4283FB2E6AF1",
+    "caseId": "CASE-FG08-VISUAL",
+    "caseVersion": 1,
+    "bindingId": "reserve",
+    "recordedAt": "2026-12-19T04:24:35.692Z",
+    "build": "vitest-sha256:e3ccaa9f9102c893949f303c03935039549d87d8152843655d59cce0327ecdb2",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG08-VIS-RESERVE",
+        "verdict": "PASS",
+        "actual": "passed crop visual parts keeps a sow reservation as a sand tile until a farmer tills it ",
+        "evidence": [
+          "apps/web-game/src/presentation/crop-visual.test.ts#keeps a sow reservation as a sand tile until a farmer tills it"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG08-VISUAL-5B53249C-33D6-40AF-84B4-35D47D93D0EE",
+    "caseId": "CASE-FG08-VISUAL",
+    "caseVersion": 1,
+    "bindingId": "grow",
+    "recordedAt": "2026-12-19T04:24:35.692Z",
+    "build": "vitest-sha256:e3ccaa9f9102c893949f303c03935039549d87d8152843655d59cce0327ecdb2",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG08-VIS-GROW",
+        "verdict": "PASS",
+        "actual": "passed crop visual parts grows stalk height from the query progress and keeps mature stalks full ",
+        "evidence": [
+          "apps/web-game/src/presentation/crop-visual.test.ts#grows stalk height from the query progress and keeps mature stalks full"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG08-VISUAL-68E75D90-FE95-448B-B011-E2E40BEC0F93",
+    "caseId": "CASE-FG08-VISUAL",
+    "caseVersion": 1,
+    "bindingId": "yield",
+    "recordedAt": "2026-12-19T04:24:35.692Z",
+    "build": "vitest-sha256:e3ccaa9f9102c893949f303c03935039549d87d8152843655d59cce0327ecdb2",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG08-VIS-YIELD",
+        "verdict": "PASS",
+        "actual": "passed crop visual parts uses one yield token per unit of the queried resource after harvest ",
+        "evidence": [
+          "apps/web-game/src/presentation/crop-visual.test.ts#uses one yield token per unit of the queried resource after harvest"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG08-RESOW-56CB3F66-79E5-4562-8159-5743D1C08A08",
+    "caseId": "CASE-FG08-RESOW",
+    "caseVersion": 1,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T09:02:24.343Z",
+    "build": "vitest-sha256:50e3c02bf318fbba58db73a83d407f0b4fd46fa0d97700c41616ed16469e595d",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG08-RESOW",
+        "verdict": "PASS",
+        "actual": "passed confirmed agriculture rules lets the assigned farm crew sow again after harvest yield is stored ",
+        "evidence": [
+          "tests/cursor-agri-rules.test.ts#lets the assigned farm crew sow again after harvest yield is stored"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG08-FULL-GROW-8628AC4E-948F-44E7-8CD5-2D02ABB452F3",
+    "caseId": "CASE-FG08-FULL-GROW",
+    "caseVersion": 1,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T09:02:24.922Z",
+    "build": "vitest-sha256:f568a58f9653794e544147f56517ac0ef4d67c38a50c509a600b7c9e5a4dcee4",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG08-FULL-GROW",
+        "verdict": "PASS",
+        "actual": "passed confirmed agriculture rules grows a sown crop to maturity while the only food store is already full ",
+        "evidence": [
+          "tests/cursor-agri-rules.test.ts#grows a sown crop to maturity while the only food store is already full"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG08-FRUIT-FELL-7C606D76-6664-4D80-BC7F-277EF64D02D8",
+    "caseId": "CASE-FG08-FRUIT-FELL",
+    "caseVersion": 1,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T09:02:25.565Z",
+    "build": "vitest-sha256:23c943d664776d8c0ef0640fe65c05a14a58f5b2af6cd60c7c02affff9db492e",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG08-FRUIT-FELL",
+        "verdict": "PASS",
+        "actual": "passed fruit remaining on fell removes ready fruit with the felled tree and does not turn that fruit into stock ",
+        "evidence": [
+          "tests/cursor-fruit-fell.test.ts#removes ready fruit with the felled tree and does not turn that fruit into stock"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG08-TREE-VISUAL-E3A4025F-8C11-47BE-B246-20CE8B5AE7E7",
+    "caseId": "CASE-FG08-TREE-VISUAL",
+    "caseVersion": 1,
+    "bindingId": "sapling",
+    "recordedAt": "2026-12-19T09:02:27.119Z",
+    "build": "vitest-sha256:de31cf6f0238c80b4e0c479a45fedfe7c0784ab4455abda47311cc1b2b1ad8f4",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG08-TREE-SAPLING",
+        "verdict": "PASS",
+        "actual": "passed tree visual parts draws a short sapling at progress 0 and a full trunk when mature ",
+        "evidence": [
+          "apps/web-game/src/presentation/tree-visual.test.ts#draws a short sapling at progress 0 and a full trunk when mature"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG08-TREE-VISUAL-814E0EE1-42D1-4E52-AED1-71A9A4440859",
+    "caseId": "CASE-FG08-TREE-VISUAL",
+    "caseVersion": 1,
+    "bindingId": "fruit",
+    "recordedAt": "2026-12-19T09:02:27.119Z",
+    "build": "vitest-sha256:de31cf6f0238c80b4e0c479a45fedfe7c0784ab4455abda47311cc1b2b1ad8f4",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG08-TREE-FRUIT",
+        "verdict": "PASS",
+        "actual": "passed tree visual parts draws fruit only while the query says it can be picked ",
+        "evidence": [
+          "apps/web-game/src/presentation/tree-visual.test.ts#draws fruit only while the query says it can be picked"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG08-FRUIT-9629CB4C-FD39-4936-B9D2-4AECD40793D7",
+    "caseId": "CASE-FG08-FRUIT",
+    "caseVersion": 2,
+    "bindingId": "regen",
+    "recordedAt": "2026-12-19T09:21:09.412Z",
+    "build": "vitest-sha256:4ca79599f7340205a7aeae01be3c49db6543233c51312feeb53f391d0ba5c1c1",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG08-FRUIT",
+        "verdict": "PASS",
+        "actual": "passed forestry loop eats mature fruit on site and regenerates exactly one interval after eating ",
+        "evidence": [
+          "packages/game-core/src/forestry/forestry.test.ts#eats mature fruit on site and regenerates exactly one interval after eating"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG08-FRUIT-B6B91968-CF7B-403F-B2E5-1442A292DF7D",
+    "caseId": "CASE-FG08-FRUIT",
+    "caseVersion": 2,
+    "bindingId": "days",
+    "recordedAt": "2026-12-19T09:21:09.412Z",
+    "build": "vitest-sha256:4ca79599f7340205a7aeae01be3c49db6543233c51312feeb53f391d0ba5c1c1",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG08-FRUIT-DAYS",
+        "verdict": "PASS",
+        "actual": "passed forestry scenario eats fruit on site for several days and can fell while the next fruit is growing ",
+        "evidence": [
+          "apps/web-game/src/dev/forestry-scenario.test.ts#eats fruit on site for several days and can fell while the next fruit is growing"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG08-V12-72A08469-A9B9-4D89-A7DA-E288D0D9F68F",
+    "caseId": "CASE-FG08-V12",
+    "caseVersion": 1,
+    "bindingId": "orchard",
+    "recordedAt": "2026-12-19T09:21:10.108Z",
+    "build": "vitest-sha256:088a2d86f949e2e03938d561b7a1ba09d8149ddc19984de7f0a4895b075d1c41",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG08-V12",
+        "verdict": "PASS",
+        "actual": "passed integrates orchard meals with warehouse recovery and repeat sowing ",
+        "evidence": [
+          "apps/web-game/src/dev/showcase-twelve.test.ts#integrates orchard meals with warehouse recovery and repeat sowing"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG08-V12-89A37C9A-F32A-4CD9-A558-77EBB2BF5F2D",
+    "caseId": "CASE-FG08-V12",
+    "caseVersion": 1,
+    "bindingId": "orchard",
+    "recordedAt": "2026-12-19T09:26:04.940Z",
+    "build": "vitest-sha256:8fe6a0101f78aa55b8afc0eb636ea54f2c3e8ca3cecb9cf27c1e5b5ee4b1cfc5",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG08-V12",
+        "verdict": "PASS",
+        "actual": "passed integrates orchard meals with warehouse recovery and repeat sowing ",
+        "evidence": [
+          "apps/web-game/src/dev/showcase-twelve.test.ts#integrates orchard meals with warehouse recovery and repeat sowing"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG08-RESOW-STOP-06319319-B5E4-4E0E-9A0E-E750B805FC9D",
+    "caseId": "CASE-FG08-RESOW-STOP",
+    "caseVersion": 1,
+    "bindingId": "stop",
+    "recordedAt": "2026-12-19T11:35:48.681Z",
+    "build": "vitest-sha256:9566aacf5be0310254dba9b5d408e9bbfd208c30dfa127ae1cf040fc58082bd0",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG08-RESOW-STOP",
+        "verdict": "PASS",
+        "actual": "passed finishes the crop after stopping the order without resowing ",
+        "evidence": [
+          "apps/web-game/src/dev/showcase-twelve.test.ts#finishes the crop after stopping the order without resowing"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG08-V12-LONG-A0220EEE-2011-4926-A72F-6291422A1220",
+    "caseId": "CASE-FG08-V12-LONG",
+    "caseVersion": 1,
+    "bindingId": "long",
+    "recordedAt": "2026-12-19T11:35:50.908Z",
+    "build": "vitest-sha256:18e4944263143739ae7f63a0e258f2e0463dcffd9e06fe1db1a1cf56570b6712",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG08-V12-LONG",
+        "verdict": "PASS",
+        "actual": "passed keeps orchard harvests, meals, and berry conservation across three days ",
+        "evidence": [
+          "apps/web-game/src/dev/showcase-twelve.test.ts#keeps orchard harvests, meals, and berry conservation across three days"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG08-WORK-MEAL-8518BE7A-C8A5-4AE5-A7D4-0B756024831C",
+    "caseId": "CASE-FG08-WORK-MEAL",
+    "caseVersion": 1,
+    "bindingId": "farm",
+    "recordedAt": "2026-12-19T11:35:51.553Z",
+    "build": "vitest-sha256:b8996f1cd20af18a5385187f70cac8960a638aca99d71549968d9c96036fb9ab",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG08-FARM-MEAL",
+        "verdict": "PASS",
+        "actual": "passed agriculture and forestry meals eats after a farm work unit, keeps the plot reservation, and stores the harvest once ",
+        "evidence": [
+          "tests/cursor-work-meal.test.ts#eats after a farm work unit, keeps the plot reservation, and stores the harvest once"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG08-WORK-MEAL-FD563255-2005-4E8A-A157-43F402FEC481",
+    "caseId": "CASE-FG08-WORK-MEAL",
+    "caseVersion": 1,
+    "bindingId": "empty",
+    "recordedAt": "2026-12-19T11:35:51.553Z",
+    "build": "vitest-sha256:b8996f1cd20af18a5385187f70cac8960a638aca99d71549968d9c96036fb9ab",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG08-FARM-EMPTY",
+        "verdict": "PASS",
+        "actual": "passed agriculture and forestry meals marks a hungry farmer without food as no-supply and keeps the sown plot ",
+        "evidence": [
+          "tests/cursor-work-meal.test.ts#marks a hungry farmer without food as no-supply and keeps the sown plot"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG08-WORK-MEAL-4FC3AE7D-6A78-4DC6-B9E3-3BDA42C5098B",
+    "caseId": "CASE-FG08-WORK-MEAL",
+    "caseVersion": 1,
+    "bindingId": "forest",
+    "recordedAt": "2026-12-19T11:35:51.553Z",
+    "build": "vitest-sha256:b8996f1cd20af18a5385187f70cac8960a638aca99d71549968d9c96036fb9ab",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG08-FOREST-MEAL",
+        "verdict": "PASS",
+        "actual": "passed agriculture and forestry meals eats after forestry work, keeps the office assignment, and stores wood once ",
+        "evidence": [
+          "tests/cursor-work-meal.test.ts#eats after forestry work, keeps the office assignment, and stores wood once"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG08-FRUIT-PATH-44C54313-E100-4375-8339-8E7EB8E2B8D5",
+    "caseId": "CASE-FG08-FRUIT-PATH",
+    "caseVersion": 1,
+    "bindingId": "near",
+    "recordedAt": "2026-12-19T11:35:52.193Z",
+    "build": "vitest-sha256:4ac30f115b1e3fbb94947e7174865b7cff52c2d5017eea3d9543afacc4d75a7f",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG08-FRUIT-NEAR",
+        "verdict": "PASS",
+        "actual": "passed fruit meal paths walks to the nearer fruit tree instead of farther stored food ",
+        "evidence": [
+          "tests/cursor-fruit-path.test.ts#walks to the nearer fruit tree instead of farther stored food"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG08-FRUIT-PATH-505984B5-6F3C-45A7-B5A5-6A25349FF703",
+    "caseId": "CASE-FG08-FRUIT-PATH",
+    "caseVersion": 1,
+    "bindingId": "blocked",
+    "recordedAt": "2026-12-19T11:35:52.193Z",
+    "build": "vitest-sha256:4ac30f115b1e3fbb94947e7174865b7cff52c2d5017eea3d9543afacc4d75a7f",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG08-FRUIT-BLOCKED",
+        "verdict": "PASS",
+        "actual": "passed fruit meal paths uses stored food when the fruit tree cannot be reached ",
+        "evidence": [
+          "tests/cursor-fruit-path.test.ts#uses stored food when the fruit tree cannot be reached"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG08-FRUIT-PATH-DC64BD20-312B-475D-A38A-597222F6E288",
+    "caseId": "CASE-FG08-FRUIT-PATH",
+    "caseVersion": 1,
+    "bindingId": "gone",
+    "recordedAt": "2026-12-19T11:35:52.193Z",
+    "build": "vitest-sha256:4ac30f115b1e3fbb94947e7174865b7cff52c2d5017eea3d9543afacc4d75a7f",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG08-FRUIT-GONE",
+        "verdict": "PASS",
+        "actual": "passed fruit meal paths releases a fruit walk when the fruit is gone before arrival ",
+        "evidence": [
+          "tests/cursor-fruit-path.test.ts#releases a fruit walk when the fruit is gone before arrival"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG08-FRUIT-PATH-A71F9031-89AC-4095-9C8F-3198867EC4D1",
+    "caseId": "CASE-FG08-FRUIT-PATH",
+    "caseVersion": 1,
+    "bindingId": "cap",
+    "recordedAt": "2026-12-19T11:35:52.193Z",
+    "build": "vitest-sha256:4ac30f115b1e3fbb94947e7174865b7cff52c2d5017eea3d9543afacc4d75a7f",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG08-FRUIT-CAP",
+        "verdict": "PASS",
+        "actual": "passed fruit meal paths does not bank extra fruit past the species maximum ",
+        "evidence": [
+          "tests/cursor-fruit-path.test.ts#does not bank extra fruit past the species maximum"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG08-WORK-MEAL-EA8B5F9F-31CC-4B1E-87AB-A7CDD35CA583",
+    "caseId": "CASE-FG08-WORK-MEAL",
+    "caseVersion": 1,
+    "bindingId": "farm",
+    "recordedAt": "2026-12-19T11:51:19.407Z",
+    "build": "vitest-sha256:9723618620a87cca6a13b58ee22e3912b55b7efb62b342f18267da78702cddc2",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG08-FARM-MEAL",
+        "verdict": "PASS",
+        "actual": "passed agriculture and forestry meals eats after a farm work unit, keeps the plot reservation, and stores the harvest once ",
+        "evidence": [
+          "tests/cursor-work-meal.test.ts#eats after a farm work unit, keeps the plot reservation, and stores the harvest once"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG08-WORK-MEAL-53F73707-826C-42F7-9AF6-E9B7FD2ECFAA",
+    "caseId": "CASE-FG08-WORK-MEAL",
+    "caseVersion": 1,
+    "bindingId": "empty",
+    "recordedAt": "2026-12-19T11:51:19.407Z",
+    "build": "vitest-sha256:9723618620a87cca6a13b58ee22e3912b55b7efb62b342f18267da78702cddc2",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG08-FARM-EMPTY",
+        "verdict": "PASS",
+        "actual": "passed agriculture and forestry meals marks a hungry farmer without food as no-supply and keeps the sown plot ",
+        "evidence": [
+          "tests/cursor-work-meal.test.ts#marks a hungry farmer without food as no-supply and keeps the sown plot"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG08-WORK-MEAL-9B2EF8AE-7D77-4172-BEF9-265A19AAD070",
+    "caseId": "CASE-FG08-WORK-MEAL",
+    "caseVersion": 1,
+    "bindingId": "forest",
+    "recordedAt": "2026-12-19T11:51:19.407Z",
+    "build": "vitest-sha256:9723618620a87cca6a13b58ee22e3912b55b7efb62b342f18267da78702cddc2",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG08-FOREST-MEAL",
+        "verdict": "PASS",
+        "actual": "passed agriculture and forestry meals eats after forestry work, keeps the office assignment, and stores wood once ",
+        "evidence": [
+          "tests/cursor-work-meal.test.ts#eats after forestry work, keeps the office assignment, and stores wood once"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG08-V12-8B06BBE8-676D-4101-BB6C-49CC5F193977",
+    "caseId": "CASE-FG08-V12",
+    "caseVersion": 1,
+    "bindingId": "orchard",
+    "recordedAt": "2026-12-19T11:56:08.416Z",
+    "build": "vitest-sha256:3f5d7a0cc6835286cce4aec734a2e30590ef1aa2063c4cfa148b8bf4e4d7a645",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG08-V12",
+        "verdict": "PASS",
+        "actual": "passed integrates orchard meals with warehouse recovery and repeat sowing ",
+        "evidence": [
+          "apps/web-game/src/dev/showcase-twelve.test.ts#integrates orchard meals with warehouse recovery and repeat sowing"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG08-RESOW-STOP-EA593494-5801-49EE-BA48-0CA53DB230D3",
+    "caseId": "CASE-FG08-RESOW-STOP",
+    "caseVersion": 1,
+    "bindingId": "stop",
+    "recordedAt": "2026-12-19T11:56:10.432Z",
+    "build": "vitest-sha256:0db887b50c7aa3e290e47545f373343d70adcd17f04da6ddb08c0fea4782493a",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG08-RESOW-STOP",
+        "verdict": "PASS",
+        "actual": "passed finishes the crop after stopping the order without resowing ",
+        "evidence": [
+          "apps/web-game/src/dev/showcase-twelve.test.ts#finishes the crop after stopping the order without resowing"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG08-V12-LONG-E5987F05-04B0-4AAC-9D54-379A8151D07D",
+    "caseId": "CASE-FG08-V12-LONG",
+    "caseVersion": 1,
+    "bindingId": "long",
+    "recordedAt": "2026-12-19T11:56:12.712Z",
+    "build": "vitest-sha256:bdf6ce9e168adb126912e30a34aa66ac877bd04b34544b9a7796bf134c064459",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG08-V12-LONG",
+        "verdict": "PASS",
+        "actual": "passed keeps orchard harvests, meals, and berry conservation across three days ",
+        "evidence": [
+          "apps/web-game/src/dev/showcase-twelve.test.ts#keeps orchard harvests, meals, and berry conservation across three days"
+        ]
+      }
+    ]
+  }
+]

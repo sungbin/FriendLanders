@@ -1,0 +1,458 @@
+[
+  {
+    "id": "CASE-FG14-HUD",
+    "version": 1,
+    "title": "자원 HUD 행은 이름과 수량을 유지하고 새 자원과 0을 보여 준다",
+    "state": "READY",
+    "level": "L2",
+    "purpose": [
+      "HAPPY"
+    ],
+    "target": [
+      "UI"
+    ],
+    "requirements": [
+      {
+        "id": "UR-14-001",
+        "coverage": "PARTIAL",
+        "scope": "목재 24, 석재 16, 식량 8과 새 자원 행, 수량 0을 HUD 행 데이터로 만든다. 화면 배치와 갱신은 보지 않는다"
+      },
+      {
+        "id": "SR-14-001",
+        "coverage": "PARTIAL",
+        "scope": "자원 행의 표시 데이터만 본다. 인구·노동·배고픔 요약과 관찰 대상 변경은 보지 않는다"
+      }
+    ],
+    "defectRefs": [],
+    "action": "잠정 자원 목록과 새 자원, 수량 0을 HUD 행으로 바꾸고 표시 이름과 같은 기록을 쓰는지 본다",
+    "bindings": [
+      {
+        "bindingId": "label",
+        "assertionRefs": [
+          {
+            "assertionId": "ASSERT-FG14-HUD",
+            "version": 1
+          }
+        ]
+      },
+      {
+        "bindingId": "row",
+        "assertionRefs": [
+          {
+            "assertionId": "ASSERT-FG14-ROW",
+            "version": 1
+          }
+        ]
+      },
+      {
+        "bindingId": "same",
+        "assertionRefs": [
+          {
+            "assertionId": "ASSERT-FG14-LABEL",
+            "version": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "CASE-FG14-STOCK",
+    "version": 1,
+    "title": "저장 수량은 0이면 외형이 없고 늘거나 줄 때 적재 표시가 같은 방향으로 바뀐다",
+    "state": "READY",
+    "level": "L2",
+    "purpose": [
+      "HAPPY",
+      "BOUNDARY"
+    ],
+    "target": [
+      "GRAPHIC"
+    ],
+    "requirements": [
+      {
+        "id": "UR-14-004",
+        "coverage": "PARTIAL",
+        "scope": "수량 0은 더미가 없고, 수량이 줄면 앞쪽 배치가 남는다. 현재 구현은 저장 1개당 시각 단위 1개다. 선택 시설의 정확한 수량 화면은 보지 않는다"
+      },
+      {
+        "id": "SR-14-003",
+        "coverage": "PARTIAL",
+        "scope": "빈 더미 숨김, 25·50·75% 단계, 용량 초과 시 4단계 고정, 시설별 더미 분리를 본다. 예약량을 적재에서 빼는지는 RESERVE가 본다. 화면 메시 검수는 아니다"
+      }
+    ],
+    "defectRefs": [],
+    "action": "MVP 저장 슬롯의 더미, 단계 경계, 두 창고의 더미를 계산한다",
+    "bindings": [
+      {
+        "bindingId": "unit",
+        "assertionRefs": [
+          {
+            "assertionId": "ASSERT-FG14-UNIT",
+            "version": 1
+          }
+        ]
+      },
+      {
+        "bindingId": "pile",
+        "assertionRefs": [
+          {
+            "assertionId": "ASSERT-FG14-PILE",
+            "version": 1
+          }
+        ]
+      },
+      {
+        "bindingId": "total",
+        "assertionRefs": [
+          {
+            "assertionId": "ASSERT-FG14-TOTAL",
+            "version": 1
+          }
+        ]
+      },
+      {
+        "bindingId": "shed",
+        "assertionRefs": [
+          {
+            "assertionId": "ASSERT-FG14-SHED",
+            "version": 1
+          }
+        ]
+      },
+      {
+        "bindingId": "empty",
+        "assertionRefs": [
+          {
+            "assertionId": "ASSERT-FG14-EMPTY",
+            "version": 1
+          }
+        ]
+      },
+      {
+        "bindingId": "tier",
+        "assertionRefs": [
+          {
+            "assertionId": "ASSERT-FG14-TIER",
+            "version": 1
+          }
+        ]
+      },
+      {
+        "bindingId": "clamp",
+        "assertionRefs": [
+          {
+            "assertionId": "ASSERT-FG14-CLAMP",
+            "version": 1
+          }
+        ]
+      },
+      {
+        "bindingId": "show",
+        "assertionRefs": [
+          {
+            "assertionId": "ASSERT-FG14-SHOW",
+            "version": 1
+          }
+        ]
+      },
+      {
+        "bindingId": "slot",
+        "assertionRefs": [
+          {
+            "assertionId": "ASSERT-FG14-SLOT",
+            "version": 1
+          }
+        ]
+      },
+      {
+        "bindingId": "mill",
+        "assertionRefs": [
+          {
+            "assertionId": "ASSERT-FG14-MILL",
+            "version": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "CASE-FG14-HOLD",
+    "version": 1,
+    "title": "시설 재고 조회는 예약량을 따로 보여 주고 다른 시설에 복사하지 않는다",
+    "state": "READY",
+    "level": "L2",
+    "purpose": [
+      "INVARIANT"
+    ],
+    "target": [
+      "UI"
+    ],
+    "requirements": [
+      {
+        "id": "UR-14-004",
+        "coverage": "PARTIAL",
+        "scope": "목재 24와 예약 4를 조회가 구분한다. 예약이 월드 더미에서 빠지는지는 이 시험이 보지 않는다"
+      },
+      {
+        "id": "UR-14-005",
+        "coverage": "PARTIAL",
+        "scope": "한 저장 시설의 수량과 예약만 본다. 모든 적격 목적지 수용 불가와 단일 시설 만재의 구분은 보지 않는다"
+      },
+      {
+        "id": "SR-14-002",
+        "coverage": "PARTIAL",
+        "scope": "선택 시설의 보관량과 예약량을 조회한다. 총보유량과 작업 가능량의 화면 구분은 보지 않는다"
+      },
+      {
+        "id": "SR-14-003",
+        "coverage": "PARTIAL",
+        "scope": "없는 시설은 null이고 저장소 조회가 다른 시설로 복사되지 않는다. 선택 변경 뒤 이전 정보 유지는 보지 않는다"
+      }
+    ],
+    "defectRefs": [],
+    "action": "저장소에 목재 4를 예약한 뒤 그 시설과 없는 시설의 재고 조회를 읽는다",
+    "bindings": [
+      {
+        "bindingId": "reserve",
+        "assertionRefs": [
+          {
+            "assertionId": "ASSERT-FG14-RESERVE",
+            "version": 1
+          }
+        ]
+      },
+      {
+        "bindingId": "copy",
+        "assertionRefs": [
+          {
+            "assertionId": "ASSERT-FG14-COPY",
+            "version": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "CASE-FG14-OUTFIT",
+    "version": 1,
+    "title": "근무 외형은 시설 방문과 실제 작업 뒤에 바뀌고 어린이는 일반 외형이다",
+    "state": "READY",
+    "level": "L2",
+    "purpose": [
+      "HAPPY"
+    ],
+    "target": [
+      "GRAPHIC"
+    ],
+    "requirements": [
+      {
+        "id": "UR-14-009",
+        "coverage": "PARTIAL",
+        "scope": "시작 때 근무복이 없고, 작업 방문 뒤 건축·벌목 외형과 도구가 생긴다. 아침 장면은 어린이 근무복이 없다. 근무 중 식사 외형과 퇴근 복귀는 보지 않는다"
+      },
+      {
+        "id": "SR-14-005",
+        "coverage": "PARTIAL",
+        "scope": "방문 전과 작업 중의 외형·도구만 본다. 배정만으로 옷이 바뀌지 않는 전체 문장과 화면 검수는 이 범위 밖이다"
+      }
+    ],
+    "defectRefs": [],
+    "action": "작업 장면과 아침 마을, 6번 재생의 근무 외형과 도구를 읽는다",
+    "bindings": [
+      {
+        "bindingId": "gate",
+        "assertionRefs": [
+          {
+            "assertionId": "ASSERT-FG14-WORK",
+            "version": 1
+          }
+        ]
+      },
+      {
+        "bindingId": "morning",
+        "assertionRefs": [
+          {
+            "assertionId": "ASSERT-FG14-MORNING",
+            "version": 1
+          }
+        ]
+      },
+      {
+        "bindingId": "visit",
+        "assertionRefs": [
+          {
+            "assertionId": "ASSERT-FG14-VISIT",
+            "version": 1
+          }
+        ]
+      },
+      {
+        "bindingId": "plan",
+        "assertionRefs": [
+          {
+            "assertionId": "ASSERT-FG14-PLAN",
+            "version": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "CASE-FG14-SLEEP",
+    "version": 1,
+    "title": "귀가·야외 수면·실내 수면·기상의 표시와 선택을 화면에서 확인한다",
+    "state": "READY",
+    "level": "L4",
+    "purpose": [
+      "HAPPY"
+    ],
+    "target": [
+      "UI",
+      "GRAPHIC"
+    ],
+    "requirements": [
+      {
+        "id": "UR-14-010",
+        "coverage": "PARTIAL",
+        "scope": "화면의 표시와 선택을 직접 본다. Core 자세와 LIFE-001 통과만으로 이 항목을 통과 처리하지 않는다"
+      },
+      {
+        "id": "SR-14-006",
+        "coverage": "PARTIAL",
+        "scope": "메시, 그림자, 피킹, 기상 복원을 본다. sleep 클립이 없으면 미실행이다"
+      }
+    ],
+    "defectRefs": [],
+    "action": "생활 장면에서 귀가, 야외 수면, 실내 수면, 다음 날 08:00 기상을 화면으로 확인한다",
+    "bindings": [
+      {
+        "bindingId": "main",
+        "assertionRefs": [
+          {
+            "assertionId": "ASSERT-FG14-SLEEP",
+            "version": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "CASE-FG14-VILLAGE",
+    "version": 1,
+    "title": "마을 요약은 생존 인구, 생애 단계, 배고픔, 노동과 부족 조회를 그대로 보여 준다",
+    "state": "READY",
+    "level": "L2",
+    "purpose": [
+      "HAPPY"
+    ],
+    "target": [
+      "UI"
+    ],
+    "requirements": [
+      {
+        "id": "UR-14-002",
+        "coverage": "PARTIAL",
+        "scope": "queryVillage의 전체·성인·어린이·노인·배고픔 수가 주민·식사 조회와 같다. 화면 배치는 통계 탭 문자열로 보완한다"
+      },
+      {
+        "id": "UR-14-003",
+        "coverage": "PARTIAL",
+        "scope": "배정과 미배정 합이 노동 가능 수와 같고 생산 중·자재 부족·저장 공간 부족 조회를 포함한다"
+      },
+      {
+        "id": "SR-14-001",
+        "coverage": "PARTIAL",
+        "scope": "상시 요약이 FG-05/06/10 조회를 다시 계산하지 않고 읽는다"
+      }
+    ],
+    "defectRefs": [],
+    "action": "새 플레이의 마을 요약을 주민, 식사, 건설 주문 조회와 비교한다",
+    "bindings": [
+      {
+        "bindingId": "query",
+        "assertionRefs": [
+          {
+            "assertionId": "ASSERT-FG14-VILLAGE",
+            "version": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "CASE-FG14-ALERTS",
+    "version": 1,
+    "title": "마을 부족 알림은 상태 회복 후 해제된다",
+    "state": "READY",
+    "level": "L4",
+    "purpose": [
+      "BOUNDARY"
+    ],
+    "target": [
+      "UI"
+    ],
+    "requirements": [
+      {
+        "id": "UR-14-008",
+        "scope": "저장 공간·일손·자재 부족 상태 알림",
+        "coverage": "PARTIAL"
+      },
+      {
+        "id": "SR-14-004",
+        "scope": "상태 조회와 실제 표시, 동일 문구 중복 갱신 억제와 회복 시 해제",
+        "coverage": "PARTIAL"
+      }
+    ],
+    "defectRefs": [],
+    "action": "Chrome에서 입고 여유가 없는 창고, 부족한 인력, 자재가 없는 주문과 회복을 대조한다.",
+    "bindings": [
+      {
+        "bindingId": "main",
+        "assertionRefs": [
+          {
+            "assertionId": "ASSERT-FG14-ALERTS",
+            "version": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "CASE-FG14-SLEEP-MESH",
+    "version": 1,
+    "title": "실내 수면 시 메시와 그림자 및 피킹이 꺼지고 야외 수면 모델은 남는다",
+    "state": "READY",
+    "level": "L4",
+    "purpose": [
+      "BOUNDARY"
+    ],
+    "target": [
+      "UI"
+    ],
+    "requirements": [
+      {
+        "id": "UR-14-010",
+        "scope": "야외 수면 모델 활성 및 피킹 가능, 기상 후 두 주민 표시. 실제 클릭과 누운 외형은 별도 수동 확인",
+        "coverage": "PARTIAL"
+      },
+      {
+        "id": "SR-14-006",
+        "scope": "실내 메시·그림자·피킹 비활성, 기상 후 복구. 정확한 위치와 자세는 수동 검수",
+        "coverage": "PARTIAL"
+      }
+    ],
+    "defectRefs": [],
+    "action": "Chrome에서 주거 장면의 두 주민을 밤과 기상 후에 비교한다.",
+    "bindings": [
+      {
+        "bindingId": "main",
+        "assertionRefs": [
+          {
+            "assertionId": "ASSERT-FG14-SLEEP-MESH",
+            "version": 1
+          }
+        ]
+      }
+    ]
+  }
+]

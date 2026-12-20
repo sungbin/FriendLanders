@@ -1,0 +1,58 @@
+[
+  {
+    "id": "ASSERT-CROSS",
+    "version": 1,
+    "rule": {
+      "kind": "WORLD_CHECK",
+      "checkId": "WORLD001-CROSS"
+    }
+  },
+  {
+    "id": "ASSERT-WALKABLE",
+    "version": 1,
+    "rule": {
+      "kind": "WALKABLE_SAMPLES",
+      "residentId": "resident-1"
+    }
+  },
+  {
+    "id": "ASSERT-GRIP",
+    "version": 1,
+    "rule": {
+      "kind": "SCENE_BINDING",
+      "cutId": "carry",
+      "propId": "stone",
+      "actorId": "worker",
+      "sockets": [
+        "grip-L",
+        "grip-R"
+      ]
+    }
+  },
+  {
+    "id": "ASSERT-VISUAL",
+    "version": 1,
+    "rule": {
+      "kind": "MANUAL",
+      "cutId": "carry",
+      "expected": "정면과 측면 재생 및 되감기에서 석재 한 개가 양손 사이에 유지되며 손에서 분리되거나 중복되지 않는다."
+    }
+  },
+  {
+    "id": "ASSERT-NECK",
+    "version": 1,
+    "rule": {
+      "kind": "MANUAL",
+      "expected": "집기와 운반 전환 중 목과 몸통 사이에 배경이나 절단면이 드러나지 않는다."
+    }
+  },
+  {
+    "id": "ASSERT-UI-STOCK",
+    "version": 1,
+    "rule": {
+      "kind": "VITEST",
+      "file": "tests/catalog-pilot.test.ts",
+      "testName": "projects opening stock into labeled HUD rows"
+    }
+  }
+]

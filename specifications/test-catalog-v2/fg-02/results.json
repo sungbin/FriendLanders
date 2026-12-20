@@ -1,0 +1,126 @@
+[
+  {
+    "caseId": "CASE-FG02-DETOUR",
+    "caseVersion": 1,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T02:33:29.917Z",
+    "build": "inputs-sha256:ef54e75738a18aca43e92264223e7e5500fe337e77354fe8d7ada9ac0c60fb20",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG02-AROUND",
+        "verdict": "PASS",
+        "actual": "{\"around\":13,\"entered\":-1,\"end\":{\"x\":5,\"y\":1,\"nextX\":null,\"nextY\":null,\"status\":\"idle\"},\"steps\":121}",
+        "evidence": [
+          "SEED-FG02-DETOUR v1 / around · 120 × 50ms"
+        ]
+      }
+    ],
+    "id": "RUN-CASE-FG02-DETOUR-E43B5423-1A89-42B7-8359-A5B835AE4A3A"
+  },
+  {
+    "caseId": "CASE-FG02-SCENERY",
+    "caseVersion": 1,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T02:33:29.917Z",
+    "build": "inputs-sha256:b2faf1e5cd89e287c23ed4b50220f842d4b46de1eeb162651cecc8e12ddc0516",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG02-SCENERY",
+        "verdict": "NOT_RUN",
+        "actual": "수동 확인 대기",
+        "evidence": []
+      }
+    ],
+    "id": "RUN-CASE-FG02-SCENERY-65DE0B6D-B072-4663-AAAB-851CA9B107AB"
+  },
+  {
+    "id": "RUN-CASE-FG02-STAGE-1C4D98C8-8510-4101-819A-F6590B1D59EC",
+    "caseId": "CASE-FG02-STAGE",
+    "caseVersion": 1,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T02:33:30.800Z",
+    "build": "vitest-sha256:a60e05c93c8ef2e0a946df5e905ec69e2a88c0e1c0701a4a17c14662dff07c67",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG02-STAGE",
+        "verdict": "PASS",
+        "actual": "passed stage world initialization (SR-02-001) builds each play from its own stage world and keeps plays independent ",
+        "evidence": [
+          "packages/game-core/src/world/world.test.ts#builds each play from its own stage world and keeps plays independent"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG02-NATURE-71E75A49-F7B6-47F0-880A-8505D8CBB05C",
+    "caseId": "CASE-FG02-NATURE",
+    "caseVersion": 1,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T02:33:30.800Z",
+    "build": "vitest-sha256:a60e05c93c8ef2e0a946df5e905ec69e2a88c0e1c0701a4a17c14662dff07c67",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG02-NATURE",
+        "verdict": "PASS",
+        "actual": "passed natural elements (UR-02-003, SR-02-002 partial) returns natural elements in the world query without using them for placement ",
+        "evidence": [
+          "packages/game-core/src/world/world.test.ts#returns natural elements in the world query without using them for placement"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG02-START-868364E9-03E8-47E2-AA98-C97A943275D8",
+    "caseId": "CASE-FG02-START",
+    "caseVersion": 1,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T02:33:30.800Z",
+    "build": "vitest-sha256:a60e05c93c8ef2e0a946df5e905ec69e2a88c0e1c0701a4a17c14662dff07c67",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG02-START",
+        "verdict": "PASS",
+        "actual": "passed resident creation rejects duplicate ids, out-of-bounds starts, and cells that cannot be walked ",
+        "evidence": [
+          "packages/game-core/src/resident/movement.test.ts#rejects duplicate ids, out-of-bounds starts, and cells that cannot be walked"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG02-WATER-E0CD9F6B-3AC9-4AF7-B50A-CBA69859277E",
+    "caseId": "CASE-FG02-WATER",
+    "caseVersion": 1,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T02:33:30.800Z",
+    "build": "vitest-sha256:a60e05c93c8ef2e0a946df5e905ec69e2a88c0e1c0701a4a17c14662dff07c67",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG02-WATER",
+        "verdict": "PASS",
+        "actual": "passed pathfinding walks open ground and restricted terrain, and rejects water or a blocked goal ",
+        "evidence": [
+          "packages/game-core/src/resident/movement.test.ts#walks open ground and restricted terrain, and rejects water or a blocked goal"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RUN-CASE-FG02-FOOT-FF3CA9A0-585C-491D-86B2-174819B0B8C8",
+    "caseId": "CASE-FG02-FOOT",
+    "caseVersion": 1,
+    "bindingId": "main",
+    "recordedAt": "2026-12-19T02:33:30.800Z",
+    "build": "vitest-sha256:a60e05c93c8ef2e0a946df5e905ec69e2a88c0e1c0701a4a17c14662dff07c67",
+    "outcomes": [
+      {
+        "assertionId": "ASSERT-FG02-FOOT",
+        "verdict": "PASS",
+        "actual": "passed pathfinding walks around a building instead of through its footprint ",
+        "evidence": [
+          "packages/game-core/src/resident/movement.test.ts#walks around a building instead of through its footprint"
+        ]
+      }
+    ]
+  }
+]
