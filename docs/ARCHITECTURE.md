@@ -25,5 +25,8 @@ pnpm exec vitest run tests/profession-scale.test.ts --silent=false 로 재현한
 단일 실행으로 초기화·JIT 영향을 포함하며 렌더링은 제외한다. candidateQueries는 이 경로에서 양쪽 모두 0으로 실제 후보 수를 측정하지 못한다. 500명에서 실시간 처리 예산을 크게 초과한다. 다음 성능 조사에서는 유휴 주민의 경로 요청을 분리해 반복 측정한다.
 tests/profession-binding.test.ts는 첫 입고까지 기존 생산 설정과 직업 연결 후의 상태를 비교한다. 별도 직업의 입고 및 세션 격리도 검사한다. 하루 전체 출퇴근 비교와 AI 토큰 절감량 측정은 별도 과제다.
 
-## Phase 6 계획
-낚시꾼과 낚시 오두막 한 종류로 검증한다. 먼저 물 지형 범위를 정한다. 고정 연못에서 육지의 작업 칸을 예약하는 방식을 후보로 두고 배치, 이동, 중단 시 예약 해제, 어획물 입고, 물 없는 기존 맵 복원을 시험한다.
+## Phase 6 낚시
+
+[물과 낚시](guides/FISHING.md)에서 지형, 작업장, 채집 시간과 화면 검증 경로를 확인한다.
+
+[직업 구현 프롬프트](guides/PROFESSION_PROMPT.md) · [Phase 6.5 누락 원인과 남은 구조 과제](guides/PHASE_6_REVIEW.md)

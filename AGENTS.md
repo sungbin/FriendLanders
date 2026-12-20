@@ -1,4 +1,5 @@
 # FriendLanders 개발 안내
+- 새 직업이나 생산 체계를 추가할 때 [직업 구현 프롬프트](docs/guides/PROFESSION_PROMPT.md)와 [공통 게임 디자인 규칙](docs/GAME_DESIGN_RULES.md)을 먼저 읽는다. 단일 수치나 외형 수정은 해당 가이드로 바로 간다.
 - 구조와 책임은 docs/ARCHITECTURE.md에서 확인한다. 작업에 해당하는 docs/guides 문서와 실제 예제부터 읽는다.
 - 수치 변경은 BALANCE, 직업은 ADD_PROFESSION, 시설은 ADD_BUILDING, 자원은 ADD_RESOURCE, 생산은 ADD_RECIPE, 새 동작은 ADD_ACTION, 외형은 ADD_ANIMATION을 참고한다.
 - 게임 규칙은 packages/game-core, 마을 설정은 packages/game-content, 화면은 apps/web-game/src/presentation에서 관리한다. 새 플레이 조합은 application/town.ts가 담당한다.
