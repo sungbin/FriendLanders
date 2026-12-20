@@ -3,12 +3,9 @@ import { recordCandidateQuery, recordDecision } from './metrics';
 import { canStartNewUnit } from './schedule';
 import type { LifeDecision, WorkCandidate } from './types';
 import { workProviders } from '../work/registry';
-import { dayPhase } from '../labor/schedule';
-import { absoluteGameMinute, edibleSupply } from '../food/sources';
+import { mealWindowOpen, residentPhase } from '../labor/schedule';
+import { canSearchFood, absoluteGameMinute, edibleSupply } from '../food/sources';
 import type { GameState } from '../time/types';
-
-const MINUTE_0800 = 8 * 60;
-const MINUTE_2300 = 23 * 60;
 
 /**
  * Common life priority only. Job, recipe, plot, and tree choice stay in providers.
@@ -25,7 +22,7 @@ export function decide(state: GameState, residentId: string, queryCandidates = t
     return { choice: 'invalid', candidate: null };
   }
 
-  const phase = dayPhase(state.stage, state.time.minuteOfDay);
+  const phase = residentPhase(state, residentId);
   const life = state.life.residents.find((item) => item.residentId === residentId);
 
   if (phase === 'sleep' && (life?.kind === 'indoor-sleep' || life?.kind === 'outdoor-sleep')) {
@@ -43,7 +40,7 @@ export function decide(state: GameState, residentId: string, queryCandidates = t
   if (state.commutes?.some((t) => t.id === residentId))
     return { choice: 'commute', candidate: null };
   const hungry = state.food.residents.find((item) => item.residentId === residentId);
-  const mealOpen = state.time.minuteOfDay >= MINUTE_0800 && state.time.minuteOfDay < MINUTE_2300;
+  const mealOpen = mealWindowOpen(state.stage, state.time.minuteOfDay);
 
   const now = absoluteGameMinute(state.time.day, state.time.minuteOfDay, state.stage.ticksPerDay);
 
@@ -51,7 +48,7 @@ export function decide(state: GameState, residentId: string, queryCandidates = t
     mealOpen &&
     hungry !== undefined &&
     now >= hungry.hungryAt &&
-    (hungry.supplyMark === null || edibleSupply(state) > hungry.supplyMark) &&
+    canSearchFood(state, hungry, edibleSupply(state)) &&
     edibleSupply(state) > 0 &&
     !holdsCurrentUnit(state, residentId)
   ) {
@@ -64,7 +61,7 @@ export function decide(state: GameState, residentId: string, queryCandidates = t
     return { choice: 'clock-out', candidate: null };
   }
 
-  if (!canStartNewUnit(state)) {
+  if (!canStartNewUnit(state, residentId)) {
     return { choice: 'wander', candidate: null };
   }
 

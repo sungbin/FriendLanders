@@ -1,16 +1,25 @@
+import { outputStore } from '../economy/output-store';
 import { readyForPost } from '../labor/workplace';
 import { freeToAssign } from '../life/query';
-import { inboundCapacity } from '../economy/commands';
+import { inboundCapacity, sharedCapacityVolume } from '../economy/commands';
 import type { Resident } from '../resident/types';
 import type { GameState } from '../time/types';
 import type { GridCoord } from '../world/types';
 import { bestApproach, cellKey } from './approach';
 import type { InboundWait } from '../economy/types';
 
+function warehouseOnly(state: GameState, id: string) {
+  return (
+    state.production.tasks.some((t) => t.id === id && t.direction === 'output') ||
+    state.logistics.recoveryHauls.some((h) => h.id === id && h.transfer)
+  );
+}
 type Room = {
+  local?: boolean;
   kind: string | null;
   available: number;
   allowed: readonly string[];
+  poolId?: string;
 };
 
 /**
@@ -41,15 +50,33 @@ export function earlierWaitHoldsSlot(
 
   for (const wait of ordered) {
     if (wait.haulTaskId === haulTaskId) {
-      return !place(rooms, resourceId, quantity, unitVolume(state, resourceId));
+      return !place(
+        rooms,
+        resourceId,
+        quantity,
+        unitVolume(state, resourceId),
+        warehouseOnly(state, haulTaskId),
+      );
     }
 
     if (wait.waitingSequence < ownSequence && executable(state, wait, rooms, pool, sources)) {
-      place(rooms, wait.resourceId, wait.quantity, unitVolume(state, wait.resourceId));
+      place(
+        rooms,
+        wait.resourceId,
+        wait.quantity,
+        unitVolume(state, wait.resourceId),
+        warehouseOnly(state, wait.haulTaskId),
+      );
     }
   }
 
-  return !place(rooms, resourceId, quantity, unitVolume(state, resourceId));
+  return !place(
+    rooms,
+    resourceId,
+    quantity,
+    unitVolume(state, resourceId),
+    warehouseOnly(state, haulTaskId),
+  );
 }
 
 function executable(
@@ -74,7 +101,15 @@ function executable(
 
   const trial = rooms.map((room) => ({ ...room }));
 
-  if (!place(trial, wait.resourceId, wait.quantity, unitVolume(state, wait.resourceId))) {
+  if (
+    !place(
+      trial,
+      wait.resourceId,
+      wait.quantity,
+      unitVolume(state, wait.resourceId),
+      warehouseOnly(state, wait.haulTaskId),
+    )
+  ) {
     return false;
   }
 
@@ -137,6 +172,16 @@ export function inboundAssignmentBlocked(state: GameState, haulTaskId: string): 
 
 function roomsOf(state: GameState): Room[] {
   const rooms: Room[] = [];
+  for (const f of state.construction.facilities) {
+    const b = outputStore(state, f.id);
+    if (b)
+      rooms.push({
+        local: true,
+        kind: b.resourceId,
+        allowed: [b.resourceId],
+        available: inboundCapacity(state, f.id, b.slotId)?.availableIncomingVolume ?? 0,
+      });
+  }
 
   for (const storage of state.economy.storage) {
     const finished = state.construction.facilities.find(
@@ -155,6 +200,8 @@ function roomsOf(state: GameState): Room[] {
       continue;
     }
 
+    const shared = sharedCapacityVolume(state, storage.facilityId);
+
     for (const slot of storage.slots) {
       const capacity = inboundCapacity(state, storage.facilityId, slot.id);
 
@@ -166,6 +213,7 @@ function roomsOf(state: GameState): Room[] {
         kind: slot.resourceId,
         available: capacity.availableIncomingVolume,
         allowed: definition.allowedResourceIds,
+        ...(shared === null ? {} : { poolId: storage.facilityId }),
       });
     }
   }
@@ -173,7 +221,13 @@ function roomsOf(state: GameState): Room[] {
   return rooms;
 }
 
-function place(rooms: Room[], resourceId: string, quantity: number, unit: number): boolean {
+function place(
+  rooms: Room[],
+  resourceId: string,
+  quantity: number,
+  unit: number,
+  publicOnly: boolean,
+): boolean {
   const need = quantity * unit;
   const order = [...rooms].sort((left, right) => {
     const leftSame = left.kind === resourceId ? 0 : 1;
@@ -182,7 +236,7 @@ function place(rooms: Room[], resourceId: string, quantity: number, unit: number
   });
 
   for (const room of order) {
-    if (!room.allowed.includes(resourceId)) {
+    if ((publicOnly && room.local) || !room.allowed.includes(resourceId)) {
       continue;
     }
 
@@ -194,7 +248,16 @@ function place(rooms: Room[], resourceId: string, quantity: number, unit: number
       continue;
     }
 
-    room.available -= need;
+    if (room.poolId === undefined) {
+      room.available -= need;
+    } else {
+      const left = room.available - need;
+      for (const peer of rooms) {
+        if (peer.poolId === room.poolId) {
+          peer.available = left;
+        }
+      }
+    }
 
     if (room.kind === null) {
       room.kind = resourceId;
@@ -358,6 +421,13 @@ function sourceStock(
 }
 
 function reachesStorage(state: GameState, resident: Resident, resourceId: string): boolean {
+  if (
+    state.construction.facilities.some(
+      (f) =>
+        outputStore(state, f.id)?.resourceId === resourceId && reachable(state, resident, f.anchor),
+    )
+  )
+    return true;
   for (const storage of state.economy.storage) {
     const facility = state.construction.facilities.find((item) => item.id === storage.facilityId);
 

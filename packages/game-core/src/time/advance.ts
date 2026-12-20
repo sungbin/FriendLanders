@@ -1,3 +1,4 @@
+import { collectProduction } from '../production/trace';
 import { pruneBlocks } from '../behavior/fingerprint';
 import { runWorkFrame } from '../work/frame';
 import { checkWorkInvariants } from '../behavior/invariants';
@@ -6,7 +7,14 @@ import { queueShiftClockOut, stampSessions } from '../behavior/session';
 import { soonestResidentArrival, soonestRunningLabor } from '../behavior/slice';
 import { settleFoodSlice, soonestMealDelay } from '../food/progress';
 import { settleLife, nextHomeDeparture } from '../life/advance';
-import { dayPhase, releaseRestOccupancy, suspendForSleep } from '../labor/schedule';
+import {
+  inMinuteWindow,
+  dayPhase,
+  foodNightMinute,
+  foodWakeMinute,
+  releaseRestOccupancy,
+  suspendForSleep,
+} from '../labor/schedule';
 import { judgePopulation } from '../population/judge';
 import { checkLogisticsInvariants } from '../logistics/invariants';
 
@@ -17,22 +25,20 @@ import type { AdvanceResult, GameState, TimeBoundary, TimeBoundaryKind, TimeStat
 type Moment = { units: bigint; fraction: number };
 
 const MINUTE_0800 = 8 * 60;
-const MINUTE_2300 = 23 * 60;
 
-function boundaryKind(minuteOfDay: number): TimeBoundaryKind | null {
-  if (minuteOfDay === MINUTE_0800) {
-    return '08:00';
+function clockSignals(stage: GameState['stage'], minute: number): TimeBoundaryKind[] {
+  const signals: TimeBoundaryKind[] = [];
+  if (stage.workStartMinute !== stage.workEndMinute) {
+    if (minute === stage.workStartMinute)
+      signals.push(minute === MINUTE_0800 ? '08:00' : 'work-start');
+    if (minute === stage.workEndMinute) signals.push(minute === 17 * 60 ? '17:00' : 'work-end');
   }
-
-  if (minuteOfDay === 17 * 60) {
-    return '17:00';
+  if (minute === foodNightMinute(stage)) signals.push('23:00');
+  if (minute === foodWakeMinute(stage) && foodWakeMinute(stage) !== MINUTE_0800) {
+    signals.push('work-start');
   }
-
-  if (minuteOfDay === MINUTE_2300) {
-    return '23:00';
-  }
-
-  return null;
+  if (minute === 0) signals.push('00:00');
+  return signals;
 }
 
 export function advance(state: GameState, deltaMs: number): AdvanceResult {
@@ -51,6 +57,67 @@ export function advance(state: GameState, deltaMs: number): AdvanceResult {
     return { ok: false, state, boundaries: [], reason: 'invalid-delta' };
   }
 
+  return advanceUnits(state, converted);
+}
+
+export function automaticSleep(state: GameState): boolean {
+  return inMinuteWindow(
+    state.time.minuteOfDay,
+    state.stage.sleepStartMinute,
+    state.stage.sleepEndMinute,
+  );
+}
+export function playbackRate(state: GameState): number {
+  return automaticSleep(state) ? (state.stage.sleepPlaybackRate ?? 4) : state.time.speed;
+}
+
+// Convert only unspent time. Keep whole units exact even across multiple days.
+function rescale(moment: Moment, from: number, to: number): Moment {
+  if (from === to) return moment;
+  if (!Number.isSafeInteger(from) || !Number.isSafeInteger(to)) {
+    const amount = ((Number(moment.units) + moment.fraction) * to) / from;
+    return { units: BigInt(Math.floor(amount)), fraction: amount % 1 };
+  }
+  const numerator = moment.units * BigInt(to);
+  const tail = (Number(numerator % BigInt(from)) + moment.fraction * to) / from;
+  return { units: numerator / BigInt(from) + BigInt(Math.floor(tail)), fraction: tail % 1 };
+}
+
+export function advancePlayback(state: GameState, deltaMs: number): AdvanceResult {
+  if (state.time.paused || state.stage.sleepStartMinute === state.stage.sleepEndMinute)
+    return advance(state, deltaMs);
+  const initial = gameMillisecondsToUnits(deltaMs * playbackRate(state));
+  if (!initial) return { ok: false, state, boundaries: [], reason: 'invalid-delta' };
+  let left = initial;
+  const boundaries: TimeBoundary[] = [];
+  const tick = unitsPerTick(state.stage.realSecondsPerDay, state.stage.ticksPerDay);
+  while (isPositive(left)) {
+    const rate = playbackRate(state);
+    const target = automaticSleep(state)
+      ? state.stage.sleepEndMinute
+      : state.stage.sleepStartMinute;
+    const time = state.time;
+    const until = unitsForMinutes(
+      minutesUntil(time.minuteOfDay, target),
+      time.accumulatorUnits,
+      time.accumulatorFraction,
+      tick,
+    );
+    const step = earlier(left, until) ? left : until;
+    const result = advanceUnits(state, step);
+    if (!result.ok) return result;
+    state = result.state;
+    boundaries.push(...result.boundaries);
+    left = rescale(
+      subtractMoment(left.units, left.fraction, step.units, step.fraction),
+      rate,
+      playbackRate(state),
+    );
+  }
+  return { ok: true, state, boundaries };
+}
+
+function advanceUnits(state: GameState, converted: Moment): AdvanceResult {
   const tickUnits = unitsPerTick(state.stage.realSecondsPerDay, state.stage.ticksPerDay);
   const boundaries: TimeBoundary[] = [];
   let current = settleFoodSlice(state, 'open');
@@ -86,7 +153,7 @@ export function advance(state: GameState, deltaMs: number): AdvanceResult {
 
     const boundary = unitsUntilScheduleBoundary(current, tickUnits);
     let cut = budget;
-    let slice: '08:00' | '17:00' | '23:00' | 'open' = 'open';
+    let slice: '08:00' | 'shift' | '23:00' | 'open' = 'open';
 
     if (!earlier(cut, boundary.moment)) {
       cut = boundary.moment;
@@ -175,7 +242,7 @@ export function advance(state: GameState, deltaMs: number): AdvanceResult {
       throw new Error('Non-positive simulation slice');
     }
 
-    const clock = advanceClock(current.time, cut, tickUnits);
+    const clock = advanceClock(current.stage, current.time, cut, tickUnits);
     current = {
       ...current,
       residents: moveResidents(current, cut.units, cut.fraction),
@@ -240,20 +307,30 @@ export function advance(state: GameState, deltaMs: number): AdvanceResult {
 function unitsUntilScheduleBoundary(
   state: GameState,
   tickUnits: bigint,
-): { kind: '08:00' | '17:00' | '23:00'; moment: Moment } {
+): { kind: '08:00' | 'shift' | '23:00'; moment: Moment } {
   const minute = state.time.minuteOfDay;
-  const candidates: { kind: '08:00' | '17:00' | '23:00'; minutes: number }[] = [
-    { kind: '08:00', minutes: minutesUntil(minute, MINUTE_0800) },
-    { kind: '17:00', minutes: minutesUntil(minute, state.stage.workEndMinute) },
-    { kind: '23:00', minutes: minutesUntil(minute, state.stage.sleepStartMinute) },
+  const candidates: { kind: '08:00' | 'shift' | '23:00'; minutes: number }[] = [
+    { kind: '08:00', minutes: minutesUntil(minute, foodWakeMinute(state.stage)) },
+    { kind: 'shift', minutes: minutesUntil(minute, state.stage.workEndMinute) },
+    { kind: '23:00', minutes: minutesUntil(minute, foodNightMinute(state.stage)) },
   ];
+  // Additional cuts only drive scheduling. Keep food and daily clock signals separate.
+  for (const minuteOfShift of [
+    state.stage.workStartMinute,
+    state.stage.sleepEndMinute,
+    ...state.stage.laborCatalog.flatMap((job) =>
+      job.shift ? [job.shift.start, job.shift.end] : [],
+    ),
+  ]) {
+    candidates.push({ kind: 'shift', minutes: minutesUntil(minute, minuteOfShift) });
+  }
   const soonest = Math.min(...candidates.map((item) => item.minutes));
   const due = candidates.filter((item) => item.minutes === soonest);
   const kind = due.some((item) => item.kind === '23:00')
     ? '23:00'
     : due.some((item) => item.kind === '08:00')
       ? '08:00'
-      : '17:00';
+      : 'shift';
 
   return {
     kind,
@@ -291,6 +368,12 @@ export function realMillisecondsUntil(
     state.time.accumulatorFraction,
     unitsPerTick(state.stage.realSecondsPerDay, state.stage.ticksPerDay),
   );
+  // Exact whole milliseconds need no rounding guard. Adding half a unit here
+  // can leave the remainder just below a tick after a caller splits a frame.
+  if (moment.fraction === 0 && Number.isSafeInteger(state.time.speed)) {
+    const perMs = UNITS_PER_MILLISECOND * BigInt(state.time.speed);
+    if (moment.units % perMs === 0n) return Number(moment.units / perMs);
+  }
   const gameMs = (Number(moment.units) + moment.fraction + 0.5) / Number(UNITS_PER_MILLISECOND);
 
   return gameMs / state.time.speed;
@@ -336,6 +419,7 @@ function remainderOfTick(
 }
 
 function advanceClock(
+  stage: GameState['stage'],
   time: TimeState,
   added: Moment,
   tickUnits: bigint,
@@ -356,16 +440,12 @@ function advanceClock(
 
     if (minuteOfDay < 1_439) {
       minuteOfDay += 1;
-      const kind = boundaryKind(minuteOfDay);
-
-      if (kind !== null) {
-        boundaries.push({ kind, day, minuteOfDay });
-      }
     } else {
       day += 1;
       minuteOfDay = 0;
-      boundaries.push({ kind: '00:00', day, minuteOfDay });
     }
+    for (const kind of clockSignals(stage, minuteOfDay))
+      boundaries.push({ kind, day, minuteOfDay });
   }
 
   return {
@@ -413,4 +493,8 @@ function earlier(left: Moment, right: Moment): boolean {
 
 function isPositive(moment: Moment): boolean {
   return moment.units > 0n || (moment.units === 0n && moment.fraction > 0);
+}
+
+export function advanceWithProductionTrace(state: GameState, deltaMs: number) {
+  return collectProduction(() => advance(state, deltaMs));
 }

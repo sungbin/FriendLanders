@@ -6,7 +6,7 @@ export type FoodDefinition = {
   satietyGameMinutes: number;
 };
 
-export type FoodSourceKind = 'storage' | 'output';
+export type FoodSourceKind = 'storage' | 'output' | 'tree';
 
 /** A walk to one facility and one resource. Not a labor assignment or a carry. */
 export type MealTask = {
@@ -20,7 +20,7 @@ export type MealTask = {
 
 /**
  * Hunger and the last real intake are separate clocks.
- * `supplyMark` skips repeat path searches while edible stock has not grown.
+ * `supplyMark` delays repeated searches until supply grows or the configured retry interval elapses.
  * That skip is provisional, not a product rule.
  */
 export type ResidentFoodState = {
@@ -28,6 +28,7 @@ export type ResidentFoodState = {
   hungryAt: number;
   lastMealAt: number;
   supplyMark: number | null;
+  lastSearchAt?: number;
 };
 
 /** A former resident. Carried goods stay on their logistics records. */

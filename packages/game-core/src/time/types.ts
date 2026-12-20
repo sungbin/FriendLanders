@@ -41,7 +41,7 @@ import type { LifeState } from '../life/types';
 import type { MovementRejection, Resident, ResidentDefinition } from '../resident/types';
 import type { GridCoord, WorldDefinition, WorldState } from '../world/types';
 
-export type TimeBoundaryKind = '08:00' | '17:00' | '23:00' | '00:00';
+export type TimeBoundaryKind = 'work-start' | 'work-end' | '08:00' | '17:00' | '23:00' | '00:00';
 
 export type TimeBoundary = {
   kind: TimeBoundaryKind;
@@ -54,6 +54,8 @@ export type StageDefinition = {
   stageId: string;
   realSecondsPerDay: number;
   ticksPerDay: number;
+  defaultSpeed?: number;
+  displayReferences?: Readonly<Record<string, Readonly<Record<string, number>>>>;
   speeds: readonly number[];
   world: WorldDefinition;
   facilityCatalog: readonly FacilityDefinition[];
@@ -84,10 +86,13 @@ export type StageDefinition = {
    * Work is the half-open interval from start to end.
    * Sleep may cross midnight when start is later than end.
    */
+  daylight?: Readonly<{ start: number; end: number }>;
   workStartMinute: number;
   workEndMinute: number;
   sleepStartMinute: number;
   sleepEndMinute: number;
+  /** Playback rate while the clock is inside the sleep period. Omitted values keep 4. */
+  sleepPlaybackRate?: number;
   /** Completed housing kinds and how many residents each can hold. */
   housingCatalog: readonly HousingDefinition[];
   /** Reproducible choice among houses with room. Not a distribution rule. */

@@ -61,6 +61,7 @@ export type ForestryTask = {
   y: number;
   residentId: string | null;
   purpose: ForestryTaskPurpose;
+  supply?: { resourceId: string; quantity: number };
   cut?: { units: bigint; fraction: number };
   phase: ForestryTaskPhase;
   approach: GridCoord | null;
@@ -94,7 +95,8 @@ export type ForestryRejection =
   | 'unknown-tree'
   | 'not-mature'
   | 'not-fruit'
-  | 'fruit-not-ready';
+  | 'fruit-not-ready'
+  | 'onsite-only';
 
 export function emptyForestryState(): ForestryState {
   return {

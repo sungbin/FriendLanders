@@ -1,3 +1,4 @@
+import { outputStore } from '../economy/output-store';
 import { inboundCapacity } from '../economy/commands';
 import type { Resident } from '../resident/types';
 import type { GameState } from '../time/types';
@@ -20,7 +21,7 @@ export function chooseStorage(
 ): StorageChoice | null {
   let best: StorageChoice | null = null;
 
-  for (const storage of state.economy.storage) {
+  for (const storage of state.construction.facilities.map((f) => ({ facilityId: f.id }))) {
     if (exclude.has(storage.facilityId)) {
       continue;
     }
@@ -37,7 +38,7 @@ export function chooseStorage(
       continue;
     }
 
-    const approach = approachDoor(state, resident.cell, finished);
+    const approach = approachDoor(state, resident.cell, finished, 'distance');
 
     if (approach === null) {
       continue;
@@ -65,6 +66,14 @@ export function acceptingSlots(
   const storage = state.economy.storage.find((item) => item.facilityId === facilityId);
   const resource = state.stage.resourceCatalog.find((item) => item.id === resourceId);
 
+  const buf = outputStore(state, facilityId);
+  const local =
+    buf?.resourceId === resourceId &&
+    (inboundCapacity(state, facilityId, buf.slotId, exceptHaulTaskId)?.availableIncomingVolume ??
+      0) >= buf.unit
+      ? [buf.slotId]
+      : [];
+  if (!storage) return local;
   if (finished === undefined || storage === undefined || resource === undefined) {
     return [];
   }
@@ -72,7 +81,7 @@ export function acceptingSlots(
   const definition = state.stage.storageCatalog.find((item) => item.facilityKind === finished.kind);
 
   if (definition === undefined || !definition.allowedResourceIds.includes(resourceId)) {
-    return [];
+    return local;
   }
 
   const same: string[] = [];
@@ -92,5 +101,5 @@ export function acceptingSlots(
     }
   }
 
-  return [...same, ...empty];
+  return [...local, ...same, ...empty];
 }

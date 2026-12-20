@@ -1,3 +1,4 @@
+import { preparedLoad } from './prepared-load.fixture';
 import { advanceForestry, progressForestryHaul } from './progress';
 import { yieldWanderToWork } from '../life/advance';
 import { describe, expect, it } from 'vitest';
@@ -503,7 +504,7 @@ describe('forestry loop', () => {
     expect(ignored.forestry.tasks).toEqual([]);
   });
 
-  it('harvests fruit at maturity, waits out regen, and refuses a simultaneous fell', () => {
+  it('eats mature fruit on site and regenerates exactly one interval after eating', () => {
     const definition = stage({
       treeCatalog: [{ ...FRUIT, growthGameMinutes: 1, fruitRegenGameMinutes: 60 }],
       facilityCatalog: [{ kind: 'storage', width: 1, depth: 1, rotationAllowed: false }],
@@ -534,30 +535,19 @@ describe('forestry loop', () => {
     expect(pickFruit(planted, treeId).state).toBe(planted);
 
     const mature = advance(at(planted, 8 * 60 + 1), 1).state;
-    expect(queryTrees(mature)[0]?.fruitReady).toBe(true);
-    const reserved = accepted(pickFruit(mature, treeId));
-    expect(fellTree(reserved, treeId).state).toBe(reserved);
-    const field = advanceForestry(yieldWanderToWork(reserved));
-    expect(field.forestry.trees.map((tree) => tree.id)).toEqual([treeId]);
-    expect(field.forestry.yields[0]).toMatchObject({ resourceId: 'food', quantity: 1 });
-    expect(totalQuantity(field, 'food')).toBe(0);
-
-    const hauler = field.forestry.tasks.find((task) => task.residentId !== null)?.residentId ?? '';
-    const stored = progressForestryHaul(field, hauler);
-    expect(storedQuantity(stored, 'food')).toBe(1);
-    expect(totalQuantity(stored, 'food')).toBe(1);
-    expect(stored.forestry.tasks).toEqual([]);
-    expect(pickFruit(stored, treeId).state).toBe(stored);
-
-    const early = at(stored, 8 * 60 + 60);
-    expect(pickFruit(early, treeId).state).toBe(early);
-    const ready = at(stored, 8 * 60 + 61);
-    expect(pickFruit(ready, treeId).ok).toBe(true);
-
-    const eaten = advance(stored, 42).state;
-    expect(storedQuantity(eaten, 'food')).toBe(0);
-    expect(totalQuantity(eaten, 'food')).toBe(0);
-    expect(queryFoodResident(eaten, 'resident-1')?.lastMealAt).not.toBe(8 * 60);
+    const fed = advance(mature, 5000).state;
+    expect(
+      fed.food.residents.find((r) => r.residentId === 'resident-1')?.lastMealAt,
+    ).toBeGreaterThan(480);
+    expect(queryTrees(fed)[0]?.fruitReady).toBe(false);
+    expect(storedQuantity(fed, 'food')).toBe(0);
+    expect(pickFruit(fed, treeId).ok).toBe(false);
+    const ready = fed.forestry.trees[0]!.fruitReadyAt!;
+    expect(ready).toBe(
+      fed.food.residents.find((r) => r.residentId === 'resident-1')!.lastMealAt + 60,
+    );
+    expect(queryTrees(at(fed, ready - 1))[0]?.fruitReady).toBe(false);
+    expect(queryTrees(at(fed, ready))[0]?.fruitReady).toBe(true);
   });
 
   it('rejects a player move during forestry work and still allows one during farm work', () => {
@@ -754,11 +744,11 @@ describe('forestry loop', () => {
     const planted = plantAdjacent(at(play(definition), 8 * 60), 'fruit');
     const treeId = queryTrees(planted)[0]?.treeId ?? '';
     const mature = advance(at(planted, 8 * 60 + 1), 1).state;
-    const first = advance(advance(accepted(pickFruit(mature, treeId)), 1).state, 1).state;
+    const first = advance(advance(accepted(preparedLoad(mature, treeId)), 1).state, 1).state;
     expect(storedQuantity(first, 'food')).toBe(1);
 
     const again = at(first, 8 * 60 + 62);
-    let waiting = accepted(pickFruit(again, treeId));
+    let waiting = accepted(preparedLoad(again, treeId));
 
     for (let step = 0; step < 8 && waiting.forestry.carries.length === 0; step += 1) {
       waiting = advance(waiting, 1).state;
@@ -783,7 +773,7 @@ describe('forestry loop', () => {
     expect(fellTree(fed, treeId).ok || fed.forestry.tasks.length > 0).toBe(true);
   });
 
-  it('stores another fruit after the diner has starved so the hauler can take the next job', () => {
+  it('stores a prepared food load after the diner has starved so the hauler can take the next job', () => {
     const definition = stage({
       treeCatalog: [{ ...FRUIT, growthGameMinutes: 1, fruitRegenGameMinutes: 60 }],
       facilityCatalog: [{ kind: 'storage', width: 1, depth: 1, rotationAllowed: false }],
@@ -812,11 +802,11 @@ describe('forestry loop', () => {
     const planted = plantAdjacent(at(play(definition), 8 * 60), 'fruit');
     const treeId = queryTrees(planted)[0]?.treeId ?? '';
     const mature = advance(at(planted, 8 * 60 + 1), 1).state;
-    const first = advance(advance(accepted(pickFruit(mature, treeId)), 1).state, 1).state;
+    const first = advance(advance(accepted(preparedLoad(mature, treeId)), 1).state, 1).state;
     expect(storedQuantity(first, 'food')).toBe(1);
 
     const again = at(first, 8 * 60 + 62);
-    let waiting = accepted(pickFruit(again, treeId));
+    let waiting = accepted(preparedLoad(again, treeId));
 
     for (let step = 0; step < 8 && waiting.forestry.carries.length === 0; step += 1) {
       waiting = advance(waiting, 1).state;
@@ -913,7 +903,7 @@ describe('forestry loop', () => {
     expect(pine?.phase).toBe('mature');
 
     for (const tree of fruits) {
-      state = accepted(pickFruit(state, tree.id));
+      state = accepted(preparedLoad(state, tree.id));
 
       const before = state.forestry.carries.length;
 

@@ -59,6 +59,13 @@ function validateStorage(
       throw new RangeError('Storage slot count and capacity must be positive safe integers.');
     }
 
+    if (
+      definition.sharedCapacityVolume !== undefined &&
+      !isPositiveSafeInteger(definition.sharedCapacityVolume)
+    ) {
+      throw new RangeError('Shared storage capacity must be a positive safe integer.');
+    }
+
     for (const resourceId of definition.allowedResourceIds) {
       requireText(resourceId, 'Allowed resource id');
 
@@ -113,7 +120,9 @@ export function createStorageSlots(
     });
   }
 
-  return { facilityId, slots };
+  return definition.sharedCapacityVolume === undefined
+    ? { facilityId, slots }
+    : { facilityId, slots, capacityVolume: definition.sharedCapacityVolume };
 }
 
 /**

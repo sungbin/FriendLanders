@@ -69,6 +69,7 @@ export const MVP_STAGE: StageDefinition = Object.freeze({
   initialDay: 1,
   initialMinuteOfDay: 0,
   /** UR-06-006 and UR-10-018. 08:00, 17:00, 23:00, 08:00. */
+  daylight: Object.freeze({ start: 360, end: 1140 }),
   workStartMinute: 8 * 60,
   workEndMinute: 17 * 60,
   sleepStartMinute: 23 * 60,

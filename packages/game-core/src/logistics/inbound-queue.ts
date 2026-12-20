@@ -145,10 +145,33 @@ function takeSpace(
   state: GameState,
   claim: InboundClaim,
 ): { state: GameState; reservation: InboundStorageReservation } | null {
+  const task = state.production.tasks.find(
+    (t) => t.id === claim.haulTaskId && t.direction === 'output',
+  );
+  const excluded = new Set(claim.excludeFacilityId ? [claim.excludeFacilityId] : []);
+  if (
+    task ||
+    claim.excludeFacilityId ||
+    state.logistics.recoveryHauls.some((h) => h.id === claim.haulTaskId && h.transfer)
+  )
+    for (const f of state.construction.facilities)
+      if (!state.economy.storage.some((s) => s.facilityId === f.id)) excluded.add(f.id);
+  if (task) excluded.add(task.facilityId);
+  // Rank destinations from the pickup point, not the assigned worker's current position.
+  const recovery = state.logistics.recoveryHauls.find(
+    (h) => h.id === claim.haulTaskId && h.phase !== 'to-storage',
+  );
+  const goods = recovery && state.economy.recoveries.find((g) => g.id === recovery.recoveryId);
+  const gather = state.logistics.activities.find(
+    (a) => a.id === claim.haulTaskId && a.phase !== 'to-storage',
+  );
+  const origin = goods ?? gather?.approach;
   return takeSpaceExcluding(
     state,
-    claim,
-    new Set(claim.excludeFacilityId ? [claim.excludeFacilityId] : []),
+    origin
+      ? { ...claim, resident: { ...claim.resident, cell: { x: origin.x, y: origin.y } } }
+      : claim,
+    excluded,
   );
 }
 

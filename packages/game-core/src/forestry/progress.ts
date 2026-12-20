@@ -418,22 +418,9 @@ function completeFell(state: GameState, task: ForestryTask): GameState {
 }
 
 function completePick(state: GameState, task: ForestryTask): GameState {
-  const tree = task.treeId === null ? undefined : findTree(state, task.treeId);
-  const species = tree === undefined ? undefined : speciesOf(state, tree.speciesId);
-  const now = nowMinute(state);
-
-  if (
-    tree === undefined ||
-    species === undefined ||
-    species.fruitResourceId === null ||
-    tree.phase !== 'mature' ||
-    tree.fruitReadyAt === null ||
-    now < tree.fruitReadyAt ||
-    pileAt(state, tree.x, tree.y) !== undefined
-  ) {
-    return cancelWalk(state, task.id);
-  }
-
+  // A prepared load must already exist independently of the tree.
+  const supply = task.supply;
+  if (!supply || pileAt(state, task.x, task.y) !== undefined) return cancelWalk(state, task.id);
   const resident = task.residentId === null ? undefined : findResident(state, task.residentId);
 
   if (resident === undefined) {
@@ -442,8 +429,8 @@ function completePick(state: GameState, task: ForestryTask): GameState {
 
   const claimed = claimInboundCapacity(state, {
     haulTaskId: task.id,
-    resourceId: species.fruitResourceId,
-    quantity: species.fruitQuantity,
+    resourceId: supply.resourceId,
+    quantity: supply.quantity,
     resident,
   });
 
@@ -451,22 +438,12 @@ function completePick(state: GameState, task: ForestryTask): GameState {
     return releaseWorker(claimed.state, task.id);
   }
 
-  const made = makePile(
-    claimed.state,
-    tree.x,
-    tree.y,
-    species.fruitResourceId,
-    species.fruitQuantity,
-  );
-  const readyAt = now + species.fruitRegenGameMinutes;
+  const made = makePile(claimed.state, task.x, task.y, supply.resourceId, supply.quantity);
 
   return {
     ...made.state,
     forestry: {
       ...made.state.forestry,
-      trees: made.state.forestry.trees.map((item) =>
-        item.id === tree.id ? { ...item, fruitReadyAt: readyAt } : item,
-      ),
       yields: [...made.state.forestry.yields, made.pile],
       tasks: made.state.forestry.tasks.map((item) =>
         item.id === task.id ? haulTask(item, made.pile.id) : item,

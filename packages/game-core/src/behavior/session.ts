@@ -1,7 +1,7 @@
 import { hasActiveUnit } from '../behavior/ownership';
 import { stopAt } from '../resident/move';
 import { isCarrying, holdsWork } from '../life/query';
-import { dayPhase } from '../labor/schedule';
+import { residentPhase } from '../labor/schedule';
 import type { WorkSession } from './state';
 import type { GameState } from '../time/types';
 
@@ -57,7 +57,7 @@ export function deriveSessions(state: GameState): readonly WorkSession[] {
     }
 
     if (visit === undefined) {
-      if (dayPhase(state.stage, state.time.minuteOfDay) === 'work') {
+      if (residentPhase(state, residentId) === 'work') {
         sessions.push({ residentId, facilityId: assigned.facilityId, phase: 'commuting' });
       }
 
@@ -70,7 +70,7 @@ export function deriveSessions(state: GameState): readonly WorkSession[] {
     }
 
     const phase =
-      dayPhase(state.stage, state.time.minuteOfDay) !== 'work' && !residentIsBusy(state, residentId)
+      residentPhase(state, residentId) !== 'work' && !residentIsBusy(state, residentId)
         ? 'clocking-out'
         : 'on-duty';
     sessions.push({ residentId, facilityId: assigned.facilityId, phase });
@@ -99,7 +99,7 @@ export function queueShiftClockOut(state: GameState): GameState {
     );
 
     if (
-      (assigned && dayPhase(state.stage, state.time.minuteOfDay) === 'work') ||
+      (assigned && residentPhase(state, visit.id) === 'work') ||
       residentIsBusy(state, visit.id)
     ) {
       continue;

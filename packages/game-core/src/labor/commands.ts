@@ -45,9 +45,21 @@ function withLabor(state: GameState, labor: LaborState): GameState {
 
 /** Fills the oldest open seats first. One request is finished before the next. */
 function fillQueue(state: GameState, labor: LaborState): LaborState {
-  const candidates = availableGeneralIds(state, labor);
+  if (!labor.queue.length) return labor;
+  // Let the next open pass try FIFO pickup before allocating the last free worker.
+  // A registered but blocked pile must not keep seats empty indefinitely.
+  const recoveries = state.logistics.recoveryHauls;
+  if (
+    state.economy.recoveries.some(
+      (g) => g.quantity > 0 && !recoveries.some((h) => h.recoveryId === g.id),
+    )
+  )
+    return labor;
+  const candidates = availableGeneralIds(state, labor).filter(
+    (id) => !recoveries.some((h) => h.residentId === id),
+  );
 
-  if (candidates.length === 0 || labor.queue.length === 0) {
+  if (candidates.length === 0) {
     return labor;
   }
 
@@ -244,30 +256,54 @@ export function setLaborEligibility(
       : [...state.labor.eligibility, { residentId, eligible }],
   };
 
-  if (!eligible) {
-    const facility = labor.facilities.find((item) => item.generalAssignedIds.includes(residentId));
-
-    if (facility !== undefined) {
-      labor = {
-        ...labor,
-        nextSequence: labor.nextSequence + 1,
-        facilities: labor.facilities.map((item) =>
-          item.facilityId === facility.facilityId
-            ? {
-                ...item,
-                generalAssignedIds: item.generalAssignedIds.filter((id) => id !== residentId),
-              }
-            : item,
-        ),
-        queue: [
-          ...labor.queue,
-          { sequence: labor.nextSequence, facilityId: facility.facilityId, seats: 1 },
-        ],
-      };
-    }
-  }
-
+  if (!eligible) labor = releaseSeat(labor, residentId);
   return { ok: true, state: withLabor(state, fillQueue({ ...state, labor }, labor)) };
+}
+
+function releaseSeat(labor: LaborState, residentId: string): LaborState {
+  const facility = labor.facilities.find((item) => item.generalAssignedIds.includes(residentId));
+
+  if (facility !== undefined) {
+    labor = {
+      ...labor,
+      nextSequence: labor.nextSequence + 1,
+      facilities: labor.facilities.map((item) =>
+        item.facilityId === facility.facilityId
+          ? {
+              ...item,
+              generalAssignedIds: item.generalAssignedIds.filter((id) => id !== residentId),
+            }
+          : item,
+      ),
+      queue: [
+        ...labor.queue,
+        { sequence: labor.nextSequence, facilityId: facility.facilityId, seats: 1 },
+      ],
+    };
+  }
+  return labor;
+}
+
+// Called after removal from the population. A deceased worker cannot return a uniform.
+export function removeDeceasedWorker(state: GameState, residentId: string): GameState {
+  const labor = releaseSeat(
+    {
+      ...state.labor,
+      eligibility: state.labor.eligibility.filter((e) => e.residentId !== residentId),
+    },
+    residentId,
+  );
+  return {
+    ...state,
+    labor: fillQueue({ ...state, labor }, labor),
+    ...(state.commutes && { commutes: state.commutes.filter((v) => v.id !== residentId) }),
+    ...(state.workplaceVisits && {
+      workplaceVisits: state.workplaceVisits.filter((v) => v.id !== residentId),
+    }),
+    ...(state.uniformReturns && {
+      uniformReturns: state.uniformReturns.filter((v) => v.id !== residentId),
+    }),
+  };
 }
 
 /** Finished catalog facilities gain a target of 0. Placement orders do not call this. */

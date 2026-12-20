@@ -15,6 +15,7 @@ export type PlotView = {
   plotId: string;
   x: number;
   y: number;
+  repeatCropId?: string;
   phase: PlotPhase;
   cropId: string | null;
   resourceId: string | null;
@@ -174,6 +175,7 @@ function plotView(state: GameState, plot: FarmPlot): PlotView {
     plotId: plot.id,
     x: plot.x,
     y: plot.y,
+    repeatCropId: plot.repeatCropId,
     phase: plot.phase,
     cropId: plot.cropId,
     resourceId: crop?.resourceId ?? null,

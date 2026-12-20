@@ -24,11 +24,17 @@ type DoorSite = {
 };
 
 /** Walk to the door side. If every door cell is blocked, use the nearest open side. */
-export function approachDoor(state: GameState, from: GridCoord, site: DoorSite): Approach | null {
+export function approachDoor(
+  state: GameState,
+  from: GridCoord,
+  site: DoorSite,
+  metric: 'time' | 'distance' = 'time',
+): Approach | null {
   const door = cheapestReachable(
     state,
     from,
     doorFrontCells(site.anchor, site.rotation, site.cells),
+    metric,
   );
 
   if (door !== null) {
@@ -40,6 +46,7 @@ export function approachDoor(state: GameState, from: GridCoord, site: DoorSite):
     from,
     site.cells,
     new Set(site.cells.map((cell) => cellKey(cell.x, cell.y))),
+    metric,
   );
 }
 
@@ -47,6 +54,7 @@ function cheapestReachable(
   state: GameState,
   from: GridCoord,
   candidates: readonly GridCoord[],
+  metric: 'time' | 'distance',
 ): Approach | null {
   let best: Approach | null = null;
 
@@ -59,7 +67,7 @@ function cheapestReachable(
       return { cell, cost: 0n };
     }
 
-    const path = findPath(state, from, cell);
+    const path = findPath(state, from, cell, metric);
 
     if (path === null) {
       continue;
@@ -68,7 +76,7 @@ function cheapestReachable(
     let cost = 0n;
 
     for (const step of path) {
-      cost += stepDurationUnits(state, step.x, step.y);
+      cost += metric === 'distance' ? 1n : stepDurationUnits(state, step.x, step.y);
     }
 
     if (
@@ -90,6 +98,7 @@ export function bestApproach(
   from: GridCoord,
   origins: readonly GridCoord[],
   blocked: ReadonlySet<string>,
+  metric: 'time' | 'distance' = 'time',
 ): Approach | null {
   let best: Approach | null = null;
 
@@ -98,7 +107,7 @@ export function bestApproach(
       continue;
     }
 
-    const path = findPath(state, from, cell);
+    const path = findPath(state, from, cell, metric);
 
     if (path === null) {
       continue;
@@ -107,7 +116,7 @@ export function bestApproach(
     let cost = 0n;
 
     for (const step of path) {
-      cost += stepDurationUnits(state, step.x, step.y);
+      cost += metric === 'distance' ? 1n : stepDurationUnits(state, step.x, step.y);
     }
 
     if (

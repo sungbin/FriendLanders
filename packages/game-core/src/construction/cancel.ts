@@ -25,6 +25,19 @@ export function cancelTargets(
 
   const keep = (type: string, id: string) =>
     !subjects.some((subject) => subject.type === type && subject.id === id);
+  // UR-04-024: pending demolitions still appear in the finished facility list.
+  const workshops = state.construction.facilities.filter((f) => f.kind === 'builders-workshop');
+  if (
+    workshops.some((f) => !keep('facility', f.id)) &&
+    !workshops.some(
+      (f) =>
+        keep('facility', f.id) &&
+        !demolitionJobs(state).some(
+          (job) => job.targetType === 'facility' && job.targetId === f.id,
+        ),
+    )
+  )
+    return null;
   const refs = (value: unknown, id: string): boolean =>
     value === id ||
     (!!value && typeof value === 'object' && Object.values(value).some((item) => refs(item, id)));

@@ -289,7 +289,10 @@ export function buildDurationUnits(state: GameState, kind?: string): bigint {
 
 /** Matches availableForNewSupply without importing the economy query module. */
 function newSupply(state: GameState, resourceId: string): number {
-  let stored = 0;
+  let stored = state.production.outputBuffer.reduce(
+    (n, b) => n + (b.resourceId === resourceId ? b.quantity : 0),
+    0,
+  );
 
   for (const facility of state.economy.storage) {
     for (const slot of facility.slots) {

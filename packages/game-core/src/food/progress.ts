@@ -1,16 +1,19 @@
+import { eatFruit, fruitCount } from '../forestry/fruit';
+import { removeDeceasedWorker } from '../labor/commands';
 import { hasActiveUnit } from '../behavior/ownership';
 import { consumeStored } from '../economy/commands';
 import { recoverResidentLoads } from '../logistics/recover';
-import { approachDoor } from '../logistics/approach';
+import { approachDoor, bestApproach, cellKey } from '../logistics/approach';
 import { setDestination } from '../resident/commands';
 import { stepDurationUnits } from '../resident/duration';
 import type { Resident } from '../resident/types';
 import { assignHomes } from '../housing/assign';
 import { holdsPlotWork } from '../agriculture/query';
 import { holdsForestryWork } from '../forestry/query';
+import { mealWindowOpen } from '../labor/schedule';
 import type { GameState } from '../time/types';
 import type { GridCoord } from '../world/types';
-import { absoluteGameMinute, edibleSupply, mealsEnabled } from './sources';
+import { canSearchFood, absoluteGameMinute, edibleSupply, mealsEnabled } from './sources';
 import type { FoodSourceKind, MealTask, ResidentFoodState } from './types';
 
 type Moment = { units: bigint; fraction: number };
@@ -23,9 +26,6 @@ type Candidate = {
   approach: GridCoord;
   cost: bigint;
 };
-
-const MINUTE_0800 = 8 * 60;
-const MINUTE_2300 = 23 * 60;
 
 export function holdsMealTask(state: GameState, residentId: string): boolean {
   return state.food.tasks.some((task) => task.residentId === residentId);
@@ -68,7 +68,7 @@ export function settleFoodSlice(state: GameState, slice: '08:00' | '23:00' | 'op
       if (record.supplyMark !== null) state = clearMark(state, record.residentId);
   }
 
-  if (slice === '23:00' || !mealWindow(state.time.minuteOfDay)) {
+  if (slice === '23:00' || !mealWindow(state)) {
     return continueOpenMeals(state);
   }
 
@@ -155,7 +155,7 @@ function startMeal(state: GameState, residentId: string): GameState {
 
   const supply = edibleSupply(state);
 
-  if (record.supplyMark !== null && supply <= record.supplyMark) {
+  if (!canSearchFood(state, record, supply)) {
     return state;
   }
 
@@ -221,9 +221,11 @@ function consumeMeal(state: GameState, residentId: string, task: MealTask): Game
   }
 
   const taken =
-    task.source === 'storage'
-      ? takeStorage(state, task, quantity)
-      : takeOutput(state, task, quantity);
+    task.source === 'tree'
+      ? eatFruit(state, task.facilityId, task.resourceId, quantity, nowMinute(state))
+      : task.source === 'storage'
+        ? takeStorage(state, task, quantity)
+        : takeOutput(state, task, quantity);
 
   if (taken === null) {
     return null;
@@ -350,6 +352,26 @@ function chooseSource(
     });
   }
 
+  for (const tree of state.forestry.trees) {
+    if (tree.id === excluded) continue;
+    const sp = state.stage.treeCatalog.find((v) => v.speciesId === tree.speciesId);
+    if (
+      !sp?.fruitResourceId ||
+      !isFood(state, sp.fruitResourceId) ||
+      fruitCount(tree, sp, nowMinute(state)) < state.stage.mealQuantity
+    )
+      continue;
+    const approach = bestApproach(state, resident.cell, [tree], new Set([cellKey(tree.x, tree.y)]));
+    if (approach)
+      best = prefer(best, {
+        facilityId: tree.id,
+        source: 'tree',
+        resourceId: sp.fruitResourceId,
+        slotId: null,
+        approach: approach.cell,
+        cost: approach.cost,
+      });
+  }
   return best;
 }
 
@@ -417,29 +439,27 @@ export function endResident(
 
   const recovered = recoverResidentLoads(state, residentId);
 
-  return assignHomes({
-    ...recovered,
-    residents: recovered.residents.filter((item) => item.id !== residentId),
-    labor: {
-      ...recovered.labor,
-      facilities: recovered.labor.facilities.map((facility) => ({
-        ...facility,
-        generalAssignedIds: facility.generalAssignedIds.filter((id) => id !== residentId),
-      })),
-    },
-    food: {
-      residents: recovered.food.residents.filter((item) => item.residentId !== residentId),
-      tasks: recovered.food.tasks.filter((item) => item.residentId !== residentId),
-      deceased: [
-        ...recovered.food.deceased,
-        {
-          residentId,
-          cell: { x: resident.cell.x, y: resident.cell.y },
-          cause,
+  return assignHomes(
+    removeDeceasedWorker(
+      {
+        ...recovered,
+        residents: recovered.residents.filter((item) => item.id !== residentId),
+        food: {
+          residents: recovered.food.residents.filter((item) => item.residentId !== residentId),
+          tasks: recovered.food.tasks.filter((item) => item.residentId !== residentId),
+          deceased: [
+            ...recovered.food.deceased,
+            {
+              residentId,
+              cell: { x: resident.cell.x, y: resident.cell.y },
+              cause,
+            },
+          ],
         },
-      ],
-    },
-  });
+      },
+      residentId,
+    ),
+  );
 }
 
 function continueOpenMeals(state: GameState): GameState {
@@ -492,8 +512,8 @@ function earlier(left: Moment, right: Moment): boolean {
   return left.units < right.units || (left.units === right.units && left.fraction < right.fraction);
 }
 
-function mealWindow(minuteOfDay: number): boolean {
-  return minuteOfDay >= MINUTE_0800 && minuteOfDay < MINUTE_2300;
+function mealWindow(state: GameState): boolean {
+  return mealWindowOpen(state.stage, state.time.minuteOfDay);
 }
 
 function nowMinute(state: GameState): number {
@@ -573,7 +593,9 @@ function markSupply(state: GameState, residentId: string, supply: number): GameS
     food: {
       ...state.food,
       residents: state.food.residents.map((food) =>
-        food.residentId === residentId ? { ...food, supplyMark: supply } : food,
+        food.residentId === residentId
+          ? { ...food, supplyMark: supply, lastSearchAt: nowMinute(state) }
+          : food,
       ),
     },
   };

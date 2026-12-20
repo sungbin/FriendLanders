@@ -1,5 +1,8 @@
+import { noteProductionHaul } from '../production/progress';
+import { releaseHaul } from '../work/transport';
+import { clearQueuedPath } from '../resident/commands';
 import type { CommandResult, GameState, StageDefinition } from '../time/types';
-import { freeToAssign } from '../life/query';
+import { freeToAssign, holdsWork, isCarrying } from '../life/query';
 import { mirrorHaulOccupant } from './inbound-queue';
 import type {
   GatheringDefinition,
@@ -131,6 +134,38 @@ export function reassignHaulWorker(
   const activity = state.logistics.activities.find((item) => item.id === haulTaskId);
   const resident = state.residents.find((item) => item.id === residentId);
 
+  const output = state.production.tasks.find(
+    (t) => t.id === haulTaskId && t.direction === 'output' && t.phase === 'to-storage',
+  );
+  if (!activity && output && resident && output.residentId) {
+    const old = output.residentId;
+    const carry = state.production.carries.find(
+      (c) => c.residentId === old && c.facilityId === output.facilityId && c.direction === 'output',
+    );
+    if (!carry) return { ok: false, state, reason: 'unknown-haul' };
+    if (old === residentId) return { ok: true, state };
+    if (
+      holdsWork(state, residentId) ||
+      isCarrying(state, residentId) ||
+      !freeToAssign(state, resident) ||
+      state.production.tasks.some((t) => t.residentId === residentId) ||
+      !state.labor.eligibility.some((r) => r.residentId === residentId && r.eligible)
+    )
+      return { ok: false, state, reason: 'resident-unavailable' };
+    const released = releaseHaul(clearQueuedPath(state, old), old, 'wu-13');
+    const moved = {
+      ...released,
+      production: {
+        ...released.production,
+        tasks: released.production.tasks.map((t) => (t === output ? { ...t, residentId } : t)),
+        carries: released.production.carries.map((c) => (c === carry ? { ...c, residentId } : c)),
+      },
+    };
+    return {
+      ok: true,
+      state: noteProductionHaul(mirrorHaulOccupant(moved, haulTaskId, residentId), residentId),
+    };
+  }
   if (activity === undefined || resident === undefined) {
     return { ok: false, state, reason: 'unknown-haul' };
   }

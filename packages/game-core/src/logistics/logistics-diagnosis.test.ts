@@ -1,10 +1,11 @@
+import {preparedLoad} from '../forestry/prepared-load.fixture';
 import { describe, expect, it } from 'vitest';
 
 import { availableForNewSupply, totalQuantity } from '../economy/query';
 import { edibleSupply } from '../food/sources';
 import { commitInboundStorage, reserveInboundStorage, storeResource } from '../economy/commands';
 import { inboundCapacity } from '../economy/commands';
-import { fellTree, pickFruit, plantTree } from '../forestry/commands';
+import { fellTree, plantTree } from '../forestry/commands';
 import { queryTrees } from '../forestry/query';
 import type { TreeInstance } from '../forestry/types';
 import { acceptingSlots } from './storage-target';
@@ -160,7 +161,7 @@ describe('logistics diagnosis', () => {
     const planted = advance(reserved, 1).state;
     const mature = advance(at(planted, 8 * 60 + 1), 1).state;
     const treeId = queryTrees(mature)[0]?.treeId ?? '';
-    let current = accepted(pickFruit(mature, treeId));
+    let current = accepted(preparedLoad(mature, treeId));
 
     for (let step = 0; step < 40 && current.forestry.carries.length === 0; step += 1) {
       current = advance(current, 500).state;
@@ -377,7 +378,7 @@ describe('logistics diagnosis', () => {
       forestry: { ...base.forestry, trees: [pine, fruit] },
     };
     const ordered = accepted(
-      plantTree(accepted(pickFruit(accepted(fellTree(seeded, pine.id)), fruit.id)), {
+      plantTree(accepted(preparedLoad(accepted(fellTree(seeded, pine.id)), fruit.id)), {
         x: 4,
         y: 6,
         speciesId: 'pine',
@@ -450,7 +451,7 @@ function carriedFood(state: GameState): GameState {
       residents: mature.food.residents.map((record) => ({ ...record, hungryAt: 100_000 })),
     },
   };
-  let current = accepted(pickFruit(fed, treeId));
+  let current = accepted(preparedLoad(fed, treeId));
 
   for (let step = 0; step < 40 && current.forestry.carries.length === 0; step += 1) {
     current = advance(current, 500).state;

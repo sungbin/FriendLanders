@@ -1,3 +1,4 @@
+import {preparedLoad} from '../forestry/prepared-load.fixture';
 import { describe, expect, it } from 'vitest';
 
 import { consumeStored } from '../economy/commands';
@@ -10,7 +11,7 @@ import { MVP_STAGE } from '../time/stage';
 import type { CommandResult, GameState, StageDefinition } from '../time/types';
 import type { WorldDefinition } from '../world/types';
 import type { TreeInstance } from '../forestry/types';
-import { fellTree, pickFruit, plantTree } from '../forestry/commands';
+import { fellTree, plantTree } from '../forestry/commands';
 import { queryTrees } from '../forestry/query';
 
 const PINE = {
@@ -169,7 +170,7 @@ describe('logistics architecture compliance', () => {
   it('LIVE-LOG-001 lets planting finish while fell and pick wait without a worker', () => {
     const started = seed(play(), [PINE_TREE, FRUIT_TREE]);
     const ordered = accepted(
-      plantTree(accepted(pickFruit(accepted(fellTree(started, PINE_TREE.id)), FRUIT_TREE.id)), {
+      plantTree(accepted(preparedLoad(accepted(fellTree(started, PINE_TREE.id)), FRUIT_TREE.id)), {
         x: 4,
         y: 8,
         speciesId: 'pine',
@@ -247,7 +248,7 @@ describe('logistics architecture compliance', () => {
       ],
     });
     let current = seed(play(definition), [PINE_TREE, FRUIT_TREE]);
-    current = accepted(pickFruit(current, FRUIT_TREE.id));
+    current = accepted(preparedLoad(current, FRUIT_TREE.id));
     current = untilWaits(current, 1);
     const foodWait = current.economy.inboundWaits.find((wait) => wait.resourceId === 'food');
     current = accepted(fellTree(current, PINE_TREE.id));
@@ -318,11 +319,11 @@ describe('logistics architecture compliance', () => {
       ],
     });
     let current = seed(play(definition), [PINE_TREE, FRUIT_TREE, FRUIT_TREE_B]);
-    current = accepted(pickFruit(current, FRUIT_TREE.id));
+    current = accepted(preparedLoad(current, FRUIT_TREE.id));
     current = untilWaits(current, 1);
     current = accepted(fellTree(current, PINE_TREE.id));
     current = untilWaits(current, 2);
-    current = accepted(pickFruit(current, FRUIT_TREE_B.id));
+    current = accepted(preparedLoad(current, FRUIT_TREE_B.id));
     current = untilWaits(current, 3);
     const ordered = [...current.economy.inboundWaits].sort(
       (left, right) => left.waitingSequence - right.waitingSequence,
@@ -379,7 +380,7 @@ describe('logistics architecture compliance', () => {
       ],
     });
     let current = seed(play(definition), [PINE_TREE, FRUIT_TREE]);
-    current = accepted(pickFruit(current, FRUIT_TREE.id));
+    current = accepted(preparedLoad(current, FRUIT_TREE.id));
     current = untilWaits(current, 1);
     current = accepted(fellTree(current, PINE_TREE.id));
     current = untilWaits(current, 2);
@@ -437,7 +438,7 @@ describe('logistics architecture compliance', () => {
       ],
     });
     let current = seed(play(definition), [PINE_TREE, FRUIT_TREE]);
-    current = accepted(pickFruit(current, FRUIT_TREE.id));
+    current = accepted(preparedLoad(current, FRUIT_TREE.id));
     current = untilWaits(current, 1);
     current = accepted(fellTree(current, PINE_TREE.id));
     current = untilWaits(current, 2);

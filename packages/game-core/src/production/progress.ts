@@ -1,3 +1,7 @@
+import { facilityPhase } from '../labor/schedule';
+import { reserveBatch } from './batch';
+import { noteOutput } from './trace';
+import { incomingOutput } from '../economy/output-store';
 import { runPostJobs } from '../work/jobs';
 import { deliverSupply, supplySource, withdraw } from '../logistics/supply';
 import { newLaborAllowed } from '../behavior/policy';
@@ -110,7 +114,7 @@ export function productionHaulClaim(state: GameState, residentId: string): Trans
   return null;
 }
 
-function noteProductionHaul(state: GameState, residentId: string): GameState {
+export function noteProductionHaul(state: GameState, residentId: string): GameState {
   const claim = productionHaulClaim(state, residentId);
   const withoutInput = syncJob(
     state,
@@ -162,7 +166,7 @@ function stepProducer(state: GameState, residentId: string): GameState {
     holdsMealTask(state, residentId) ||
     holdsPlotWork(state, residentId) ||
     holdsForestryWork(state, residentId) ||
-    !canStartNewUnit(state)
+    !canStartNewUnit(state, residentId)
   ) {
     return state;
   }
@@ -185,16 +189,25 @@ function startWork(state: GameState, resident: Resident, facilityId: string): Ga
   }
 
   const output = recipe.outputs[0];
-
+  const input = recipe.inputs[0];
   if (
-    output !== undefined &&
+    state.production.tasks.some(
+      (t) =>
+        t.facilityId === facilityId &&
+        t.direction === 'output' &&
+        (t.direct || t.residentId !== null),
+    )
+  )
+    return state;
+  if (
+    output &&
+    state.production.transferRequests?.includes(facilityId) &&
     outputStored(state, facilityId, output.resourceId) >= PRODUCTION_HAUL_QUANTITY &&
     !outputHaulExists(state, facilityId, output.resourceId)
   ) {
     return walkToFacility(state, resident, facilityId, output.resourceId, 'output');
   }
 
-  const input = recipe.inputs[0];
   if (
     input &&
     inputDelivered(state, facilityId, input.resourceId) >= input.quantity &&
@@ -402,7 +415,10 @@ function stepOutputPickup(state: GameState, resident: Resident, task: Production
     return walked.ok ? walked.state : state;
   }
 
-  if (outputStored(state, task.facilityId, task.resourceId) < PRODUCTION_HAUL_QUANTITY) {
+  if (
+    !task.direct &&
+    outputStored(state, task.facilityId, task.resourceId) < PRODUCTION_HAUL_QUANTITY
+  ) {
     return dropTask(state, resident.id);
   }
 
@@ -419,14 +435,31 @@ function stepOutputPickup(state: GameState, resident: Resident, task: Production
     return putTask(cleared, { ...latest, residentId: null });
   }
 
-  const picked = withProduction(claimed.state, {
-    ...claimed.state.production,
-    outputBuffer: reduceQuantity(
-      claimed.state.production.outputBuffer,
+  if (!task.direct)
+    noteOutput(
+      claimed.state,
+      'reserved',
       task.facilityId,
       task.resourceId,
       claimed.reservation.quantity,
-    ),
+      task.id,
+      claimed.reservation.destinationFacilityId,
+    );
+  const picked = withProduction(claimed.state, {
+    ...claimed.state.production,
+    transferRequests: task.direct
+      ? claimed.state.production.transferRequests
+      : claimed.state.production.transferRequests?.filter(
+          (id, i, all) => id !== task.facilityId || i !== all.indexOf(id),
+        ),
+    outputBuffer: task.direct
+      ? claimed.state.production.outputBuffer
+      : reduceQuantity(
+          claimed.state.production.outputBuffer,
+          task.facilityId,
+          task.resourceId,
+          claimed.reservation.quantity,
+        ),
     carries: [
       ...claimed.state.production.carries,
       {
@@ -439,13 +472,18 @@ function stepOutputPickup(state: GameState, resident: Resident, task: Production
     ],
     tasks: claimed.state.production.tasks.filter((item) => item.residentId !== resident.id),
   });
+  noteOutput(
+    picked,
+    'pickup',
+    task.facilityId,
+    task.resourceId,
+    claimed.reservation.quantity,
+    task.id,
+    claimed.reservation.destinationFacilityId,
+  );
   const mover = findResident(picked, resident.id);
   const load = findCarry(picked, resident.id);
-
-  if (mover === undefined || load === undefined) {
-    return picked;
-  }
-
+  if (mover === undefined || load === undefined) return picked;
   return deliverOutput(picked, mover, load, task.id);
 }
 
@@ -545,6 +583,15 @@ function commitOutput(
   }
 
   const released = releaseHaulInbound(committed.state, haulTaskId);
+  noteOutput(
+    released,
+    'deposit',
+    carry.facilityId,
+    carry.resourceId,
+    carry.quantity,
+    haulTaskId,
+    reservation.destinationFacilityId,
+  );
 
   return withProduction(released, {
     ...released.production,
@@ -600,12 +647,20 @@ function noteProductionCycle(
   return current;
 }
 function producerStanding(state: GameState, facilityId: string): string | null {
+  if (facilityPhase(state, facilityId) !== 'work') return null;
   const facility = state.construction.facilities.find((f) => f.id === facilityId);
   if (!facility) return null;
   const owner = stationOwner(state, 'wu-08', facilityId);
   const present = (r: Resident) =>
     r.status === 'idle' && approachDoor(state, r.cell, facility)?.cost === 0n;
-  if (owner && state.residents.some((r) => r.id === owner.residentId && present(r)))
+  // A released worker may still be at the door returning their uniform.
+  // With workplace entry enabled, that visit is no longer a production visit.
+  // Without visits the current unit still finishes before handover (AC-11).
+  if (
+    owner &&
+    (!state.workplaceVisits || assignedProducer(state, owner.residentId, facilityId)) &&
+    state.residents.some((r) => r.id === owner.residentId && present(r))
+  )
     return owner.residentId;
   return (
     state.residents.find(
@@ -650,18 +705,42 @@ function tickFacility(
     inputCarrying(state, facilityId, input.resourceId) === 0 &&
     inputDelivered(state, facilityId, input.resourceId) >= input.quantity;
   const space =
-    outputStored(state, facilityId, output.resourceId) + output.quantity <= recipe.outputCapacity;
+    outputStored(state, facilityId, output.resourceId) +
+      incomingOutput(state, facilityId) +
+      output.quantity <=
+    recipe.outputCapacity;
   const current = state.production.work.find((item) => item.facilityId === facilityId);
 
+  if (state.production.tasks.some((t) => t.facilityId === facilityId && t.direction === 'output'))
+    return state;
+  if (current?.trips && !current.trips.every((id) => reservationFor(state, id))) return state;
   if (current !== undefined && current.remainingUnits <= 0n && current.remainingFraction <= 0) {
-    return ready && space ? commit(state, facilityId, recipe) : state;
+    return ready && (space || current.trips) ? commit(state, facilityId, recipe) : state;
   }
 
-  if (!ready || !space || !producerAtFacility(state, facilityId)) {
+  if (!ready || !producerAtFacility(state, facilityId)) {
     return state;
   }
 
   if (current === undefined) {
+    const external = space
+      ? null
+      : reserveBatch(state, facilityId, producerStanding(state, facilityId)!, output);
+    if (!space && !external) return state;
+    if (external) {
+      state = external.state;
+      for (const id of external.ids)
+        noteOutput(
+          state,
+          'reserved',
+          facilityId,
+          output.resourceId,
+          1,
+          id,
+          reservationFor(state, id)?.destinationFacilityId,
+        );
+    }
+    noteOutput(state, 'start', facilityId, output.resourceId, output.quantity);
     return withProduction(state, {
       ...state.production,
       work: [
@@ -669,6 +748,7 @@ function tickFacility(
         {
           facilityId,
           jobId: recipe.jobId,
+          ...(external ? { trips: external.ids } : {}),
           remainingUnits: unitsPerTick(state.stage.realSecondsPerDay, state.stage.ticksPerDay),
           remainingFraction: 0,
         },
@@ -694,7 +774,7 @@ function tickFacility(
     });
   }
 
-  return ready && space
+  return ready && (space || current.trips)
     ? commit(state, facilityId, recipe)
     : withProduction(state, {
         ...state.production,
@@ -718,8 +798,40 @@ function commit(state: GameState, facilityId: string, recipe: ProductionDefiniti
     return state;
   }
 
+  const trips = state.production.work.find((w) => w.facilityId === facilityId)?.trips;
+  if (trips) {
+    const facility = state.construction.facilities.find((f) => f.id === facilityId);
+    const workerId = producerStanding(state, facilityId);
+    const worker = state.residents.find((r) => r.id === workerId);
+    if (!facility || !worker) return state;
+    const tasks: ProductionTask[] = trips.map((id) => ({
+      id,
+      direct: true,
+      residentId: null,
+      facilityId,
+      resourceId: output.resourceId,
+      direction: 'output',
+      phase: 'to-facility',
+      storageId: reservationFor(state, id)!.destinationFacilityId,
+      approach: worker.cell,
+    }));
+    const finished = withProduction(state, {
+      ...state.production,
+      inputStock: reduceQuantity(
+        state.production.inputStock,
+        facilityId,
+        input.resourceId,
+        input.quantity,
+      ),
+      work: state.production.work.filter((w) => w.facilityId !== facilityId),
+      tasks: [...state.production.tasks, ...tasks],
+    });
+    return noteOutput(finished, 'commit', facilityId, output.resourceId, output.quantity);
+  }
   if (
-    outputStored(state, facilityId, output.resourceId) + output.quantity >
+    outputStored(state, facilityId, output.resourceId) +
+      incomingOutput(state, facilityId) +
+      output.quantity >
     recipe.outputCapacity
   ) {
     return state;
@@ -735,7 +847,7 @@ function commit(state: GameState, facilityId: string, recipe: ProductionDefiniti
       )
     : [...buffer, { facilityId, resourceId: output.resourceId, quantity: output.quantity }];
 
-  return withProduction(state, {
+  const finished = withProduction(state, {
     ...state.production,
     inputStock: reduceQuantity(
       state.production.inputStock,
@@ -746,6 +858,7 @@ function commit(state: GameState, facilityId: string, recipe: ProductionDefiniti
     outputBuffer,
     work: state.production.work.filter((item) => item.facilityId !== facilityId),
   });
+  return noteOutput(finished, 'commit', facilityId, output.resourceId, output.quantity);
 }
 
 function reduceQuantity<T extends { facilityId: string; resourceId: string; quantity: number }>(
@@ -920,6 +1033,14 @@ function attachOutputWaits(state: GameState): GameState {
       continue;
     }
 
+    if (
+      latest.direct &&
+      current.production.tasks.some(
+        (t) =>
+          t.facilityId === latest.facilityId && t.direction === 'output' && t.residentId !== null,
+      )
+    )
+      continue;
     const workerId = freeProducer(current, latest.facilityId);
 
     if (workerId === null) {
@@ -976,6 +1097,8 @@ function freeProducer(state: GameState, facilityId: string): string | null {
 function dropTask(state: GameState, residentId: string): GameState {
   const task = findTask(state, residentId);
   const carry = findCarry(state, residentId);
+  if (task?.direct && task.phase === 'to-facility')
+    return putTask(state, { ...task, residentId: null });
   const released =
     task?.direction === 'output' && carry?.direction !== 'output'
       ? releaseHaulInbound(state, task.id)

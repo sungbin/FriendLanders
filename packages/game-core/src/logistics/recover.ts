@@ -69,6 +69,7 @@ export function recoverResidentLoads(state: GameState, residentId: string): Game
 
   for (const task of state.production.tasks) {
     if (task.residentId === residentId) {
+      if (task.direct && task.phase === 'to-facility') continue;
       haulIds.add(task.id);
     }
   }
@@ -116,7 +117,13 @@ export function recoverResidentLoads(state: GameState, residentId: string): Game
     production: {
       ...state.production,
       carries: state.production.carries.filter((item) => item.residentId !== residentId),
-      tasks: state.production.tasks.filter((item) => item.residentId !== residentId),
+      tasks: state.production.tasks.flatMap((item) =>
+        item.residentId !== residentId
+          ? [item]
+          : item.direct && item.phase === 'to-facility'
+            ? [{ ...item, residentId: null }]
+            : [],
+      ),
     },
     constructionProgress: {
       ...state.constructionProgress,

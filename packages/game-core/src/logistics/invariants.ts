@@ -1,4 +1,6 @@
-import { inboundCapacity } from '../economy/commands';
+import { queryTrees } from '../forestry/query';
+import { outputStore } from '../economy/output-store';
+import { inboundCapacity, sharedAvailableVolume, sharedCapacityVolume } from '../economy/commands';
 import { edibleSupply } from '../food/sources';
 import type { GameState } from '../time/types';
 
@@ -105,11 +107,43 @@ export function checkLogisticsInvariants(state: GameState): LogisticsViolation[]
     }
   }
 
+  for (const f of state.construction.facilities) {
+    const b = outputStore(state, f.id);
+    if (!b) continue;
+    const cap = inboundCapacity(state, f.id, b.slotId);
+    if (cap && cap.availableIncomingVolume < 0)
+      report('INV-LOG-003', 'Output and held stock exceed output capacity.', {
+        slotId: b.slotId,
+        resourceId: b.resourceId,
+      });
+  }
   for (const storage of state.economy.storage) {
+    const shared = sharedCapacityVolume(state, storage.facilityId);
+    if (shared !== null) {
+      const stored = storage.slots.reduce((sum, slot) => {
+        const capacity = inboundCapacity(state, storage.facilityId, slot.id);
+        return sum + (capacity?.storedVolume ?? 0);
+      }, 0);
+      const reserved = state.economy.inboundReservations
+        .filter((reservation) => reservation.destinationFacilityId === storage.facilityId)
+        .reduce((sum, reservation) => {
+          const resource = state.stage.resourceCatalog.find(
+            (item) => item.id === reservation.resourceId,
+          );
+          return sum + reservation.quantity * (resource?.unitVolume ?? 0);
+        }, 0);
+      if (stored + reserved > shared || sharedAvailableVolume(state, storage.facilityId) === null) {
+        report('INV-LOG-003', 'Stored volume plus reservations exceed shared warehouse capacity.', {
+          slotId: storage.facilityId,
+        });
+      }
+    }
+
     for (const slot of storage.slots) {
       const capacity = inboundCapacity(state, storage.facilityId, slot.id);
 
       if (
+        shared === null &&
         capacity !== null &&
         capacity.storedVolume + capacity.reservedIncomingVolume > slot.capacityVolume
       ) {
@@ -204,7 +238,7 @@ export function checkLogisticsInvariants(state: GameState): LogisticsViolation[]
       .reduce((sum, goods) => sum + goods.quantity, 0);
   }
 
-  if (carriedFood > 0 && edibleSupply(state) >= carriedFood && storedFood(state) === 0) {
+  if (carriedFood > 0 && edibleSupply(state) > accessibleFood(state)) {
     report('INV-LOG-013', 'Edible supply counts food that is only carried or recoverable.');
   }
 
@@ -213,6 +247,7 @@ export function checkLogisticsInvariants(state: GameState): LogisticsViolation[]
 
 function liveHaulIds(state: GameState): Set<string> {
   const ids = new Set<string>();
+  for (const work of state.production.work) for (const id of work.trips ?? []) ids.add(id);
 
   for (const activity of state.logistics.activities) {
     ids.add(activity.id);
@@ -306,6 +341,16 @@ function carriesForResource(state: GameState, resourceId: string): number {
 }
 
 function hasOpenSlot(state: GameState, resourceId: string): boolean {
+  if (
+    state.construction.facilities.some((f) => {
+      const b = outputStore(state, f.id);
+      return (
+        b?.resourceId === resourceId &&
+        (inboundCapacity(state, f.id, b.slotId)?.availableIncomingVolume ?? 0) >= b.unit
+      );
+    })
+  )
+    return true;
   return state.economy.storage.some((storage) =>
     storage.slots.some((slot) => {
       const capacity = inboundCapacity(state, storage.facilityId, slot.id);
@@ -319,9 +364,17 @@ function hasOpenSlot(state: GameState, resourceId: string): boolean {
   );
 }
 
-function storedFood(state: GameState): number {
+function accessibleFood(state: GameState): number {
   const foods = new Set(state.stage.foodCatalog.map((food) => food.resourceId));
-  let total = 0;
+  const onsite = queryTrees(state).reduce(
+    (sum, t) => sum + (t.fruitResourceId && foods.has(t.fruitResourceId) ? t.fruitCount : 0),
+    0,
+  );
+  let total =
+    onsite +
+    state.production.outputBuffer
+      .filter((b) => foods.has(b.resourceId))
+      .reduce((n, b) => n + b.quantity, 0);
 
   for (const storage of state.economy.storage) {
     for (const slot of storage.slots) {

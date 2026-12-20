@@ -5,7 +5,7 @@ import { advanceForestry } from '../forestry/progress';
 import { advanceNursery } from '../nursery/progress';
 import { grantGrownEligibility } from '../population/judge';
 import { rebalanceLabor } from '../labor/commands';
-import { dayPhase } from '../labor/schedule';
+import { anyShift } from '../labor/schedule';
 import { yieldWanderToWork } from '../life/advance';
 import { visitWorkplaces } from '../labor/workplace';
 import { advanceHaul } from '../logistics/advance-haul';
@@ -24,7 +24,7 @@ export function runWorkFrame(
   elapsedFraction: number,
   pass: 'open' | 'progress' | 'settle',
 ) {
-  const working = dayPhase(state.stage, state.time.minuteOfDay) === 'work';
+  const working = anyShift(state);
   const open = pass === 'open' && working;
   let current = working ? openLabor(state) : state;
   current = visitWorkplaces(open ? yieldWanderToWork(current) : current);

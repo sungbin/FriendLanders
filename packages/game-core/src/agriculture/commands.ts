@@ -66,7 +66,7 @@ export function registerPlot(
 /** Reserve sowing. The crop is written when a resident arrives and the plot is still empty. */
 export function sowCrop(
   state: GameState,
-  request: { plotId: string; cropId: string },
+  request: { plotId: string; cropId: string; repeat?: boolean },
 ): CommandResult {
   if (!cropsEnabled(state.stage)) {
     return reject(state, 'crops-disabled');
@@ -94,7 +94,16 @@ export function sowCrop(
     return reject(state, 'not-empty');
   }
 
-  return { ok: true, state: withTask(state, reservation(plot.id, 'sow', request.cropId)) };
+  const ordered = {
+    ...state,
+    agriculture: {
+      ...state.agriculture,
+      plots: state.agriculture.plots.map((p) =>
+        p === plot ? { ...p, repeatCropId: request.repeat ? request.cropId : undefined } : p,
+      ),
+    },
+  };
+  return { ok: true, state: withTask(ordered, reservation(plot.id, 'sow', request.cropId)) };
 }
 
 /** Reserve harvest. Goods appear only after arrival while the plot is still mature. */
@@ -141,5 +150,22 @@ function withTask(state: GameState, task: PlotTask): GameState {
   return {
     ...state,
     agriculture: { ...state.agriculture, tasks: [...state.agriculture.tasks, task] },
+  };
+}
+
+/** Finish the current cycle without scheduling another sowing. */
+export function stopResowing(state: GameState, plotId: string): CommandResult {
+  if (!state.agriculture.plots.some((p) => p.id === plotId)) return reject(state, 'unknown-plot');
+  return {
+    ok: true,
+    state: {
+      ...state,
+      agriculture: {
+        ...state.agriculture,
+        plots: state.agriculture.plots.map((p) =>
+          p.id === plotId ? { ...p, repeatCropId: undefined } : p,
+        ),
+      },
+    },
   };
 }

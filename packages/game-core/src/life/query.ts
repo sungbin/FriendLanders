@@ -1,5 +1,5 @@
 import { holdsMealTask } from '../food/progress';
-import { dayPhase } from '../labor/schedule';
+import { residentPhase } from '../labor/schedule';
 import type { Resident } from '../resident/types';
 import type { GameState } from '../time/types';
 import type { LifeActivity, LifePose, ResidentLife } from './types';
@@ -64,7 +64,7 @@ export function residentActivity(state: GameState, resident: Resident): LifeActi
   }
 
   if (
-    dayPhase(state.stage, state.time.minuteOfDay) === 'sleep' &&
+    residentPhase(state, resident.id) === 'sleep' &&
     resident.homeFacilityId !== null &&
     resident.status === 'moving'
   ) {

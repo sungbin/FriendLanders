@@ -24,7 +24,7 @@ import type { GameState } from '../time/types';
 import type { GridCoord } from '../world/types';
 import { freeToAssign, walkKeepsDestination } from '../life/query';
 import { canWork } from '../population/life';
-import { harvestCrop } from './commands';
+import { harvestCrop, sowCrop } from './commands';
 import { cropsEnabled, farmsManagingPlot, fieldYieldQuantity } from './query';
 import type { FarmPlot, FieldWork, FieldYield, HarvestCarry, PlotTask } from './types';
 
@@ -44,6 +44,19 @@ export function advanceAgriculture(
   if (onDuty) {
     current = releaseInvalid(current);
     current = queueHarvests(current);
+    for (const plot of current.agriculture.plots) {
+      if (
+        plot.repeatCropId &&
+        plot.phase === 'empty' &&
+        !current.agriculture.carries.some((c) => c.plotId === plot.id)
+      ) {
+        current = sowCrop(current, {
+          plotId: plot.id,
+          cropId: plot.repeatCropId,
+          repeat: true,
+        }).state;
+      }
+    }
     current = assignWorkers(current);
   }
 

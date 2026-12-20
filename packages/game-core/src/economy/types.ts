@@ -60,6 +60,11 @@ export type StorageFacilityDefinition = {
   slotCount: number;
   slotCapacityVolume: number;
   allowedResourceIds: readonly string[];
+  /**
+   * When set, every slot shares this volume. Slot capacity is not a second cap,
+   * and the shared total is counted once for the facility.
+   */
+  sharedCapacityVolume?: number;
 };
 
 export type StorageSlotState = {
@@ -72,6 +77,8 @@ export type StorageSlotState = {
 export type StorageFacilityState = {
   facilityId: string;
   slots: readonly StorageSlotState[];
+  /** Present when this facility uses one shared volume. */
+  capacityVolume?: number;
 };
 
 export type InitialStorageStock = {

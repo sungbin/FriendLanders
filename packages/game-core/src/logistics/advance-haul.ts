@@ -433,7 +433,7 @@ function startGather(state: GameState, resident: Resident): GameState {
     haulTaskId: issued.haulTaskId,
     resourceId,
     quantity: GATHER_QUANTITY,
-    resident,
+    resident: { ...resident, cell: source.cell },
   });
   const reservation = claimed.reservation;
 
@@ -902,6 +902,7 @@ function releaseOrphanWaits(state: GameState): GameState {
 }
 
 function haulExists(state: GameState, haulTaskId: string): boolean {
+  if (state.production.work.some((w) => w.trips?.includes(haulTaskId))) return true;
   return (
     state.logistics.activities.some((activity) => activity.id === haulTaskId) ||
     state.forestry.tasks.some((task) => task.id === haulTaskId) ||

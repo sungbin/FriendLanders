@@ -46,6 +46,8 @@ export type ProductionTaskPhase = 'to-storage' | 'to-facility';
 
 /** A producer walking to pick up or deliver. This is not a labor assignment. */
 export type ProductionTask = {
+  /** A completed output owned by this trip until pickup. */
+  direct?: boolean;
   /** Stable haul id. Output inbound reservations follow this, not the worker. */
   id: string;
   /** Null while an output haul is waiting for inbound space and has not picked the goods up. */
@@ -60,6 +62,8 @@ export type ProductionTask = {
 
 /** Remaining production time after every required input is at the facility. */
 export type ProductionWork = {
+  /** External destination reserved before processing, one id per trip. */
+  trips?: readonly string[];
   facilityId: string;
   jobId: string;
   remainingUnits: bigint;
@@ -67,6 +71,7 @@ export type ProductionWork = {
 };
 
 export type ProductionProgress = {
+  transferRequests?: readonly string[];
   inputStock: readonly InputStock[];
   outputBuffer: readonly OutputBuffer[];
   carries: readonly ProductionCarry[];

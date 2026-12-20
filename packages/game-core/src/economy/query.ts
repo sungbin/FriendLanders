@@ -24,6 +24,20 @@ export function storedQuantity(state: GameState, resourceId: string): number {
   return quantityInSlots(state, resourceId);
 }
 
+/** Shared warehouse volume counted once. Per-slot warehouses keep the sum of slot caps. */
+export function storageCapacityVolume(state: GameState, facilityId: string): number | null {
+  const storage = state.economy.storage.find((item) => item.facilityId === facilityId);
+  if (storage === undefined) {
+    return null;
+  }
+
+  if (storage.capacityVolume !== undefined) {
+    return storage.capacityVolume;
+  }
+
+  return storage.slots.reduce((sum, slot) => sum + slot.capacityVolume, 0);
+}
+
 /**
  * City holdings. Storage, gather carries, construction carries, construction
  * site stock, production inputs, production carries, facility output,

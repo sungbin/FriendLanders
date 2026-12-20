@@ -44,7 +44,24 @@ function copyStage(definition: StageDefinition, speeds: readonly number[]): Stag
     ),
   };
   const facilityCatalog: readonly FacilityDefinition[] = Object.freeze(
-    definition.facilityCatalog.map((facility) => ({ ...facility })),
+    definition.facilityCatalog.map((facility) => {
+      const store = facility.outputStore;
+      if (!store) return { ...facility };
+      if (
+        !Number.isSafeInteger(store.capacity) ||
+        store.capacity <= 0 ||
+        !definition.resourceCatalog.some((r) => r.id === store.resourceId)
+      )
+        throw new RangeError('Invalid output store');
+      const recipe = definition.productionCatalog.find((r) => r.facilityKind === facility.kind);
+      if (
+        recipe &&
+        (recipe.outputs[0]?.resourceId !== store.resourceId ||
+          recipe.outputCapacity !== store.capacity)
+      )
+        throw new RangeError('Conflicting output store and recipe');
+      return { ...facility, outputStore: Object.freeze({ ...store }) };
+    }),
   );
   const initialFacilities: readonly InitialFacilityPlacement[] = Object.freeze(
     definition.initialFacilities.map((facility) => ({
@@ -64,6 +81,9 @@ function copyStage(definition: StageDefinition, speeds: readonly number[]): Stag
         slotCount: storage.slotCount,
         slotCapacityVolume: storage.slotCapacityVolume,
         allowedResourceIds: Object.freeze([...storage.allowedResourceIds]),
+        ...(storage.sharedCapacityVolume === undefined
+          ? {}
+          : { sharedCapacityVolume: storage.sharedCapacityVolume }),
       }),
     ),
   );
@@ -77,6 +97,10 @@ function copyStage(definition: StageDefinition, speeds: readonly number[]): Stag
       }),
     ),
   );
+  for (const span of [definition.daylight, ...definition.laborCatalog.map((j) => j.shift)]) {
+    if (span && [span.start, span.end].some((v) => !Number.isInteger(v) || v < 0 || v >= 1440))
+      throw new RangeError('Invalid schedule minute');
+  }
   const laborCatalog: readonly LaborDefinition[] = copyLaborCatalog(definition.laborCatalog);
   const initialLaborEligibility: readonly LaborEligibilityRecord[] = Object.freeze(
     definition.initialLaborEligibility.map((record) =>
@@ -134,6 +158,19 @@ function copyStage(definition: StageDefinition, speeds: readonly number[]): Stag
     realSecondsPerDay: definition.realSecondsPerDay,
     ticksPerDay: definition.ticksPerDay,
     speeds: Object.freeze(speeds),
+    ...(definition.defaultSpeed === undefined ? {} : { defaultSpeed: definition.defaultSpeed }),
+    ...(definition.displayReferences === undefined
+      ? {}
+      : {
+          displayReferences: Object.freeze(
+            Object.fromEntries(
+              Object.entries(definition.displayReferences).map(([id, refs]) => [
+                id,
+                Object.freeze({ ...refs }),
+              ]),
+            ),
+          ),
+        }),
     world,
     facilityCatalog,
     initialFacilities,
@@ -155,10 +192,14 @@ function copyStage(definition: StageDefinition, speeds: readonly number[]): Stag
     initialOutputBuffer,
     initialDay: definition.initialDay,
     initialMinuteOfDay: definition.initialMinuteOfDay,
+    ...(definition.daylight && { daylight: Object.freeze({ ...definition.daylight }) }),
     workStartMinute: definition.workStartMinute,
     workEndMinute: definition.workEndMinute,
     sleepStartMinute: definition.sleepStartMinute,
     sleepEndMinute: definition.sleepEndMinute,
+    ...(definition.sleepPlaybackRate === undefined
+      ? {}
+      : { sleepPlaybackRate: definition.sleepPlaybackRate }),
     housingCatalog: Object.freeze(
       definition.housingCatalog.map((item) =>
         Object.freeze({
@@ -234,6 +275,8 @@ export function createPlay(definition: StageDefinition, options: { playId: strin
 
   unitsPerTick(definition.realSecondsPerDay, definition.ticksPerDay);
 
+  if (!speeds.includes(definition.defaultSpeed ?? 1))
+    throw new RangeError('Default speed must be in stage speeds.');
   const stage = copyStage(definition, speeds);
   const initial = createInitialWorld(stage);
   assertExactStepDurations(stage);
@@ -269,7 +312,7 @@ export function createPlay(definition: StageDefinition, options: { playId: strin
       day: stage.initialDay,
       minuteOfDay: stage.initialMinuteOfDay,
       paused: false,
-      speed: 1,
+      speed: stage.defaultSpeed ?? 1,
       accumulatorUnits: 0n,
       accumulatorFraction: 0,
     },

@@ -4,7 +4,7 @@ import { absoluteGameMinute } from '../food/sources';
 import { approachDoor } from '../logistics/approach';
 import { setDestination } from '../resident/commands';
 import { residentActivity } from '../life/query';
-import { dayPhase } from './schedule';
+import { residentPhase } from './schedule';
 
 export const crossing = 10;
 export const exitStart = 22;
@@ -16,7 +16,7 @@ export function visitWorkplaces(state: GameState) {
   let current = state;
   const now = clock(state);
   const visits: NonNullable<GameState['workplaceVisits']>[number][] = [];
-  const phase = dayPhase(state.stage, state.time.minuteOfDay);
+
   const returns = (state.uniformReturns ?? []).filter(
     (r) =>
       state.construction.facilities.some((f) => f.id === r.facilityId) &&
@@ -79,7 +79,7 @@ export function visitWorkplaces(state: GameState) {
       // Sleep does not start a new commute. A return already underway still finishes.
       // Rest still finishes a commute so a daytime reassignment can change clothes.
       if (
-        (phase !== 'work' && !labor.returning && !v && !trips.has(id)) ||
+        (residentPhase(state, id) !== 'work' && !labor.returning && !v && !trips.has(id)) ||
         r.status !== 'idle' ||
         !['idle', 'wandering'].includes(residentActivity(current, r))
       )

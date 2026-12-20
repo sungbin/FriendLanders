@@ -1,3 +1,4 @@
+import { cancelProduction, detachProductionDestination } from '../production/batch';
 import { runPostJobs } from '../work/jobs';
 import { deliverSupply, supplySource, withdraw } from '../logistics/supply';
 
@@ -132,7 +133,7 @@ function stepBuilder(state: GameState, residentId: string): GameState {
     task !== undefined ||
     resident.status !== 'idle' ||
     !isBuilder(state, residentId) ||
-    !canStartNewUnit(state)
+    !canStartNewUnit(state, residentId)
   ) {
     return state;
   }
@@ -747,6 +748,19 @@ function finishDemolition(state: GameState, job: DemolitionJob): GameState {
       }
     }
 
+    if (facility) {
+      current = cancelProduction(detachProductionDestination(current, facility.id), facility.id);
+      for (const item of current.production.outputBuffer)
+        if (item.facilityId === facility.id)
+          push(item.resourceId, item.quantity, facility.anchor.x, facility.anchor.y);
+      current = {
+        ...current,
+        production: {
+          ...current.production,
+          outputBuffer: current.production.outputBuffer.filter((b) => b.facilityId !== facility.id),
+        },
+      };
+    }
     current = removeFacilityLabor(
       {
         ...current,

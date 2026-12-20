@@ -1,3 +1,4 @@
+import { outputStore, incomingOutput, localOutputHold } from './output-store';
 import type { CommandResult, GameState } from '../time/types';
 import type {
   EconomyRejection,
@@ -95,9 +96,21 @@ function reservedIncomingVolume(
   slotId: string,
   exceptHaulTaskId?: string,
 ): number | null {
+  return reservedVolume(
+    state,
+    slotReservations(state, facilityId, slotId),
+    exceptHaulTaskId,
+  );
+}
+
+function reservedVolume(
+  state: GameState,
+  reservations: readonly InboundStorageReservation[],
+  exceptHaulTaskId?: string,
+): number | null {
   let total = 0;
 
-  for (const reservation of slotReservations(state, facilityId, slotId)) {
+  for (const reservation of reservations) {
     if (exceptHaulTaskId !== undefined && reservation.haulTaskId === exceptHaulTaskId) {
       continue;
     }
@@ -116,6 +129,83 @@ function reservedIncomingVolume(
   return total;
 }
 
+function storageDefinition(state: GameState, facilityId: string) {
+  const finished = state.construction.facilities.find((item) => item.id === facilityId);
+  return finished === undefined
+    ? undefined
+    : state.stage.storageCatalog.find((item) => item.facilityKind === finished.kind);
+}
+
+/** Shared warehouse volume, or null when each slot keeps its own cap. */
+export function sharedCapacityVolume(state: GameState, facilityId: string): number | null {
+  const storage = state.economy.storage.find((item) => item.facilityId === facilityId);
+  if (storage?.capacityVolume !== undefined) {
+    return storage.capacityVolume;
+  }
+
+  return storageDefinition(state, facilityId)?.sharedCapacityVolume ?? null;
+}
+
+function slotStoredVolume(state: GameState, slot: StorageSlotState): number | null {
+  if (slot.quantity === 0) {
+    return 0;
+  }
+
+  const storedResource =
+    slot.resourceId === null
+      ? undefined
+      : state.stage.resourceCatalog.find((item) => item.id === slot.resourceId);
+  return storedResource === undefined
+    ? null
+    : occupiedVolume(slot.quantity, storedResource.unitVolume);
+}
+
+function facilityStoredVolume(state: GameState, facilityId: string): number | null {
+  const storage = state.economy.storage.find((item) => item.facilityId === facilityId);
+  if (storage === undefined) {
+    return null;
+  }
+
+  let total = 0;
+  for (const slot of storage.slots) {
+    const stored = slotStoredVolume(state, slot);
+    if (stored === null || !Number.isSafeInteger(total + stored)) {
+      return null;
+    }
+    total += stored;
+  }
+
+  return total;
+}
+
+/** One remaining volume for a shared warehouse. Slot queries must not multiply this. */
+export function sharedAvailableVolume(
+  state: GameState,
+  facilityId: string,
+  exceptHaulTaskId?: string,
+): number | null {
+  const shared = sharedCapacityVolume(state, facilityId);
+  if (shared === null) {
+    return null;
+  }
+
+  const stored = facilityStoredVolume(state, facilityId);
+  const reserved = reservedVolume(
+    state,
+    state.economy.inboundReservations.filter(
+      (reservation) => reservation.destinationFacilityId === facilityId,
+    ),
+    exceptHaulTaskId,
+  );
+
+  if (stored === null || reserved === null || !Number.isSafeInteger(stored + reserved)) {
+    return null;
+  }
+
+  const available = shared - stored - reserved;
+  return available > 0 ? available : 0;
+}
+
 /** Stored volume, reserved inbound volume, and the volume still open for a new hold. */
 export function inboundCapacity(
   state: GameState,
@@ -127,6 +217,17 @@ export function inboundCapacity(
   reservedIncomingVolume: number;
   availableIncomingVolume: number;
 } | null {
+  if (slotId === facilityId + ':output') {
+    const buf = outputStore(state, facilityId);
+    if (!buf) return null;
+    const reserved =
+      incomingOutput(state, facilityId, exceptHaulTaskId) + localOutputHold(state, facilityId);
+    return {
+      storedVolume: buf.quantity * buf.unit,
+      reservedIncomingVolume: reserved * buf.unit,
+      availableIncomingVolume: (buf.capacity - buf.quantity - reserved) * buf.unit,
+    };
+  }
   const storage = state.economy.storage.find((item) => item.facilityId === facilityId);
   const slot = storage?.slots.find((item) => item.id === slotId);
 
@@ -134,23 +235,16 @@ export function inboundCapacity(
     return null;
   }
 
-  const storedResource =
-    slot.resourceId === null
-      ? undefined
-      : state.stage.resourceCatalog.find((item) => item.id === slot.resourceId);
-  const stored =
-    slot.quantity === 0
-      ? 0
-      : storedResource === undefined
-        ? null
-        : occupiedVolume(slot.quantity, storedResource.unitVolume);
+  const stored = slotStoredVolume(state, slot);
   const reserved = reservedIncomingVolume(state, facilityId, slotId, exceptHaulTaskId);
 
   if (stored === null || reserved === null || !Number.isSafeInteger(stored + reserved)) {
     return null;
   }
 
-  const available = slot.capacityVolume - stored - reserved;
+  const sharedAvailable = sharedAvailableVolume(state, facilityId, exceptHaulTaskId);
+  const available =
+    sharedAvailable === null ? slot.capacityVolume - stored - reserved : sharedAvailable;
 
   return {
     storedVolume: stored,
@@ -186,7 +280,10 @@ function replaceSlot(
     const slots = facility.slots.map((current, currentIndex) =>
       currentIndex === slotIndex ? slot : current,
     );
-    const next: StorageFacilityState = { facilityId: facility.facilityId, slots };
+    const next: StorageFacilityState =
+      facility.capacityVolume === undefined
+        ? { facilityId: facility.facilityId, slots }
+        : { facilityId: facility.facilityId, slots, capacityVolume: facility.capacityVolume };
     return next;
   });
 
@@ -303,6 +400,32 @@ export function reserveInboundStorage(
     return reject(state, 'already-reserved');
   }
 
+  if (request.slotId === request.facilityId + ':output') {
+    const buf = outputStore(state, request.facilityId);
+    if (!buf || buf.resourceId !== request.resourceId) return reject(state, 'resource-not-allowed');
+    if (
+      buf.quantity +
+        incomingOutput(state, request.facilityId) +
+        localOutputHold(state, request.facilityId) +
+        request.quantity >
+      buf.capacity
+    )
+      return reject(state, 'capacity-exceeded');
+    return {
+      ok: true,
+      state: replaceReservations(state, [
+        ...state.economy.inboundReservations,
+        {
+          reservationId: 'inbound-' + request.haulTaskId,
+          haulTaskId: request.haulTaskId,
+          destinationFacilityId: request.facilityId,
+          destinationSlotId: request.slotId,
+          resourceId: request.resourceId,
+          quantity: request.quantity,
+        },
+      ]),
+    };
+  }
   const located = locate(state, {
     facilityId: request.facilityId,
     slotId: request.slotId,
@@ -410,6 +533,25 @@ export function commitInboundStorage(
     return reject(state, 'reservation-mismatch');
   }
 
+  const id = reservation.destinationFacilityId;
+  if (reservation.destinationSlotId === id + ':output') {
+    const buf = outputStore(state, id);
+    if (!buf || buf.resourceId !== reservation.resourceId)
+      return reject(state, 'resource-not-allowed');
+    if (buf.quantity + incomingOutput(state, id) + localOutputHold(state, id) > buf.capacity)
+      return reject(state, 'capacity-exceeded');
+    const released = replaceReservations(
+      state,
+      state.economy.inboundReservations.filter((h) => h !== reservation),
+    );
+    const outputBuffer = [
+      ...state.production.outputBuffer.filter(
+        (b) => b.facilityId !== id || b.resourceId !== buf.resourceId,
+      ),
+      { facilityId: id, resourceId: buf.resourceId, quantity: buf.quantity + request.quantity },
+    ];
+    return { ok: true, state: { ...released, production: { ...state.production, outputBuffer } } };
+  }
   const located = locate(state, {
     facilityId: reservation.destinationFacilityId,
     slotId: reservation.destinationSlotId,
@@ -435,7 +577,15 @@ export function commitInboundStorage(
     return reject(state, 'invalid-quantity');
   }
 
-  if (stored + added > located.slot.capacityVolume) {
+  const shared = sharedCapacityVolume(state, reservation.destinationFacilityId);
+  const facilityStored =
+    shared === null ? stored : facilityStoredVolume(state, reservation.destinationFacilityId);
+
+  if (facilityStored === null) {
+    return reject(state, 'invalid-quantity');
+  }
+
+  if (facilityStored + added > (shared ?? located.slot.capacityVolume)) {
     return reject(state, 'capacity-exceeded');
   }
 

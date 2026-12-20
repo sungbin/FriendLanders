@@ -2,6 +2,7 @@
 export type LaborDefinition = {
   facilityKind: string;
   maxWorkers: number;
+  shift?: Readonly<{ start: number; end: number }>;
 };
 
 /**

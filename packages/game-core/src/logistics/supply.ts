@@ -24,6 +24,14 @@ function claims(state: GameState) {
           ]
         : [],
     ),
+    ...state.production.tasks
+      .filter((t) => t.direction === 'output' && t.phase === 'to-facility' && !t.direct)
+      .map((t) => ({
+        kind: 'wu-13',
+        targetId: t.id,
+        storageId: t.facilityId,
+        resourceId: t.resourceId,
+      })),
     ...state.constructionProgress.tasks
       .filter((t) => t.phase === 'to-storage')
       .map((t) => ({
@@ -51,17 +59,14 @@ export function supplySource(state: GameState, resident: Resident, unit: Supply,
   )
     return null;
   let best: { facilityId: string; cell: GridCoord; cost: bigint } | null = null;
-  for (const storage of state.economy.storage) {
-    if (unclaimedStock(state, storage.facilityId, unit.resourceId) < unit.quantity) continue;
-    const site = state.construction.facilities.find((f) => f.id === storage.facilityId);
+  for (const site of state.construction.facilities) {
+    if (unclaimedStock(state, site.id, unit.resourceId) < unit.quantity) continue;
     const route = site && approachDoor(state, resident.cell, site);
     if (
       route &&
-      (!best ||
-        route.cost < best.cost ||
-        (route.cost === best.cost && storage.facilityId < best.facilityId))
+      (!best || route.cost < best.cost || (route.cost === best.cost && site.id < best.facilityId))
     )
-      best = { ...route, facilityId: storage.facilityId };
+      best = { ...route, facilityId: site.id };
   }
   return best;
 }
@@ -69,6 +74,10 @@ export function supplySource(state: GameState, resident: Resident, unit: Supply,
 export function unclaimedStock(state: GameState, storageId: string, resourceId: string) {
   const slots = state.economy.storage.find((s) => s.facilityId === storageId)?.slots ?? [];
   return (
+    state.production.outputBuffer.reduce(
+      (n, b) => n + (b.facilityId === storageId && b.resourceId === resourceId ? b.quantity : 0),
+      0,
+    ) +
     slots.reduce((sum, s) => sum + (s.resourceId === resourceId ? s.quantity : 0), 0) -
     claims(state).filter((c) => c.storageId === storageId && c.resourceId === resourceId).length
   );
@@ -83,7 +92,16 @@ export function withdraw(
   const slot = state.economy.storage
     .find((s) => s.facilityId === facilityId)
     ?.slots.find((s) => s.resourceId === resourceId && s.quantity >= quantity);
-  if (!slot) return null;
+  if (!slot) {
+    const stock = state.production.outputBuffer.find(
+      (b) => b.facilityId === facilityId && b.resourceId === resourceId,
+    );
+    if (!stock || stock.quantity < quantity) return null;
+    const outputBuffer = state.production.outputBuffer
+      .map((b) => (b === stock ? { ...b, quantity: b.quantity - quantity } : b))
+      .filter((b) => b.quantity > 0);
+    return { ...state, production: { ...state.production, outputBuffer } };
+  }
   const result = consumeStored(state, { facilityId, slotId: slot.id, resourceId, quantity });
   return result.ok ? result.state : null;
 }

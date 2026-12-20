@@ -205,8 +205,8 @@ describe('work unit contract', () => {
       ...morning,
       time: { ...morning.time, minuteOfDay: 17 * 60 },
     };
-    expect(canStartNewUnit(morning)).toBe(true);
-    expect(canStartNewUnit(evening)).toBe(false);
+    expect(canStartNewUnit(morning, 'resident-1')).toBe(true);
+    expect(canStartNewUnit(evening, 'resident-1')).toBe(false);
     expect(canContinueCurrentUnit(evening, 'resident-1')).toBe(true);
     expect(canContinueCurrentUnit(evening, 'missing')).toBe(false);
     expect(decide(evening, 'resident-1').choice).toBe('wander');

@@ -1,8 +1,9 @@
+import {preparedLoad} from '../forestry/prepared-load.fixture';
 import { describe, expect, it } from 'vitest';
 
 import { consumeStored } from '../economy/commands';
 import { storedQuantity } from '../economy/query';
-import { pickFruit, fellTree } from '../forestry/commands';
+import { fellTree } from '../forestry/commands';
 import type { TreeInstance } from '../forestry/types';
 import { setWorkerTarget } from '../labor/commands';
 import { advance } from '../time/advance';
@@ -186,7 +187,7 @@ function waitFor(state: GameState, resourceId: string) {
 describe('executable FIFO', () => {
   it('A gives the only slot to the earlier eligible food haul', () => {
     let current = withTrees(play(), [FRUIT_TREE, PINE_TREE]);
-    current = accepted(pickFruit(current, 'tree-fruit'));
+    current = accepted(preparedLoad(current, 'tree-fruit'));
     current = untilWait(current, 1);
     current = accepted(fellTree(current, 'tree-pine'));
     current = untilWait(current, 2);
@@ -219,7 +220,7 @@ describe('executable FIFO', () => {
       ),
       [FRUIT_TREE, PINE_TREE],
     );
-    current = accepted(pickFruit(current, 'tree-fruit'));
+    current = accepted(preparedLoad(current, 'tree-fruit'));
     current = untilWait(current, 1);
     current = accepted(fellTree(current, 'tree-pine'));
 
@@ -236,7 +237,7 @@ describe('executable FIFO', () => {
 
   it('C lets a staffed later gather pass an earlier forestry wait with no worker', () => {
     let current = withTrees(play(), [FRUIT_TREE]);
-    current = accepted(pickFruit(current, 'tree-fruit'));
+    current = accepted(preparedLoad(current, 'tree-fruit'));
     current = untilWait(current, 1);
     const foodSequence = waitFor(current, 'food')?.waitingSequence;
     current = accepted(setWorkerTarget(current, 'gather-1', 2));
@@ -267,7 +268,7 @@ describe('executable FIFO', () => {
       { ...FRUIT_TREE, x: 9, y: 8 },
       PINE_TREE,
     ]);
-    current = accepted(pickFruit(current, 'tree-fruit'));
+    current = accepted(preparedLoad(current, 'tree-fruit'));
     const foodTask = current.forestry.tasks[0];
     expect(foodTask).toBeDefined();
     const witness = current.residents[0];
@@ -330,7 +331,7 @@ describe('executable FIFO', () => {
 
   it('F keeps the original sequence while a haul is temporarily ineligible', () => {
     let current = withTrees(play(), [FRUIT_TREE, PINE_TREE]);
-    current = accepted(pickFruit(current, 'tree-fruit'));
+    current = accepted(preparedLoad(current, 'tree-fruit'));
     current = untilWait(current, 1);
     const foodSequence = waitFor(current, 'food')?.waitingSequence ?? 0;
     current = accepted(setWorkerTarget(current, 'gather-1', 2));
@@ -346,7 +347,7 @@ describe('executable FIFO', () => {
 
   it('G does not leave an eligible haul behind a virtual hold it cannot use', () => {
     let current = withTrees(play(), [FRUIT_TREE, PINE_TREE]);
-    current = accepted(pickFruit(current, 'tree-fruit'));
+    current = accepted(preparedLoad(current, 'tree-fruit'));
     current = untilWait(current, 1);
     current = accepted(fellTree(current, 'tree-pine'));
     current = untilWait(current, 2);
@@ -366,7 +367,7 @@ describe('executable FIFO', () => {
     current = accepted(setWorkerTarget(current, 'gather-1', 1));
     current = untilWait(current, 1);
     const wood = waitFor(current, 'wood');
-    current = accepted(pickFruit(current, 'tree-fruit'));
+    current = accepted(preparedLoad(current, 'tree-fruit'));
     current = untilWait(current, 2);
     const food = waitFor(current, 'food');
     expect(wood?.waitingSequence).toBeLessThan(food?.waitingSequence ?? 0);
@@ -380,7 +381,7 @@ describe('executable FIFO', () => {
 
   it('gives an earlier forestry haul the slot ahead of a later gather', () => {
     let current = withTrees(play(), [FRUIT_TREE]);
-    current = accepted(pickFruit(current, 'tree-fruit'));
+    current = accepted(preparedLoad(current, 'tree-fruit'));
     current = untilWait(current, 1);
     const food = waitFor(current, 'food');
     current = accepted(setWorkerTarget(current, 'gather-1', 1));

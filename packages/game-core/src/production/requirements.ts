@@ -1,3 +1,4 @@
+import { incomingOutput } from '../economy/output-store';
 import { unitsPerTick } from '../time/scale';
 import type { GameState, StageDefinition } from '../time/types';
 import type { ProductionDefinition, ProductionIngredient } from './types';
@@ -92,6 +93,8 @@ export function copyProductionCatalog(
 export function productionHeldQuantity(state: GameState, resourceId: string): number {
   let total = 0;
 
+  for (const t of state.production.tasks)
+    if (t.direct && t.phase === 'to-facility' && t.resourceId === resourceId) total += 1;
   for (const stock of state.production.inputStock) {
     if (stock.resourceId === resourceId) {
       total += stock.quantity;
@@ -278,7 +281,11 @@ function siteStatus(
     return 'hauling-output';
   }
 
-  if (stored + (recipe.outputs[0]?.quantity ?? 0) > recipe.outputCapacity) {
+  if (state.production.work.some((w) => w.facilityId === facilityId && w.trips)) return 'producing';
+  if (
+    stored + incomingOutput(state, facilityId) + (recipe.outputs[0]?.quantity ?? 0) >
+    recipe.outputCapacity
+  ) {
     return 'output-full';
   }
 
@@ -354,7 +361,10 @@ function productionProgress(state: GameState, facilityId: string): number {
 
 /** Matches availableForNewSupply without importing the economy query module. */
 export function newSupply(state: GameState, resourceId: string): number {
-  let stored = 0;
+  let stored = state.production.outputBuffer.reduce(
+    (n, b) => n + (b.resourceId === resourceId ? b.quantity : 0),
+    0,
+  );
 
   for (const facility of state.economy.storage) {
     for (const slot of facility.slots) {

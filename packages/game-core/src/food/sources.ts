@@ -1,3 +1,4 @@
+import { fruitCount } from '../forestry/fruit';
 import type { GameState, StageDefinition } from '../time/types';
 import type { FoodDefinition, FoodState, InitialFoodState, InitialOutputStock } from './types';
 import { emptyFoodState } from './types';
@@ -151,6 +152,11 @@ export function edibleSupply(state: GameState): number {
     }
   }
 
+  const now = absoluteGameMinute(state.time.day, state.time.minuteOfDay, state.stage.ticksPerDay);
+  for (const tree of state.forestry.trees) {
+    const sp = state.stage.treeCatalog.find((v) => v.speciesId === tree.speciesId);
+    if (sp?.fruitResourceId && foods.has(sp.fruitResourceId)) total += fruitCount(tree, sp, now);
+  }
   return total;
 }
 
@@ -168,7 +174,7 @@ export function queryFoodResident(state: GameState, residentId: string): FoodRes
 
   if (task !== undefined) {
     status = 'seeking';
-  } else if (status === 'hungry' && record.supplyMark !== null && supply <= record.supplyMark) {
+  } else if (status === 'hungry' && !canSearchFood(state, record, supply)) {
     status = 'no-supply';
   }
 
@@ -203,4 +209,17 @@ function reasonFor(status: FoodStatus): string {
   }
 
   return 'Hungry';
+}
+
+/** More supply wakes a resident immediately; unchanged supply is retried on the stage clock. */
+export function canSearchFood(
+  state: GameState,
+  record: GameState['food']['residents'][number],
+  supply: number,
+) {
+  if (record.supplyMark === null || supply > record.supplyMark) return true;
+  const interval = state.stage.lifeFoodResearchMinutes;
+  if (interval === undefined) return false;
+  const now = absoluteGameMinute(state.time.day, state.time.minuteOfDay, state.stage.ticksPerDay);
+  return record.lastSearchAt === undefined || now - record.lastSearchAt >= interval;
 }

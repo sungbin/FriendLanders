@@ -16,6 +16,7 @@ export type FarmPlot = {
   x: number;
   y: number;
   cropId: string | null;
+  repeatCropId?: string;
   sownAt: number | null;
   phase: PlotPhase;
 };

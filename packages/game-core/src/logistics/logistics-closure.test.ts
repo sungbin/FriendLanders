@@ -1,3 +1,5 @@
+import {preparedLoad} from '../forestry/prepared-load.fixture';
+import { requestOutputTransfer } from '../production/batch';
 import { describe, expect, it } from 'vitest';
 
 import { harvestCrop, registerPlot, sowCrop } from '../agriculture/commands';
@@ -5,7 +7,7 @@ import { queryPlot } from '../agriculture/query';
 import { consumeStored, reserveInboundStorage } from '../economy/commands';
 import { availableForNewSupply, storedQuantity, totalQuantity } from '../economy/query';
 import { edibleSupply } from '../food/sources';
-import { fellTree, pickFruit } from '../forestry/commands';
+import { fellTree } from '../forestry/commands';
 import type { TreeInstance } from '../forestry/types';
 import { setLaborEligibility, setWorkerTarget } from '../labor/commands';
 import { advance } from '../time/advance';
@@ -294,7 +296,7 @@ describe('virtual slot allocation', () => {
       ),
       [FRUIT_TREE, PINE_TREE],
     );
-    current = accepted(pickFruit(current, 'tree-fruit'));
+    current = accepted(preparedLoad(current, 'tree-fruit'));
     current = untilWait(current, 1);
     const foodId = waitFor(current, 'food')?.haulTaskId;
     current = accepted(fellTree(current, 'tree-pine'));
@@ -583,55 +585,73 @@ describe('death and recovery deposit', () => {
     expect(totalQuantity(current, 'wood')).toBe(before);
   });
 
-  it('stores a harvest and a finished plank after each carrier dies', () => {
-    let current = play(
-      stage({
-        initialStorage: [],
-        storageCatalog: [
-          {
-            facilityKind: 'storage',
-            slotCount: 2,
-            slotCapacityVolume: 1,
-            allowedResourceIds: ['wood', 'food', 'stone', 'plank'],
-          },
-        ],
-      }),
-    );
-    current = {
-      ...current,
-      agriculture: {
-        ...current.agriculture,
-        carries: [{ residentId: 'resident-1', resourceId: 'food', quantity: 1, plotId: 'plot-1' }],
-      },
-      production: {
-        ...current.production,
-        carries: [
-          {
-            residentId: 'resident-2',
-            facilityId: 'mill-1',
-            direction: 'output',
-            resourceId: 'plank',
-            quantity: 1,
-          },
-        ],
-      },
-    };
-    const food = totalQuantity(current, 'food');
-    const plank = totalQuantity(current, 'plank');
-    current = killCarrier(current, 'resident-1');
-    current = killCarrier(current, 'resident-2');
-    expect(current.agriculture.carries).toEqual([]);
-    expect(current.production.carries).toEqual([]);
-    expect(totalQuantity(current, 'food')).toBe(food);
-    expect(totalQuantity(current, 'plank')).toBe(plank);
-    current = redeposit(current, 'food');
-    current = redeposit(current, 'plank');
-    expect(storedQuantity(current, 'food')).toBe(1);
-    expect(storedQuantity(current, 'plank')).toBe(1);
-    expect(current.economy.recoveries).toEqual([]);
-    expect(totalQuantity(current, 'food')).toBe(food);
-    expect(totalQuantity(current, 'plank')).toBe(plank);
-  });
+  it.each([true, false])(
+    'stores recovered harvest and plank at nearest eligible destinations (near mill: %s)',
+    (nearMill) => {
+      let current = play(
+        stage({
+          residents: stage().residents.map((r) =>
+            r.id === 'resident-2' && !nearMill ? { ...r, x: 9, y: 4 } : r,
+          ),
+          initialStorage: [],
+          storageCatalog: [
+            {
+              facilityKind: 'storage',
+              slotCount: 2,
+              slotCapacityVolume: 1,
+              allowedResourceIds: ['wood', 'food', 'stone', 'plank'],
+            },
+          ],
+        }),
+      );
+      current = {
+        ...current,
+        agriculture: {
+          ...current.agriculture,
+          carries: [
+            { residentId: 'resident-1', resourceId: 'food', quantity: 1, plotId: 'plot-1' },
+          ],
+        },
+        production: {
+          ...current.production,
+          carries: [
+            {
+              residentId: 'resident-2',
+              facilityId: 'mill-1',
+              direction: 'output',
+              resourceId: 'plank',
+              quantity: 1,
+            },
+          ],
+        },
+      };
+      const food = totalQuantity(current, 'food');
+      const plank = totalQuantity(current, 'plank');
+      current = killCarrier(current, 'resident-1');
+      current = killCarrier(current, 'resident-2');
+      expect(current.agriculture.carries).toEqual([]);
+      expect(current.production.carries).toEqual([]);
+      expect(totalQuantity(current, 'food')).toBe(food);
+      expect(totalQuantity(current, 'plank')).toBe(plank);
+      current = redeposit(current, 'food');
+      if (nearMill) {
+        for (
+          let i = 0;
+          i < 400 && current.economy.recoveries.length + current.logistics.carries.length > 0;
+          i++
+        )
+          current = tick(current, 100);
+        expect(current.production.outputBuffer).toEqual([
+          { facilityId: 'mill-1', resourceId: 'plank', quantity: 1 },
+        ]);
+      } else current = redeposit(current, 'plank');
+      expect(storedQuantity(current, 'food')).toBe(1);
+      expect(storedQuantity(current, 'plank')).toBe(nearMill ? 0 : 1);
+      expect(current.economy.recoveries).toEqual([]);
+      expect(totalQuantity(current, 'food')).toBe(food);
+      expect(totalQuantity(current, 'plank')).toBe(plank);
+    },
+  );
 });
 
 describe('remaining contracts', () => {
@@ -780,5 +800,434 @@ describe('scripted haul sequence', () => {
     const rejected = reassignHaulWorker(paused, 'missing-haul', 'resident-3');
     expect(rejected.ok).toBe(false);
     expect(checkLogisticsInvariants(rejected.state)).toEqual([]);
+  });
+});
+import { advanceProduction } from '../production/progress';
+import { plantTree } from '../forestry/commands';
+import { queryTrees } from '../forestry/query';
+import { resume } from '../time/commands';
+import { startStorageTransfer } from './advance-recovery';
+import { chooseStorage } from './storage-target';
+
+describe('FG09 destination contracts', () => {
+  function local(resourceId: string, capacity: number, stock = 0) {
+    const base = stage();
+    const kind = resourceId === 'food' ? 'farm' : capacity === 3 ? 'forester' : 'test-gather';
+    return play(
+      stage({
+        facilityCatalog: base.facilityCatalog.map((f) =>
+          f.kind === 'test-gather' ? { ...f, kind, outputStore: { resourceId, capacity } } : f,
+        ),
+        initialFacilities: base.initialFacilities.map((f) =>
+          f.kind === 'test-gather' ? { ...f, kind } : f,
+        ),
+        storageCatalog: base.storageCatalog.map((d) => ({ ...d, slotCapacityVolume: capacity })),
+        initialStorage: [
+          {
+            facilityId: 'storage-1',
+            slotId: 'storage-1:slot-1',
+            resourceId: 'stone',
+            quantity: capacity,
+          },
+        ],
+        initialOutputBuffer: stock ? [{ facilityId: 'gather-1', resourceId, quantity: stock }] : [],
+        productionCatalog: [],
+        cropCatalog: [
+          { cropId: 'grain', resourceId: 'food', growthGameMinutes: 1, yieldQuantity: 2 },
+        ],
+        treeCatalog: [{ ...PINE, woodQuantity: 3 }, FRUIT],
+      }),
+    );
+  }
+  function until(s: GameState, fn: (s: GameState) => boolean) {
+    for (let i = 0; i < 1200 && !fn(s); i++) s = tick(s, 50);
+    expect(fn(s)).toBe(true);
+    return s;
+  }
+  const buffered = (s: GameState) =>
+    s.production.outputBuffer.find((b) => b.facilityId === 'gather-1')?.quantity ?? 0;
+  function drain(s: GameState, r: string, q: number) {
+    expect(startStorageTransfer(s, 'resident-3', 'gather-1', r)).toBeNull();
+    expect(buffered(s)).toBe(q);
+    s = accepted(
+      consumeStored(s, {
+        facilityId: 'storage-1',
+        slotId: 'storage-1:slot-1',
+        resourceId: 'stone',
+        quantity: q,
+      }),
+    );
+    for (let i = 0; i < q; i++) {
+      const started = startStorageTransfer(s, 'resident-3', 'gather-1', r);
+      expect(started).not.toBeNull();
+      expect(started!.economy.inboundReservations[0]?.destinationFacilityId).toBe('storage-1');
+      s = until(started!, (x) => storedQuantity(x, r) === i + 1);
+      expect(buffered(s)).toBe(q - i - 1);
+    }
+    expect(totalQuantity(s, r)).toBe(q);
+    return s;
+  }
+  it('compares public and local doors and rejects wrong resources', () => {
+    const s = openStone(local('wood', 1));
+    expect(chooseStorage(s, s.residents[0]!, 'wood', new Set())?.facilityId).toBe('gather-1');
+    expect(
+      chooseStorage(s, { ...s.residents[0]!, cell: { x: 9, y: 3 } }, 'wood', new Set())?.facilityId,
+    ).toBe('storage-1');
+    expect(chooseStorage(s, s.residents[0]!, 'food', new Set())?.facilityId).toBe('storage-1');
+  });
+  it('C07 preserves a local delivery at death and recovers it once', () => {
+    let s = until(
+      accepted(setWorkerTarget(local('wood', 1), 'gather-1', 1)),
+      (x) => x.logistics.carries.length === 1,
+    );
+    const load = s.logistics.carries[0]!;
+    const worker = load.residentId;
+    const cell = s.residents.find((r) => r.id === worker)!.cell;
+    const original = s.logistics.activities.find((t) => t.residentId === worker)!.id;
+    expect(load).toMatchObject({ resourceId: 'wood', quantity: 1 });
+    expect(s.economy.inboundReservations).toEqual([
+      expect.objectContaining({
+        haulTaskId: original,
+        destinationFacilityId: 'gather-1',
+        quantity: 1,
+      }),
+    ]);
+    expect(s.logistics.sources[0]?.quantity).toBe(3);
+    expect(totalQuantity(s, 'wood')).toBe(1);
+    // Stop replenishment so the replacement worker only needs to recover this load.
+    s = accepted(setWorkerTarget(s, 'gather-1', 0));
+    expect(s.logistics.carries).toEqual([load]);
+    expect(s.economy.inboundReservations[0]?.haulTaskId).toBe(original);
+    s = killCarrier(s, worker);
+    expect(s.residents.some((r) => r.id === worker)).toBe(false);
+    expect(s.behavior?.activeUnits.some((u) => u.residentId === worker) ?? false).toBe(false);
+    expect(s.logistics.activities.some((t) => t.id === original || t.residentId === worker)).toBe(
+      false,
+    );
+    expect(s.logistics.hauls.some((t) => t.id === original || t.residentId === worker)).toBe(false);
+    expect(s.logistics.carries).toEqual([]);
+    expect(s.economy.inboundReservations.some((h) => h.haulTaskId === original)).toBe(false);
+    expect(s.economy.inboundWaits.some((w) => w.haulTaskId === original)).toBe(false);
+    expect(s.economy.recoveries).toEqual([
+      expect.objectContaining({ ...cell, resourceId: 'wood', quantity: 1 }),
+    ]);
+    const pile = s.economy.recoveries[0]!.id;
+    let acquired = false;
+    for (let i = 0; i < 800 && buffered(s) === 0; i++) {
+      expect(totalQuantity(s, 'wood')).toBe(1);
+      expect(s.economy.recoveries.length + s.logistics.carries.length).toBe(1);
+      const carry = s.logistics.carries[0];
+      if (carry) {
+        acquired = true;
+        expect(carry.residentId).not.toBe(worker);
+        const task = s.logistics.recoveryHauls.find((t) => t.residentId === carry.residentId)!;
+        expect(task.recoveryId).toBe(pile);
+        expect(task.id).not.toBe(original);
+        expect(s.economy.inboundReservations).toEqual([
+          expect.objectContaining({ haulTaskId: task.id, destinationFacilityId: 'gather-1' }),
+        ]);
+      }
+      s = tick(s, 50);
+    }
+    expect(acquired).toBe(true);
+    expect(buffered(s)).toBe(1);
+    expect(s.logistics.sources[0]?.quantity).toBe(3);
+    expect(totalQuantity(s, 'wood')).toBe(1);
+    expect(s.economy.recoveries).toEqual([]);
+    expect(s.economy.inboundReservations).toEqual([]);
+    expect(s.logistics.carries).toEqual([]);
+    expect(checkLogisticsInvariants(s)).toEqual([]);
+  });
+  it('D01 deposits two harvested wood units without increasing holdings', () => {
+    const base = stage();
+    let s = play(
+      stage({
+        initialStorage: [],
+        storageCatalog: base.storageCatalog.map((d) => ({ ...d, slotCapacityVolume: 2 })),
+        treeCatalog: [{ ...PINE, woodQuantity: 2 }],
+      }),
+    );
+    s = accepted(fellTree(withTrees(s, [PINE_TREE]), PINE_TREE.id));
+    s = until(s, (x) => x.forestry.carries.length === 1);
+    const task = s.forestry.tasks.find((t) => t.residentId === s.forestry.carries[0]!.residentId)!;
+    const held = s.economy.inboundReservations;
+    expect(held).toEqual([
+      expect.objectContaining({
+        haulTaskId: task.id,
+        destinationFacilityId: 'storage-1',
+        resourceId: 'wood',
+        quantity: 2,
+      }),
+    ]);
+    let samples = 0;
+    while (storedQuantity(s, 'wood') === 0 && samples < 1000) {
+      expect(s.forestry.carries).toEqual([
+        expect.objectContaining({ resourceId: 'wood', quantity: 2 }),
+      ]);
+      expect(s.economy.inboundReservations).toEqual(held);
+      expect(totalQuantity(s, 'wood')).toBe(2);
+      expect(availableForNewSupply(s, 'wood')).toBe(0);
+      s = tick(s, 50);
+      samples++;
+    }
+    expect(samples).toBeGreaterThan(1);
+    for (const end of [s, tick(s, 2000)]) {
+      expect(storedQuantity(end, 'wood')).toBe(2);
+      expect(totalQuantity(end, 'wood')).toBe(2);
+      expect(availableForNewSupply(end, 'wood')).toBe(2);
+      expect(end.forestry.carries).toEqual([]);
+      expect(end.economy.inboundReservations).toEqual([]);
+      expect(end.economy.inboundWaits).toEqual([]);
+      expect(checkLogisticsInvariants(end)).toEqual([]);
+    }
+  });
+
+  it('B01 reserves local output for only one gatherer', () => {
+    let s = accepted(setWorkerTarget(local('wood', 1), 'gather-1', 2));
+    s = until(s, (x) => x.logistics.carries.length > 0);
+    expect(s.logistics.carries).toHaveLength(1);
+    expect(s.logistics.sources[0]?.quantity).toBe(3);
+    expect(s.economy.inboundReservations.map((h) => h.destinationFacilityId)).toEqual(['gather-1']);
+    s = tick(
+      until(s, (x) => buffered(x) === 1),
+      3000,
+    );
+    expect(s.logistics.sources[0]?.quantity).toBe(3);
+    expect(totalQuantity(s, 'wood')).toBe(1);
+  });
+  it('C02 retains the same hold until delivery to the local buffer', () => {
+    let s = until(
+      accepted(setWorkerTarget(local('wood', 1), 'gather-1', 1)),
+      (x) => x.logistics.carries.length > 0,
+    );
+    const id = s.logistics.activities[0]!.id;
+    const held = s.economy.inboundReservations;
+    expect(held).toEqual([
+      expect.objectContaining({ haulTaskId: id, destinationFacilityId: 'gather-1' }),
+    ]);
+    expect(buffered(s)).toBe(0);
+    s = tick(s, 100);
+    expect(s.economy.inboundReservations).toEqual(held);
+    expect(buffered(s)).toBe(0);
+    s = until(s, (x) => buffered(x) === 1);
+    expect(s.logistics.carries).toEqual([]);
+    expect(s.economy.inboundReservations).toEqual([]);
+  });
+  for (const n of [0, 1]) {
+    it('B08 harvest with initial load ' + n, () => {
+      let s = accepted(registerPlot(local('food', 2, n), { plotId: 'plot-1', x: 3, y: 2 }));
+      s = untilMature(tick(accepted(sowCrop(s, { plotId: 'plot-1', cropId: 'grain' })), 1));
+      s = accepted(harvestCrop(s, 'plot-1'));
+      if (n) {
+        s = until(s, (x) => x.economy.inboundWaits.length > 0);
+        expect(queryPlot(s, 'plot-1')?.phase).toBe('mature');
+        expect(s.agriculture.carries).toEqual([]);
+        expect(buffered(s)).toBe(1);
+      } else {
+        s = until(s, (x) => x.agriculture.carries.length === 1);
+        expect(s.economy.inboundReservations[0]?.quantity).toBe(2);
+        s = drain(
+          until(s, (x) => buffered(x) === 2),
+          'food',
+          2,
+        );
+        s = accepted(sowCrop(s, { plotId: 'plot-1', cropId: 'grain' }));
+        s = untilMature(tick(s, 1));
+        s = accepted(harvestCrop(s, 'plot-1'));
+        expect(
+          totalQuantity(
+            until(s, (x) => buffered(x) === 2),
+            'food',
+          ),
+        ).toBe(4);
+      }
+    });
+    it('B09 felling with initial load ' + n, () => {
+      let s = accepted(fellTree(withTrees(local('wood', 3, n), [PINE_TREE]), PINE_TREE.id));
+      if (n) {
+        s = until(s, (x) => x.economy.inboundWaits.length > 0);
+        expect(s.forestry.trees).toHaveLength(1);
+        expect(s.forestry.carries).toEqual([]);
+        expect(buffered(s)).toBe(1);
+      } else {
+        s = until(s, (x) => x.forestry.carries.length === 1);
+        expect(s.forestry.trees).toHaveLength(0);
+        expect(s.economy.inboundReservations[0]?.quantity).toBe(3);
+        s = drain(
+          until(s, (x) => buffered(x) === 3),
+          'wood',
+          3,
+        );
+        s = accepted(fellTree(withTrees(s, [{ ...PINE_TREE, id: 'next' }]), 'next'));
+        expect(
+          totalQuantity(
+            until(s, (x) => buffered(x) === 3),
+            'wood',
+          ),
+        ).toBe(6);
+      }
+    });
+  }
+  it('S03 hands off one reserved output load across pause and resume', () => {
+    let s = play(
+      stage({
+        initialStorage: [],
+        initialOutputBuffer: [{ facilityId: 'mill-1', resourceId: 'plank', quantity: 1 }],
+      }),
+    );
+    s = until(
+      requestOutputTransfer(accepted(setWorkerTarget(s, 'mill-1', 1)), 'mill-1'),
+      (x) => x.production.carries.length === 1,
+    );
+    const task = s.production.tasks[0]!,
+      held = s.economy.inboundReservations;
+    expect(held[0]?.destinationFacilityId).toBe('storage-1');
+    s = tick(accepted(pause(s)), 10000);
+    s = accepted(reassignHaulWorker(s, task.id, 'resident-2'));
+    expect(s.production.carries.map((c) => c.residentId)).toEqual(['resident-2']);
+    expect(s.production.tasks[0]).toMatchObject({ id: task.id, residentId: 'resident-2' });
+    expect(s.economy.inboundReservations).toEqual(held);
+    expect(
+      reserveInboundStorage(s, {
+        haulTaskId: 'other',
+        facilityId: 'storage-1',
+        slotId: 'storage-1:slot-1',
+        resourceId: 'plank',
+        quantity: 1,
+      }).ok,
+    ).toBe(false);
+    s = until(accepted(resume(s)), (x) => storedQuantity(x, 'plank') === 1);
+    expect(totalQuantity(s, 'plank')).toBe(1);
+    expect(s.economy.inboundReservations).toEqual([]);
+    expect(s.production.carries).toEqual([]);
+  });
+  it('E08 counts reserved mill capacity before producing and preserves stock', () => {
+    let s = play();
+    expect(chooseStorage(s, s.residents[0]!, 'plank', new Set())?.facilityId).toBe('mill-1');
+    s = accepted(
+      reserveInboundStorage(s, {
+        facilityId: 'mill-1',
+        slotId: 'mill-1:output',
+        resourceId: 'plank',
+        quantity: 1,
+        haulTaskId: 'held',
+      }),
+    );
+    expect(chooseStorage(s, s.residents[0]!, 'plank', new Set())).toBeNull();
+    let p = play(
+      stage({
+        initialStorage: [
+          { facilityId: 'storage-1', slotId: 'storage-1:slot-1', resourceId: 'wood', quantity: 1 },
+        ],
+      }),
+    );
+    p = accepted(setWorkerTarget(p, 'mill-1', 1));
+    const competing = {
+      facilityId: 'mill-1',
+      slotId: 'mill-1:output',
+      resourceId: 'plank',
+      quantity: 1,
+      haulTaskId: 'competing-inbound',
+    };
+    // An earlier inbound hold cannot be stolen by a new local cycle.
+    let before = p;
+    for (let i = 0; i < 50000 && !p.production.work.length; i++) {
+      before = p;
+      p = tick(p, 1);
+    }
+    const work = p.production.work[0]!;
+    const held = accepted(reserveInboundStorage(before, competing));
+    const blocked = advanceProduction(held, work.remainingUnits, work.remainingFraction, false);
+    expect(blocked.production.work).toHaveLength(0);
+    expect(blocked.production.inputStock).toEqual(before.production.inputStock);
+    expect(totalQuantity(blocked, 'wood')).toBe(1);
+    expect(totalQuantity(blocked, 'plank')).toBe(0);
+    // Reverse the order: the ongoing cycle already owns the last slot.
+    expect(reserveInboundStorage(p, competing)).toMatchObject({
+      ok: false,
+      reason: 'capacity-exceeded',
+    });
+    p = advanceProduction(p, work.remainingUnits, work.remainingFraction, false);
+    expect(p.production.outputBuffer[0]?.quantity).toBe(1);
+    expect(totalQuantity(p, 'wood')).toBe(0);
+    expect(totalQuantity(p, 'plank')).toBe(1);
+    p = until(requestOutputTransfer(p, 'mill-1'), (x) =>
+      x.production.carries.some((c) => c.direction === 'output'),
+    );
+    expect(p.economy.inboundReservations[0]?.destinationFacilityId).toBe('storage-1');
+    p = until(p, (x) => storedQuantity(x, 'plank') === 1);
+    expect(totalQuantity(p, 'plank')).toBe(1);
+  });
+  it('S08 releases blocked workers for planting and resumes original waits', () => {
+    const base = stage();
+    let s = withTrees(
+      play(
+        stage({
+          residents: base.residents.slice(0, 2),
+          initialFood: base.initialFood.slice(0, 2),
+          initialLaborEligibility: base.initialLaborEligibility.slice(0, 2),
+          facilityCatalog: base.facilityCatalog.map((f) =>
+            f.kind === 'test-gather'
+              ? { ...f, outputStore: { resourceId: 'wood', capacity: 1 } }
+              : f,
+          ),
+          initialOutputBuffer: [{ facilityId: 'gather-1', resourceId: 'wood', quantity: 1 }],
+          storageCatalog: base.storageCatalog.map((d) => ({ ...d, slotCapacityVolume: 3 })),
+          initialStorage: [
+            {
+              facilityId: 'storage-1',
+              slotId: 'storage-1:slot-1',
+              resourceId: 'wood',
+              quantity: 3,
+            },
+          ],
+          treeCatalog: [{ ...PINE, woodQuantity: 3 }, FRUIT],
+        }),
+      ),
+      [PINE_TREE],
+    );
+    s = accepted(registerPlot(s, { plotId: 'plot-1', x: 3, y: 2 }));
+    s = untilMature(tick(accepted(sowCrop(s, { plotId: 'plot-1', cropId: 'grain' })), 1));
+    s = until(accepted(fellTree(s, PINE_TREE.id)), (x) => x.economy.inboundWaits.length === 1);
+    s = until(accepted(harvestCrop(s, 'plot-1')), (x) => x.economy.inboundWaits.length === 2);
+    const waits = s.economy.inboundWaits;
+    const labor = s.labor.facilities;
+    s = accepted(plantTree(s, { x: 4, y: 8, speciesId: 'pine' }));
+    s = until(s, (x) => {
+      const owners = [...x.forestry.tasks, ...x.agriculture.tasks, ...x.production.tasks]
+        .map((t) => t.residentId)
+        .filter(Boolean);
+      expect(new Set(owners).size).toBe(owners.length);
+      return queryTrees(x).some((t) => t.x === 4 && t.y === 8);
+    });
+    expect(s.economy.inboundWaits).toEqual(waits);
+    expect(s.labor.facilities).toEqual(labor);
+    expect(s.forestry.carries).toEqual([]);
+    expect(s.agriculture.carries).toEqual([]);
+    expect(s.forestry.tasks.find((t) => t.id === waits[0]?.haulTaskId)?.residentId).toBeNull();
+    expect(
+      s.agriculture.tasks.find((t) => t.haulTaskId === waits[1]?.haulTaskId)?.residentId,
+    ).toBeNull();
+    const consume = (x: GameState, n: number) =>
+      accepted(
+        consumeStored(x, {
+          facilityId: 'storage-1',
+          slotId: 'storage-1:slot-1',
+          resourceId: 'wood',
+          quantity: n,
+        }),
+      );
+    s = consume(s, 1);
+    const moved = startStorageTransfer(s, 'resident-2', 'gather-1', 'wood');
+    expect(moved).not.toBeNull();
+    s = until(moved!, (x) => storedQuantity(x, 'wood') === 3);
+    expect(s.economy.inboundWaits).toEqual(waits);
+    s = until(consume(s, 3), (x) => x.economy.inboundReservations.length > 0);
+    expect(s.economy.inboundReservations[0]?.haulTaskId).toBe(waits[0]?.haulTaskId);
+    s = until(s, (x) => storedQuantity(x, 'wood') === 3);
+    s = until(consume(s, 3), (x) => x.economy.inboundReservations.length > 0);
+    expect(s.economy.inboundReservations[0]?.haulTaskId).toBe(waits[1]?.haulTaskId);
+    s = until(s, (x) => storedQuantity(x, 'food') === 1);
+    expect(s.economy.inboundWaits).toHaveLength(0);
   });
 });

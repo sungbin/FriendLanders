@@ -1,8 +1,8 @@
 import { hasActiveUnit } from '../behavior/ownership';
-import { edibleSupply } from '../food/sources';
+import { canSearchFood, edibleSupply } from '../food/sources';
 import { homeApproach } from '../housing/assign';
 import { doorFrontCells } from '../world/grid';
-import { dayPhase } from '../labor/schedule';
+import { mealWindowOpen as mealWindowOpenStage, residentPhase, anyShift } from '../labor/schedule';
 import { canWork } from '../population/life';
 import { findPath } from '../resident/path';
 import { setDestination } from '../resident/commands';
@@ -14,9 +14,6 @@ import { isWalkable } from '../world/query';
 import { isCarrying, holdsWork } from './query';
 import { lifeRoll, lifeSettings } from './settings';
 import type { LifeKind, ResidentLife } from './types';
-
-const MINUTE_0800 = 8 * 60;
-const MINUTE_2300 = 23 * 60;
 
 /** One pass of wander, return, and sleep. Does not assign labor or eat. */
 export function settleLife(state: GameState, allowWander = true): GameState {
@@ -60,7 +57,7 @@ function decide(
   record: ResidentLife,
   allowWander: boolean,
 ): { state: GameState; record: ResidentLife } | null {
-  const phase = dayPhase(state.stage, state.time.minuteOfDay);
+  const phase = residentPhase(state, resident.id);
   const now = absoluteMinute(state);
 
   if (phase === 'work' && (record.kind === 'indoor-sleep' || record.kind === 'outdoor-sleep')) {
@@ -373,7 +370,7 @@ function wander(
 }
 
 function canWander(state: GameState, resident: Resident): boolean {
-  const phase = dayPhase(state.stage, state.time.minuteOfDay);
+  const phase = residentPhase(state, resident.id);
 
   if (phase === 'sleep' || isCarrying(state, resident.id) || holdsWork(state, resident.id)) {
     return false;
@@ -391,7 +388,7 @@ function canWander(state: GameState, resident: Resident): boolean {
 }
 
 function mealWindowOpen(state: GameState): boolean {
-  return state.time.minuteOfDay >= MINUTE_0800 && state.time.minuteOfDay < MINUTE_2300;
+  return mealWindowOpenStage(state.stage, state.time.minuteOfDay);
 }
 
 function mealShouldClaim(state: GameState, resident: Resident): boolean {
@@ -411,7 +408,7 @@ function mealShouldClaim(state: GameState, resident: Resident): boolean {
 
   const supply = edibleSupply(state);
 
-  if (food.supplyMark !== null && supply <= food.supplyMark) {
+  if (!canSearchFood(state, food, supply)) {
     return false;
   }
 
@@ -605,7 +602,7 @@ function openWorkWaiting(state: GameState): boolean {
 
 /** Stop a wander so an assigned worker can take a task in the same step. */
 export function yieldWanderToWork(state: GameState): GameState {
-  if (dayPhase(state.stage, state.time.minuteOfDay) !== 'work') {
+  if (!anyShift(state)) {
     return state;
   }
 
@@ -614,7 +611,7 @@ export function yieldWanderToWork(state: GameState): GameState {
   for (const resident of state.residents) {
     const record = current.life.residents.find((item) => item.residentId === resident.id);
 
-    if (record?.kind !== 'wander') {
+    if (residentPhase(state, resident.id) !== 'work' || record?.kind !== 'wander') {
       continue;
     }
 

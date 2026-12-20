@@ -1,3 +1,4 @@
+import { requestOutputTransfer } from './batch';
 import { advanceProduction } from './progress';
 import { until } from '../behavior/test-until';
 import { describe, expect, it } from 'vitest';
@@ -128,6 +129,39 @@ describe('production catalog and supply', () => {
     expect(later.stage.laborCatalog).toEqual([]);
   });
 
+  it('does not define a fruit gathering facility or labor role on the MVP stage', () => {
+    const names = [
+      ...MVP_STAGE.facilityCatalog.map((item) => item.kind),
+      ...MVP_STAGE.laborCatalog.map((item) => item.facilityKind),
+      ...MVP_STAGE.gatheringCatalog.map((item) => item.facilityKind),
+      ...MVP_STAGE.productionCatalog.map((item) => item.jobId),
+    ];
+    expect(names.some((name) => /fruit|berry|forage/i.test(name))).toBe(false);
+  });
+
+  it('consumes the recipe input quantity of two wood for one plank', () => {
+    const made = finishCycle(
+      staffed(
+        stage({
+          productionCatalog: [
+            {
+              facilityKind: 'test-mill',
+              jobId: 'dev-saw',
+              inputs: [{ resourceId: 'wood', quantity: 2 }],
+              outputs: [{ resourceId: 'plank', quantity: 1 }],
+              outputCapacity: 1,
+            },
+          ],
+        }),
+      ),
+    );
+    expect(totalQuantity(made, 'wood')).toBe(0);
+    expect(totalQuantity(made, 'plank')).toBe(1);
+    expect(made.production.outputBuffer).toEqual([
+      { facilityId: 'mill-1', resourceId: 'plank', quantity: 1 },
+    ]);
+  });
+
   it('does not produce when the stored input cannot cover the recipe', () => {
     const state = staffed(
       stage({
@@ -205,7 +239,7 @@ describe('production completion and output', () => {
     expect(totalQuantity(again, 'wood')).toBe(1);
     expect(totalQuantity(again, 'plank')).toBe(1);
 
-    const carried = tick(made, 1);
+    const carried = tick(requestOutputTransfer(made, 'mill-1'), 1);
     expect(carried.production.outputBuffer).toEqual([]);
     expect(carried.production.carries[0]?.direction).toBe('output');
     expect(totalQuantity(carried, 'plank')).toBe(1);
@@ -230,7 +264,7 @@ describe('production completion and output', () => {
   it('pauses production while the output buffer is full and resumes after the plank is stored', () => {
     const made = finishCycle(staffed());
     expect(made.production.outputBuffer).toHaveLength(1);
-    const held = tick(made, 1);
+    const held = tick(requestOutputTransfer(made, 'mill-1'), 1);
     expect(held.production.work).toEqual([]);
     expect(totalQuantity(held, 'plank')).toBe(1);
     const resumed = until(held, (s) => storedQuantity(s, 'plank') === 1);
@@ -248,7 +282,7 @@ describe('production completion and output', () => {
       }),
     );
     const made = tick(
-      until(full, (s) => s.production.work.length > 0, 1),
+      until(requestOutputTransfer(full, 'mill-1'), (s) => s.production.work.length > 0, 1),
       42,
     );
     const waiting = until(made, (s) => s.economy.inboundWaits.length === 1);

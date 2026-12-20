@@ -1,3 +1,5 @@
+import { inboundCapacity } from '../economy/commands';
+import { fruitCount } from './fruit';
 import { absoluteGameMinute } from '../food/sources';
 import { growthClock } from '../time/growth';
 import type { GameState, StageDefinition } from '../time/types';
@@ -35,6 +37,7 @@ export type TreeView = {
   remainingGameMinutes: number;
   woodResourceId: string;
   expectedWood: number;
+  fruitCount: number;
   fruitReady: boolean;
   fruitRemainingGameMinutes: number | null;
   fruitResourceId: string | null;
@@ -288,7 +291,7 @@ function taskView(state: GameState, task: ForestryTask): ForestryTaskView {
       storage.slots.some(
         (slot) =>
           (slot.resourceId === null || slot.resourceId === wait.resourceId) &&
-          slot.quantity < slot.capacityVolume,
+          (inboundCapacity(state, storage.facilityId, slot.id)?.availableIncomingVolume ?? 0) > 0,
       ),
     );
 
@@ -335,6 +338,7 @@ function treeView(state: GameState, tree: TreeInstance): TreeView {
     remainingGameMinutes: clock.remainingGameMinutes,
     woodResourceId: species?.woodResourceId ?? '',
     expectedWood: species?.woodQuantity ?? 0,
+    fruitCount: fruitCount(tree, species, now),
     fruitReady:
       fruitResourceId !== null &&
       tree.phase === 'mature' &&

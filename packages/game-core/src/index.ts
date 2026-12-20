@@ -19,12 +19,19 @@ export {
   commitInboundStorage,
   consumeStored,
   inboundCapacity,
+  sharedAvailableVolume,
+  sharedCapacityVolume,
   releaseInboundStorageReservation,
   reserveInboundStorage,
   storeResource,
 } from './economy/commands';
 export { createStorageSlots } from './economy/create-economy';
-export { availableForNewSupply, storedQuantity, totalQuantity } from './economy/query';
+export {
+  availableForNewSupply,
+  storageCapacityVolume,
+  storedQuantity,
+  totalQuantity,
+} from './economy/query';
 export { gatherDurationUnits } from './logistics/advance-haul';
 export { startStorageTransfer } from './logistics/advance-recovery';
 export { reassignHaulWorker } from './logistics/commands';
@@ -101,8 +108,9 @@ export type {
   Road,
   RoadCheck,
 } from './construction/types';
-export { harvestCrop, registerPlot, sowCrop } from './agriculture/commands';
+export { harvestCrop, registerPlot, sowCrop, stopResowing } from './agriculture/commands';
 export { fellTree, pickFruit, plantTree, playerSetDestination } from './forestry/commands';
+export { eatFruit, fruitCount } from './forestry/fruit';
 export {
   forestryBlocksCell,
   queryForestryCell,
@@ -150,7 +158,13 @@ export type {
 } from './production/types';
 export { checkLogisticsInvariants } from './logistics/invariants';
 export type { LogisticsViolation } from './logistics/invariants';
-export { dayPhase } from './labor/schedule';
+export {
+  dayPhase,
+  environmentPhase,
+  residentPhase,
+  facilityPhase,
+  inMinuteWindow,
+} from './labor/schedule';
 export type { DayPhase } from './labor/schedule';
 export { canWork, lifeStage } from './population/life';
 export type { LifeStage } from './population/life';
@@ -158,9 +172,18 @@ export { homeApproach } from './housing/assign';
 export { residentActivity, residentPose } from './life/query';
 export type { LifeActivity, LifePose, LifeState, ResidentLife } from './life/types';
 export { LIFE_DEFAULTS } from './life/settings';
-export { advance, realMillisecondsUntil } from './time/advance';
+export type { ProductionEvent } from './production/trace';
+export {
+  automaticSleep,
+  playbackRate,
+  advancePlayback,
+  advance,
+  advanceWithProductionTrace,
+  realMillisecondsUntil,
+} from './time/advance';
 export { pause, resume, setSpeed } from './time/commands';
 export { createPlay } from './time/create-play';
+export { unitsPerTick } from './time/scale';
 export { formatClock, queryTime } from './time/query';
 export { MVP_STAGE } from './time/stage';
 export type {
@@ -189,3 +212,5 @@ export type {
 } from './world/types';
 
 export { hasChanged, returningUniform } from './labor/workplace';
+
+export { cancelProduction, requestOutputTransfer } from './production/batch';

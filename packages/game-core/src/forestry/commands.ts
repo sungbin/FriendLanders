@@ -1,6 +1,5 @@
 import { setDestination } from '../resident/commands';
 import type { CommandResult, GameState } from '../time/types';
-import { absoluteGameMinute } from '../food/sources';
 import { issueForestryId, plantBlock, treesEnabled, type PlantBlock } from './query';
 import { holdsForestryWork } from './query';
 import type { ForestryRejection, ForestryTask } from './types';
@@ -95,52 +94,9 @@ export function fellTree(state: GameState, treeId: string): CommandResult {
   };
 }
 
-/** Reserve fruit harvest for one tree id. The tree stays. */
-export function pickFruit(state: GameState, treeId: string): CommandResult {
-  if (!treesEnabled(state.stage)) {
-    return reject(state, 'trees-disabled');
-  }
-
-  const tree = state.forestry.trees.find((item) => item.id === treeId);
-
-  if (tree === undefined) {
-    return reject(state, 'unknown-tree');
-  }
-
-  const species = state.stage.treeCatalog.find((item) => item.speciesId === tree.speciesId);
-
-  if (species === undefined || species.fruitResourceId === null) {
-    return reject(state, 'not-fruit');
-  }
-
-  if (state.forestry.tasks.some((task) => task.x === tree.x && task.y === tree.y)) {
-    return reject(state, 'reserved');
-  }
-
-  if (
-    state.forestry.yields.some(
-      (pile) => pile.x === tree.x && pile.y === tree.y && pile.quantity > 0,
-    )
-  ) {
-    return reject(state, 'yield-remaining');
-  }
-
-  if (tree.phase !== 'mature') {
-    return reject(state, 'not-mature');
-  }
-
-  const now = absoluteGameMinute(state.time.day, state.time.minuteOfDay, state.stage.ticksPerDay);
-
-  if (tree.fruitReadyAt === null || now < tree.fruitReadyAt) {
-    return reject(state, 'fruit-not-ready');
-  }
-
-  const issued = issueForestryId(state, 'task');
-
-  return {
-    ok: true,
-    state: withTask(issued.state, siteTask(issued.id, tree.x, tree.y, 'pick', tree.id)),
-  };
+/** Old clients cannot order a tree meal into stock. */
+export function pickFruit(state: GameState, _treeId: string): CommandResult {
+  return reject(state, 'onsite-only');
 }
 
 function siteTask(

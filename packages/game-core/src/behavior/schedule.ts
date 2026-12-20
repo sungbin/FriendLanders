@@ -1,9 +1,9 @@
-import { dayPhase } from '../labor/schedule';
+import { residentPhase } from '../labor/schedule';
 import type { GameState } from '../time/types';
 
 /** New labor units start only in the work phase. 17:00 and 23:00 close that gate. */
-export function canStartNewUnit(state: GameState): boolean {
-  return dayPhase(state.stage, state.time.minuteOfDay) === 'work';
+export function canStartNewUnit(state: GameState, residentId: string): boolean {
+  return residentPhase(state, residentId) === 'work';
 }
 
 /**

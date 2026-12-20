@@ -62,7 +62,12 @@ export function isPreferredRoute(
 }
 
 /** Cells to enter after `start`. Empty when start and goal are the same. Null when no route exists. */
-export function findPath(state: GameState, start: GridCoord, goal: GridCoord): GridCoord[] | null {
+export function findPath(
+  state: GameState,
+  start: GridCoord,
+  goal: GridCoord,
+  metric: 'time' | 'distance' = 'time',
+): GridCoord[] | null {
   recordPathSearch();
 
   if (start.x === goal.x && start.y === goal.y) {
@@ -115,7 +120,7 @@ export function findPath(state: GameState, start: GridCoord, goal: GridCoord): G
         continue;
       }
 
-      const step = stepDurationUnits(state, x, y);
+      const step = metric === 'distance' ? 1n : stepDurationUnits(state, x, y);
 
       if (step <= 0n) {
         throw new RangeError('Road step time cannot be represented exactly.');
