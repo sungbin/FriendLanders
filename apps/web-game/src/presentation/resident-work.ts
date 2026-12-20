@@ -1,7 +1,11 @@
+import { gatherDurationUnits } from 'game-core';
 import { hasChanged, returningUniform } from 'game-core';
 import type { GameState } from 'game-core';
 import type { Appearance, WorkRole } from './models/resident-assets';
-export type Activity = Pick<Appearance, 'animation' | 'heldProp'>;
+export type Activity = Pick<Appearance, 'animation' | 'heldProp'> & {
+  castAngle?: number;
+  castProgress?: number;
+};
 import { taskArt, productionArt, legacyRoles, outfits as wardrobe } from './profession-art';
 
 /** Derive visuals from current assignments. No inventory or labor mutation. */
@@ -38,8 +42,23 @@ export function residentWork(state: GameState, visits?: ReadonlyMap<string, stri
   }
   for (const task of state.logistics.activities) {
     if (!task.residentId || task.phase !== 'gathering') continue;
-    const stone =
-      state.logistics.sources.find((s) => s.id === task.sourceId)?.resourceId === 'stone';
+    const source = state.logistics.sources.find((s) => s.id === task.sourceId);
+    if (source?.kind === 'shoal') {
+      const ticks =
+        state.stage.gatheringCatalog.find(
+          (d) => d.naturalKind === source.kind && d.resourceId === source.resourceId,
+        )?.durationTicks ?? 1;
+      const duration = Number(gatherDurationUnits(state.stage)) * ticks;
+      outfits.set(task.residentId, 'fisher');
+      activities.set(task.residentId, {
+        animation: 'idle',
+        heldProp: null,
+        castProgress: Math.min(1, Math.max(0, 1 - Number(task.remainingUnits) / duration)),
+        castAngle: Math.atan2(source.x - task.approach.x, source.y - task.approach.y),
+      });
+      continue;
+    }
+    const stone = source?.resourceId === 'stone';
     if (stone && !visits) outfits.set(task.residentId, 'quarry-worker');
     activities.set(task.residentId, stone ? taskArt.stone : taskArt.timber);
   }

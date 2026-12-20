@@ -145,6 +145,7 @@ export type TimeState = {
 };
 
 export type GameState = {
+  campfires?: readonly import('../life/campfire').Campfire[];
   /** Omitted until a session or work unit exists. */
   behavior?: BehaviorState;
   commutes?: readonly { id: string; facilityId: string }[];

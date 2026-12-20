@@ -6,7 +6,7 @@ export const MIN_SUN_ELEVATION = (12 * Math.PI) / 180;
 export const NOON_SUN_ELEVATION = (62 * Math.PI) / 180;
 
 const DEFAULT_TICKS_PER_DAY = 1_440;
-const SUN_HEIGHT = 20;
+const SUN_DISTANCE = 40;
 
 export type SunDaylight = Readonly<{ start: number; end: number }>;
 
@@ -39,13 +39,21 @@ export function sunDirection(
   };
 }
 
-/** Place the directional light above the camera target for shadow extents. */
-export function sunPositionAbove(target: Readonly<{ x: number; y: number; z: number }>): {
-  x: number;
-  y: number;
-  z: number;
-} {
-  return { x: target.x, y: target.y + SUN_HEIGHT, z: target.z };
+/**
+ * Place the directional light on the sun side of the camera target.
+ * Shadow maps follow both direction and position, so a low night sun cannot sit
+ * straight overhead while the light travels sideways.
+ */
+export function sunLightPosition(
+  target: Readonly<{ x: number; y: number; z: number }>,
+  direction: SunDirection,
+  distance = SUN_DISTANCE,
+): { x: number; y: number; z: number } {
+  return {
+    x: target.x - direction.x * distance,
+    y: target.y - direction.y * distance,
+    z: target.z - direction.z * distance,
+  };
 }
 
 function wrapMinute(minuteOfDay: number, ticksPerDay: number): number {

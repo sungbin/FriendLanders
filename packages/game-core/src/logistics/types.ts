@@ -5,6 +5,10 @@ import type { GridCoord } from '../world/types';
  * Provisional content. This is not an approved species or yield table.
  */
 export type GatheringDefinition = {
+  durationTicks?: number;
+  connectedTerrain?: string;
+  exclusiveApproach?: boolean;
+  deliverToWorkplace?: boolean;
   facilityKind: string;
   resourceId: string;
   naturalKind: string;

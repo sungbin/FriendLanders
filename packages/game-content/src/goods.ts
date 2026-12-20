@@ -19,8 +19,11 @@ export const titles: Record<string, string> = {
   food: '식량',
   plank: '판자',
   wheat: '밀',
+  campfire: '모닥불',
+  'fishing-hut': '낚시 오두막',
+  fish: '생선',
   apple: '사과',
 };
 
-export const FOOD_ITEM_IDS = ['wheat', 'carrot', 'apple', 'food'] as const;
+export const FOOD_ITEM_IDS = ['wheat', 'carrot', 'apple', 'fish', 'food'] as const;
 export const TOWN_GOODS = ['wood', 'stone', 'plank', 'wheat', 'carrot', 'apple'] as const;

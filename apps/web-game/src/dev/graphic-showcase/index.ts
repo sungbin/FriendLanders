@@ -330,7 +330,7 @@ export async function startShowcase() {
         const w = canvas.clientWidth,
           h = canvas.clientHeight;
         const list = items();
-        const keep = tab.id === 'G03' || tab.id === 'G07';
+        const keep = tab.id === 'G07';
         const top = keep
           ? Math.max(3.04, (5.45 * h) / w) / zoom
           : fitTop(placeCells(list.length, tab.layout), tab.layout, w, h, zoom);

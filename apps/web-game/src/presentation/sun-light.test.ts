@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { DEFAULT_DAYLIGHT, sunDirection, type SunDirection } from './sun-light';
+import { DEFAULT_DAYLIGHT, sunDirection, sunLightPosition, type SunDirection } from './sun-light';
 
 const TICKS = 1_440;
 
@@ -62,5 +62,14 @@ describe('sunDirection', () => {
 
     expect(midnight.y).toBeLessThan(0);
     expect(Math.hypot(midnight.x, midnight.y, midnight.z)).toBeCloseTo(1, 5);
+  });
+
+  it('places the midnight light on the sun side of the target', () => {
+    const midnight = sunDirection(0, TICKS, DEFAULT_DAYLIGHT);
+    const position = sunLightPosition({ x: 4, y: 0, z: 6 }, midnight);
+
+    expect(position.y).toBeGreaterThan(0);
+    expect(position.z).toBeGreaterThan(6);
+    expect(position.x).toBeCloseTo(4 - midnight.x * 40, 5);
   });
 });

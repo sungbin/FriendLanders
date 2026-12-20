@@ -1,3 +1,6 @@
+import { campfireModel } from '../../presentation/models/campfire';
+import { fishingGear } from '../../presentation/models/fishing';
+import { carryFish } from '../../presentation/models/catch';
 import { townCapacity, townDisplayCapacity } from '../../application/storage-settings';
 import { bayCount } from '../../presentation/stock/packing';
 import { distribute } from './facts';
@@ -13,6 +16,7 @@ import {
   type Mesh,
 } from '@babylonjs/core';
 import {
+  residentFigureHeight,
   sampleAppearance,
   type Appearance,
   type WorkRole,
@@ -72,6 +76,7 @@ const work: [
   ['수확', 'farmer', 'harvest-with-sickle', 'sickle', 'wheat-mature', 0.4],
   ['제재', 'sawmill', 'sawmill-work', 'plank', 'log-pile', 0.66],
   ['식재', 'forester', 'plant-sapling', null, 'pine-sapling', 0.34],
+  ['낚시', 'fisher', 'idle', null, 'water', 1],
   ['철거 · 망치', 'builder', 'hammer', 'hammer', 'rock', 0.48],
 ];
 const stages: [string, CropVisual['phase'], number][] = [
@@ -89,6 +94,7 @@ const outfits: [string, WorkRole | null][] = [
   ['채석공', 'quarry-worker'],
   ['제재공', 'sawmill'],
   ['임업인', 'forester'],
+  ['낚시꾼', 'fisher'],
   ['운반자 · 미지원', null],
 ];
 
@@ -246,11 +252,57 @@ function lot(kind: string, role: EntityLayout['role'], width: number, depth: num
   };
 }
 
+function fisherStation(
+  kit: Kit,
+  root: TransformNode,
+  name: string,
+  action: 'idle' | 'cast' | 'carry',
+): Station {
+  const cast = action === 'cast';
+  const person = actor(kit, root, cast ? -0.56 : 0, cast ? 0.34 : 0.05);
+  if (cast) {
+    const pond = MeshBuilder.CreateCylinder(
+      'pond',
+      { diameter: 0.84, height: 0.016, tessellation: 12 },
+      kit.scene,
+    );
+    pond.parent = root;
+    pond.position.set(0.4, 0, -0.27);
+    pond.material = kit.material('#50baba');
+  }
+  return {
+    name,
+    root,
+    update(figure, time) {
+      const adult = figure !== 'child';
+      if (person.metadata?.figure !== figure) {
+        person.metadata?.fishingKit?.dispose();
+        person.metadata?.catchBox?.dispose();
+      }
+      const loaded = adult && action === 'carry';
+      pose(
+        person,
+        {
+          figure,
+          outfit: adult ? 'fisher' : null,
+          animation: loaded ? 'walk' : 'idle',
+          heldProp: null,
+        },
+        time,
+      );
+      person.metadata.activity = adult && cast ? { castProgress: (time % 4) / 4 } : undefined;
+      fishingGear(kit.ctx, person, residentFigureHeight(figure), adult, cast ? 2.13 : undefined);
+      carryFish(kit.ctx, person, loaded);
+    },
+  };
+}
+
 function createG01(kit: Kit): Station[] {
   const { tab, cells } = cellsOf('G01', outfits.length);
   return outfits.map(([name, outfit], i) => {
     const cell = cells[i]!;
     const root = tile(kit, name, cell.x, cell.z, tab.layout.tile);
+    if (outfit === 'fisher') return fisherStation(kit, root, name, 'idle');
     const person = actor(kit, root, 0, 0.05);
     return {
       name,
@@ -300,8 +352,11 @@ function createG02(kit: Kit): Station[] {
 }
 
 function createG03(kit: Kit): Station[] {
+  const { tab, cells } = cellsOf('G03', work.length);
   return work.map(([name, outfit, animation, heldProp, id, size], i) => {
-    const root = tile(kit, name, ((i % 4) - 1.5) * 2.55, (0.5 - Math.floor(i / 4)) * 3.48, 1.88);
+    const cell = cells[i]!;
+    const root = tile(kit, name, cell.x, cell.z, tab.layout.tile);
+    if (outfit === 'fisher') return fisherStation(kit, root, name, 'cast');
     const person = new TransformNode('actor', kit.scene),
       target = new TransformNode('target', kit.scene);
     person.parent = target.parent = root;
@@ -340,6 +395,15 @@ function createG04(kit: Kit): Station[] {
     sapling: boolean;
     adultOnly: boolean;
   }[] = [
+    {
+      name: '생선 운반',
+      outfit: 'fisher',
+      animation: 'walk',
+      heldProp: null,
+      token: null,
+      sapling: false,
+      adultOnly: true,
+    },
     {
       name: '원목 운반',
       outfit: 'lumberjack',
@@ -417,6 +481,7 @@ function createG04(kit: Kit): Station[] {
   return items.map((item, i) => {
     const cell = cells[i]!;
     const root = tile(kit, item.name, cell.x, cell.z, tab.layout.tile);
+    if (item.outfit === 'fisher') return fisherStation(kit, root, item.name, 'carry');
     const person = actor(kit, root, 0, 0.05);
     const hold = new TransformNode(item.name + '-hold', kit.scene);
     hold.parent = person;
@@ -480,6 +545,8 @@ async function createG05(kit: Kit): Promise<Station[]> {
       d,
       role: 'facility' as const,
     })),
+    { name: '모닥불 · 꺼짐', kind: 'campfire', role: 'facility', w: 1, d: 1, empty: true },
+    { name: '모닥불 · 불멍', kind: 'campfire', role: 'facility', w: 1, d: 1 },
     { name: '건설 중 · 주문 비계', kind: 'simple-facility', role: 'order', w: 2, d: 1 },
     {
       name: '제재소 · 빈 상태',
@@ -498,6 +565,11 @@ async function createG05(kit: Kit): Promise<Station[]> {
       const model = new TransformNode(item.kind, kit.scene);
       model.parent = root;
       model.scaling.setAll(0.72);
+      if (item.kind === 'campfire') {
+        model.scaling.setAll(1.65);
+        campfireModel(kit.ctx, model).setEnabled(!item.empty);
+        return { name: item.name, root };
+      }
       if (item.kind === 'forestry-office') {
         await attachNursery(model);
         return { name: item.name, root };

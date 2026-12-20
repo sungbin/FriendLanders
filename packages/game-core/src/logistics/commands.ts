@@ -37,12 +37,24 @@ function copyDefinitions(stage: StageDefinition): readonly GatheringDefinition[]
         throw new RangeError('Gathering definitions must be unique.');
       }
 
+      if (
+        definition.durationTicks !== undefined &&
+        (!Number.isSafeInteger(definition.durationTicks) || definition.durationTicks < 1)
+      )
+        throw new RangeError('Gathering duration must be a positive tick count');
+      if (definition.connectedTerrain !== undefined)
+        requireText(definition.connectedTerrain, 'Connected terrain');
+      if (
+        definition.deliverToWorkplace &&
+        !stage.facilityCatalog.some(
+          (f) =>
+            f.kind === definition.facilityKind &&
+            f.outputStore?.resourceId === definition.resourceId,
+        )
+      )
+        throw new RangeError('Gathering requires matching workplace output storage');
       seen.add(key);
-      return Object.freeze({
-        facilityKind: definition.facilityKind,
-        resourceId: definition.resourceId,
-        naturalKind: definition.naturalKind,
-      });
+      return Object.freeze({ ...definition });
     }),
   );
 }

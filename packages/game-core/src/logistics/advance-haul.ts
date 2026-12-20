@@ -48,6 +48,13 @@ export function gatherDurationUnits(stage: StageDefinition): bigint {
   return unitsPerTick(stage.realSecondsPerDay, stage.ticksPerDay);
 }
 
+function workDuration(state: GameState, facilityId: string, sourceId: string) {
+  const source = state.logistics.sources.find((s) => s.id === sourceId);
+  const job = definitionsFor(state, facilityId).find(
+    (d) => d.naturalKind === source?.kind && d.resourceId === source.resourceId,
+  );
+  return gatherDurationUnits(state.stage) * BigInt(job?.durationTicks ?? 1);
+}
 export function advanceHaul(
   state: GameState,
   elapsedUnits: bigint,
@@ -260,6 +267,12 @@ function stepResidentHaul(
   return startGather(state, resident);
 }
 
+function gatherRule(state: GameState, activity: GatherActivity) {
+  const source = state.logistics.sources.find((s) => s.id === activity.sourceId);
+  return definitionsFor(state, activity.laborFacilityId).find(
+    (d) => d.naturalKind === source?.kind && d.resourceId === source.resourceId,
+  );
+}
 function stepTowardSource(
   state: GameState,
   resident: Resident,
@@ -287,13 +300,17 @@ function stepTowardSource(
     }
 
     const walked = setDestination(state, resident.id, activity.approach);
-    return walked.ok ? walked.state : state;
+    return walked.ok
+      ? walked.state
+      : gatherRule(state, activity)?.exclusiveApproach
+        ? dropActivity(state, resident.id)
+        : state;
   }
 
   return putActivity(state, {
     ...activity,
     phase: 'gathering',
-    remainingUnits: gatherDurationUnits(state.stage),
+    remainingUnits: workDuration(state, activity.laborFacilityId, activity.sourceId),
     remainingFraction: 0,
   });
 }
@@ -401,15 +418,24 @@ function startGather(state: GameState, resident: Resident): GameState {
     return state;
   }
 
-  const source = chooseSource(state, resident, post.definitions);
+  // Avoid path searches over the entire region when every eligible destination is full.
+  const available = post.definitions.filter(
+    (d) =>
+      !d.deliverToWorkplace ||
+      acceptingSlots(state, post.facilityId, d.resourceId).length > 0 ||
+      state.economy.storage.some(
+        (s) => acceptingSlots(state, s.facilityId, d.resourceId).length > 0,
+      ),
+  );
+  if (!available.length) return state;
+  const source = chooseSource(state, resident, available, post.facilityId);
 
   if (source === null) {
     return state;
   }
 
-  const resourceId = state.logistics.sources.find(
-    (item) => item.id === source.sourceId,
-  )?.resourceId;
+  const target = state.logistics.sources.find((item) => item.id === source.sourceId);
+  const resourceId = target?.resourceId;
 
   if (resourceId === undefined) {
     return state;
@@ -429,8 +455,13 @@ function startGather(state: GameState, resident: Resident): GameState {
     return state;
   }
 
+  const targetKind = target?.kind;
+  const local = post.definitions.find(
+    (d) => d.naturalKind === targetKind && d.resourceId === resourceId,
+  )?.deliverToWorkplace;
   const issued = issueHaulTaskId(state);
   const claimed = claimInboundCapacity(issued.state, {
+    preferredFacilityId: local ? post.facilityId : undefined,
     haulTaskId: issued.haulTaskId,
     resourceId,
     quantity: GATHER_QUANTITY,
@@ -439,6 +470,8 @@ function startGather(state: GameState, resident: Resident): GameState {
   const reservation = claimed.reservation;
 
   if (reservation === null) {
+    // No haul exists yet. Retry when either the workplace or a warehouse has room.
+    if (local) return state;
     return putActivity(claimed.state, {
       id: issued.haulTaskId,
       residentId: null,
@@ -470,7 +503,7 @@ function startGather(state: GameState, resident: Resident): GameState {
     storageId: reservation.destinationFacilityId,
     slotId: reservation.destinationSlotId,
     approach: source.cell,
-    remainingUnits: arrived ? gatherDurationUnits(walked.state.stage) : 0n,
+    remainingUnits: arrived ? workDuration(walked.state, post.facilityId, source.sourceId) : 0n,
     remainingFraction: 0,
   });
 }
@@ -519,9 +552,10 @@ function resumeReservedGather(
   const walked = setDestination(state, resident.id, activity.approach);
 
   if (!walked.ok) {
-    return state;
+    return gatherRule(state, activity)?.exclusiveApproach
+      ? dropActivity(state, resident.id)
+      : state;
   }
-
   const arrived = idleOnResident(walked.state, resident.id, activity.approach);
 
   return putActivity(walked.state, {
@@ -529,7 +563,9 @@ function resumeReservedGather(
     phase: arrived ? 'gathering' : 'to-source',
     storageId: reservation.destinationFacilityId,
     slotId: reservation.destinationSlotId,
-    remainingUnits: arrived ? gatherDurationUnits(walked.state.stage) : 0n,
+    remainingUnits: arrived
+      ? workDuration(walked.state, activity.laborFacilityId, activity.sourceId)
+      : 0n,
     remainingFraction: 0,
   });
 }
@@ -736,40 +772,60 @@ function deposit(state: GameState, activity: GatherActivity, carry: Carry): Game
   return committed.ok ? committed.state : null;
 }
 
+// Follow orthogonal water connectivity from this workplace. No shoreline data is stored.
+export function connectedTerrainCells(state: GameState, facilityId: string, terrainKind: string) {
+  const site = state.construction.facilities.find((f) => f.id === facilityId);
+  const { width, height, terrain } = state.world;
+  const cells = new Set<number>();
+  function visit(x: number, y: number) {
+    if (x >= 0 && x < width && y >= 0 && y < height && terrain[y * width + x]?.kind === terrainKind)
+      cells.add(y * width + x);
+  }
+  function expand(x: number, y: number) {
+    visit(x + 1, y);
+    visit(x - 1, y);
+    visit(x, y + 1);
+    visit(x, y - 1);
+  }
+  for (const c of site?.cells ?? []) expand(c.x, c.y);
+  for (const i of cells) expand(i % width, Math.floor(i / width));
+  return cells;
+}
 function chooseSource(
   state: GameState,
   resident: Resident,
   definitions: readonly GatheringDefinition[],
+  facilityId: string,
 ): { sourceId: string; cell: GridCoord; cost: bigint } | null {
+  const regions = new Map<string, Set<number>>();
   let best: { sourceId: string; cell: GridCoord; cost: bigint } | null = null;
 
   for (const source of state.logistics.sources) {
-    if (source.kind === 'rock' && state.logistics.activities.some((a) => a.sourceId === source.id))
-      continue;
-    if (source.quantity < GATHER_QUANTITY) {
-      continue;
-    }
-
-    const matches = definitions.some(
-      (definition) =>
-        definition.resourceId === source.resourceId && definition.naturalKind === source.kind,
+    const job = definitions.find(
+      (d) => d.resourceId === source.resourceId && d.naturalKind === source.kind,
     );
-
-    if (!matches) {
+    if (!job || source.quantity < GATHER_QUANTITY) continue;
+    if (
+      (source.kind === 'rock' || job.exclusiveApproach) &&
+      state.logistics.activities.some((a) => a.sourceId === source.id)
+    )
       continue;
+    const terrain = job.connectedTerrain;
+    if (terrain) {
+      let region = regions.get(terrain);
+      if (!region) {
+        region = connectedTerrainCells(state, facilityId, terrain);
+        regions.set(terrain, region);
+      }
+      if (!region.has(source.y * state.world.width + source.x)) continue;
     }
-
-    const approach = bestApproach(
-      state,
-      resident.cell,
-      [{ x: source.x, y: source.y }],
-      new Set([cellKey(source.x, source.y)]),
-    );
-
-    if (approach === null) {
-      continue;
-    }
-
+    const blocked = new Set([cellKey(source.x, source.y)]);
+    if (job.exclusiveApproach)
+      for (const a of state.logistics.activities)
+        if (a.phase !== 'to-storage' && a.phase !== 'awaiting-storage')
+          blocked.add(cellKey(a.approach.x, a.approach.y));
+    const approach = bestApproach(state, resident.cell, [source], blocked);
+    if (approach === null) continue;
     if (
       best === null ||
       approach.cost < best.cost ||

@@ -72,7 +72,7 @@ export function landscapeData(view: Pick<World, 'width' | 'height' | 'cells'>) {
       let base = col;
       if (dist(x, z) === 0) {
         const kind = edge(x, z);
-        base = kind === 'water' ? 0x5491bb : kind === 'restricted' ? 0xbe9e65 : 0x8fa969;
+        base = kind === 'restricted' ? 0xbe9e65 : 0x8fa969;
       }
       colors.push(
         (((base >> 16) & 255) * shade) / 255,

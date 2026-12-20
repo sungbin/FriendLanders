@@ -1,3 +1,4 @@
+import { CAMPFIRE_START } from '../life/campfire';
 import { collectProduction } from '../production/trace';
 import { pruneBlocks } from '../behavior/fingerprint';
 import { runWorkFrame } from '../work/frame';
@@ -190,6 +191,9 @@ function advanceUnits(state: GameState, converted: Moment): AdvanceResult {
         cut = duration;
         slice = 'open';
       }
+    }
+    if (phaseBefore === 'rest' && current.campfires?.some((fire) => fire.on)) {
+      event(now - current.time.minuteOfDay + CAMPFIRE_START);
     }
     for (const meal of current.food.residents) event(meal.hungryAt);
     for (const pot of current.nursery?.pots ?? []) {

@@ -106,7 +106,8 @@ export async function loadResidentFigures(scene: Scene): Promise<void> {
   const models = new Map<string, AssetContainer>();
   workModels.set(scene, models);
   requested.set(scene, new Set());
-  const graphic = import.meta.env.DEV && new URLSearchParams(location.search).has('graphicShowcase');
+  const graphic =
+    import.meta.env.DEV && new URLSearchParams(location.search).has('graphicShowcase');
   if (graphic || demo === '5' || demo === '6' || demo === '7' || demo === '9') {
     await Promise.all(
       workUrls
@@ -248,6 +249,14 @@ export function setCarriedLog(root: TransformNode, active: boolean, seedling = f
   return active;
 }
 
+// Some sleep exports include a 200 x 200 staging floor. It shares the
+// terrain's depth when the sleeper is placed at foot height.
+export function excludeSleepFloor(mesh: AbstractMesh): void {
+  if (!/^sand(?:\.\d+)?$/.test(mesh.material?.name ?? '')) return;
+  const half = mesh.getBoundingInfo().boundingBox.extendSize;
+  if (half.y < 0.001 && half.x >= 50 && half.z >= 50) mesh.setEnabled(false);
+}
+
 export function playResidentMotion(root: TransformNode, moving: boolean, sleeping = false): void {
   const motion = root.metadata?.motion as ResidentMotion | undefined;
 
@@ -298,6 +307,7 @@ export function playResidentMotion(root: TransformNode, moving: boolean, sleepin
     );
     for (const node of motion.sleeper.rootNodes) {
       node.parent = root;
+      for (const mesh of node.getChildMeshes()) excludeSleepFloor(mesh);
     }
     for (const mesh of root.getChildMeshes(false)) {
       if (mesh.name.includes('/sleep-z-')) {
@@ -408,7 +418,7 @@ function template(figure: ResidentFigure): Template {
 }
 
 export type WorkRole =
-  'forester' | 'builder' | 'lumberjack' | 'sawmill' | 'farmer' | 'quarry-worker';
+  'fisher' | 'forester' | 'builder' | 'lumberjack' | 'sawmill' | 'farmer' | 'quarry-worker';
 export type Appearance = {
   figure: ResidentFigure;
   outfit: WorkRole | null;

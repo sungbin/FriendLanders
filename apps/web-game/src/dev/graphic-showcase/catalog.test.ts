@@ -46,9 +46,9 @@ describe('graphic showcase catalog', () => {
   });
 
   it('places every station of a group on the shared grid', () => {
-    const cells = placeCells(8, TABS[2]!.layout);
-    expect(cells).toHaveLength(8);
-    expect(new Set(cells.map((cell) => cell.x + ':' + cell.z)).size).toBe(8);
+    const cells = placeCells(9, TABS[2]!.layout);
+    expect(cells).toHaveLength(9);
+    expect(new Set(cells.map((cell) => cell.x + ':' + cell.z)).size).toBe(9);
     expect(placeCells(6, TABS[1]!.layout)).toHaveLength(6);
     expect(placeCells(30, TABS[5]!.layout)).toHaveLength(30);
     expect(TABS[5]!.layout.cols).toBe(5);
@@ -85,7 +85,7 @@ describe('graphic showcase catalog', () => {
 it('G05 fits all buildings and both state examples, including the 2×3 forestry office', () => {
   const { cols, rows } = tabById('G05').layout;
   expect(buildings['forestry-office']).toEqual(['임업소', 2, 3]);
-  expect(cols * rows).toBeGreaterThanOrEqual(Object.keys(buildings).length + 2);
+  expect(cols * rows).toBeGreaterThanOrEqual(Object.keys(buildings).length + 4);
 });
 
 it('limits filtering to the warehouse and leaves nursery beds independent of stock', () => {

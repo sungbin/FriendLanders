@@ -2,6 +2,7 @@ import type { WorkRole } from './models/resident-assets';
 import { professions } from '../../../../packages/game-content/src/professions';
 export const productionArt = { sawmill: { animation: 'sawmill-work', heldProp: 'plank' } } as const;
 export const outfits: Readonly<Record<string, WorkRole>> = {
+  fisher: 'fisher',
   builder: 'builder',
   lumberjack: 'lumberjack',
   sawyer: 'sawmill',

@@ -1,7 +1,8 @@
 import type { GridCoord, Rotation } from '../world/types';
 
 export type FacilityDefinition = {
-  outputStore?: { resourceId: string; capacity: number };
+  adjacentTerrain?: string;
+  outputStore?: { resourceId: string; capacity: number; autoTransfer?: boolean };
   kind: string;
   width: number;
   depth: number;

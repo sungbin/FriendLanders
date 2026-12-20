@@ -570,7 +570,7 @@ function dropTask(state: GameState, residentId: string): GameState {
   };
 }
 
-function setIntake(
+export function setIntake(
   state: GameState,
   residentId: string,
   lastMealAt: number,

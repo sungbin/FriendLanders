@@ -64,6 +64,22 @@ export function checkFacilityPlacement(
     }
   }
 
+  if (
+    definition.adjacentTerrain !== undefined &&
+    !cells.some(({ x, y }) =>
+      [
+        [1, 0],
+        [-1, 0],
+        [0, 1],
+        [0, -1],
+      ].some(
+        ([dx, dy]) =>
+          inspectCell(world, construction, x + dx!, y + dy!).terrainKind ===
+          definition.adjacentTerrain,
+      ),
+    )
+  )
+    return { ok: false, reason: 'not-buildable', cells };
   return { ok: true, cells };
 }
 

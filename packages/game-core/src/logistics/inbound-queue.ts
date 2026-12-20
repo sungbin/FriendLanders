@@ -13,6 +13,7 @@ export type InboundClaim = {
   quantity: number;
   resident: Resident;
   excludeFacilityId?: string;
+  preferredFacilityId?: string;
 };
 
 /**
@@ -165,14 +166,34 @@ function takeSpace(
   const gather = state.logistics.activities.find(
     (a) => a.id === claim.haulTaskId && a.phase !== 'to-storage',
   );
+  const source = gather && state.logistics.sources.find((s) => s.id === gather.sourceId);
+  const workplace =
+    gather && state.construction.facilities.find((f) => f.id === gather.laborFacilityId);
+  const local =
+    source &&
+    workplace &&
+    state.stage.gatheringCatalog.some(
+      (d) =>
+        d.facilityKind === workplace.kind &&
+        d.naturalKind === source.kind &&
+        d.resourceId === source.resourceId &&
+        d.deliverToWorkplace,
+    );
+  const preferred = claim.preferredFacilityId ?? (local ? workplace.id : undefined);
   const origin = goods ?? gather?.approach;
-  return takeSpaceExcluding(
-    state,
-    origin
-      ? { ...claim, resident: { ...claim.resident, cell: { x: origin.x, y: origin.y } } }
-      : claim,
-    excluded,
-  );
+  const request = origin
+    ? { ...claim, resident: { ...claim.resident, cell: { x: origin.x, y: origin.y } } }
+    : claim;
+  if (preferred) {
+    // Try the home workplace first. Overflow may go to a warehouse, never another workplace.
+    const others = new Set(excluded);
+    for (const f of state.construction.facilities) if (f.id !== preferred) others.add(f.id);
+    const held = takeSpaceExcluding(state, request, others);
+    if (held) return held;
+    for (const f of state.construction.facilities)
+      if (!state.economy.storage.some((s) => s.facilityId === f.id)) excluded.add(f.id);
+  }
+  return takeSpaceExcluding(state, request, excluded);
 }
 
 function takeSpaceExcluding(

@@ -23,7 +23,7 @@ it('gives the town warehouse one shared capacity of 240', () => {
   const stage = townStage(MVP_STAGE, false);
   expect(stage.storageCatalog[0]).toMatchObject({
     facilityKind: 'storage',
-    slotCount: 6,
+    slotCount: 7,
     sharedCapacityVolume: 240,
   });
   expect(MVP_STAGE.storageCatalog[0]?.sharedCapacityVolume).toBeUndefined();
@@ -31,7 +31,7 @@ it('gives the town warehouse one shared capacity of 240', () => {
 
   const play = townPlay();
   expect(storageCapacityVolume(play, 'storage-1')).toBe(240);
-  expect(play.economy.storage[0]?.slots).toHaveLength(6);
+  expect(play.economy.storage[0]?.slots).toHaveLength(7);
   expect(storedQuantity(play, 'wood')).toBe(24);
   expect(storedQuantity(play, 'stone')).toBe(16);
   expect(storedQuantity(play, 'wheat')).toBe(8);

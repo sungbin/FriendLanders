@@ -9,7 +9,7 @@ import { anyShift } from '../labor/schedule';
 import { yieldWanderToWork } from '../life/advance';
 import { visitWorkplaces } from '../labor/workplace';
 import { advanceHaul } from '../logistics/advance-haul';
-import { advanceRecovery } from '../logistics/advance-recovery';
+import { advanceRecovery, dispatchStoredOutput } from '../logistics/advance-recovery';
 import { queueRecoveryWaits } from '../logistics/advance-recovery';
 import { assignInboundWorkers } from '../logistics/schedule-inbound';
 import { advanceProduction } from '../production/progress';
@@ -35,6 +35,7 @@ export function runWorkFrame(
   current = advanceAgriculture(current, open, elapsedUnits, elapsedFraction);
   current = advanceForestry(current, open, elapsedUnits, elapsedFraction);
   current = advanceRecovery(current);
+  if (open) current = dispatchStoredOutput(current);
   current = advanceNursery(current);
   return pass === 'settle' ? current : runWorkUnits(current, elapsedUnits, elapsedFraction, pass);
 }

@@ -13,6 +13,7 @@ export const BUILD_CATEGORIES = [
 export type BuildCategoryId = (typeof BUILD_CATEGORIES)[number]['id'];
 
 const KIND_CATEGORY: Record<string, BuildCategoryId> = {
+  campfire: 'need',
   storage: 'basic',
   hall: 'basic',
   'fixed-block': 'basic',
@@ -23,6 +24,7 @@ const KIND_CATEGORY: Record<string, BuildCategoryId> = {
   'test-gather': 'workshop',
   lumbercamp: 'workshop',
   quarry: 'workshop',
+  'fishing-hut': 'food',
   farm: 'food',
   'forestry-office': 'workshop',
   road: 'road',

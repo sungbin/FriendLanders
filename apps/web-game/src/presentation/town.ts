@@ -1,3 +1,5 @@
+import { toggleFire, fireHours, fireLit } from 'game-core';
+import { connectedTerrainCells } from 'game-core';
 import { addLandscape } from './landscape';
 import { glyph, hut } from './town-icons';
 import { createFocus } from './town-focus';
@@ -351,6 +353,10 @@ export function mountTown(
   function act(a: string) {
     const s = session(),
       v = state();
+    if (a === 'fire-on' || a === 'fire-grill') {
+      s.replaceState(toggleFire(v, detail.slice(9), a === 'fire-on' ? 'on' : 'grill'));
+      return;
+    }
     if (a.startsWith('category:')) {
       const next = a.slice(9);
       if (BUILD_CATEGORIES.some((item) => item.id === next)) category = next as BuildCategoryId;
@@ -823,6 +829,63 @@ export function mountTown(
           ? '<p>묘목은 건설 메뉴의 나무에서 지정합니다.</p>'
           : btn('fell', '벌목 구역 지정'));
     }
+    if (o.kind === 'campfire') {
+      const fire = v.campfires?.find((x) => x.id === o.id);
+      const lit = fire && fireLit(v, fire);
+      const count =
+        fire?.seats.filter((a) =>
+          v.residents.some(
+            (r) =>
+              r.id === a.id &&
+              r.status === 'idle' &&
+              r.cell.x === a.cell.x &&
+              r.cell.y === a.cell.y,
+          ),
+        ).length ?? 0;
+      const status = !fire?.on
+        ? '꺼짐'
+        : !fireHours(v)
+          ? '밤 대기'
+          : lit
+            ? '불멍 중'
+            : fire.seats.length
+              ? '이동 중'
+              : '주민 또는 목재 대기';
+      body +=
+        '<p>' +
+        status +
+        ' · ' +
+        (fireHours(v) ? count : 0) +
+        '/2명</p>' +
+        btn('fire-on', '불멍 · ' + (fire?.on ? 'ON' : 'OFF'), fire?.on ? 'on' : '') +
+        btn('fire-grill', '생선 굽기 · ' + (fire?.grill ? 'ON' : 'OFF'), fire?.grill ? 'on' : '') +
+        '<p>19시부터 취침 전 · 하루 목재 1개</p>' +
+        (fire?.mealDay === v.time.day
+          ? '<p>' +
+            (fire.diner && v.residents.some((r) => r.id === fire.diner)
+              ? person(fire.diner) + ' · '
+              : '') +
+            '구운 생선 1인분 섭취 완료</p>'
+          : fire?.grill
+            ? '<p>불멍 중 생선 1개로 1인분</p>'
+            : '');
+    }
+    if (o.kind === 'fishing-hut') {
+      const pond = connectedTerrainCells(v, o.id, 'water');
+      const remaining = v.logistics.sources
+        .filter((item) => item.kind === 'shoal' && pond.has(item.y * v.world.width + item.x))
+        .reduce((sum, item) => sum + item.quantity, 0);
+      const amount =
+        v.production.outputBuffer.find((b) => b.facilityId === o.id && b.resourceId === 'fish')
+          ?.quantity ?? 0;
+      const capacity = v.stage.facilityCatalog.find((f) => f.kind === o.kind)?.outputStore
+        ?.capacity;
+      body +=
+        '<p>연못의 생선 ' +
+        remaining +
+        (capacity ? ' · 보관 ' + amount + ' / ' + capacity : '') +
+        '</p>';
+    }
     if (o.kind === 'quarry') {
       const sources = s.queryGatherSources().filter((x) => x.resourceId === 'stone');
       body +=
@@ -909,10 +972,7 @@ export function mountTown(
       glyph.people +
         metrics.population +
         '<i></i>' +
-        glyph.house +
-        housing.occupied +
-        ' / ' +
-        housing.capacity,
+        glyph.house + housing.capacity,
     );
     population.title =
       '주민 ' +
@@ -1036,6 +1096,7 @@ export function mountTown(
             '<strong>' +
             placing +
             '</strong>' +
+            (choice === 'fishing-hut' ? '<span>물가에 배치</span>' : '') +
             costs +
             (v.stage.facilityCatalog.find((f) => f.kind === choice)?.rotationAllowed
               ? iconButton('rotate', '회전', glyph.rotate)

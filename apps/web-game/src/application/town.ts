@@ -1,3 +1,5 @@
+import { campfire, campfireCost } from '../../../../packages/game-content/src/campfire';
+import { withFishing } from './fishing';
 import { stoneGather } from '../../../../packages/game-content/src/professions';
 import { applyTownBalance, productTownBalance } from './town-balance';
 import { cancelTargets, type GameState, type StageDefinition } from 'game-core';
@@ -80,7 +82,12 @@ export function townStage(
 ): StageDefinition {
   const built = distinguishTownGoods(baseTownStage(base, demo));
   const balance = productTownBalance(built.stageId, override);
-  return applyTownBalance(built, balance);
+  const town = withFishing(applyTownBalance(built, balance), demo);
+  return {
+    ...town,
+    facilityCatalog: [...town.facilityCatalog, campfire],
+    constructionCatalog: [...town.constructionCatalog, campfireCost],
+  };
 }
 
 // Village 10's fixed scenario still uses the aggregate food id and four storage slots.

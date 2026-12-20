@@ -1,3 +1,4 @@
+import { cleanFires, visitFire } from './campfire';
 import { hasActiveUnit } from '../behavior/ownership';
 import { canSearchFood, edibleSupply } from '../food/sources';
 import { homeApproach } from '../housing/assign';
@@ -15,9 +16,9 @@ import { isCarrying, holdsWork } from './query';
 import { lifeRoll, lifeSettings } from './settings';
 import type { LifeKind, ResidentLife } from './types';
 
-/** One pass of wander, return, and sleep. Does not assign labor or eat. */
+/** One pass of wander, return, and sleep. Includes evening campfire visits before the trip home. */
 export function settleLife(state: GameState, allowWander = true): GameState {
-  const aligned = alignLife(state);
+  const aligned = alignLife(cleanFires(state));
   let current = aligned;
   let residents = aligned.residents;
   let records = aligned.life.residents;
@@ -42,7 +43,7 @@ export function settleLife(state: GameState, allowWander = true): GameState {
     current = { ...current, residents, life: { residents: records } };
   }
 
-  return current.residents === state.residents && current.life === state.life ? state : current;
+  return current;
 }
 
 export function initialLife(residents: readonly { id: string }[]): GameState['life'] {
@@ -115,6 +116,19 @@ function decide(
   }
 
   if (phase === 'rest') {
+    if (record.kind !== 'return' && allowWander && state.campfires?.length) {
+      const route = homeRoute(state, resident);
+      if (route.length === null || state.time.minuteOfDay < departureMinute(state, route.length)) {
+        const visit = visitFire(state, resident);
+        if (visit === state && record.kind === 'wander') return null;
+        if (visit)
+          return {
+            state: visit,
+            record:
+              record.kind === 'wander' ? record : { ...record, kind: 'wander', waitUntil: null },
+          };
+      }
+    }
     const headed = headHome(state, resident, record, false);
 
     if (headed !== null) {

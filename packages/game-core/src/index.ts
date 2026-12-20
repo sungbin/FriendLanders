@@ -1,3 +1,4 @@
+export {toggleFire,fireHours,fireLit} from './life/campfire';
 export {
   createFacilityLabor,
   rebalanceLabor,
@@ -214,3 +215,5 @@ export type {
 export { hasChanged, returningUniform } from './labor/workplace';
 
 export { cancelProduction, requestOutputTransfer } from './production/batch';
+
+export { connectedTerrainCells } from './logistics/advance-haul';

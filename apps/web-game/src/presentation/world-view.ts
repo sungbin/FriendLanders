@@ -1,3 +1,9 @@
+import { fireLit } from 'game-core';
+import { campfireModel } from './models/campfire';
+import { stockFish, carryFish } from './models/catch';
+import { pondDetails } from './pond-details';
+import { hut, fishingGear } from './models/fishing';
+import { pondSurface } from './pond-surface';
 import type { GameState } from 'game-core';
 import { attachProp } from './models/scenery-props';
 import type { Activity } from './resident-work';
@@ -9,7 +15,8 @@ import {
   TransformNode,
   Vector3,
   type AbstractMesh,
-  type Mesh,
+  Mesh,
+  VertexData,
   type Scene,
   type ShadowGenerator,
 } from '@babylonjs/core';
@@ -435,12 +442,26 @@ export class WorldRenderer {
         .filter((item) => item.quantity > 0 && item.resourceId === 'wood')
         .map((item) => 'resident:' + item.residentId),
     );
+    const catches = new Set(
+      carries
+        .filter((c) => c.resourceId === 'fish' && c.quantity > 0)
+        .map((c) => 'resident:' + c.residentId),
+    );
     const carriedByRig = new Set<string>();
     for (const [name, root] of this.residents) {
-      if (setCarriedLog(root, logs.has(name) || this.bundles.has(name), this.bundles.has(name)))
+      const loaded = catches.has(name);
+      carryFish(this.context(false), root, loaded);
+      if (
+        setCarriedLog(
+          root,
+          loaded || logs.has(name) || this.bundles.has(name),
+          loaded || this.bundles.has(name),
+        )
+      )
         carriedByRig.add(name);
     }
     for (const carry of carries) {
+      if (carry.resourceId === 'fish') continue;
       if (carry.resourceId === 'wood' && carriedByRig.has('resident:' + carry.residentId)) continue;
       goods.push({
         key: `carry:${carry.residentId}`,
@@ -460,6 +481,24 @@ export class WorldRenderer {
   }
 
   /** Show the authored stack tier for each building. Empty slots stay hidden. */
+  updateCampfires(s: GameState) {
+    for (const [name, entity] of this.entities) {
+      const flames = entity.node.metadata?.flames as TransformNode | undefined;
+      if (!flames) continue;
+      const f = s.campfires?.find((x) => name === 'facility:' + x.id);
+      flames.setEnabled(!!f && fireLit(s, f));
+      if (!f || !fireLit(s, f)) continue;
+      for (const seat of f.seats) {
+        const actor = this.residents.get('resident:' + seat.id);
+        const guest = s.residents.find((r) => r.id === seat.id);
+        if (actor && guest?.status === 'idle')
+          actor.rotation.y = Math.atan2(
+            entity.node.position.x - actor.position.x,
+            entity.node.position.z - actor.position.z,
+          );
+      }
+    }
+  }
   updateBuildingStock(reports: readonly BuildingStock[]): void {
     for (const [name, entity] of this.entities) {
       if (!name.startsWith('facility:')) {
@@ -468,13 +507,21 @@ export class WorldRenderer {
 
       const facilityId = name.slice('facility:'.length);
       const report = reports.find((item) => item.facilityId === facilityId);
+      const display = entity.node.metadata?.outputDisplay as
+        { resourceId: string; units: TransformNode[] } | undefined;
+      if (display) {
+        const quantity =
+          report?.lines.find((l) => l.role === 'output' && l.resourceId === display.resourceId)
+            ?.quantity ?? 0;
+        display.units.forEach((unit, index) => unit.setEnabled(index < quantity));
+      }
       applyBuildingStock(entity.node, report?.lines ?? [], report?.capacityVolume ?? undefined);
     }
   }
 
   /** Draw each occupied slot on its own facility. Unchanged piles keep their meshes. */
   updateStoredGoods(slots: readonly StoredSlotQuantity[]): void {
-    const stacks = slotStacks(slots);
+    const stacks = slotStacks(slots.filter((s) => s.resourceId !== 'fish'));
     let changed = false;
 
     for (const [name, entity] of this.entities) {
@@ -483,6 +530,14 @@ export class WorldRenderer {
       }
 
       const facilityId = name.slice('facility:'.length);
+      stockFish(
+        this.context(false),
+        entity.node,
+        slots.reduce(
+          (n, s) => (s.facilityId === facilityId && s.resourceId === 'fish' ? n + s.quantity : n),
+          0,
+        ),
+      );
       const mine = usesPackedStock(entity.node)
         ? []
         : stacks.filter((stack) => stack.facilityId === facilityId);
@@ -571,7 +626,8 @@ export class WorldRenderer {
       let root = this.residents.get(layout.name);
 
       const figure = this.figureOf(layout.id);
-      const outfit = readyWorkwear(this.scene, figure, layout.outfit);
+      const outfit =
+        layout.outfit === 'fisher' ? 'fisher' : readyWorkwear(this.scene, figure, layout.outfit);
 
       if (root === undefined || root.metadata?.figure !== figure) {
         if (root !== undefined) {
@@ -593,6 +649,8 @@ export class WorldRenderer {
 
       const pose = layout.pose ?? (layout.moving ? 'walk' : 'idle');
       if (root.metadata?.outfit !== outfit) {
+        root.metadata.fishingKit?.dispose();
+        root.metadata.fishingKit = undefined;
         for (const child of root.getChildMeshes(false)) {
           if (!child.name.startsWith(root.name + '/')) continue;
           this.shadows.removeShadowCaster(child);
@@ -603,6 +661,13 @@ export class WorldRenderer {
         attachResidentFigure(root, figure, this.context(true).cast);
       }
       root.metadata.activity = pose === 'idle' ? this.activities.get(layout.id) : undefined;
+      fishingGear(
+        this.context(false),
+        root,
+        residentFigureHeight(figure),
+        layout.outfit === 'fisher' && pose !== 'outdoor-sleep',
+        root.metadata.activity?.castAngle,
+      );
       this.applyPresence(root, pose);
     }
   }
@@ -755,6 +820,12 @@ export class WorldRenderer {
       return;
     }
 
+    if (layout.kind === 'campfire' && layout.role !== 'order') {
+      campfireModel(ctx, node, tint, alpha);
+      return;
+    }
+    if (layout.kind === 'fishing-hut' && layout.role !== 'order')
+      return hut(ctx, node, layout, this.water, tint, alpha);
     attachStructure(ctx, node, layout, tint, alpha);
   }
 
@@ -852,7 +923,27 @@ export class WorldRenderer {
     }
   }
 
+  private water = new Set<string>();
   private buildTerrain(view: WorldView): void {
+    for (const c of view.cells) if (c.terrainKind === 'water') this.water.add(c.x + ',' + c.y);
+    pondDetails(this.context(false), view, this.water);
+    const palette = ['#92ac69', '#ad915d', '#81c4a0', '#55b9aa', '#329b99', '#207d82'];
+    for (const [i, { positions }] of pondSurface(view).entries()) {
+      if (!i || !positions.length) continue;
+      const mesh = new Mesh('terrain:pond:' + i, this.scene);
+      const data = new VertexData();
+      data.positions = positions;
+      data.indices = Array.from({ length: positions.length / 3 }, (_, j) => j);
+      data.normals = positions.map((_, j) => (j % 3 === 1 ? 1 : 0));
+      data.applyToMesh(mesh);
+      mesh.position.y = TERRAIN_TOP + 0.006;
+      mesh.scaling.setAll(view.cellSize);
+      mesh.material = this.material(palette[i]!);
+      mesh.material.backFaceCulling = false;
+      mesh.receiveShadows = true;
+      mesh.isPickable = false;
+    }
+
     for (const cell of view.cells) {
       const world = gridToWorld(cell.x, cell.y, view.cellSize);
       const mesh = MeshBuilder.CreateBox(
@@ -1023,7 +1114,7 @@ export class WorldRenderer {
 
 function terrainColor(kind: string, x: number, y: number): string {
   if (kind === 'water') {
-    return PALETTE.water;
+    return (x + y) % 2 === 0 ? PALETTE.grass : PALETTE.grassAlt;
   }
 
   if (kind === 'restricted') {

@@ -95,7 +95,7 @@ import { loadStackModels } from './presentation/models/stack-assets';
 import { loadPropModels, loadNurseryModels } from './presentation/models/prop-assets';
 import { loadResidentFigures } from './presentation/models/resident-assets';
 import { PALETTE } from './presentation/palette';
-import { sunDirection, sunPositionAbove } from './presentation/sun-light';
+import { sunDirection, sunLightPosition } from './presentation/sun-light';
 import { clampCameraTarget } from './presentation/world-layout';
 import { WorldRenderer } from './presentation/world-view';
 
@@ -218,7 +218,10 @@ async function startGame(seed: ScenarioSeed | null): Promise<void> {
       for (const post of ['quarry-1', 'forestry-office-1', 'camp-1', 'mill-1'])
         session.setWorkerTarget(post, 1);
       session.plantForestry(14, 3, 'pine');
-    } else session.setWorkerTarget('camp-1', 1);
+    } else {
+      session.setWorkerTarget('camp-1', 1);
+      session.setWorkerTarget('fishery-1', 1);
+    }
     session.pause(performance.now());
   }
   if ((nine && !shiftTest) || opening.stageId === MVP_STAGE.stageId)
@@ -434,6 +437,7 @@ async function startGame(seed: ScenarioSeed | null): Promise<void> {
   village.update(openingVillage);
   resources.setPopulation(openingVillage.population);
   renderer.updateStoredGoods(session.queryStoredSlots());
+  renderer.updateCampfires(session.readState());
   renderer.updateBuildingStock(stockReports(session.readState()));
   renderer.updateGatherGoods(session.queryGatherSources(), session.queryCarries());
 
@@ -575,6 +579,7 @@ async function startGame(seed: ScenarioSeed | null): Promise<void> {
     );
 
     renderer.updateStoredGoods(session.queryStoredSlots());
+    renderer.updateCampfires(session.readState());
     renderer.updateBuildingStock(stockReports(session.readState()));
     if (ten) renderer.updateNursery(session.readState());
     renderer.updateGatherGoods(session.queryGatherSources(), session.queryCarries());
@@ -698,7 +703,7 @@ async function startGame(seed: ScenarioSeed | null): Promise<void> {
   function applySunLight(light: DirectionalLight, target: Vector3, play: GameSession): void {
     const stage = play.readState().stage;
     const direction = sunDirection(play.query().minuteOfDay, stage.ticksPerDay, stage.daylight);
-    const position = sunPositionAbove(target);
+    const position = sunLightPosition(target, direction);
 
     light.direction.set(direction.x, direction.y, direction.z);
     light.position.set(position.x, position.y, position.z);

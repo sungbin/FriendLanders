@@ -65,6 +65,36 @@ export function queueRecoveryWaits(state: GameState): GameState {
   return current;
 }
 
+/** Only opt-in stores request automatic relocation. Reuse normal source and warehouse reservations. */
+export function dispatchStoredOutput(state: GameState) {
+  let current = state;
+  for (const stock of state.production.outputBuffer) {
+    if (stock.quantity <= 0) continue;
+    const site = state.construction.facilities.find((f) => f.id === stock.facilityId);
+    const store = state.stage.facilityCatalog.find((f) => f.kind === site?.kind)?.outputStore;
+    if (
+      !store?.autoTransfer ||
+      stock.quantity < store.capacity ||
+      store.resourceId !== stock.resourceId
+    )
+      continue;
+    if (current.logistics.recoveryHauls.some((h) => h.transfer?.facilityId === stock.facilityId))
+      continue;
+    for (const r of current.residents) {
+      if (
+        r.status !== 'idle' ||
+        current.labor.facilities.some((f) => f.generalAssignedIds.includes(r.id))
+      )
+        continue;
+      const next = startStorageTransfer(current, r.id, stock.facilityId, stock.resourceId);
+      if (next) {
+        current = next;
+        break;
+      }
+    }
+  }
+  return current;
+}
 export function advanceRecovery(state: GameState): GameState {
   return executeJobs(
     state,

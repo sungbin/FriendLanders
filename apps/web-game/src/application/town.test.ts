@@ -23,6 +23,7 @@ it('stores town goods apart and keeps the old food stock as wheat', () => {
     'wheat',
     'carrot',
     'apple',
+    'fish',
   ]);
   expect(stage.cropCatalog.map((crop) => [crop.cropId, crop.resourceId])).toEqual([
     ['grain', 'wheat'],
@@ -31,7 +32,7 @@ it('stores town goods apart and keeps the old food stock as wheat', () => {
   expect(stage.treeCatalog.find((tree) => tree.speciesId === 'fruit')?.fruitResourceId).toBe(
     'apple',
   );
-  expect(stage.storageCatalog[0]?.slotCount).toBe(6);
+  expect(stage.storageCatalog[0]?.slotCount).toBe(7);
   const play = GameSession.newPlay('goods', stage);
   expect(play.queryResources()).toEqual([
     { id: 'wood', quantity: 24 },
@@ -40,6 +41,7 @@ it('stores town goods apart and keeps the old food stock as wheat', () => {
     { id: 'wheat', quantity: 8 },
     { id: 'carrot', quantity: 0 },
     { id: 'apple', quantity: 0 },
+    { id: 'fish', quantity: 0 },
   ]);
 });
 it('applies mixed demolition once and rejects stale or stocked selections atomically', () => {
