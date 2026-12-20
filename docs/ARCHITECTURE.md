@@ -3,3 +3,27 @@
 마을 설정 → application/town.ts → StageDefinition → createPlay → work/frame.ts → GameSession 조회 → presentation. 역방향 입력은 GameSession 명령을 거친다.
 work/frame.ts의 운반, 건설, 생산, 농업, 임업, 복구, 묘목 순서를 유지한다. station.ts의 기록은 중복 배정을 막고 기존 산업별 진행 코드가 시간을 쓴다. executor.ts가 같은 단위를 다시 실행하면 안 된다.
 기준 검증은 tests/production-batch.test.ts, tests/village-continuity.test.ts, tests/profession-scale.test.ts를 함께 실행한다. 예약은 실물 재고에 합산하지 않는다.
+
+## 직업 추가 경로
+
+[직업](guides/ADD_PROFESSION.md) · [시설](guides/ADD_BUILDING.md) · [레시피](guides/ADD_RECIPE.md) · [자원](guides/ADD_RESOURCE.md) · [행동](guides/ADD_ACTION.md) · [외형](guides/ADD_ANIMATION.md) · [밸런스](guides/BALANCE.md)
+
+packages/game-content/src/professions.ts에 직업과 제재소 레시피, 벌목·채석 대상을 둔다. apps/web-game/src/application/professions.ts의 bindProfessions가 시설별 직업 하나를 연결한다. stage에 이미 레시피가 있으면 같은 시설에 별도 recipe를 지정하지 않는다. 농업과 임업의 성장 규칙은 기존 도메인이 담당한다.
+packages/game-core/src/work/catalog.ts는 스테이지별 근무지와 생산·채집 정의를 조회한다. 전역 행동 등록기에 직업을 추가하지 않는다. workAction은 근무지 판별과 설정 호환성 검사에 쓰며 실행 순서는 기존 frame이 소유한다. 구형 데이터에는 labor/workplace.ts의 시설명 호환 목록을 쓴다. presentation/profession-art.ts에서 복장과 작업 도구를 연결한다. 새 3D 모델이나 메뉴는 별도 등록해야 한다.
+
+## 확장 시험
+
+pnpm exec vitest run tests/profession-scale.test.ts --silent=false 로 재현한다. 32×32 맵, 시설 50개, 시설당 한 명, advance 100ms 한 번이다. b60eb1f의 시설별 생산 정의에 직업 ID 50개를 연결했다. 모든 직업이 같은 가공 방식을 쓴다.
+
+|주민|기준 ms|변경 후 ms|경로 탐색 전후 동일|판단 횟수 전후 동일|
+|---|---|---|---|---|
+|50|105|175|100|150|
+|100|521|593|3781|300|
+|300|2560|2124|18860|900|
+|500|3714|4002|33980|1500|
+
+단일 실행으로 초기화·JIT 영향을 포함하며 렌더링은 제외한다. candidateQueries는 이 경로에서 양쪽 모두 0으로 실제 후보 수를 측정하지 못한다. 500명에서 실시간 처리 예산을 크게 초과한다. 다음 성능 조사에서는 유휴 주민의 경로 요청을 분리해 반복 측정한다.
+tests/profession-binding.test.ts는 첫 입고까지 기존 생산 설정과 직업 연결 후의 상태를 비교한다. 별도 직업의 입고 및 세션 격리도 검사한다. 하루 전체 출퇴근 비교와 AI 토큰 절감량 측정은 별도 과제다.
+
+## Phase 6 계획
+낚시꾼과 낚시 오두막 한 종류로 검증한다. 먼저 물 지형 범위를 정한다. 고정 연못에서 육지의 작업 칸을 예약하는 방식을 후보로 두고 배치, 이동, 중단 시 예약 해제, 어획물 입고, 물 없는 기존 맵 복원을 시험한다.

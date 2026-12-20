@@ -1,3 +1,4 @@
+import { bindProfessions } from '../apps/web-game/src/application/professions';
 import { it, expect } from 'vitest';
 import {
   advance,
@@ -51,13 +52,24 @@ export function scaleStage(count: number): StageDefinition {
 }
 it('advances fifty staffed production sites without invalid reservations', () => {
   for (const count of [50, 100, 300, 500]) {
-    const spec = scaleStage(count);
+    const stage = scaleStage(count);
+    const spec = bindProfessions(
+      stage,
+      stage.laborCatalog.map(({ facilityKind }) => ({
+        facilityKind,
+        id: 'worker-' + facilityKind,
+        action: 'process',
+      })),
+    );
     let state = createPlay(spec, { playId: 'scale' });
     for (const f of spec.laborCatalog) {
       const r = setWorkerTarget(state, f.facilityKind, 1);
       if (!r.ok) throw Error(r.reason);
       state = r.state;
     }
+    expect(new Set(state.stage.laborCatalog.map((d) => d.professionId).filter(Boolean)).size).toBe(
+      50,
+    );
     resetSimulationMetrics();
     const start = performance.now();
     const r = advance(state, 100);
