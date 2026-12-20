@@ -60,6 +60,12 @@ body.town-play > :not(#town, #renderCanvas, script, style) {
   border-radius: 14px;
   background: #f4ecda;
 }
+#town .clock small {
+  display: block;
+  font-size: 11px;
+  color: #57482e;
+  white-space: nowrap;
+}
 #town .clock b {
   padding: 0 8px;
   font-weight: 800;
@@ -316,4 +322,330 @@ body.town-play > :not(#town, #renderCanvas, script, style) {
   #town .rail-btn {
     min-width: 52px;
   }
+}
+
+#town .town-alerts:not(:empty) {
+  position: absolute;
+  top: 86px;
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: 90vw;
+  border: 1px solid #b97d45;
+  background: #482d1ef2;
+  color: #fff2d2;
+  font-size: 14px;
+  border-radius: 12px;
+  padding: 7px 14px;
+  pointer-events: none;
+  z-index: 5;
+}
+/* Quiet Village */
+#town {
+  --ink: #263b35;
+  --paper: #f8f6ef;
+  --pine: #365b50;
+  color: var(--ink);
+  font:
+    550 clamp(14px, 1vw, 18px)/1.45 'Noto Sans KR',
+    'Malgun Gothic',
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+#town button {
+  background: #e7ece3;
+  border-radius: 9px;
+  color: inherit;
+}
+#town button:focus-visible {
+  outline: 3px solid #436e9a;
+}
+#town button:hover:not(:disabled) {
+  filter: brightness(0.94);
+}
+#town button:is(.on, .go) {
+  background: var(--pine);
+  color: white;
+}
+#town button.danger {
+  background: #a04437;
+  color: white;
+}
+#town header {
+  pointer-events: none;
+  inset: 0 0 auto;
+  padding: 0;
+  background: none;
+  border: 0;
+  box-shadow: none;
+  z-index: 4;
+}
+#town :is(.clock, .resources, .pop, aside, .tray, .rail, .hint) {
+  background: var(--paper);
+  border: 1px solid #fff9;
+  box-shadow: 0 4px 14px #142b2333;
+  border-radius: 14px;
+}
+#town header :is(.clock, .resources, .pop) {
+  position: absolute;
+  top: 1.4vw;
+  height: clamp(54px, 3.6vw, 70px);
+  padding: 0 1vw;
+  pointer-events: auto;
+  gap: 0.6vw;
+  white-space: nowrap;
+}
+#town .clock {
+  left: 1.4vw;
+}
+#town .clock small {
+  font-size: 12px;
+  color: #52675b;
+}
+#town .clock button {
+  padding: 6px 0.52vw;
+  min-width: 2.2vw;
+  height: 2.3em;
+}
+#town .clock svg,
+#town .pop svg,
+#town .res svg {
+  width: clamp(26px, 2vw, 40px);
+  height: auto;
+}
+#town .resources {
+  left: 50%;
+  transform: translateX(-50%);
+}
+#town .res,
+#town .pop {
+  font-size: clamp(18px, 1.3vw, 25px);
+  font-weight: 700;
+  gap: 0.5vw;
+}
+#town .res + .res,
+#town .pop i {
+  border-left: 1px solid #d7ddd3;
+  padding-left: 0.7vw;
+}
+#town .pop {
+  right: 1.4vw;
+}
+#town .pop i {
+  height: 28px;
+}
+#town .signals {
+  position: absolute;
+  top: max(80px, 6vw);
+  right: 1.7vw;
+  display: flex;
+  gap: 16px;
+  z-index: 3;
+}
+#town .signals button {
+  position: relative;
+  border-radius: 50%;
+  background: #f4ce78;
+  border: 3px solid var(--paper);
+  width: clamp(45px, 3.4vw, 66px);
+  aspect-ratio: 1;
+  padding: 6px;
+  box-shadow: 0 3px 8px #142b2333;
+}
+#town .signals button:has(i:last-of-type) {
+  color: #263b35;
+}
+#town .signals button.home {
+  background: #ed997d;
+}
+#town .signals i {
+  position: absolute;
+  bottom: 13%;
+  right: 13%;
+  font-style: normal;
+  font-weight: bold;
+  background: var(--paper);
+  border-radius: 50%;
+  line-height: 1;
+}
+#town .signals b {
+  position: absolute;
+  bottom: -6px;
+  right: -6px;
+  border-radius: 18px;
+  background: var(--ink);
+  color: white;
+  padding: 1px 6px;
+  border: 2px solid white;
+  font-size: 15px;
+}
+#town footer {
+  justify-content: center;
+  bottom: 3.4vh;
+}
+#town .rail,
+#town .tray.placement {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1.15vw;
+  height: clamp(78px, 6.15vw, 118px);
+  padding: 0 1.5vw;
+  background: #faf9f1db;
+  backdrop-filter: blur(5px);
+  border-radius: 24px;
+  overflow: visible;
+  flex: none;
+}
+#town .rail-btn {
+  background: none;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  width: 4.6vw;
+  height: 4.6vw;
+  min-width: 0;
+  border-radius: 18px;
+}
+#town .rail-btn svg {
+  width: 2.7vw;
+  height: auto;
+}
+#town .rail-btn[data-a='build'] {
+  width: 6.9vw;
+  height: 6.9vw;
+  background: var(--pine);
+  border: 5px solid var(--paper);
+  border-radius: 50%;
+}
+#town .rail-btn[data-a='build'] svg {
+  width: 5vw;
+}
+#town .rail-btn[data-a='erase'] svg {
+  width: 4vw;
+}
+#town .tray.placement {
+  font-size: clamp(20px, 1.45vw, 28px);
+}
+#town .placement span {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+#town .placement span svg {
+  width: 2.6vw;
+}
+#town .placement [data-a='close'] {
+  background: #a04b39;
+  color: white;
+  border-radius: 50%;
+}
+#town .tray:not(.placement) > .rail-btn {
+  float: right;
+  width: 40px;
+  height: 40px;
+}
+#town aside {
+  top: max(145px, 10.7vw);
+  right: 1.4vw;
+  max-height: calc(100vh - max(145px, 10.7vw) - 26px);
+  width: clamp(280px, 18vw, 348px);
+  padding: 20px;
+  box-sizing: border-box;
+  z-index: 2;
+  font-size: clamp(14px, 0.9vw, 17px);
+}
+#town aside.facility {
+  background: linear-gradient(#d7e9db, #f3e9c8 108px, var(--paper) 108px);
+}
+#town aside.logging {
+  background:
+    linear-gradient(158deg, transparent 65%, #709771 65%) right top/50% 108px no-repeat,
+    linear-gradient(#d7e9db, #f3e9c8 108px, var(--paper) 108px);
+}
+#town .cabin {
+  float: right;
+  margin: 17px 0;
+}
+#town aside h2 {
+  font-size: 1.32em;
+  margin: 6px 0;
+}
+#town aside.facility .status {
+  min-height: 56px;
+  color: #365b50;
+}
+#town .crew {
+  clear: both;
+  align-items: center;
+  justify-content: space-between;
+}
+#town .crew button {
+  min-width: 39px;
+  min-height: 39px;
+}
+#town .hint {
+  bottom: 26vh;
+}
+#town .seats {
+  color: #b85124;
+}
+#town .town-alerts:not(:empty) {
+  top: max(80px, 5.6vw);
+}
+@media (max-width: 1450px) {
+  #town .clock svg {
+    display: none;
+  }
+  #town .clock b {
+    padding: 0;
+  }
+  #town .clock small {
+    font-size: 10px;
+  }
+  #town .resources {
+    left: 53%;
+  }
+}
+@media (max-width: 1050px) {
+  #town .resources {
+    top: 78px;
+    left: 16px;
+    transform: none;
+  }
+}
+
+#town .tray:not(.placement) {
+  position: relative;
+  padding-right: 62px;
+  max-width: min(980px, 85vw);
+}
+#town .tray:not(.placement) > .rail-btn {
+  position: absolute;
+  top: 9px;
+  right: 10px;
+}
+#town .tray:not(.placement) > .rail-btn svg {
+  width: 24px;
+}
+#town .signals button.home i {
+  inset: 0;
+  background: none;
+  font-size: 2.6em;
+  line-height: 1;
+  color: #913819;
+}
+#town .signals button.idle i {
+  font-size: 1.15em;
+}
+#town .res {
+  min-width: 3.65vw;
+}
+#town .pop svg {
+  flex: none;
+}
+#town .rail-btn:hover {
+  background-color: #d9e5da;
+}
+#town .rail-btn.on:hover {
+  background-color: #365b50;
 }

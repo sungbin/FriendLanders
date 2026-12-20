@@ -1,3 +1,4 @@
+import { styleBuilding } from './building-style';
 import {
   Matrix,
   Mesh,
@@ -123,6 +124,7 @@ export function attachBuildingModel(
     group.goToFrame(group.from);
   }
 
+  styleBuilding(pivot, model);
   attachBuildingStacks(pivot);
 
   for (const mesh of pivot.getChildMeshes(false)) {

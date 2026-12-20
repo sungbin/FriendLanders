@@ -1,8 +1,9 @@
-import { findSeed, listSeeds } from './registry';
+import { findSeed, listSeeds, scenes } from './registry';
 import type { ScenarioSeed } from './types';
 
 export type ScenarioBoot =
   | { kind: 'play' }
+  | { kind: 'scene'; scene: (typeof scenes)[number] }
   | { kind: 'list'; seeds: readonly ScenarioSeed[] }
   | { kind: 'error'; id: string }
   | { kind: 'run'; seed: ScenarioSeed };
@@ -23,6 +24,8 @@ export function resolveScenario(search: string, dev: boolean): ScenarioBoot {
     return { kind: 'list', seeds: listSeeds() };
   }
 
+  const scene = scenes.find((item) => item.id === id);
+  if (scene) return { kind: 'scene', scene };
   const seed = findSeed(id);
 
   if (seed === null) {

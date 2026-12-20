@@ -4,10 +4,10 @@ export type StorageReservationSlotView = {
   slotId: string;
   resourceId: string | null;
   quantity: number;
-  capacityVolume: number;
+  capacityVolume: number | null;
   storedVolume: number;
   reservedIncomingVolume: number;
-  availableIncomingVolume: number;
+  availableIncomingVolume: number | null;
 };
 
 export type StorageReservationHaulView = {
@@ -23,6 +23,11 @@ export type StorageReservationHaulView = {
 };
 
 export type StorageReservationView = {
+  shared?: readonly {
+    facilityId: string;
+    capacityVolume: number;
+    availableIncomingVolume: number;
+  }[];
   slots: readonly StorageReservationSlotView[];
   hauls: readonly StorageReservationHaulView[];
 };
@@ -51,6 +56,16 @@ export function mountStorageReservationPanel(actions: {
     signature = next;
     root.replaceChildren(sheetHeader('저장'));
 
+    for (const store of view.shared ?? [])
+      root.append(
+        sheetLine(
+          store.facilityId +
+            ' · 공용 용량 ' +
+            store.capacityVolume +
+            ' · 입고 여유 ' +
+            store.availableIncomingVolume,
+        ),
+      );
     const occupied = view.slots.filter((slot) => slot.resourceId !== null && slot.quantity > 0);
 
     if (occupied.length === 0) {
@@ -107,6 +122,18 @@ function storedLabel(id: string): string {
 
   if (id === 'plank') {
     return '판자';
+  }
+
+  if (id === 'wheat') {
+    return '밀';
+  }
+
+  if (id === 'carrot') {
+    return '당근';
+  }
+
+  if (id === 'apple') {
+    return '사과';
   }
 
   return id;

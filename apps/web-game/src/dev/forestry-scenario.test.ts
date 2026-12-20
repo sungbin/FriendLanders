@@ -28,7 +28,7 @@ describe('forestry scenario', () => {
   // The direct plant command is still not the forestry office.
   // v0.2 keeps that plant unit through 17:00, so these advances now reach a mature tree.
   // The office redesign remains a later phase.
-  it('harvests fruit for several days and can fell while the next fruit is growing', () => {
+  it('eats fruit on site for several days and can fell while the next fruit is growing', () => {
     let state = createPlay(forestryScenarioStage(), { playId: 'days' });
     state = plantTree(state, { x: 10, y: 8, speciesId: 'fruit' }).state;
     state = advance(state, 20_000).state;
@@ -51,25 +51,30 @@ describe('forestry scenario', () => {
         })),
       }),
     ).toBe('mature');
-    expect(grown.tree?.fruitReady).toBe(true);
+    expect(
+      state.food.residents.find((r) => r.residentId === 'resident-1')!.lastMealAt,
+    ).toBeGreaterThan(480);
     expect(fellTree(state, treeId).ok).toBe(true);
 
     for (let cycle = 0; cycle < 4; cycle += 1) {
-      const ready = queryForestryCell(state, 10, 8);
-      expect(ready.tree?.fruitReady, `cycle ${cycle} fruit`).toBe(true);
-      expect(fellTree(state, treeId).ok, `cycle ${cycle} fell before pick`).toBe(true);
-      state = pickFruit(state, treeId).state;
-      for (let step = 0; step < 24; step += 1) {
-        state = advance(state, 5_000).state;
-        if (queryForestryCell(state, 10, 8).task === null) {
-          break;
-        }
-      }
+      const last = state.food.residents.find((r) => r.residentId === 'resident-1')!.lastMealAt;
+      expect(pickFruit(state, treeId).ok).toBe(false);
+      expect(totalQuantity(state, 'food')).toBe(0);
+      expect(state.forestry.carries).toEqual([]);
       const hauled = queryForestryCell(state, 10, 8);
       expect(hauled.task, `cycle ${cycle} haul still on the cell`).toBeNull();
       expect(fellTree(state, treeId).ok, `cycle ${cycle} fell while fruit regrows`).toBe(true);
       expect(hauled.tree?.fruitReady, `cycle ${cycle} still ready`).toBe(false);
-      state = advance(state, 60_000).state;
+      for (
+        let step = 0;
+        step < 60 &&
+        state.food.residents.find((r) => r.residentId === 'resident-1')?.lastMealAt === last;
+        step++
+      )
+        state = advance(state, 5000).state;
+      expect(
+        state.food.residents.find((r) => r.residentId === 'resident-1')!.lastMealAt,
+      ).toBeGreaterThanOrEqual(last + 1440);
     }
 
     expect(state.residents.map((resident) => resident.id)).toEqual(['resident-1']);
@@ -77,7 +82,7 @@ describe('forestry scenario', () => {
       expect.objectContaining({ residentId: 'hero-1', cause: 'starvation' }),
     ]);
     const next = queryForestryCell(state, 10, 8);
-    expect(next.tree?.fruitReady).toBe(true);
-    expect(pickFruit(state, treeId).ok).toBe(true);
+    expect(next.tree?.fruitReady).toBe(false);
+    expect(pickFruit(state, treeId).ok).toBe(false);
   });
 });

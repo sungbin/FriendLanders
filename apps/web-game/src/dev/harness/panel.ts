@@ -1,7 +1,7 @@
 import type { GameState } from 'game-core';
 
 import { formatClock } from './observe';
-import { listSeeds } from './registry';
+import { listSeeds, scenes } from './registry';
 import { createRunner, type ScenarioRunner } from './runner';
 import type { ScenarioBoot } from './gate';
 import type { AssertionStatus, ScenarioSeed } from './types';
@@ -377,6 +377,17 @@ export function mountScenarioGate(
     item.append(description);
     list.append(item);
   }
-  panel.append(list);
+  const heading = document.createElement('h2');
+  heading.textContent = '독립 장면';
+  const links = document.createElement('ul');
+  for (const scene of scenes) {
+    const item = document.createElement('li');
+    const link = document.createElement('a');
+    link.href = '?scenario=' + scene.id;
+    link.textContent = scene.id + ' · ' + scene.name + ' — ' + scene.description;
+    item.append(link);
+    links.append(item);
+  }
+  panel.append(heading, links, list);
   document.body.append(panel);
 }

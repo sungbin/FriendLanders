@@ -1,11 +1,15 @@
 import {
-  advance,
+  advancePlayback,
+  automaticSleep as night,
+  playbackRate,
   canBuildFacility,
   canPlaceRoad,
   canWork,
   consumeStored,
   createPlay,
   plantSeedling,
+  sharedCapacityVolume,
+  sharedAvailableVolume,
   inboundCapacity,
   MVP_STAGE,
   pause,
@@ -28,6 +32,7 @@ import {
   queryProductionSite,
   registerPlot,
   sowCrop,
+  stopResowing,
   placeFacility,
   placeRoad,
   queryFacilityLabor,
@@ -35,7 +40,7 @@ import {
   queryResidents,
   queryTime,
   queryWorld,
-  dayPhase,
+  environmentPhase,
   realMillisecondsUntil,
   totalQuantity,
   resume,
@@ -70,16 +75,6 @@ import { residentFigure, type ResidentFigure } from '../presentation/models/resi
 
 type AppliedCommand = CommandResult & { changed: boolean };
 
-const NIGHT_SPEED = 4;
-
-function night(state: GameState): boolean {
-  return dayPhase(state.stage, state.time.minuteOfDay) === 'sleep';
-}
-
-function playbackRate(state: GameState): number {
-  return night(state) ? NIGHT_SPEED : state.time.speed;
-}
-
 function nextPhaseClock(state: GameState): { day: number; minuteOfDay: number } | null {
   const { sleepStartMinute, sleepEndMinute } = state.stage;
 
@@ -111,7 +106,7 @@ function realMsUntilClock(state: GameState, day: number, minuteOfDay: number): n
   let total = 0;
   const target = day * 1_440 + minuteOfDay;
 
-  for (let guard = 0; guard < 6; guard += 1) {
+  while (true) {
     const now = cursor.time.day * 1_440 + cursor.time.minuteOfDay;
 
     if (target <= now) {
@@ -135,8 +130,6 @@ function realMsUntilClock(state: GameState, day: number, minuteOfDay: number): n
 
     cursor = withClock(cursor, Math.floor(destAbs / 1_440), destAbs % 1_440);
   }
-
-  return total;
 }
 
 export type VillageStatus = {
@@ -148,6 +141,9 @@ export type VillageStatus = {
   assigned: number;
   unassigned: number;
   workable: number;
+  producing: number;
+  shortOrders: number;
+  storageFull: number;
 };
 
 export class GameSession {
@@ -162,6 +158,17 @@ export class GameSession {
 
   static newPlay(playId: string, stage: StageDefinition = MVP_STAGE): GameSession {
     return new GameSession(createPlay(stage, { playId }));
+  }
+
+  playback() {
+    const { stage, time } = this.state;
+    return {
+      automatic: night(this.state),
+      speed: playbackRate(this.state),
+      selected: time.speed,
+      environment: environmentPhase(stage, time.minuteOfDay),
+      paused: time.paused,
+    };
   }
 
   query(): TimeView {
@@ -224,6 +231,23 @@ export class GameSession {
     const hungry = this.queryFoodResidents().filter(
       (resident) => resident.status !== 'satiated',
     ).length;
+    const producing = this.state.construction.facilities.filter(
+      (facility) => queryProductionSite(this.state, facility.id)?.status === 'producing',
+    ).length;
+    const shortOrders = queryConstructionOrders(this.state).filter(
+      (order) => order.status === 'short',
+    ).length;
+    const storageFull = this.state.economy.storage.filter((storage) => {
+      const available = sharedAvailableVolume(this.state, storage.facilityId);
+      if (available !== null) return available === 0;
+      return (
+        storage.slots.length > 0 &&
+        storage.slots.every(
+          (slot) =>
+            inboundCapacity(this.state, storage.facilityId, slot.id)?.availableIncomingVolume === 0,
+        )
+      );
+    }).length;
 
     return {
       population: this.state.residents.length,
@@ -234,6 +258,9 @@ export class GameSession {
       assigned: assignedIds.size,
       unassigned,
       workable: assignedIds.size + unassigned,
+      producing,
+      shortOrders,
+      storageFull,
     };
   }
 
@@ -278,14 +305,15 @@ export class GameSession {
   }
 
   queryStorageReservation(): {
+    shared: { facilityId: string; capacityVolume: number; availableIncomingVolume: number }[];
     slots: readonly {
       slotId: string;
       resourceId: string | null;
       quantity: number;
-      capacityVolume: number;
+      capacityVolume: number | null;
       storedVolume: number;
       reservedIncomingVolume: number;
-      availableIncomingVolume: number;
+      availableIncomingVolume: number | null;
     }[];
     hauls: readonly {
       residentId: string | null;
@@ -306,10 +334,16 @@ export class GameSession {
           slotId: slot.id,
           resourceId: slot.resourceId,
           quantity: slot.quantity,
-          capacityVolume: slot.capacityVolume,
+          capacityVolume:
+            sharedCapacityVolume(this.state, facility.facilityId) === null
+              ? slot.capacityVolume
+              : null,
           storedVolume: volume?.storedVolume ?? 0,
           reservedIncomingVolume: volume?.reservedIncomingVolume ?? 0,
-          availableIncomingVolume: volume?.availableIncomingVolume ?? 0,
+          availableIncomingVolume:
+            sharedCapacityVolume(this.state, facility.facilityId) === null
+              ? (volume?.availableIncomingVolume ?? 0)
+              : null,
         };
       }),
     );
@@ -353,7 +387,19 @@ export class GameSession {
         reservationId: reservation?.reservationId ?? null,
       };
     });
-    return { slots, hauls };
+    const shared = this.state.economy.storage.flatMap(({ facilityId }) => {
+      const capacityVolume = sharedCapacityVolume(this.state, facilityId);
+      return capacityVolume === null
+        ? []
+        : [
+            {
+              facilityId,
+              capacityVolume,
+              availableIncomingVolume: sharedAvailableVolume(this.state, facilityId) ?? 0,
+            },
+          ];
+    });
+    return { slots, hauls, shared };
   }
 
   freeOneStoredUnit(): boolean {
@@ -487,8 +533,12 @@ export class GameSession {
       return { ok: false, reason: 'crops-disabled' };
     }
 
-    const applied = this.apply(sowCrop(this.state, { plotId, cropId: chosen }));
+    const applied = this.apply(sowCrop(this.state, { plotId, cropId: chosen, repeat: true }));
     return applied.ok ? { ok: true } : { ok: false, reason: applied.reason };
+  }
+
+  stopResowing(plotId: string) {
+    return this.apply(stopResowing(this.state, plotId)).ok;
   }
 
   harvestAgriculture(plotId: string): { ok: boolean; reason?: string } {
@@ -518,7 +568,7 @@ export class GameSession {
       ...listPlantReservations(this.state),
       ...(this.state.nursery?.tasks ?? [])
         .filter((t) => t.purpose === 'plant')
-        .map((t) => ({ taskId: t.id, x: t.x, y: t.y })),
+        .map((t) => ({ taskId: t.id, x: t.x, y: t.y, speciesId: t.speciesId })),
     ];
   }
 
@@ -798,31 +848,7 @@ export class GameSession {
       return;
     }
 
-    let remaining = deltaMs;
-
-    for (let guard = 0; guard < 8 && remaining > 1e-6; guard += 1) {
-      const boundary = nextPhaseClock(this.state);
-      const until =
-        boundary === null ? null : realMsUntilClock(this.state, boundary.day, boundary.minuteOfDay);
-      const step = until === null ? remaining : Math.min(remaining, until);
-
-      if (step <= 0) {
-        break;
-      }
-
-      const scaled = step * (playbackRate(this.state) / this.state.time.speed);
-      const result = advance(this.state, scaled);
-
-      if (!result.ok) {
-        break;
-      }
-
-      this.state = result.state;
-      remaining -= step;
-
-      if (until === null || step < until) {
-        break;
-      }
-    }
+    const result = advancePlayback(this.state, deltaMs);
+    if (result.ok) this.state = result.state;
   }
 }

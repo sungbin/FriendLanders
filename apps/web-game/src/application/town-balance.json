@@ -1,0 +1,80 @@
+{
+  "schemaVersion": 1,
+  "defaults": {
+    "realSecondsPerDay": 60,
+    "ticksPerDay": 1440,
+    "defaultSpeed": 1,
+    "speeds": [1, 2, 4],
+    "sleepPlaybackRate": 4,
+    "workStart": "08:00",
+    "workEnd": "17:00",
+    "sleepStart": "23:00",
+    "sleepEnd": "08:00",
+    "daylightStart": "06:00",
+    "daylightEnd": "19:00",
+    "gameMinutesPerCell": 15,
+    "roadSpeedMultiplier": 2,
+    "storage": {
+      "sharedCapacityVolume": 240,
+      "slotCount": 6
+    },
+    "food": {
+      "mealQuantity": 1,
+      "satietyGameMinutes": {
+        "wheat": 240,
+        "carrot": 240,
+        "apple": 240,
+        "food": 240
+      }
+    },
+    "fieldTillGameMinutes": 60,
+    "fieldSowGameMinutes": 60,
+    "crops": {
+      "grain": { "growthGameMinutes": 2880, "yieldQuantity": 1 },
+      "carrot": { "growthGameMinutes": 2880, "yieldQuantity": 1 }
+    },
+    "trees": {
+      "pine": {
+        "growthGameMinutes": 60,
+        "woodQuantity": 1,
+        "fruitQuantity": 0,
+        "fruitRegenGameMinutes": 0
+      },
+      "birch": {
+        "growthGameMinutes": 60,
+        "woodQuantity": 1,
+        "fruitQuantity": 0,
+        "fruitRegenGameMinutes": 0
+      },
+      "fruit": {
+        "growthGameMinutes": 60,
+        "woodQuantity": 1,
+        "fruitQuantity": 1,
+        "fruitRegenGameMinutes": 1440
+      }
+    },
+    "life": {
+      "earlyReturnPermille": 400,
+      "wanderRadius": 4,
+      "wanderWaitMinutes": 12,
+      "foodResearchMinutes": 30
+    },
+    "facilities": {
+      "test-mill": { "outputResourceId": "plank", "outputCapacity": 4 },
+      "builders-workshop": {
+        "displayReferenceQuantity": { "plank": 4, "stone": 4 }
+      },
+      "test-gather": { "displayReferenceQuantity": { "wood": 4 } },
+      "quarry": { "displayReferenceQuantity": { "stone": 4 } },
+      "farm": { "displayReferenceQuantity": { "wheat": 4, "carrot": 4 } }
+    }
+  },
+  "stages": {
+    "mvp-single-city": {},
+    "village-nine": {
+      "food": {
+        "mealQuantity": 1
+      }
+    }
+  }
+}

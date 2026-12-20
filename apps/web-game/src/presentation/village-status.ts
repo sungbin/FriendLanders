@@ -20,6 +20,9 @@ export function mountVillageStatus(): { update: (status: VillageStatus) => void 
   const workable = metric('workable', '노동 가능');
   const assigned = metric('assigned', '배정');
   const unassigned = metric('unassigned', '미배정');
+  const producing = metric('producing', '생산 중');
+  const shortage = metric('shortage', '자재 부족');
+  const storage = metric('storage', '저장 공간 부족');
 
   root.append(
     title,
@@ -30,6 +33,9 @@ export function mountVillageStatus(): { update: (status: VillageStatus) => void 
     workable.row,
     assigned.row,
     unassigned.row,
+    producing.row,
+    shortage.row,
+    storage.row,
   );
   document.body.append(root);
 
@@ -42,6 +48,9 @@ export function mountVillageStatus(): { update: (status: VillageStatus) => void 
       workable.value.textContent = `${status.workable}명`;
       assigned.value.textContent = `${status.assigned}명`;
       unassigned.value.textContent = `${status.unassigned}명`;
+      producing.value.textContent = `${status.producing}곳`;
+      shortage.value.textContent = `${status.shortOrders}건`;
+      storage.value.textContent = `${status.storageFull}곳`;
     },
   };
 }

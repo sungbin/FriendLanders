@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { checkLogisticsInvariants, setSpeed } from 'game-core';
+import { checkLogisticsInvariants, realMillisecondsUntil, setSpeed } from 'game-core';
 import { tenCase, prepareTen, nextTen, advanceTen, tenStats } from './showcase-ten';
 it('runs six workplaces from opening to midnight', () => {
   let s = prepareTen();
@@ -24,11 +24,36 @@ it('runs six workplaces from opening to midnight', () => {
   expect(days[7]).toMatchObject({ sleep: 10, grain: 0 });
   expect(s.life.residents.filter((resident) => resident.kind === 'indoor-sleep')).toHaveLength(10);
 });
+it('sows both fields before the meal and delivers the requested mill stock', () => {
+  const opening = prepareTen();
+  const ten = nextTen(opening);
+  expect(
+    ten.agriculture.tasks.some((t) => t.purpose === 'sow' && t.residentId === 'farmer-m'),
+  ).toBe(true);
+  expect(ten.production.transferRequests).toEqual(Array(6).fill('mill-1'));
+  const beforeMeal = advanceTen(opening, 7500);
+  expect(beforeMeal.time.minuteOfDay).toBe(660);
+  expect(beforeMeal.agriculture.plots.map((p) => p.phase)).toEqual(['growing', 'growing']);
+  const noon = nextTen(ten);
+  for (const plot of noon.agriculture.plots) {
+    expect(plot.sownAt).not.toBeNull();
+    expect(noon.time.minuteOfDay - plot.sownAt!).toBeGreaterThanOrEqual(60);
+    expect(noon.agriculture.tasks).toContainEqual(
+      expect.objectContaining({ plotId: plot.id, purpose: 'harvest' }),
+    );
+  }
+  const evening = advanceTen(opening, realMillisecondsUntil(opening, 1, 1260)!);
+  expect(evening.production.transferRequests).toEqual([]);
+  expect(evening.production.outputBuffer).toEqual([]);
+  expect(evening.agriculture.plots.map((p) => p.phase)).toEqual(['empty', 'empty']);
+});
 it('AC-25 preserves day outcomes across frame sizes and speeds', () => {
   const s = prepareTen();
   const a = advanceTen(s, 40000);
   let b = setSpeed(s, 4).state;
   for (let i = 0; i < 200; i++) b = advanceTen(b, 50);
+  expect(a.time).toMatchObject({ day: 2, minuteOfDay: 0 });
+  expect(b.time.minuteOfDay).toBe(a.time.minuteOfDay);
   expect(b.economy).toEqual(a.economy);
   expect(b.logistics).toEqual(a.logistics);
   expect(b.food).toEqual(a.food);

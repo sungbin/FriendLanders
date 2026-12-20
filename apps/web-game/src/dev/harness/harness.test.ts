@@ -115,6 +115,7 @@ describe('scenario gate', () => {
       'SEED-SLEEP-007',
       'SEED-SLEEP-008',
       'SEED-SLEEP-009',
+      'SEED-WORLD-001',
     ]);
   });
 });

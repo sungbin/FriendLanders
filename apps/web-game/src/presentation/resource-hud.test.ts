@@ -25,7 +25,21 @@ describe('resource HUD entries', () => {
       ]),
     ).toEqual([
       { id: 'wood', label: 'Wood', quantity: 0 },
-      { id: 'plank', label: 'plank', quantity: 3 },
+      { id: 'plank', label: 'Plank', quantity: 3 },
+    ]);
+  });
+
+  it('sums wheat, carrot, and apple into one food row', () => {
+    expect(
+      resourceHudEntries([
+        { id: 'wood', quantity: 4 },
+        { id: 'wheat', quantity: 3 },
+        { id: 'carrot', quantity: 2 },
+        { id: 'apple', quantity: 1 },
+      ]),
+    ).toEqual([
+      { id: 'wood', label: 'Wood', quantity: 4 },
+      { id: 'food', label: 'Food', quantity: 6 },
     ]);
   });
 });

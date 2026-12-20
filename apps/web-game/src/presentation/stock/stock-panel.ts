@@ -38,6 +38,11 @@ export function mountStockPanel(read: (facilityId: string) => BuildingStock | nu
       root.append(sheetMeter('전체', view.usedVolume, view.capacityVolume));
     }
 
+    if (view.sharedFreeVolume !== undefined) {
+      const free = document.createElement('p');
+      free.textContent = '공용 입고 여유 ' + view.sharedFreeVolume;
+      root.append(free);
+    }
     if (view.lines.length === 0) {
       const empty = document.createElement('p');
       empty.textContent = '비어 있음';
@@ -49,7 +54,7 @@ export function mountStockPanel(read: (facilityId: string) => BuildingStock | nu
     list.className = 'stock-lines';
 
     for (const line of view.lines) {
-      list.append(stockRow(line));
+      list.append(stockRow(line, view.sharedFreeVolume !== undefined));
     }
 
     root.append(list);
@@ -65,7 +70,7 @@ export function mountStockPanel(read: (facilityId: string) => BuildingStock | nu
   };
 }
 
-function stockRow(line: StockLine): HTMLLIElement {
+function stockRow(line: StockLine, shared: boolean): HTMLLIElement {
   const row = document.createElement('li');
   const title = document.createElement('p');
   title.textContent = `${line.label} ${line.quantity}${line.capacity === null ? '' : ` / ${line.capacity}`}`;
@@ -79,6 +84,7 @@ function stockRow(line: StockLine): HTMLLIElement {
 
   const detail = document.createElement('p');
   detail.textContent = `예약 ${line.reserved} · 사용 가능 ${line.available} · 운반 중 ${line.inTransit}`;
+  if (shared) detail.textContent = '입고 예약 ' + line.reserved + ' · 운반 중 ' + line.inTransit;
   row.append(detail);
   return row;
 }

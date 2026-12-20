@@ -10,6 +10,7 @@ import {
   plantSeedling,
   realMillisecondsUntil,
   registerPlot,
+  requestOutputTransfer,
   resume,
   setWorkerTarget,
   sowCrop,
@@ -18,20 +19,23 @@ import {
   type CommandResult,
   type GameState,
 } from 'game-core';
-import { townStage } from '../application/town';
+import { baseTownStage } from '../application/town';
 import { showcaseMorningStage } from './showcase-morning';
 
 export const TEN = 'village-ten';
 export function tenStage() {
-  const stage = townStage(showcaseMorningStage(), true);
+  const stage = baseTownStage(showcaseMorningStage(), true);
   return {
     ...stage,
     stageId: TEN,
+    // Finish sowing before the farmer's meal so both plots are visible at noon.
+    fieldTillGameMinutes: 15,
+    fieldSowGameMinutes: 15,
     gameMinutesPerCell: 5,
     initialFood: stage.residents.map((r, i) => ({
       residentId: r.id,
       lastMealAt: 480,
-      hungryAt: 650 + i * 17,
+      hungryAt: r.id === 'farmer-m' ? 660 : 650 + i * 17,
     })),
     initialStorage: [
       ...stage.initialStorage,
@@ -65,6 +69,12 @@ export function prepareTen(s: GameState = createPlay(tenStage(), { playId: 'vill
 }
 // Submit orders at fixed clock times, never synthesize a delivery or growth state.
 function orders(s: GameState) {
+  // The village requests six planks for its warehouse. Local stock otherwise stays at the mill.
+  if (
+    s.time.minuteOfDay === 600 &&
+    s.labor.facilities.some((f) => f.facilityId === 'mill-1' && f.generalAssignedIds.length)
+  )
+    for (let i = 0; i < 6; i++) s = requestOutputTransfer(s, 'mill-1');
   for (const plot of s.agriculture.plots)
     if (plot.phase === 'mature' && !s.agriculture.tasks.some((t) => t.plotId === plot.id))
       s = ok(harvestCrop(s, plot.id));

@@ -13,9 +13,11 @@ describe('GameSession clock control (SR-01-001, SR-01-002, SR-01-003, SIM-V02, S
 
     session.onFrame(1_000, true);
     expect(session.query().label).toBe('Day 1 01:36');
+    expect(session.playback()).toMatchObject({ automatic: true, speed: 4, selected: 1 });
 
     session.onFrame(6_000, true);
     expect(session.query().label).toBe('Day 1 08:24');
+    expect(session.playback()).toMatchObject({ automatic: false, speed: 1 });
   });
 
   it('stops a 4x frame on 08:00 instead of running past the checkpoint', () => {
@@ -295,6 +297,13 @@ describe('village summary', () => {
     expect(summary.population).toBe(session.queryResidents().length);
     expect(summary.adults + summary.children + summary.elderly).toBe(summary.population);
     expect(summary.assigned + summary.unassigned).toBe(summary.workable);
-    expect(summary.hungry).toBeGreaterThanOrEqual(0);
+    expect(summary.hungry).toBe(
+      session.queryFoodResidents().filter((resident) => resident.status !== 'satiated').length,
+    );
+    expect(summary.producing).toBeGreaterThanOrEqual(0);
+    expect(summary.shortOrders).toBe(
+      session.queryConstructionOrders().filter((order) => order.status === 'short').length,
+    );
+    expect(summary.storageFull).toBeGreaterThanOrEqual(0);
   });
 });

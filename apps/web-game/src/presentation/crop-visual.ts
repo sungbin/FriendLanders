@@ -101,7 +101,10 @@ function placeFieldYield(ctx: ModelContext, parent: TransformNode, plot: CropVis
       continue;
     }
 
-    if (plot.yieldResourceId === 'food' && hasProp('wheat')) {
+    if (
+      (plot.yieldResourceId === 'food' || plot.yieldResourceId === 'wheat') &&
+      hasProp('wheat')
+    ) {
       attachProp(ctx, holder, 'wheat', 0.28, TERRAIN_TOP + 0.08);
       continue;
     }

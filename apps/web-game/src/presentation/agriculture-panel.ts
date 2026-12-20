@@ -100,7 +100,7 @@ export function mountAgriculturePanel(actions: {
     const sow = document.createElement('button');
     sow.type = 'button';
     sow.className = 'sheet-action';
-    sow.textContent = '파종';
+    sow.textContent = '파종 및 자동 재파종';
     sow.disabled = !sowReady;
     sow.addEventListener('click', () => {
       if (plot === null || !actions.canSow(plot.plotId)) {
@@ -215,7 +215,7 @@ function noticeKorean(notice: string): string {
   }
 
   if (notice === 'sowing') {
-    return '파종을 시작했습니다.';
+    return '수확물이 입고되면 다시 파종합니다.';
   }
 
   if (notice === 'harvesting') {

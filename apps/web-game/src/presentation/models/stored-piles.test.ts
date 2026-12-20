@@ -62,9 +62,9 @@ describe('resource visual mapping', () => {
   });
 
   it('keeps an unknown id visible without inventing a resource', () => {
-    expect(hasResourceVisual('plank')).toBe(false);
-    expect(resourceVisual('plank')).toMatchObject({
-      displayName: 'plank',
+    expect(hasResourceVisual('unknown-good')).toBe(false);
+    expect(resourceVisual('unknown-good')).toMatchObject({
+      displayName: 'unknown-good',
       hudIcon: 'neutral',
       worldModelType: 'box',
     });

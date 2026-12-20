@@ -125,24 +125,11 @@ export function mountForestryPanel(actions: {
     });
     root.append(fell);
 
-    const pick = document.createElement('button');
-    pick.type = 'button';
-    pick.className = 'sheet-action';
-    pick.textContent = '열매 수확';
-    pick.disabled = tree === null || !actions.canPick(tree.treeId);
-    pick.addEventListener('click', () => {
-      if (tree === null) {
-        return;
-      }
-
-      const result = actions.pick(tree.treeId);
-      notice = result.ok
-        ? '열매 수확을 시작했습니다.'
-        : (result.reason ?? '지금은 할 수 없습니다.');
-      signature = '';
-      refresh();
-    });
-    root.append(pick);
+    if (tree?.fruitResourceId) {
+      const note = document.createElement('p');
+      note.textContent = '현장 섭취 전용 · ' + tree.fruitCount + ' / ' + tree.expectedFruit + '개';
+      root.append(note);
+    }
 
     if (notice !== '') {
       addLine(root, notice);

@@ -39,7 +39,7 @@ import {
 import { buildResident, type ResidentFigure } from './models/resident-figure';
 import { attachRoad } from './models/road-tile';
 import { releasePile, syncSlotPiles, type LivePile } from './models/stored-piles';
-import { applyBuildingStock } from './models/stack-assets';
+import { applyBuildingStock, usesPackedStock } from './models/stack-assets';
 import type { BuildingStock } from './stock/building-stock';
 import { slotStacks, type StoredSlotQuantity } from './resource-visual';
 import { PALETTE, PREVIEW_ALPHA } from './palette';
@@ -468,7 +468,7 @@ export class WorldRenderer {
 
       const facilityId = name.slice('facility:'.length);
       const report = reports.find((item) => item.facilityId === facilityId);
-      applyBuildingStock(entity.node, report?.lines ?? []);
+      applyBuildingStock(entity.node, report?.lines ?? [], report?.capacityVolume ?? undefined);
     }
   }
 
@@ -483,7 +483,9 @@ export class WorldRenderer {
       }
 
       const facilityId = name.slice('facility:'.length);
-      const mine = stacks.filter((stack) => stack.facilityId === facilityId);
+      const mine = usesPackedStock(entity.node)
+        ? []
+        : stacks.filter((stack) => stack.facilityId === facilityId);
 
       if (
         syncSlotPiles(this.context(true), entity.node, name, mine, this.slotPiles, (mesh) => {

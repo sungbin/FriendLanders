@@ -12,13 +12,29 @@ export type ResourceHudEntry = {
   quantity: number;
 };
 
+const FOOD_ITEM_IDS = new Set(['wheat', 'carrot', 'apple', 'food']);
+
 /** Labels come from the same visual record as the world model. An unknown id stays visible. */
 export function resourceHudEntries(resources: readonly ResourceQuantity[]): ResourceHudEntry[] {
-  return resources.map((resource) => ({
-    id: resource.id,
-    label: resourceVisual(resource.id).displayName,
-    quantity: resource.quantity,
-  }));
+  const food = resources.filter((resource) => FOOD_ITEM_IDS.has(resource.id));
+  const entries = resources
+    .filter((resource) => !FOOD_ITEM_IDS.has(resource.id))
+    .map((resource) => ({
+      id: resource.id,
+      label: resourceVisual(resource.id).displayName,
+      quantity: resource.quantity,
+    }));
+
+  if (food.length === 0) {
+    return entries;
+  }
+
+  entries.push({
+    id: 'food',
+    label: resourceVisual('food').displayName,
+    quantity: food.reduce((sum, resource) => sum + resource.quantity, 0),
+  });
+  return entries;
 }
 
 export function mountResourceHud(): {

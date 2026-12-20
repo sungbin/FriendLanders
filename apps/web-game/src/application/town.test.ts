@@ -14,6 +14,34 @@ it('keeps default stage playable', () => {
   s.stepOneGameMinute(0);
   expect(s.queryWorld().width).toBeGreaterThan(0);
 });
+it('stores town goods apart and keeps the old food stock as wheat', () => {
+  const stage = townStage(MVP_STAGE, false);
+  expect(stage.resourceCatalog.map((resource) => resource.id)).toEqual([
+    'wood',
+    'stone',
+    'plank',
+    'wheat',
+    'carrot',
+    'apple',
+  ]);
+  expect(stage.cropCatalog.map((crop) => [crop.cropId, crop.resourceId])).toEqual([
+    ['grain', 'wheat'],
+    ['carrot', 'carrot'],
+  ]);
+  expect(stage.treeCatalog.find((tree) => tree.speciesId === 'fruit')?.fruitResourceId).toBe(
+    'apple',
+  );
+  expect(stage.storageCatalog[0]?.slotCount).toBe(6);
+  const play = GameSession.newPlay('goods', stage);
+  expect(play.queryResources()).toEqual([
+    { id: 'wood', quantity: 24 },
+    { id: 'stone', quantity: 16 },
+    { id: 'plank', quantity: 0 },
+    { id: 'wheat', quantity: 8 },
+    { id: 'carrot', quantity: 0 },
+    { id: 'apple', quantity: 0 },
+  ]);
+});
 it('applies mixed demolition once and rejects stale or stocked selections atomically', () => {
   const session = setup(),
     s = session.readState();

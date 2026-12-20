@@ -1,3 +1,4 @@
+import { applyTownBalance, productTownBalance } from './town-balance';
 import { cancelTargets, type GameState, type StageDefinition } from 'game-core';
 export const titles: Record<string, string> = {
   'simple-facility': '주택',
@@ -19,8 +20,93 @@ export const titles: Record<string, string> = {
   stone: '석재',
   food: '식량',
   plank: '판자',
+  wheat: '밀',
+  apple: '사과',
 };
-export function townStage(base: StageDefinition, demo: boolean): StageDefinition {
+
+export const FOOD_ITEM_IDS = ['wheat', 'carrot', 'apple', 'food'] as const;
+
+export function isFoodItem(resourceId: string): boolean {
+  return (FOOD_ITEM_IDS as readonly string[]).includes(resourceId);
+}
+
+export function foodQuantity(resources: readonly { id: string; quantity: number }[]): number {
+  return resources.reduce((sum, item) => sum + (isFoodItem(item.id) ? item.quantity : 0), 0);
+}
+
+const TOWN_GOODS = ['wood', 'stone', 'plank', 'wheat', 'carrot', 'apple'] as const;
+
+function cropGood(cropId: string, resourceId: string): string {
+  if (resourceId !== 'food') return resourceId;
+  return cropId === 'carrot' ? 'carrot' : 'wheat';
+}
+
+/** Town stock keeps each good apart. HUD food is the sum of the edible goods. */
+function distinguishTownGoods(stage: StageDefinition): StageDefinition {
+  const unitVolume = stage.resourceCatalog[0]?.unitVolume ?? 1;
+  const kept = stage.resourceCatalog.filter((resource) => resource.id !== 'food');
+  const resourceCatalog = [
+    ...kept,
+    ...TOWN_GOODS.filter((id) => !kept.some((resource) => resource.id === id)).map((id) => ({
+      id,
+      unitVolume,
+    })),
+  ];
+  const satiety = stage.foodCatalog[0]?.satietyGameMinutes;
+  return {
+    ...stage,
+    resourceCatalog,
+    cropCatalog: stage.cropCatalog.map((crop) => ({
+      ...crop,
+      resourceId: cropGood(crop.cropId, crop.resourceId),
+    })),
+    treeCatalog: stage.treeCatalog.map((tree) => ({
+      ...tree,
+      fruitResourceId: tree.fruitResourceId === 'food' ? 'apple' : tree.fruitResourceId,
+    })),
+    foodCatalog:
+      stage.foodCatalog.length === 0 || satiety === undefined
+        ? stage.foodCatalog
+        : (['wheat', 'carrot', 'apple'] as const).map((resourceId) => ({
+            resourceId,
+            satietyGameMinutes: satiety,
+          })),
+    initialStorage: stage.initialStorage.map((slot) => ({
+      ...slot,
+      resourceId: slot.resourceId === 'food' ? 'wheat' : slot.resourceId,
+    })),
+    storageCatalog: stage.storageCatalog.map((storage) => ({
+      ...storage,
+      slotCount: Math.max(storage.slotCount, TOWN_GOODS.length),
+      ...(storage.facilityKind === 'storage' && storage.sharedCapacityVolume !== undefined
+        ? { sharedCapacityVolume: storage.sharedCapacityVolume }
+        : {}),
+      allowedResourceIds: [
+        ...new Set([...storage.allowedResourceIds.filter((id) => id !== 'food'), ...TOWN_GOODS]),
+      ],
+    })),
+    gatheringCatalog: stage.gatheringCatalog.map((entry) => ({
+      ...entry,
+      resourceId: entry.resourceId === 'food' ? 'wheat' : entry.resourceId,
+    })),
+    initialSources: stage.initialSources.map((source) => ({
+      ...source,
+      resourceId: source.resourceId === 'food' ? 'wheat' : source.resourceId,
+    })),
+  };
+}
+export function townStage(
+  base: StageDefinition,
+  demo: boolean,
+  override?: unknown,
+): StageDefinition {
+  const built = distinguishTownGoods(baseTownStage(base, demo));
+  const balance = productTownBalance(built.stageId, override);
+  return applyTownBalance(built, balance);
+}
+
+// Village 10's fixed scenario still uses the aggregate food id and four storage slots.
+export function baseTownStage(base: StageDefinition, demo: boolean): StageDefinition {
   const extra = ['test-gather', 'test-mill', 'quarry', 'farm', 'forestry-office']
     .filter((kind) => !base.facilityCatalog.some((x) => x.kind === kind))
     .map((kind) => ({

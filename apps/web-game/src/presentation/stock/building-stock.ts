@@ -1,4 +1,10 @@
-import { inboundCapacity, type GameState } from 'game-core';
+import {
+  sharedCapacityVolume,
+  sharedAvailableVolume,
+  storageCapacityVolume,
+  inboundCapacity,
+  type GameState,
+} from 'game-core';
 
 import { stockStage, type StockStage } from './stock-stage';
 
@@ -9,6 +15,7 @@ export type StockRole = 'stored' | 'input' | 'output';
 export type StockLine = {
   resourceId: string;
   role: StockRole;
+  storedVolume?: number;
   label: string;
   /** Physical quantity still in the building. Reservations are not removed from this. */
   quantity: number;
@@ -24,6 +31,7 @@ export type StockLine = {
 
 export type BuildingStock = {
   facilityId: string;
+  sharedFreeVolume?: number;
   usedVolume: number;
   capacityVolume: number | null;
   lines: readonly StockLine[];
@@ -217,7 +225,9 @@ export function buildingStock(state: GameState, facilityId: string): BuildingSto
 
   const transit = transitToward(state, facilityId);
   let usedVolume = 0;
-  let capacityVolume = 0;
+  const capacityVolume =
+    sharedCapacityVolume(state, facilityId) ?? storageCapacityVolume(state, facilityId);
+  const sharedFreeVolume = sharedAvailableVolume(state, facilityId);
   let capacityKnown = true;
   const lines: StockLine[] = [];
 
@@ -232,7 +242,10 @@ export function buildingStock(state: GameState, facilityId: string): BuildingSto
       capacity === null ? 0 : volumeToQuantity(capacity.reservedIncomingVolume, perUnit);
     const available =
       capacity === null ? 0 : volumeToQuantity(capacity.availableIncomingVolume, perUnit);
-    const slotCapacity = perUnit === null ? null : Math.floor(slot.capacityVolume / perUnit);
+    const slotCapacity =
+      sharedFreeVolume !== null || perUnit === null
+        ? null
+        : Math.floor(slot.capacityVolume / perUnit);
     const inTransit = transit.get(slot.resourceId) ?? 0;
     transit.delete(slot.resourceId);
 
@@ -240,7 +253,6 @@ export function buildingStock(state: GameState, facilityId: string): BuildingSto
       capacityKnown = false;
     } else {
       usedVolume += capacity.storedVolume;
-      capacityVolume += slot.capacityVolume;
     }
 
     const line = {
@@ -256,8 +268,12 @@ export function buildingStock(state: GameState, facilityId: string): BuildingSto
       ...line,
       role: 'stored',
       label: stockLabel(slot.resourceId),
-      stage: stockStage(slot.quantity, slotCapacity),
-      status: stockStatus(line),
+      storedVolume: capacity?.storedVolume,
+      stage:
+        sharedFreeVolume === null
+          ? stockStage(slot.quantity, slotCapacity)
+          : stockStage(capacity?.storedVolume ?? 0, capacityVolume),
+      status: sharedFreeVolume === 0 ? 'full' : stockStatus(line),
       modelId: stockModelId(slot.resourceId),
     });
   }
@@ -285,6 +301,7 @@ export function buildingStock(state: GameState, facilityId: string): BuildingSto
   return {
     facilityId,
     usedVolume,
+    ...(sharedFreeVolume === null ? {} : { sharedFreeVolume }),
     capacityVolume: capacityKnown ? capacityVolume : null,
     lines,
   };
@@ -310,11 +327,18 @@ function productionStock(state: GameState, facilityId: string): BuildingStock | 
   const lines: StockLine[] = [];
 
   for (const stock of inputs) {
-    lines.push(processLine(stock.resourceId, stock.quantity, null, 'input'));
+    const display =
+      kind === undefined
+        ? null
+        : (state.stage.displayReferences?.[kind]?.[stock.resourceId] ?? null);
+    lines.push(processLine(stock.resourceId, stock.quantity, null, 'input', display));
   }
 
   for (const stock of outputs) {
-    const capacity = recipe?.outputCapacity ?? null;
+    const capacity =
+      state.stage.facilityCatalog.find((f) => f.kind === kind)?.outputStore?.capacity ??
+      recipe?.outputCapacity ??
+      null;
     lines.push(processLine(stock.resourceId, stock.quantity, capacity, 'output'));
   }
 
@@ -326,6 +350,7 @@ function processLine(
   quantity: number,
   capacity: number | null,
   role: StockRole,
+  display = capacity,
 ): StockLine {
   const line = { quantity, reserved: 0, available: 0, inTransit: 0, capacity };
   const prefix = role === 'input' ? '원재료 ' : role === 'output' ? '생산품 ' : '';
@@ -335,7 +360,7 @@ function processLine(
     resourceId,
     role,
     label: `${prefix}${stockLabel(resourceId)}`,
-    stage: stockStage(quantity, capacity),
+    stage: stockStage(quantity, display),
     status: stockStatus(line),
     modelId: stockModelId(resourceId),
   };

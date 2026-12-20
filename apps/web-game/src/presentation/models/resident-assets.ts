@@ -1,7 +1,9 @@
 import {
   Mesh,
+  Quaternion,
   SceneLoader,
   TransformNode,
+  Vector3,
   type AbstractMesh,
   type AnimationGroup,
   type AssetContainer,
@@ -104,7 +106,8 @@ export async function loadResidentFigures(scene: Scene): Promise<void> {
   const models = new Map<string, AssetContainer>();
   workModels.set(scene, models);
   requested.set(scene, new Set());
-  if (demo === '5' || demo === '6' || demo === '7' || demo === '9') {
+  const graphic = import.meta.env.DEV && new URLSearchParams(location.search).has('graphicShowcase');
+  if (graphic || demo === '5' || demo === '6' || demo === '7' || demo === '9') {
     await Promise.all(
       workUrls
         .filter(([key]) => demo !== '5' || /^(builder|lumberjack)-/.test(key))
@@ -157,6 +160,16 @@ export async function loadResidentFigures(scene: Scene): Promise<void> {
       );
     }
 
+    if (figure !== 'child') {
+      const farmerUrl = workUrls.find(([id]) => id === 'farmer-' + figure)?.[1];
+      if (farmerUrl) {
+        const farmer = await SceneLoader.LoadAssetContainerAsync('', farmerUrl, scene);
+        for (const group of farmer.animationGroups) group.stop();
+        copyEatBerry(container, farmer);
+        farmer.dispose();
+      }
+    }
+
     container.removeAllFromScene();
     const sleep = await SceneLoader.LoadAssetContainerAsync('', sleepUrls[figure], scene);
     for (const group of sleep.animationGroups) group.stop();
@@ -198,6 +211,9 @@ export function attachResidentFigure(
     .find((node) => node.name.endsWith('/carried-log'));
   for (const node of entries.rootNodes.flatMap((node) => node.getDescendants())) {
     if (node.name.includes('/carried-')) node.setEnabled(false);
+    if (node.name.endsWith('/carried-axe') || node.name.endsWith('/carried-hammer')) {
+      faceHeldBladeForward(node);
+    }
   }
   const motion: ResidentMotion = {
     props: new Map(
@@ -343,6 +359,44 @@ function clipName(group: AnimationGroup): string {
   return group.name.split(/[|:/]/).pop()?.toLowerCase() ?? group.name.toLowerCase();
 }
 
+/** Authored axe and hammer heads sit backward on the grip; turn the striking face toward the swing. */
+function faceHeldBladeForward(node: Node): void {
+  if (!(node instanceof TransformNode)) return;
+  const flip = Quaternion.RotationAxis(Vector3.Up(), Math.PI);
+  if (node.rotationQuaternion) node.rotationQuaternion.multiplyInPlace(flip);
+  else node.rotate(Vector3.Up(), Math.PI);
+}
+
+/** Base figures ship idle/walk only. Reuse the authored eat clip and berries on the same rig. */
+function copyEatBerry(target: AssetContainer, source: AssetContainer): void {
+  if (target.animationGroups.some((group) => clipName(group) === 'eat-berry')) return;
+  const eat = source.animationGroups.find((group) => clipName(group) === 'eat-berry');
+  if (!eat) return;
+
+  target.addAllToScene();
+  source.addAllToScene();
+  const nodes = new Map<string, Node>();
+  for (const node of [...target.transformNodes, ...target.meshes]) nodes.set(node.name, node);
+
+  const arm = target.transformNodes.find((node) => node.name === 'Arm.R');
+  const berries = source.transformNodes.find((node) => node.name === 'carried-berries');
+  if (arm && berries && !target.transformNodes.some((node) => node.name === 'carried-berries')) {
+    const cloned = berries.clone('carried-berries', arm);
+    if (cloned) {
+      cloned.setEnabled(false);
+      for (const child of cloned.getDescendants(false)) nodes.set(child.name, child);
+      nodes.set(cloned.name, cloned);
+      target.transformNodes.push(cloned);
+      for (const mesh of cloned.getChildMeshes(false)) target.meshes.push(mesh);
+    }
+  }
+
+  const clonedEat = eat.clone('eat-berry', (old) => nodes.get(old.name) ?? old);
+  target.animationGroups.push(clonedEat);
+  target.removeAllFromScene();
+  source.removeAllFromScene();
+}
+
 function template(figure: ResidentFigure): Template {
   const found = templates.get(figure);
 
@@ -369,6 +423,9 @@ export type Appearance = {
     | 'mine-rock'
     | 'chop-tree'
     | 'sawmill-work'
+    | 'plant-sapling'
+    | 'carry-sapling'
+    | 'pick-up-sapling'
     | 'sow-seeds'
     | 'harvest-with-sickle'
     | 'eat-berry';

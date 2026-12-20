@@ -95,6 +95,7 @@ import { loadStackModels } from './presentation/models/stack-assets';
 import { loadPropModels, loadNurseryModels } from './presentation/models/prop-assets';
 import { loadResidentFigures } from './presentation/models/resident-assets';
 import { PALETTE } from './presentation/palette';
+import { sunDirection, sunPositionAbove } from './presentation/sun-light';
 import { clampCameraTarget } from './presentation/world-layout';
 import { WorldRenderer } from './presentation/world-view';
 
@@ -110,6 +111,21 @@ async function boot(): Promise<void> {
     return;
   }
 
+  if (new URLSearchParams(location.search).has('graphicShowcase')) {
+    const { startShowcase } = await import('./dev/graphic-showcase');
+    await startShowcase();
+    return;
+  }
+  if (new URLSearchParams(location.search).get('showcaseVillage') === '12') {
+    const { startVillageTwelve } = await import('./dev/showcase-twelve');
+    startVillageTwelve();
+    return;
+  }
+  if (new URLSearchParams(location.search).get('showcaseVillage') === '11') {
+    const { startVillageEleven } = await import('./dev/showcase-eleven');
+    startVillageEleven();
+    return;
+  }
   if (new URLSearchParams(location.search).get('showcaseVillage') === '8') {
     const { startVillageEight } = await import('./dev/showcase-eight');
     await startVillageEight();
@@ -123,6 +139,16 @@ async function boot(): Promise<void> {
   const { resolveScenario } = await import('./dev/harness/gate');
   const scenarioBoot = resolveScenario(window.location.search, true);
 
+  if (scenarioBoot.kind === 'scene') {
+    const plan = scenarioBoot.scene;
+    if ('scene' in plan) {
+      const { startDetail } = await import('./dev/detail/viewer');
+      await startDetail(plan.name, plan.scene);
+    } else {
+      await plan.start();
+    }
+    return;
+  }
   if (scenarioBoot.kind === 'list' || scenarioBoot.kind === 'error') {
     const { mountScenarioGate } = await import('./dev/harness/panel');
     mountScenarioGate(scenarioBoot);
@@ -235,10 +261,8 @@ async function startGame(seed: ScenarioSeed | null): Promise<void> {
   fill.diffuse = Color3.FromHexString(PALETTE.skyLight);
   fill.groundColor = Color3.FromHexString(PALETTE.groundLight);
   fill.specular = Color3.Black();
-  const fromCamera = camera.position.subtract(camera.target);
-  fromCamera.y = Math.max(fromCamera.y, 10);
-  const sun = new DirectionalLight('sun', fromCamera.scale(-1), scene);
-  sun.position = camera.target.add(fromCamera);
+  const sun = new DirectionalLight('sun', new Vector3(0, -1, 0), scene);
+  applySunLight(sun, camera.target, session);
   sun.intensity = 0.95;
   sun.diffuse = Color3.FromHexString(PALETTE.sun);
   sun.specular = Color3.Black();
@@ -599,6 +623,7 @@ async function startGame(seed: ScenarioSeed | null): Promise<void> {
     );
     const current = session.queryWorld();
     clampCameraTarget(camera.target, current.width, current.height, current.cellSize);
+    applySunLight(sun, camera.target, session);
     harness?.observe();
     town?.();
     updateTen?.();
@@ -668,6 +693,15 @@ async function startGame(seed: ScenarioSeed | null): Promise<void> {
     }
 
     laborPanel.update(session.queryLabor(facilityId));
+  }
+
+  function applySunLight(light: DirectionalLight, target: Vector3, play: GameSession): void {
+    const stage = play.readState().stage;
+    const direction = sunDirection(play.query().minuteOfDay, stage.ticksPerDay, stage.daylight);
+    const position = sunPositionAbove(target);
+
+    light.direction.set(direction.x, direction.y, direction.z);
+    light.position.set(position.x, position.y, position.z);
   }
 
   function openingStage(): StageDefinition {

@@ -71,6 +71,9 @@ const RESOURCE_FIT: Record<string, { url: string; yaw: number }> = {
   stone: { url: stoneUrl, yaw: 0 },
   food: { url: appleUrl, yaw: 0 },
   plank: { url: plankUrl, yaw: Math.PI / 2 },
+  wheat: { url: wheatUrl, yaw: 0 },
+  carrot: { url: carrotUrl, yaw: 0 },
+  apple: { url: appleUrl, yaw: 0 },
 };
 
 /** Load scenery and the resource units the current catalogs use. */
