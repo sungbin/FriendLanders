@@ -15,7 +15,8 @@ body.town-play > :not(#town, #renderCanvas, script, style) {
 #town[hidden] {
   display: none !important;
 }
-#town :is(header, aside, .hint, .rail, .tray) {
+#town
+  :is(header, aside, .hint, .rail, .tray, .campaign-progress, .campaign-layer, .campaign-clear) {
   pointer-events: auto;
 }
 #town header,
@@ -51,54 +52,6 @@ body.town-play > :not(#town, #renderCanvas, script, style) {
 #town header .gear svg {
   width: 22px;
   height: 22px;
-}
-#town .clock {
-  display: flex;
-  gap: 4px;
-  align-items: center;
-  padding: 4px;
-  border-radius: 14px;
-  background: #f4ecda;
-}
-#town .clock small {
-  display: block;
-  font-size: 11px;
-  color: #57482e;
-  white-space: nowrap;
-}
-#town .clock b {
-  padding: 0 8px;
-  font-weight: 800;
-}
-#town .speeds {
-  display: flex;
-  gap: 2px;
-}
-#town .resources,
-#town .pop {
-  display: flex;
-  gap: 8px;
-  align-items: center;
-  margin: 0;
-  border-radius: 14px;
-  background: transparent;
-}
-#town .resources {
-  flex: 1;
-  justify-content: center;
-}
-#town .pop {
-  margin-left: auto;
-}
-#town .res,
-#town .pop {
-  gap: 4px;
-}
-#town .res em,
-#town .pop em {
-  color: #7a624e;
-  font-style: normal;
-  font-weight: 650;
 }
 #town footer {
   position: absolute;
@@ -385,53 +338,276 @@ body.town-play > :not(#town, #renderCanvas, script, style) {
   box-shadow: 0 4px 14px #142b2333;
   border-radius: 14px;
 }
-#town header :is(.clock, .resources, .pop) {
-  position: absolute;
-  top: 1.4vw;
-  height: clamp(54px, 3.6vw, 70px);
-  padding: 0 1vw;
-  pointer-events: auto;
-  gap: 0.6vw;
+#town header.hud {
+  --panel: #fffbee;
+  --gap: 1.2em;
+  inset: clamp(21px, 2vw, 35px) 1vw auto;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 1em;
+  font-size: clamp(13px, 1.38vw, 22px);
+  font-weight: 550;
+  line-height: 1;
+  color: #252e28;
+}
+#town .hud > :is(.clock, .resources, .pop) {
+  height: 3.2em;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: var(--gap);
+  font: inherit;
   white-space: nowrap;
+  pointer-events: auto;
+  padding: 0 1.15em;
+  border: 0;
+  border-radius: 0.62em;
+  background: var(--panel);
+  box-shadow: 0 2px 4px #183a2314;
 }
-#town .clock {
-  left: 1.4vw;
+#town .hud b {
+  font: inherit;
 }
-#town .clock small {
-  font-size: 12px;
-  color: #52675b;
+#town .hud .clock {
+  gap: 0.14em;
+  padding: 0 0.66em 0 0;
+  border-radius: 3em 0.62em 0.62em 3em;
 }
-#town .clock button {
-  padding: 6px 0.52vw;
-  min-width: 2.2vw;
-  height: 2.3em;
+#town .hud .clock b {
+  margin: 0 0.48em 0 0.55em;
+  padding-right: 0.9em;
+  border-right: 1px solid #acb4aa;
+  line-height: 1.35;
 }
-#town .clock svg,
-#town .pop svg,
-#town .res svg {
-  width: clamp(26px, 2vw, 40px);
-  height: auto;
+#town .hud .speeds {
+  display: flex;
+  gap: 0.14em;
 }
-#town .resources {
+#town .hud .clock button {
+  display: grid;
+  place-items: center;
+  width: 2.1em;
+  height: 2.1em;
+  padding: 0;
+  font: inherit;
+  font-size: 0.91em;
+  color: inherit;
+  background: transparent;
+  border-radius: 0.45em;
+}
+#town .hud .clock button svg {
+  width: 1.1em;
+  height: 1.1em;
+}
+#town .hud .clock button.on {
+  color: #624313;
+  background: #ffda79;
+}
+#town .hud .clock button:hover:not(:disabled) {
+  background: #f5e6b9;
+}
+#town .hud .clock button:disabled {
+  opacity: 0.4;
+}
+#town .hud .sky-dial {
+  --sky: #5cbcdc;
+  --horizon: #ffeda6;
+  --hill: #75a990;
+  --water: #348da1;
+  --shore: #295e54;
+  flex: none;
+  width: 4.4em;
+  height: 4.4em;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 0.36em solid var(--panel);
+  background: var(--panel);
+}
+#town .sky-dial[data-phase='dawn'] {
+  --sky: #ec9c83;
+  --horizon: #ffe2a5;
+  --hill: #917d8a;
+  --water: #8a9fb0;
+  --shore: #464965;
+}
+#town .sky-dial[data-phase='dusk'] {
+  --sky: #aa7098;
+  --horizon: #ffb663;
+  --hill: #a16360;
+  --water: #b57468;
+  --shore: #553e51;
+}
+#town .sky-dial[data-phase='night'] {
+  --sky: #202750;
+  --horizon: #6874a2;
+  --hill: #334466;
+  --water: #203b58;
+  --shore: #132941;
+}
+#town .sky-dial:not([data-phase='night']) :is(.stars, .moon-disc),
+#town .sky-dial[data-phase='night'] .sun-disc {
+  display: none;
+}
+#town .hud :is(.res, .town-metric) {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  height: 100%;
+}
+#town .supply-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 2em;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #e4bd98;
+}
+#town .supply-icon.stone {
+  background: #ccdce3;
+}
+#town .supply-icon.plank {
+  background: #f8db97;
+}
+#town .supply-icon.food {
+  background: #c4d68b;
+}
+#town .hud .supply-icon svg {
+  width: 72%;
+  height: 72%;
+  display: block;
+}
+#town .hud .town-metric > svg {
+  width: 1.43em;
+  height: 1.43em;
+}
+#town .hud .town-metric:nth-child(3) > svg {
+  width: 1.65em;
+}
+#town .hud .town-metric:last-child:before {
+  content: '';
+  height: 46%;
+  width: 1px;
+  background: #b5b9a9;
+  margin-right: 0.4em;
+}
+#town .hud .mood {
+  width: 2.05em;
+}
+#town .metric-tip {
+  position: absolute;
+  top: calc(100% + 10px);
   left: 50%;
   transform: translateX(-50%);
+  background: #23483f;
+  color: #fffdf3;
+  box-shadow: 0 4px 14px #12292333;
+  border-radius: 10px;
+  padding: 10px 13px;
+  font-size: 14px;
+  visibility: hidden;
+  pointer-events: none;
 }
-#town .res,
-#town .pop {
-  font-size: clamp(18px, 1.3vw, 25px);
-  font-weight: 700;
-  gap: 0.5vw;
+#town .metric-tip:after {
+  content: '';
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  border: 6px solid transparent;
+  border-bottom-color: #23483f;
 }
-#town .res + .res,
-#town .pop i {
-  border-left: 1px solid #d7ddd3;
-  padding-left: 0.7vw;
+#town .town-metric:is(:hover, :focus-visible) .metric-tip {
+  visibility: visible;
 }
-#town .pop {
-  right: 1.4vw;
+#town .town-metric:last-child .metric-tip {
+  left: auto;
+  right: -4px;
+  transform: none;
 }
-#town .pop i {
-  height: 28px;
+#town .hud .town-metric {
+  cursor: help;
+}
+@media (min-width: 761px) {
+  #town .hud ~ .signals {
+    top: clamp(76px, 7.4vw, 124px);
+  }
+  #town .hud:has(.town-metric:is(:hover, :focus-visible)) ~ .signals {
+    top: clamp(110px, 9.5vw, 158px);
+  }
+}
+@media (max-width: 950px) {
+  #town header.hud {
+    --gap: 0.65em;
+    gap: 0.6em;
+    font-size: clamp(12px, 1.45vw, 14px);
+  }
+  #town .hud > :is(.resources, .pop) {
+    padding: 0 0.65em;
+  }
+}
+@media (max-width: 760px) {
+  #town header.hud {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) max-content;
+    gap: 9px 5px;
+    inset: 12px 2vw auto;
+    font-size: clamp(12px, 2.85vw, 16px);
+    --gap: 0.55em;
+  }
+  #town .hud .clock {
+    grid-column: 1/-1;
+    justify-self: start;
+  }
+  #town .hud .pop {
+    grid-column: 2;
+    grid-row: 2;
+  }
+  #town .hud .resources {
+    justify-self: start;
+    max-width: 100%;
+    overflow: auto;
+    scrollbar-width: none;
+  }
+  #town .hud .sky-dial {
+    width: 3.9em;
+    height: 3.9em;
+    border-width: 0.27em;
+  }
+}
+@media (max-width: 470px) {
+  #town .hud :is(.res, .town-metric) {
+    gap: 3px;
+  }
+  #town .hud .mood,
+  #town .supply-icon {
+    width: 1.7em;
+  }
+  #town .hud .clock b {
+    margin: 0 3px;
+    padding-right: 5px;
+  }
+  #town .hud > :is(.pop, .resources) {
+    padding: 0 5px;
+  }
+  #town .hud .town-metric:last-child:before {
+    margin-right: 1px;
+  }
+}
+@media (max-width: 385px) {
+  #town header.hud {
+    font-size: 11px;
+    --gap: 4px;
+  }
+  #town .hud .clock {
+    padding-right: 2px;
+    gap: 0;
+  }
+  #town .hud .speeds {
+    gap: 0;
+  }
 }
 #town .signals {
   position: absolute;
@@ -544,6 +720,12 @@ body.town-play > :not(#town, #renderCanvas, script, style) {
   width: 40px;
   height: 40px;
 }
+#town .tray > .rail-btn[data-a='progress'],
+#town .tray > .rail-btn[data-a='settings'] {
+  float: right;
+  width: 40px;
+  height: 40px;
+}
 #town aside {
   top: max(145px, 10.7vw);
   right: 1.4vw;
@@ -570,6 +752,27 @@ body.town-play > :not(#town, #renderCanvas, script, style) {
   font-size: 1.32em;
   margin: 6px 0;
 }
+#town .controls {
+  margin: 10px 0 0;
+}
+#town aside:has(.controls) {
+  width: clamp(320px, 24vw, 420px);
+}
+#town .controls div {
+  display: grid;
+  grid-template-columns: 4.6em 1fr;
+  gap: 8px;
+  align-items: baseline;
+  padding: 5px 0;
+  border-bottom: 1px solid #e4e5d7;
+}
+#town .controls dt {
+  font-weight: 800;
+}
+#town .controls dd {
+  margin: 0;
+  white-space: nowrap;
+}
 #town aside.facility .status {
   min-height: 56px;
   color: #365b50;
@@ -592,28 +795,6 @@ body.town-play > :not(#town, #renderCanvas, script, style) {
 #town .town-alerts:not(:empty) {
   top: max(80px, 5.6vw);
 }
-@media (max-width: 1450px) {
-  #town .clock svg {
-    display: none;
-  }
-  #town .clock b {
-    padding: 0;
-  }
-  #town .clock small {
-    font-size: 10px;
-  }
-  #town .resources {
-    left: 53%;
-  }
-}
-@media (max-width: 1050px) {
-  #town .resources {
-    top: 78px;
-    left: 16px;
-    transform: none;
-  }
-}
-
 #town .tray:not(.placement) {
   position: relative;
   padding-right: 62px;
@@ -637,15 +818,359 @@ body.town-play > :not(#town, #renderCanvas, script, style) {
 #town .signals button.idle i {
   font-size: 1.15em;
 }
-#town .res {
-  min-width: 3.65vw;
-}
-#town .pop svg {
-  flex: none;
-}
 #town .rail-btn:hover {
   background-color: #d9e5da;
 }
 #town .rail-btn.on:hover {
   background-color: #365b50;
+}
+#town .campaign-progress,
+#town .campaign-layer {
+  position: absolute;
+  z-index: 12;
+  left: 50%;
+  top: 46%;
+  transform: translate(-50%, -50%);
+  color: #24483f;
+  word-break: keep-all;
+}
+#town .campaign-progress {
+  width: min(94vw, 1060px);
+  max-height: 68dvh;
+  overflow: auto;
+  background: #fffdf5;
+  border-radius: 25px;
+  box-shadow:
+    0 18px 55px #18291d55,
+    0 0 0 5px #f5ebce88;
+  overscroll-behavior: contain;
+}
+#town .campaign-progress:has(.wide) {
+  width: min(94vw, 880px);
+}
+#town .campaign-progress-card {
+  display: grid;
+  grid-template-columns: 28% 1fr 1fr;
+}
+#town .campaign-progress-card.wide {
+  grid-template-columns: 34% 1fr;
+}
+#town .campaign-intro {
+  background: #efe7d0;
+  padding: 22px;
+}
+#town .mission-land {
+  height: 152px;
+  background: url('/friendlanders-world.png') 4% 65%/230% auto;
+  border-radius: 14px;
+}
+#town [data-island='island-2'] {
+  background-position: 50% 1%;
+}
+#town [data-island='island-3'] {
+  background-position: 98% 63%;
+}
+#town .campaign-intro small,
+#town .campaign-dialog-card > small {
+  display: block;
+  letter-spacing: 0.16em;
+  font-weight: 900;
+  color: #896025;
+  margin: 20px 0 4px;
+}
+#town .campaign-intro h2,
+#town .campaign-dialog-card h2 {
+  font-size: clamp(21px, 2vw, 28px);
+  margin: 0;
+  letter-spacing: -0.05em;
+}
+#town .campaign-intro p,
+#town .campaign-dialog-card p {
+  line-height: 1.8;
+  color: #58625a;
+  margin: 10px 0 4px;
+  font-size: 16px;
+}
+#town .campaign-progress .close {
+  position: absolute;
+  right: 14px;
+  top: 14px;
+  padding: 0;
+  border-radius: 50%;
+  height: 34px;
+  width: 34px;
+  background: #e7ecdf;
+  z-index: 1;
+}
+#town .mission-list {
+  padding: 28px;
+  border-left: 1px solid #e3dcc8;
+}
+#town .mission-list h3 {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 21px;
+  margin: 0 0 12px;
+}
+#town .mission-list h3 span {
+  background: #f8e6b8;
+  color: #765415;
+  border-radius: 18px;
+  padding: 3px 12px;
+  font-size: 14px;
+}
+#town .mission-list ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+#town .campaign-goal {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 15px;
+  padding: 16px 0;
+  font-size: 16px;
+}
+#town .campaign-goal + .campaign-goal {
+  border-top: 1px solid #e8e6da;
+}
+#town .campaign-goal svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  width: 25px;
+  height: 25px;
+  padding: 10px;
+  background: #e7eee7;
+  border-radius: 50%;
+}
+#town .campaign-goal.done svg {
+  background: #307760;
+  color: white;
+}
+#town .campaign-goal.holding svg {
+  background: #ffedbd;
+  color: #976115;
+}
+#town .campaign-goal small {
+  text-align: right;
+  color: #65786f;
+  font-size: 12px;
+}
+#town .campaign-goal strong {
+  display: block;
+  color: #264d40;
+  font-size: 15px;
+}
+#town .mission-track {
+  background: #e6e8de;
+  border-radius: 10px;
+  height: 7px;
+  margin-top: 9px;
+}
+#town .mission-track i {
+  display: block;
+  height: 100%;
+  background: #dfaa39;
+  border-radius: inherit;
+}
+#town .done .mission-track i {
+  background: #399273;
+}
+#town .campaign-layer {
+  inset: 0;
+  transform: none;
+  display: grid;
+  place-items: safe center;
+  overflow: auto;
+  background: #102e2db0;
+  backdrop-filter: blur(5px);
+  z-index: 20;
+}
+#town .campaign-dialog-card {
+  width: min(84vw, 390px);
+  border: 4px solid #f1d594;
+  box-shadow: 0 18px 60px #132c2b88;
+  background: #fffaf0;
+  text-align: center;
+  border-radius: 28px;
+  padding: 24px;
+  overflow: hidden;
+}
+#town .campaign-dialog-card .mission-land {
+  margin: -24px -24px 42px;
+  position: relative;
+  height: clamp(90px, 22vh, 174px);
+  border-radius: 0;
+}
+#town .mission-land span {
+  position: absolute;
+  left: 50%;
+  bottom: -32px;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: linear-gradient(#ffdf77, #e69727);
+  color: #fff9cc;
+  font-size: 44px;
+  text-shadow: 0 3px #ba6816;
+  width: 74px;
+  line-height: 74px;
+  border: 4px solid #fff4cb;
+  box-shadow: 0 4px 0 #b47c31;
+}
+#town .campaign-dialog-card h2 {
+  font-size: 30px;
+}
+#town .campaign-dialog-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 22px;
+}
+#town .campaign-dialog-actions button {
+  padding: 14px 6px;
+  font-size: 16px;
+  border-radius: 15px;
+}
+#town .campaign-dialog-actions [data-a='campaign-next'] {
+  grid-column: 1/-1;
+  background: #245d4a;
+  color: white;
+  box-shadow: 0 3px #153b30;
+}
+#town .campaign-clear {
+  position: absolute;
+  right: 18px;
+  top: clamp(95px, 12vh, 155px);
+  background: #ffda70;
+  color: #66400d;
+  font-size: 21px;
+  font-weight: 900;
+  padding: 13px 22px;
+  border-radius: 32px;
+  box-shadow: 0 4px #af7122;
+  z-index: 7;
+}
+#town .campaign-clear:before {
+  content: '★ ';
+  color: #905015;
+}
+#town .campaign-dialog-card .campaign-save-error {
+  color: #993626;
+}
+#town button[data-a='progress'] {
+  position: relative;
+  border-radius: 50%;
+  min-width: 36px;
+  min-height: 36px;
+}
+#town button[data-a='progress'] svg {
+  min-width: 26px;
+}
+#town button[data-a='progress']:is(:hover, :focus-visible):after {
+  content: '진행도';
+  position: absolute;
+  bottom: 100%;
+  background: #ffdb7e;
+  color: #463411;
+  padding: 4px 10px;
+  border-radius: 9px;
+  white-space: nowrap;
+  font-size: 15px;
+}
+@media (max-width: 760px), (max-height: 500px) {
+  #town .campaign-progress-card,
+  #town .campaign-progress-card.wide {
+    grid-template-columns: 1fr;
+  }
+  #town .campaign-intro {
+    padding: 16px 44px 16px 16px;
+  }
+  #town .campaign-intro .mission-land {
+    display: none;
+  }
+  #town .campaign-intro small {
+    margin: 0;
+  }
+  #town .mission-list {
+    padding: 16px;
+  }
+  #town .campaign-goal {
+    gap: 9px;
+    padding: 11px 0;
+    font-size: 14px;
+  }
+  #town .campaign-goal svg {
+    padding: 7px;
+    width: 21px;
+    height: 21px;
+  }
+  #town .campaign-dialog-card {
+    padding: 18px;
+  }
+  #town .campaign-progress {
+    top: 42%;
+    max-height: 65dvh;
+  }
+}
+
+#town .tray:not(.placement):has([data-a='progress']) {
+  padding-right: 142px;
+  box-sizing: border-box;
+}
+#town .tray:not(.placement) > button.rail-btn {
+  width: 36px;
+  height: 36px;
+}
+#town .tray:not(.placement) > [data-a='progress'] {
+  right: 52px;
+}
+#town .tray:not(.placement) > [data-a='settings'] {
+  right: 94px;
+}
+#town .campaign-clear {
+  top: auto;
+  bottom: max(120px, 17vh);
+}
+@media (max-width: 760px) {
+  #town .rail {
+    height: 64px;
+    gap: 4px;
+    padding: 0 8px;
+  }
+  #town .rail .rail-btn {
+    width: 38px;
+    height: 38px;
+  }
+  #town .rail .rail-btn svg {
+    width: 24px;
+  }
+  #town .rail .rail-btn[data-a='build'] {
+    width: 56px;
+    height: 56px;
+  }
+  #town .rail .rail-btn[data-a='build'] svg {
+    width: 38px;
+  }
+  #town .tray:not(.placement):has([data-a='progress']) {
+    padding: 54px 10px 10px;
+  }
+  #town .campaign-progress {
+    max-height: 64dvh;
+    top: 46%;
+  }
+}
+@media (max-width: 345px) {
+  #town .hud .clock button {
+    width: 1.8em;
+    height: 1.8em;
+  }
+  #town .hud .clock .sky-dial {
+    width: 3.4em;
+    height: 3.4em;
+  }
 }

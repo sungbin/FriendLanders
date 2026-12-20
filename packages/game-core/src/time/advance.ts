@@ -17,6 +17,8 @@ import {
   suspendForSleep,
 } from '../labor/schedule';
 import { judgePopulation } from '../population/judge';
+import { settleHealth } from '../wellbeing/health';
+import { settleCampaign } from '../campaign/progress';
 import { checkLogisticsInvariants } from '../logistics/invariants';
 
 import { moveResidents } from '../resident/move';
@@ -274,8 +276,11 @@ function advanceUnits(state: GameState, converted: Moment): AdvanceResult {
     current = settleFoodSlice(current, foodSlice);
 
     if (slice === '08:00') {
+      current = settleHealth(current);
       current = judgePopulation(current);
     }
+
+    current = settleCampaign(current);
   }
 
   if (dayPhase(current.stage, current.time.minuteOfDay) !== 'work') {
@@ -292,7 +297,7 @@ function advanceUnits(state: GameState, converted: Moment): AdvanceResult {
     current = settleLife(current, true);
   }
 
-  const finished = stampSessions(pruneBlocks(current));
+  const finished = settleCampaign(stampSessions(pruneBlocks(current)));
   const violations = checkLogisticsInvariants(finished);
   const workViolations = checkWorkInvariants(finished);
 

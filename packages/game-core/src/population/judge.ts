@@ -3,7 +3,9 @@ import { endResident } from '../food/progress';
 import { assignHomes } from '../housing/assign';
 import { idleResident } from '../resident/move';
 import type { GameState } from '../time/types';
-import { birthProbability, childSex, earliestAdultFemale, lifeStage, populationRoll } from './life';
+import { childSex, earliestAdultFemale, lifeStage, populationRoll } from './life';
+import { addResidentHealth } from '../wellbeing/health';
+import { effectiveBirthProbability } from '../wellbeing/query';
 
 /**
  * One morning judgment. Starvation has already run.
@@ -71,7 +73,7 @@ function judgeAging(state: GameState): GameState {
 }
 
 function giveBirth(state: GameState): GameState {
-  const probability = birthProbability(state);
+  const probability = effectiveBirthProbability(state);
 
   if (probability <= 0) {
     return state;
@@ -128,7 +130,7 @@ function bear(state: GameState, x: number, y: number, index: number): GameState 
       }
     : withResident;
 
-  return assignHomes(fed);
+  return assignHomes(addResidentHealth(fed, issued.id));
 }
 
 function issueId(state: GameState): { state: GameState; id: string } {

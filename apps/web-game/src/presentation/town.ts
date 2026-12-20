@@ -3,7 +3,6 @@ import { connectedTerrainCells } from 'game-core';
 import { addLandscape } from './landscape';
 import { glyph, hut } from './town-icons';
 import { createFocus } from './town-focus';
-import { clockStatus } from './clock-status';
 import {
   MeshBuilder,
   StandardMaterial,
@@ -22,7 +21,6 @@ import {
   sharedAvailableVolume,
   sharedCapacityVolume,
   storageCapacityVolume,
-  storedQuantity,
 } from 'game-core';
 import {
   objects,
@@ -31,22 +29,34 @@ import {
   prioritize,
   titles,
   foodQuantity,
-  isFoodItem,
   type Item,
 } from '../application/town';
 import type { GameSession } from '../application/game-session';
 import type { PlacementController } from './placement-controller';
-import { roadRoute } from './road-route';
 import {
-  BUILD_CATEGORIES,
-  categoryOf,
-  cropOffers,
-  housingFigures,
-  workshopRemovalAllowed,
-} from './town-menu';
+  campaignClearDialogHtml,
+  campaignFailDialogHtml,
+  campaignFooterToolsHtml,
+  campaignProgressHtml,
+} from './campaign-panel';
+import { roadRoute } from './road-route';
+import { BUILD_CATEGORIES, categoryOf, cropOffers, workshopRemovalAllowed } from './town-menu';
 import type { BuildCategoryId } from './town-menu';
+import { skyDial, dialPosition } from './sky-dial';
 import './town.css';
+import { villageHeader, villageWarnings, statsPanel, stockPanel } from './village-panel';
+import './village-panel.css';
 type Point = { x: number; y: number };
+export type TownCampaignHost = {
+  onCleared: () => { ok: boolean; reason?: string };
+  onFailed: () => void;
+  onReopen: () => void;
+  retrySave: () => { ok: boolean; reason?: string };
+  continuePlay: () => void;
+  nextStage: () => void;
+  worldMap: () => void;
+  retryAttempt: () => void;
+};
 export function mountTown(
   scene: Scene,
   canvas: HTMLCanvasElement,
@@ -54,13 +64,14 @@ export function mountTown(
   placement: PlacementController,
   setKind: (kind: string) => void,
   showPlanned: (orderId: string | null) => void,
+  campaignHost?: TownCampaignHost,
 ) {
   const root = document.createElement('div');
   root.id = 'town';
   document.body.classList.add('town-play');
   document.body.append(root);
   root.innerHTML =
-    '<header class="hud"><div class="clock"><b><span></span><small></small></b><button data-a="hold" aria-label="일시정지">Ⅱ</button><button data-a="play" aria-label="재생">▶</button><span class="speeds"></span></div><button data-a="resources" class="resources"></button><button data-a="stats" class="pop"></button></header><div class="signals"></div><div class="pins"></div><aside></aside><footer><nav class="rail"></nav><div class="tray"></div></footer><div class="hint"></div><div class="box"></div>';
+    '<header class="hud"><div class="clock"><b><span></span></b><button data-a="hold" aria-label="일시정지"><svg viewBox="0 0 20 20" fill="currentColor"><path d="M4 3h4v14H4zm8 0h4v14h-4z"/></svg></button><button data-a="play" aria-label="재생"><svg viewBox="0 0 20 20" fill="currentColor"><path d="M5 2 18 10 5 18z"/></svg></button><span class="speeds"></span></div><button data-a="resources" class="resources"></button><div class="pop" role="group" aria-label="마을 현황"></div></header><div class="signals"></div><section class="village-sheet" hidden></section><div class="pins"></div><aside></aside><footer><nav class="rail"></nav><div class="tray"></div></footer><div class="hint"></div><div class="box"></div><div class="campaign-progress" hidden></div><div class="campaign-layer" hidden></div><button class="campaign-clear" data-a="campaign-reopen" hidden>클리어</button>';
   const alerts = document.createElement('div');
   alerts.className = 'town-alerts';
   alerts.setAttribute('role', 'status');
@@ -72,7 +83,10 @@ export function mountTown(
     tray = find('.tray'),
     pins = find('.pins'),
     hint = find('.hint'),
-    box = find('.box');
+    box = find('.box'),
+    progressPanel = find('.campaign-progress'),
+    campaignLayer = find('.campaign-layer'),
+    clearButton = find('.campaign-clear');
   let mode = 0,
     tool = '',
     detail = '',
@@ -83,9 +97,19 @@ export function mountTown(
     sheet: '' | 'resources' | 'stats' = '',
     farmTab = 'ops',
     statsTab = 'housing',
+    stockTab = 'all',
+    warning = '',
+    warningUntil = 0,
     hover = '',
     drag: Point | null = null,
-    last = 0;
+    last = 0,
+    progressOpen = false,
+    clearMenuOpen = false,
+    failMenuOpen = false,
+    firstClearHandled = false,
+    firstFailHandled = false,
+    saveError: string | null = null,
+    seenPlayId = '';
   let pending = new Set<string>();
   const session = () => get(),
     state = () => get().readState();
@@ -134,9 +158,9 @@ export function mountTown(
       (facility) => facility.kind === 'builders-workshop',
     );
     if (kind === 'builders-workshop' && !workshopRemovalAllowed(workshops.length, 1)) {
-      return '<button class="danger" disabled title="마을에 건축소가 하나 이상 남아야 합니다">해체</button>';
+      return '<button class="danger" disabled title="마을에 건축소가 하나 이상 남아야 합니다">재활용</button>';
     }
-    return btn('single', '해체', 'danger');
+    return btn('single', '재활용', 'danger');
   }
   function keepWorkshop(keys: Set<string>) {
     const ids = state()
@@ -154,10 +178,18 @@ export function mountTown(
   }
   const focus = createFocus(scene);
   addLandscape(scene, session().queryWorld(), () => mode === 1, session);
-  find('.clock').insertAdjacentHTML('afterbegin', glyph.sun);
+  find('.clock').insertAdjacentHTML('afterbegin', skyDial);
+  const sky = find('.sky-dial');
+  const orb = find('.sky-dial .orb');
   const signals = find('.signals');
+  const villageSheet = find('.village-sheet');
+  document.addEventListener('pointerdown', (event) => {
+    if (warning && !event.composedPath().includes(signals)) {
+      warning = '';
+      render();
+    }
+  });
   const clockLabel = find('.clock b span');
-  const rateLabel = find('.clock small');
   const holdButton = find('[data-a="hold"]');
   const playButton = find('[data-a="play"]');
   const speedButtons = session()
@@ -166,6 +198,8 @@ export function mountTown(
       const button = document.createElement('button');
       button.dataset['a'] = 'speed' + speed;
       button.textContent = speed + 'x';
+      button.title = speed + '배속 (' + speed + ')';
+      button.setAttribute('aria-keyshortcuts', String(speed));
       find('.speeds').append(button);
       return button;
     });
@@ -173,7 +207,7 @@ export function mountTown(
   for (const id of ['wood', 'stone', 'plank', 'food'] as const) {
     const item = document.createElement('span');
     item.className = 'res';
-    item.innerHTML = glyph[id] + '<b>0</b>';
+    item.innerHTML = '<span class="supply-icon ' + id + '">' + glyph[id] + '</span><b>0</b>';
     item.title = name(id);
     item.setAttribute('aria-label', name(id));
     resourceCount.set(id, item.querySelector('b')!);
@@ -351,6 +385,9 @@ export function mountTown(
     return items.length > 0 && items.every((o) => o.type === 'order' || o.type === 'plant');
   }
   function act(a: string) {
+    if ((clearMenuOpen || failMenuOpen) && !a.startsWith('campaign-')) return;
+    if (!a.startsWith('warn:')) warning = '';
+    if (a === 'resources' || a === 'stats' || a === 'build' || a === 'erase') progressOpen = false;
     const s = session(),
       v = state();
     if (a === 'fire-on' || a === 'fire-grill') {
@@ -373,7 +410,11 @@ export function mountTown(
       }
     } else if (a.startsWith('farm:')) farmTab = a.slice(5);
     else if (a.startsWith('stats:')) statsTab = a.slice(6);
-    else if (a.startsWith('pick:')) {
+    else if (a.startsWith('stock:')) stockTab = a.slice(6);
+    else if (a.startsWith('warn:')) {
+      warning = warning === a ? '' : a;
+      warningUntil = performance.now() + 3600;
+    } else if (a.startsWith('pick:')) {
       const id = a.slice(5);
       if (
         id === 'grain' ||
@@ -460,10 +501,41 @@ export function mountTown(
       mode = (mode + 1) % 3;
       focus(mode === 1, state());
       if (mode === 2) reset();
-    } else if (a === 'close') reset();
-    else if (a === 'pause') timeToggle();
-    else if (a.startsWith('speed')) s.setSpeed(performance.now(), Number(a.slice(5)));
-    else if (a === 'build' || a === 'erase') {
+    } else if (a === 'close') {
+      if (clearMenuOpen || failMenuOpen) return;
+      if (progressOpen) progressOpen = false;
+      else reset();
+    } else if (a === 'progress') {
+      if (detail === 'settings') detail = '';
+      sheet = '';
+      progressOpen = !progressOpen;
+    } else if (a === 'progress-close') {
+      progressOpen = false;
+    } else if (a === 'campaign-continue') {
+      clearMenuOpen = false;
+      campaignHost?.continuePlay();
+    } else if (a === 'campaign-next') {
+      campaignHost?.nextStage();
+    } else if (a === 'campaign-world') {
+      campaignHost?.worldMap();
+    } else if (a === 'campaign-retry') {
+      failMenuOpen = false;
+      firstFailHandled = false;
+      reset();
+      campaignHost?.retryAttempt();
+    } else if (a === 'campaign-reopen') {
+      if (session().queryCampaign().status === 'cleared') {
+        campaignHost?.onReopen();
+        clearMenuOpen = true;
+      }
+    } else if (a === 'campaign-save-retry') {
+      const saved = campaignHost?.retrySave();
+      saveError = saved?.ok ? null : (saved?.reason ?? '캠페인 기록 저장에 실패했습니다.');
+    } else if (a === 'pause') timeToggle();
+    else if (a.startsWith('speed')) {
+      s.setSpeed(performance.now(), Number(a.slice(5)));
+      if (s.query().paused) s.resume(performance.now());
+    } else if (a === 'build' || a === 'erase') {
       const open =
         a === 'erase' ? tool === 'erase' : ['build', 'place', 'field', 'plant'].includes(tool);
       reset();
@@ -475,6 +547,7 @@ export function mountTown(
       if (!open) sheet = next;
     } else if (a === 'settings') {
       const open = detail === 'settings';
+      progressOpen = false;
       reset();
       if (!open) detail = 'settings';
     } else if (a === 'rotate') {
@@ -506,9 +579,9 @@ export function mountTown(
         reset();
         if (!cancel) tool = 'erase';
         notice = queued
-          ? '건축가가 해체하러 이동합니다'
-          : n + (cancel ? '개 예약 취소 완료' : '개 해체 완료');
-      } else notice = '재고·배정 인원·작업을 정리한 후 다시 선택하세요. 해체된 대상 없음';
+          ? '건축가가 재활용하러 이동합니다'
+          : n + (cancel ? '개 예약 취소 완료' : '개 재활용 완료');
+      } else notice = '재고·배정 인원·작업을 정리한 후 다시 선택하세요. 재활용된 대상 없음';
     } else if (a === 'cancel') {
       pending.clear();
       notice = '';
@@ -605,8 +678,21 @@ export function mountTown(
     const phaseName = { empty: '비어 있음', growing: '성장 중', mature: '익음' };
     if (detail === 'settings')
       return (
-        '<h2>화면 설정</h2><p>뷰는 Tab으로 일반, 집중, 감상을 바꿉니다.</p>' +
-        '<p>B 건설 · R 회전 · F 따라가기</p><p>Space 재생 · Esc 닫기</p>'
+        '<h2>조작법</h2><dl class="controls">' +
+        [
+          ['Tab', '모드 설정 (일반 / 집중 / 감상)'],
+          ['B', '건설'],
+          ['R', '회전'],
+          ['F', '따라가기'],
+          ['Space', '재생/일시정지'],
+          ['숫자 1', '1배속'],
+          ['숫자 2', '2배속'],
+          ['숫자 4', '4배속'],
+          ['Esc', '닫기'],
+        ]
+          .map(([key, label]) => '<div><dt>' + key + '</dt><dd>' + label + '</dd></div>')
+          .join('') +
+        '</dl>'
       );
     const r = v.residents.find((x) => 'resident:' + x.id === detail);
     if (r) {
@@ -920,7 +1006,28 @@ export function mountTown(
     const s = session(),
       t = s.query(),
       v = state(),
-      all = objects(v);
+      all = objects(v),
+      campaignView = s.queryCampaign();
+    if (v.playId !== seenPlayId) {
+      seenPlayId = v.playId;
+      progressOpen = false;
+      firstClearHandled = false;
+      firstFailHandled = false;
+      clearMenuOpen = false;
+      failMenuOpen = false;
+      saveError = null;
+    }
+    if (campaignView.active && campaignView.status === 'cleared' && !firstClearHandled) {
+      firstClearHandled = true;
+      const saved = campaignHost?.onCleared();
+      saveError = saved && !saved.ok ? (saved.reason ?? '캠페인 기록 저장에 실패했습니다.') : null;
+      clearMenuOpen = true;
+    }
+    if (campaignView.active && campaignView.status === 'failed' && !firstFailHandled) {
+      firstFailHandled = true;
+      failMenuOpen = true;
+      campaignHost?.onFailed();
+    }
     if (mode === 1) focus(true, v);
     const metrics = s.queryVillage();
     const understaffed = v.labor.facilities.filter(
@@ -939,74 +1046,33 @@ export function mountTown(
       selectedOrder !== undefined && selectedOrder.kind !== 'road' ? selectedOrder.id : null,
     );
     clockLabel.textContent = t.day + '일차 · ' + t.label.slice(-5);
+    holdButton.setAttribute('aria-pressed', String(t.paused));
+    playButton.setAttribute('aria-pressed', String(!t.paused));
     holdButton.classList.toggle('on', t.paused);
     playButton.classList.toggle('on', !t.paused);
     const rate = s.playback();
     const nightPlay = rate.automatic;
-    if (clockLabel.dataset['phase'] !== rate.environment) {
-      clockLabel.dataset['phase'] = rate.environment;
-      find('.clock svg').outerHTML =
-        rate.environment === 'night'
-          ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#555f94" d="M21 15A10 10 0 0 1 8 2a10 10 0 1 0 13 13Z"/></svg>'
-          : glyph.sun;
-    }
-    rateLabel.textContent = clockStatus(rate);
+    const dial = dialPosition(v.time.minuteOfDay, v.stage.daylight, rate.environment === 'day');
+    sky.dataset['phase'] = dial.phase;
+    orb.setAttribute('transform', `translate(${dial.x} ${dial.y})`);
     for (const button of speedButtons) {
-      button.disabled = nightPlay;
-      button.classList.toggle('on', button.dataset['a'] === 'speed' + rate.speed);
+      button.disabled = nightPlay || t.paused;
+      button.classList.toggle('on', !t.paused && button.dataset['a'] === 'speed' + rate.speed);
     }
-    const stock = s.queryResources();
+    const stock = s.queryStock();
     for (const id of ['wood', 'stone', 'plank'] as const)
       resourceCount.get(id)!.textContent = String(stock.find((x) => x.id === id)?.quantity ?? 0);
     resourceCount.get('food')!.textContent = String(foodQuantity(stock));
-    const homes = v.construction.facilities
-      .filter((f) => v.stage.housingCatalog.some((h) => h.facilityKind === f.kind))
-      .map((f) => ({
-        capacity: v.stage.housingCatalog.find((h) => h.facilityKind === f.kind)!.residentCapacity,
-        residents: v.residents.filter((r) => r.homeFacilityId === f.id).length,
-      }));
-    const housing = housingFigures(homes, v.residents.length);
-
-    put(
-      population,
-      glyph.people +
-        metrics.population +
-        '<i></i>' +
-        glyph.house + housing.capacity,
-    );
-    population.title =
-      '주민 ' +
-      metrics.population +
-      '명 · 거주 ' +
-      housing.occupied +
-      '명 / 정원 ' +
-      housing.capacity +
-      '명 · 배고픔 ' +
-      metrics.hungry +
-      '명';
-    const signal = (icon: string, count: number, label: string) =>
-      count
-        ? '<button class="' +
-          (label === '집 없음' ? 'home' : 'idle') +
-          '" data-a="stats" title="' +
-          label +
-          ' ' +
-          count +
-          '명" aria-label="' +
-          label +
-          ' ' +
-          count +
-          '명">' +
-          icon +
-          '<b>' +
-          count +
-          '</b></button>'
-        : '';
-    put(
-      signals,
-      signal(glyph.people + '<i>◷</i>', metrics.unassigned, '미배정') +
-        signal(glyph.house + '<i>∕</i>', housing.homeless, '집 없음'),
-    );
+    const stats = s.queryVillageStats();
+    put(population, villageHeader(stats));
+    if (
+      performance.now() >= warningUntil ||
+      (warning === 'warn:home' ? !stats.homeless : !stats.unassigned)
+    )
+      warning = '';
+    put(signals, villageWarnings(stats, warning));
+    root.classList.toggle('stage-cleared', campaignView.status === 'cleared');
+    const progressIcon = glyph.progress;
     const selection = all.filter((o) => pending.has(key(o)));
     const buildOpen = ['build', 'place', 'field', 'plant'].includes(tool);
 
@@ -1026,17 +1092,14 @@ export function mountTown(
       rail,
       iconButton('tab', labels[mode] + ' · 보기 전환', glyph.eye, mode === 1) +
         iconButton('resources', '자원', glyph.box, sheet === 'resources') +
+        iconButton('stats', '통계', glyph.stats, sheet === 'stats') +
         iconButton('build', '건설', glyph.hammer, buildOpen) +
-        iconButton('erase', '해체', glyph.erase, tool === 'erase') +
-        iconButton('settings', '조작 안내', glyph.help, detail === 'settings'),
+        iconButton('erase', '재활용', glyph.erase, tool === 'erase') +
+        iconButton('settings', '조작 안내', glyph.help, detail === 'settings') +
+        (campaignView.active ? iconButton('progress', '진행도', progressIcon, progressOpen) : ''),
     );
     const trayBody = trayHtml();
-    put(
-      tray,
-      trayBody && !trayBody.includes('data-a="close"')
-        ? trayBody + iconButton('close', '닫기', glyph.close)
-        : trayBody,
-    );
+    put(tray, campaignTray(trayBody, campaignView.active));
     rail.hidden = !tray.hidden;
     tray.classList.toggle('placement', tool === 'place' && !draft.length);
     panel.classList.toggle('facility', detail.startsWith('facility:'));
@@ -1056,6 +1119,29 @@ export function mountTown(
           need.set(line.resourceId, (need.get(line.resourceId) ?? 0) + line.quantity);
       for (const [id, quantity] of need) if (availableForNewSupply(v, id) < quantity) return false;
       return true;
+    }
+    function campaignTray(body: string, active: boolean) {
+      if (!body) return '';
+      if (!active) {
+        return body.includes('data-a="close"')
+          ? body
+          : body + iconButton('close', '닫기', glyph.close);
+      }
+      const stripped = body
+        .replace(/<button class="rail-btn[^"]*" data-a="close"[\s\S]*?<\/button>/, '')
+        .replace(/<button class="[^"]*" data-a="close">[\s\S]*?<\/button>/, '');
+      return (
+        stripped +
+        campaignFooterToolsHtml({
+          settingsOn: detail === 'settings',
+          progressOn: progressOpen,
+          includeSettings: true,
+          includeClose: true,
+          helpIcon: glyph.help,
+          progressIcon,
+          closeIcon: glyph.close,
+        })
+      );
     }
     function trayHtml() {
       if (draft.length)
@@ -1119,21 +1205,20 @@ export function mountTown(
           (pending.size
             ? kinds
                 .map((n) => n + ' ' + selection.filter((o) => name(o.kind) === n).length)
-                .join(' · ') + (reservations(selection) ? ' · 예약 취소' : ' · 완성된 대상 해체')
-            : '완성된 건물은 해체, 건설·식재 예약은 취소, 도로와 경작지는 제거입니다. 클릭하거나 드래그하세요.') +
+                .join(' · ') + (reservations(selection) ? ' · 예약 취소' : ' · 완성된 대상 재활용')
+            : '완성된 건물은 재활용, 건설·식재 예약은 취소, 도로와 경작지는 제거입니다. 클릭하거나 드래그하세요.') +
           '</p>' +
           (pending.size
             ? btn(
                 'confirm',
-                pending.size + (reservations(selection) ? '개 예약 취소' : '개 해체 확정'),
+                pending.size + (reservations(selection) ? '개 예약 취소' : '개 재활용 확정'),
                 'danger',
               ) + btn('cancel', '다시 선택')
             : '') +
-          btn('close', '해체 종료')
+          btn('close', '재활용 종료')
         );
       }
-      if (sheet === 'resources') return resourceSheet();
-      if (sheet === 'stats') return statsSheet();
+
       if (tool !== 'build') return '';
       const kinds = [
         ...new Map(
@@ -1244,176 +1329,50 @@ export function mountTown(
         '</div>'
       );
     }
-    function resourceSheet() {
-      const stock = s.queryResources();
-      const ids = [
-        'wood',
-        'stone',
-        'plank',
-        ...stock.map((item) => item.id).filter((id) => isFoodItem(id)),
-      ];
-      let html =
-        '<h3>마을 합계</h3><p class="note">합계는 창고, 시설 보관, 운반, 건설 현장, 회수 대기를 더한 값입니다.</p><div class="cols">';
-      html +=
-        '<p><b>식량</b> ' +
-        foodQuantity(stock) +
-        '<small>창고 ' +
-        stock
-          .filter((item) => isFoodItem(item.id))
-          .reduce((sum, item) => sum + storedQuantity(v, item.id), 0) +
-        '</small></p>';
-      for (const id of ids) {
-        const total = stock.find((x) => x.id === id)?.quantity ?? 0;
-        html +=
-          '<p><b>' +
-          name(id) +
-          '</b> ' +
-          total +
-          '<small>창고 ' +
-          storedQuantity(v, id) +
-          '</small></p>';
-      }
-      html += '</div>';
-      for (const store of v.economy.storage) {
-        const item = all.find((o) => o.id === store.facilityId && o.type === 'facility');
-        html += '<h3>' + (item ? desc(item) : '창고') + '</h3>';
-        html += warehouse(v, store.facilityId)?.html ?? '';
-        const inbound = v.economy.inboundReservations.filter(
-          (r) => r.destinationFacilityId === store.facilityId,
-        );
-        html += inbound.length
-          ? inbound
-              .map((r) => '<p>입고 예정 ' + name(r.resourceId) + ' ' + r.quantity + '</p>')
-              .join('')
-          : '<p>입고 예정 없음</p>';
-      }
-      const goods = s.queryProductionGoods();
-      if (goods.length) {
-        html += '<h3>시설 보관</h3>';
-        for (const goodsItem of goods)
-          html +=
-            '<p>' +
-            name(goodsItem.resourceId) +
-            ' ' +
-            goodsItem.quantity +
-            ' · ' +
-            (goodsItem.role === 'input' ? '투입' : '출력') +
-            '</p>';
-      }
-      const carried = new Map<string, number>();
-      for (const carry of s.queryCarries())
-        carried.set(carry.resourceId, (carried.get(carry.resourceId) ?? 0) + carry.quantity);
-      html += '<h3>운반 중</h3>';
-      html += carried.size
-        ? [...carried].map(([id, quantity]) => '<p>' + name(id) + ' ' + quantity + '</p>').join('')
-        : '<p>없음</p>';
-      const site = s.querySiteGoods();
-      if (site.length) {
-        html += '<h3>건설 현장</h3>';
-        for (const pile of site)
-          html += '<p>' + name(pile.resourceId) + ' ' + pile.quantity + '</p>';
-      }
-      const recoveries = s.queryRecoveries();
-      if (recoveries.length) {
-        html += '<h3>회수 대기</h3>';
-        for (const pile of recoveries)
-          html += '<p>' + name(pile.resourceId) + ' ' + pile.quantity + '</p>';
-      }
-      const seedlings = v.nursery?.carries.length ?? 0;
-      if (seedlings) html += '<p>묘목 운반 ' + seedlings + '그루. 묘목은 창고 재고가 아닙니다.</p>';
-      return html;
+    if (clearMenuOpen || failMenuOpen) {
+      sheet = '';
+      warning = '';
     }
-    function statsSheet() {
-      const pop = s.queryVillage();
-      const female = v.residents.filter((r) => r.sex === 'female').length;
-      const tabs =
-        '<div class="tabs">' +
-        btn('stats:housing', '주거', statsTab === 'housing' ? 'on' : '') +
-        btn('stats:people', '인구', statsTab === 'people' ? 'on' : '') +
-        btn('stats:food', '식량', statsTab === 'food' ? 'on' : '') +
-        '</div>';
-      if (statsTab === 'people')
-        return (
-          tabs +
-          '<div class="cols"><p><b>전체</b> ' +
-          pop.population +
-          '</p><p><b>성인</b> ' +
-          pop.adults +
-          '</p><p><b>어린이</b> ' +
-          pop.children +
-          '</p><p><b>노인</b> ' +
-          pop.elderly +
-          '</p><p><b>여성</b> ' +
-          female +
-          '</p><p><b>남성</b> ' +
-          (pop.population - female) +
-          '</p><p><b>배고픔</b> ' +
-          pop.hungry +
-          '</p><p><b>배정</b> ' +
-          pop.assigned +
-          '</p><p><b>미배정</b> ' +
-          pop.unassigned +
-          '</p><p><b>생산 중</b> ' +
-          pop.producing +
-          '</p><p><b>자재 부족</b> ' +
-          pop.shortOrders +
-          '</p><p><b>저장 공간 부족</b> ' +
-          pop.storageFull +
-          '</p></div>'
-        );
-      if (statsTab === 'food') {
-        if (!v.stage.foodCatalog.length) return tabs + '<p>이 단계에는 식사 규칙이 없습니다.</p>';
-        const rows = v.residents.map((r) => ({ id: r.id, food: s.queryFood(r.id) }));
-        const count = (status: string) => rows.filter((row) => row.food?.status === status).length;
-        const label = {
-          satiated: '포만',
-          hungry: '배고픔',
-          seeking: '식사 찾는 중',
-          'no-supply': '식량 공급 없음',
-        };
-        return (
-          tabs +
-          '<div class="cols"><p><b>전체</b> ' +
-          rows.length +
-          '</p><p><b>포만</b> ' +
-          count('satiated') +
-          '</p><p><b>배고픔</b> ' +
-          count('hungry') +
-          '</p><p><b>공급 없음</b> ' +
-          count('no-supply') +
-          '</p></div><div class="list">' +
-          rows
-            .map((row) =>
-              btn(
-                'resident:' + row.id,
-                person(row.id) + ' · ' + (row.food ? label[row.food.status] : '기록 없음'),
-              ),
-            )
-            .join('') +
-          '</div>'
-        );
-      }
-      return (
-        tabs +
-        '<div class="cols"><p><b>주택</b> ' +
-        housing.homes +
-        '</p><p><b>수용</b> ' +
-        housing.capacity +
-        '</p><p><b>거주</b> ' +
-        housing.occupied +
-        '</p><p><b>빈자리</b> ' +
-        housing.vacant +
-        '</p><p><b>무주택</b> ' +
-        housing.homeless +
-        '</p></div>'
-      );
-    }
+    put(
+      villageSheet,
+      sheet === 'stats'
+        ? statsPanel(stats, statsTab)
+        : sheet === 'resources'
+          ? stockPanel(stock, stockTab)
+          : '',
+    );
     const body = detail ? content() : '';
     if (detail && !body) {
       detail = '';
       follow = '';
     }
     put(panel, body ? btn('close', '✕', 'close') + body : '');
+    if (clearMenuOpen || failMenuOpen) progressOpen = false;
+    const progressHtml =
+      progressOpen && campaignView.active ? campaignProgressHtml(campaignView) : '';
+    if (progressPanel.dataset['html'] !== progressHtml) {
+      progressPanel.innerHTML = progressHtml;
+      progressPanel.dataset['html'] = progressHtml;
+    }
+    progressPanel.hidden = !progressHtml;
+    const dialogHtml = clearMenuOpen
+      ? campaignClearDialogHtml({
+          title: campaignView.title,
+          nextStageId: campaignView.nextStageId,
+          saveError,
+        })
+      : failMenuOpen
+        ? campaignFailDialogHtml(campaignView.failReason ?? '이번 도전에 실패했습니다.')
+        : '';
+    if (campaignLayer.dataset['html'] !== dialogHtml) {
+      campaignLayer.innerHTML = dialogHtml;
+      campaignLayer.dataset['html'] = dialogHtml;
+    }
+    campaignLayer.hidden = !dialogHtml;
+    if (dialogHtml && !campaignLayer.contains(document.activeElement)) {
+      campaignLayer.querySelector<HTMLButtonElement>('button:not(:disabled)')?.focus();
+    }
+    clearButton.hidden = campaignView.status !== 'cleared' || clearMenuOpen || failMenuOpen;
     const msg = canvas.dataset['notice'];
     put(
       hint,
@@ -1712,9 +1671,26 @@ export function mountTown(
     true,
   );
   window.addEventListener('keydown', (e) => {
+    if (clearMenuOpen || failMenuOpen) {
+      if (e.key === 'Tab') {
+        e.preventDefault();
+        const controls = Array.from(
+          campaignLayer.querySelectorAll<HTMLButtonElement>('button:not(:disabled)'),
+        );
+        const index = controls.findIndex((button) => button === document.activeElement);
+        controls[(index + (e.shiftKey ? -1 : 1) + controls.length) % controls.length]?.focus();
+      }
+      return;
+    }
+    if (progressOpen && e.key === 'Escape') {
+      e.preventDefault();
+      act('progress-close');
+      return;
+    }
     if (e.altKey || e.ctrlKey || e.metaKey || e.target instanceof HTMLInputElement) return;
     if (
       e.code === 'Space' &&
+      !session().query().paused &&
       e.target instanceof HTMLButtonElement &&
       e.target.matches(':focus-visible')
     )
@@ -1725,6 +1701,24 @@ export function mountTown(
       return;
     }
     if (mode === 2 || e.repeat) return;
+    const speed =
+      (
+        {
+          Digit1: 1,
+          Digit2: 2,
+          Digit4: 4,
+          Numpad1: 1,
+          Numpad2: 2,
+          Numpad4: 4,
+        } as Record<string, number>
+      )[e.code] ?? (e.key === '1' || e.key === '2' || e.key === '4' ? Number(e.key) : 0);
+    if (speed && session().query().speeds.includes(speed)) {
+      e.preventDefault();
+      if (session().playback().automatic) {
+        if (session().query().paused) act('play');
+      } else act('speed' + speed);
+      return;
+    }
     const action = (
       {
         Escape: 'close',

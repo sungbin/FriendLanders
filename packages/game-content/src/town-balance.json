@@ -59,6 +59,39 @@
       "wanderWaitMinutes": 12,
       "foodResearchMinutes": 30
     },
+    "population": {
+      "birthChancePerDay": 0,
+      "agingDeathChancePerDay": 0,
+      "adultAtMinute": 0,
+      "elderlyAtMinute": 1000000000,
+      "maxBirthsPerJudgment": 1
+    },
+    "happiness": {
+      "weights": { "housing": 0.35, "population": 0.2, "satiety": 0.45 },
+      "population": {
+        "targetProductiveShare": 0.5,
+        "smallVillageMax": 6,
+        "smallVillageFloor": 80
+      },
+      "emptyVillageScore": 100,
+      "starvingAfterDays": 2,
+      "birthMultipliers": [
+        { "min": 90, "max": 100, "value": 1.3 },
+        { "min": 70, "max": 89, "value": 1.1 },
+        { "min": 40, "max": 69, "value": 1 },
+        { "min": 20, "max": 39, "value": 0.7 },
+        { "min": 0, "max": 19, "value": 0.3 }
+      ],
+      "healthDeltas": [
+        { "min": 90, "max": 100, "value": 2 },
+        { "min": 70, "max": 89, "value": 1 },
+        { "min": 40, "max": 69, "value": 0 },
+        { "min": 20, "max": 39, "value": -1 },
+        { "min": 0, "max": 19, "value": -2 }
+      ],
+      "mealHealth": { "satiated": 0, "hungry": -1, "starving": -3 },
+      "defaultHealth": 100
+    },
     "facilities": {
       "test-mill": { "outputResourceId": "plank", "outputCapacity": 4 },
       "builders-workshop": {
@@ -74,6 +107,27 @@
     "village-nine": {
       "food": {
         "mealQuantity": 1
+      }
+    },
+    "island-1": {
+      "population": {
+        "birthChancePerDay": 0.2,
+        "adultAtMinute": 2880,
+        "elderlyAtMinute": 11520
+      }
+    },
+    "island-2": {
+      "population": {
+        "birthChancePerDay": 0.2,
+        "adultAtMinute": 2880,
+        "elderlyAtMinute": 11520
+      }
+    },
+    "island-3": {
+      "population": {
+        "birthChancePerDay": 0.2,
+        "adultAtMinute": 2880,
+        "elderlyAtMinute": 11520
       }
     }
   }

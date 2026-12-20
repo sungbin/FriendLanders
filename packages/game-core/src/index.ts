@@ -1,4 +1,4 @@
-export {toggleFire,fireHours,fireLit} from './life/campfire';
+export { toggleFire, fireHours, fireLit } from './life/campfire';
 export {
   createFacilityLabor,
   rebalanceLabor,
@@ -6,7 +6,7 @@ export {
   setLaborEligibility,
   setWorkerTarget,
 } from './labor/commands';
-export { queryFacilityLabor, queryLaborQueue } from './labor/query';
+export { availableGeneralIds, queryFacilityLabor, queryLaborQueue } from './labor/query';
 export type { FacilityLaborView } from './labor/query';
 export type {
   FacilityLaborState,
@@ -169,6 +169,27 @@ export {
 export type { DayPhase } from './labor/schedule';
 export { canWork, lifeStage } from './population/life';
 export type { LifeStage } from './population/life';
+export {
+  queryHappiness,
+  queryHousingStats,
+  queryMealMood,
+  querySatiety,
+  queryVillageStats,
+  effectiveBirthProbability,
+} from './wellbeing/query';
+export { residentHealth, settleHealth, ensureHealth } from './wellbeing/health';
+export { DEFAULT_HAPPINESS_SETTINGS } from './wellbeing/settings';
+export type {
+  HappinessBand,
+  HappinessCategoryScores,
+  HappinessSettings,
+  HappinessView,
+  HealthState,
+  HousingStats,
+  MealMood,
+  ResidentHealth,
+  VillageStats,
+} from './wellbeing/types';
 export { homeApproach } from './housing/assign';
 export { residentActivity, residentPose } from './life/query';
 export type { LifeActivity, LifePose, LifeState, ResidentLife } from './life/types';
@@ -217,3 +238,20 @@ export { hasChanged, returningUniform } from './labor/workplace';
 export { cancelProduction, requestOutputTransfer } from './production/batch';
 
 export { connectedTerrainCells } from './logistics/advance-haul';
+export {
+  queryCampaign,
+  recordFacilityComplete,
+  recordGrillFish,
+  recordStarvation,
+  settleCampaign,
+} from './campaign/progress';
+export type {
+  CampaignAttempt,
+  CampaignAttemptStatus,
+  CampaignDefinition,
+  CampaignGoalDefinition,
+  CampaignGoalKind,
+  CampaignGoalState,
+  CampaignGoalView,
+  CampaignView,
+} from './time/types';

@@ -1,0 +1,205 @@
+.world-map {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: #064956;
+  color: #fff4d2;
+  overflow: auto;
+}
+.atlas {
+  position: relative;
+  width: min(100vw, 177.78dvh);
+  aspect-ratio: 16/9;
+  background: url('/friendlanders-world.png') center/cover;
+  container-type: inline-size;
+  isolation: isolate;
+}
+.atlas .mist {
+  position: absolute;
+  inset: 0;
+  backdrop-filter: grayscale(0.9) brightness(0.69);
+  background: #2a475345;
+  mask-image: radial-gradient(ellipse 28% 32% at 50% 16%, black 70%, transparent);
+}
+.atlas .mist-3 {
+  mask-image: radial-gradient(ellipse 31% 38% at 83% 56%, black 69%, transparent);
+}
+.atlas h1,
+.atlas nav > * {
+  position: absolute;
+  background: linear-gradient(#225c50, #0b3435);
+  border: 2px solid #ffda86;
+  box-shadow:
+    0 4px #885329,
+    0 9px 17px #00263366;
+  text-align: center;
+  text-shadow: 0 2px #092626;
+}
+.atlas h1 {
+  left: 3%;
+  top: 5%;
+  margin: 0;
+  padding: 1cqw 2cqw;
+  font-size: max(16px, 2cqw);
+  border-radius: 1cqw 3cqw;
+}
+.atlas small {
+  display: block;
+  color: #ffdf98;
+  font-size: max(11px, 1cqw);
+  font-weight: 650;
+}
+.atlas h1 small {
+  letter-spacing: 0.22em;
+}
+.atlas .routes {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  fill: none;
+  stroke: #fffbdf88;
+  stroke-width: 9;
+  stroke-linecap: round;
+  stroke-dasharray: 1 24;
+  filter: drop-shadow(0 2px 2px #16484c);
+}
+.atlas .lit {
+  stroke: #ffdf86;
+  stroke-width: 12;
+}
+.atlas nav > * {
+  left: 19%;
+  top: 86%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  align-items: center;
+  gap: 0.85cqw;
+  padding: 0.5cqw 1.6cqw 0.5cqw 0.5cqw;
+  font-size: max(14px, 1.6cqw);
+  font-weight: 800;
+  color: inherit;
+  text-decoration: none;
+  white-space: nowrap;
+  border-radius: 99px;
+}
+.atlas nav > :nth-child(2) {
+  left: 50%;
+  top: 48%;
+}
+.atlas nav > :nth-child(3) {
+  left: 81%;
+}
+.atlas b {
+  display: grid;
+  place-items: center;
+  width: max(32px, 4.3cqw);
+  aspect-ratio: 1;
+  background: linear-gradient(#fff1ad, #f6ad37);
+  border: 2px solid #ffe29e;
+  border-radius: 50%;
+  color: #63320e;
+  font: bold max(22px, 3cqw) Georgia;
+  text-shadow: 0 1px #fff5ba;
+}
+.atlas .locked {
+  background: #273c46;
+  border-color: #c3ccc6;
+  box-shadow: 0 4px #142e38;
+  color: #f9f6ea;
+}
+.atlas .locked small {
+  color: #c6d6d5;
+}
+.atlas .locked b {
+  background: #496069;
+  border-color: #a0b1b2;
+}
+.atlas .locked svg {
+  width: 47%;
+  fill: #fdf8e6;
+}
+.atlas .cleared b {
+  background: #318464;
+  color: white;
+}
+.atlas .open {
+  outline: 3px solid #fff5b5;
+  outline-offset: 3px;
+}
+.atlas .open:before {
+  content: '';
+  position: absolute;
+  left: 47%;
+  top: -2.35cqw;
+  border: 0.92cqw solid transparent;
+  border-top: 1.32cqw solid #ffdc69;
+  filter: drop-shadow(0 2px 1px #814113);
+}
+.atlas a:is(:hover, :focus-visible) {
+  outline: 3px solid white;
+  outline-offset: 4px;
+  filter: brightness(1.19);
+}
+.world-map-notice {
+  position: absolute;
+  bottom: 2%;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #143d39f5;
+  padding: 9px 18px;
+  border-radius: 14px;
+  text-align: center;
+  max-width: 32%;
+  margin: 0;
+  font-size: clamp(12px, 1vw, 18px);
+}
+@media (max-aspect-ratio: 1/1), (max-width: 650px) {
+  .world-map {
+    background: linear-gradient(#096876, #062e39);
+    align-items: safe center;
+  }
+  .atlas {
+    width: 100vw;
+    background-position: center top;
+    background-size: 100% auto;
+    background-repeat: no-repeat;
+    aspect-ratio: auto;
+    padding-top: 57vw;
+  }
+  .atlas .mist {
+    height: 56.25vw;
+  }
+  .atlas .routes,
+  .atlas .open:before {
+    display: none;
+  }
+  .atlas nav {
+    display: grid;
+    gap: 17px;
+    padding: 18px;
+  }
+  .atlas nav > :nth-child(n) {
+    position: static;
+    transform: none;
+    gap: 18px;
+    padding: 6px 16px;
+    font-size: 18px;
+    justify-self: center;
+    width: min(73vw, 310px);
+  }
+  .atlas nav small {
+    font-size: 13px;
+  }
+  .atlas b {
+    width: 42px;
+  }
+  .atlas h1 {
+    top: 2%;
+  }
+  .world-map-notice {
+    position: static;
+    transform: none;
+    max-width: none;
+  }
+}

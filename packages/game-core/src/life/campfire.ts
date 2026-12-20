@@ -8,6 +8,7 @@ import { unclaimedStock, withdraw } from '../logistics/supply';
 import { setIntake } from '../food/progress';
 import { dayPhase } from '../labor/schedule';
 import { stopAt } from '../resident/move';
+import { recordGrillFish } from '../campaign/progress';
 
 type Seat = { id: string; cell: GridCoord };
 export type Campfire = {
@@ -87,11 +88,13 @@ function arrive(s: GameState, f: Campfire, r: Resident): GameState {
   const cooked = fish && withdraw(s, fish.id, 'fish', 1);
   if (!cooked) return s;
   const now = (day - 1) * s.stage.ticksPerDay + s.time.minuteOfDay;
-  return save(food ? setIntake(cooked, r.id, now, Math.max(food.hungryAt, now + 240)) : cooked, {
-    ...f,
-    mealDay: day,
-    diner: r.id,
-  });
+  return recordGrillFish(
+    save(food ? setIntake(cooked, r.id, now, Math.max(food.hungryAt, now + 240)) : cooked, {
+      ...f,
+      mealDay: day,
+      diner: r.id,
+    }),
+  );
 }
 export function visitFire(s: GameState, r: Resident): GameState | null {
   if (!s.campfires?.length || !fireHours(s)) return null;

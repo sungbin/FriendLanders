@@ -21,6 +21,7 @@ import { clearQueuedPath, setDestination } from '../resident/commands';
 import type { Resident } from '../resident/types';
 
 import type { GameState } from '../time/types';
+import { recordFacilityComplete } from '../campaign/progress';
 import type { GridCoord, Rotation } from '../world/types';
 import {
   buildDurationUnits,
@@ -467,11 +468,11 @@ function completeOrder(state: GameState, order: ConstructionOrder): GameState {
           },
         };
 
-  if (stored.stage.laborCatalog.some((item) => item.facilityKind === order.kind)) {
-    return assignHomes(createFacilityLabor(stored, order.id));
-  }
+  const finished = stored.stage.laborCatalog.some((item) => item.facilityKind === order.kind)
+    ? assignHomes(createFacilityLabor(stored, order.id))
+    : assignHomes(stored);
 
-  return assignHomes(stored);
+  return recordFacilityComplete(finished, order.kind);
 }
 
 function firstUnmet(state: GameState, order: ConstructionOrder): string | null {

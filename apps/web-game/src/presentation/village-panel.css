@@ -1,0 +1,330 @@
+#town .village-sheet {
+  position: absolute;
+  z-index: 11;
+  top: 46%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  pointer-events: auto;
+  overflow: auto;
+  overscroll-behavior: contain;
+  box-sizing: border-box;
+  width: min(570px, 94vw);
+  max-height: calc(100dvh - 190px);
+  padding: 24px;
+  border: 1px solid #fff9eb;
+  border-radius: 24px;
+  background: #fffdf5;
+  box-shadow:
+    0 18px 54px #17342a47,
+    0 0 0 4px #ffefd47d;
+  color: #24483f;
+  font-size: 16px;
+}
+#town .village-title,
+#town .wellbeing,
+#town .village-tabs button > span:first-child,
+#town .village-facts div {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+#town .village-title h2 {
+  margin: 0;
+  font-size: 23px;
+}
+#town .village-title > svg {
+  width: 24px;
+}
+#town .village-title button {
+  margin-left: auto;
+  border-radius: 50%;
+  height: 34px;
+  width: 34px;
+  padding: 0;
+}
+#town .mood {
+  --color: #eaa730;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 36px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: conic-gradient(var(--color) var(--score), #deded3 0);
+}
+#town .mood.happy {
+  --color: #43926c;
+}
+#town .mood.angry {
+  --color: #d66043;
+}
+#town .mood svg {
+  background: #fffdf4;
+  color: #293e38;
+  width: 69%;
+  border-radius: 50%;
+}
+#town .wellbeing {
+  margin: 17px 0;
+  background: #efe9d5;
+  border-radius: 17px;
+  padding: 16px 22px;
+  gap: 16px;
+  font-size: 14px;
+}
+#town .wellbeing .mood {
+  width: 66px;
+}
+#town .wellbeing div:last-child {
+  margin-left: auto;
+  border-left: 1px solid #d1ceb8;
+  padding: 0 6%;
+}
+#town .wellbeing strong {
+  display: block;
+  font-size: 29px;
+  line-height: 1.25;
+}
+#town .wellbeing small {
+  font-size: 14px;
+  color: #64756c;
+}
+#town .village-tabs,
+#town .stock-tabs,
+#town .stock-grid,
+#town .village-facts {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+#town .village-tabs button {
+  background: #f1f1e7;
+  text-align: left;
+  padding: 14px;
+  border-radius: 15px;
+  font-size: 15px;
+}
+#town .village-tabs button[aria-pressed='true'],
+#town .stock-tabs button[aria-pressed='true'] {
+  background: #275e50;
+  color: #fffdf4;
+}
+#town .village-tabs button[aria-pressed='true'] svg g {
+  fill: currentColor;
+}
+#town .village-tabs svg {
+  width: 23px;
+}
+#town .village-tabs strong {
+  display: block;
+  font-size: 23px;
+  margin: 6px 0;
+}
+#town .score-line,
+#town .score-line span {
+  height: 6px;
+  border-radius: 8px;
+  display: block;
+  background: #86998b42;
+}
+#town .score-line span {
+  background: #57a185;
+}
+#town [aria-pressed='true'] .score-line span {
+  background: #ffcf69;
+}
+#town .village-facts {
+  margin: 14px 0 0;
+  grid-template-columns: 1fr 1fr;
+  column-gap: 28px;
+}
+#town .village-facts div {
+  justify-content: space-between;
+  border-bottom: 1px solid #e4e5d7;
+  padding: 8px 2px;
+}
+#town .village-facts dd {
+  margin: 0;
+  font-weight: 800;
+}
+#town .stock-tabs,
+#town .stock-grid {
+  grid-template-columns: repeat(4, 1fr);
+}
+#town .stock-tabs {
+  margin: 18px 0;
+}
+#town .stock-tabs button {
+  font-size: 15px;
+  padding: 9px 0;
+  border-radius: 30px;
+}
+#town .stock-item {
+  display: grid;
+  place-items: center;
+  background: #f3efdf;
+  border-radius: 16px;
+  padding: 14px 0 10px;
+  color: #566c61;
+  font-size: 14px;
+}
+#town .stock-item svg {
+  width: 44px;
+  filter: drop-shadow(0 3px 1px #7c6a3822);
+}
+#town .stock-item strong {
+  font-size: 23px;
+  color: #204a40;
+  margin-top: 5px;
+}
+#town .stock-grid p {
+  grid-column: 1/-1;
+}
+#town .signals button[aria-expanded='true'] {
+  z-index: 1;
+}
+#town .warning-note {
+  position: absolute;
+  right: -5px;
+  top: calc(100% + 18px);
+  background: #fffdf0;
+  color: #294a40;
+  box-shadow: 0 6px 22px #14372744;
+  border-radius: 14px;
+  padding: 13px 18px;
+  font-size: 15px;
+  white-space: nowrap;
+  pointer-events: none;
+}
+#town .warning-note:before {
+  content: '';
+  position: absolute;
+  top: -8px;
+  right: 18px;
+  border: 9px solid transparent;
+  border-top: 0;
+  border-bottom: 10px solid #fffdf0;
+}
+#town .rail-btn[data-a='erase'] svg {
+  width: clamp(26px, 3vw, 48px);
+}
+#town .rail .rail-btn {
+  position: relative;
+}
+#town .rail .rail-btn:is(:hover, :focus-visible):after {
+  content: attr(aria-label);
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 50%;
+  transform: translateX(-50%);
+  background: #ffdb7e;
+  color: #463411;
+  padding: 4px 10px;
+  border-radius: 9px;
+  white-space: nowrap;
+  font-size: 15px;
+  pointer-events: none;
+  z-index: 2;
+}
+@media (max-width: 760px) {
+  #town .signals {
+    top: 9px;
+    gap: 10px;
+    right: 3vw;
+  }
+  #town .signals button {
+    width: 38px;
+  }
+  #town .signals b {
+    font-size: 11px;
+    padding: 1px 4px;
+  }
+  #town .rail {
+    gap: 2px;
+    padding: 0 5px;
+  }
+  #town .rail .rail-btn {
+    width: min(11vw, 38px);
+  }
+  #town .village-sheet {
+    padding: 15px;
+    max-height: calc(100dvh - 225px);
+    top: 51%;
+  }
+  #town .wellbeing {
+    padding: 13px;
+    gap: 10px;
+  }
+  #town .wellbeing .mood {
+    width: 50px;
+  }
+  #town .wellbeing strong {
+    font-size: 22px;
+  }
+  #town .wellbeing div:last-child {
+    padding: 0 0 0 12px;
+  }
+  #town .village-tabs,
+  #town .stock-tabs,
+  #town .stock-grid {
+    gap: 5px;
+  }
+  #town .village-tabs button {
+    padding: 10px 6px;
+    font-size: 13px;
+  }
+  #town .village-tabs svg {
+    width: 17px;
+  }
+  #town .village-tabs button > span:first-child {
+    gap: 4px;
+  }
+  #town .village-facts {
+    font-size: 14px;
+    column-gap: 14px;
+  }
+  #town .stock-item svg {
+    width: 33px;
+  }
+  #town .stock-tabs button {
+    font-size: 13px;
+  }
+}
+@media (max-height: 540px) {
+  #town .village-sheet {
+    max-height: 68dvh;
+    top: 39%;
+  }
+}
+@media (max-width: 385px) {
+  #town .village-tabs button > span:first-child {
+    flex-direction: column;
+  }
+}
+#town button[data-a='progress'] {
+  position: relative;
+}
+#town.stage-cleared button[data-a='progress']::before {
+  content: '';
+  position: absolute;
+  right: 22%;
+  bottom: 23%;
+  width: 21%;
+  aspect-ratio: 1;
+  background: #ffce3e;
+  border: 2px solid #fff9eb;
+  border-radius: 50%;
+}
+#town .tray:not(.placement) [data-a='progress']::before {
+  right: 3px;
+  bottom: 3px;
+}
+#town .tray:not(.placement) button[data-a='progress'] {
+  position: absolute;
+}
+#town .village-sheet:empty {
+  display: none;
+}
+#town .signals:has(.warning-note) {
+  z-index: 14;
+}

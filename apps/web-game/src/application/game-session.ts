@@ -4,7 +4,7 @@ import {
   playbackRate,
   canBuildFacility,
   canPlaceRoad,
-  canWork,
+  availableGeneralIds,
   consumeStored,
   createPlay,
   plantSeedling,
@@ -38,8 +38,12 @@ import {
   queryFacilityLabor,
   queryLaborQueue,
   queryResidents,
+  queryCampaign,
+  queryHappiness,
   queryTime,
+  queryVillageStats,
   queryWorld,
+  residentHealth,
   environmentPhase,
   realMillisecondsUntil,
   totalQuantity,
@@ -67,7 +71,15 @@ import type {
   StageDefinition,
   TimeView,
   WorldView,
+  CampaignView,
+  HappinessView,
+  VillageStats,
 } from 'game-core';
+import {
+  resourceCategory,
+  resourceTitle,
+  type ResourceCategory,
+} from '../../../../packages/game-content/src/goods';
 
 import { nextClockSample } from '../infrastructure/frame-clock';
 import type { LaborPanelSource } from '../presentation/labor-panel';
@@ -132,6 +144,15 @@ function realMsUntilClock(state: GameState, day: number, minuteOfDay: number): n
   }
 }
 
+export type { ResourceCategory };
+
+export type ResourceStockView = {
+  id: string;
+  title: string;
+  category: ResourceCategory;
+  quantity: number;
+};
+
 export type VillageStatus = {
   population: number;
   adults: number;
@@ -179,6 +200,10 @@ export class GameSession {
     return queryWorld(this.state);
   }
 
+  queryCampaign(): CampaignView {
+    return queryCampaign(this.state);
+  }
+
   queryResidents(): readonly ResidentView[] {
     return queryResidents(this.state);
   }
@@ -197,6 +222,40 @@ export class GameSession {
     return this.state.stage.resourceCatalog.map((resource) => ({
       id: resource.id,
       quantity: totalQuantity(this.state, resource.id),
+    }));
+  }
+
+  /**
+   * Stock rows for Codex. `all` returns every catalog resource.
+   * Quantity uses `totalQuantity`, so reservations are not added again.
+   */
+  queryStock(category: ResourceCategory | 'all' = 'all'): readonly ResourceStockView[] {
+    return this.queryResources()
+      .map((resource) => ({
+        id: resource.id,
+        title: resourceTitle(resource.id),
+        category: resourceCategory(resource.id),
+        quantity: resource.quantity,
+      }))
+      .filter((resource) => category === 'all' || resource.category === category);
+  }
+
+  queryVillageStats(): VillageStats {
+    return queryVillageStats(this.state);
+  }
+
+  queryHappiness(): HappinessView {
+    return queryHappiness(this.state);
+  }
+
+  queryHealth(residentId?: string): number | readonly { residentId: string; health: number }[] {
+    if (residentId !== undefined) {
+      return residentHealth(this.state, residentId);
+    }
+
+    return this.state.residents.map((resident) => ({
+      residentId: resident.id,
+      health: residentHealth(this.state, resident.id),
     }));
   }
 
@@ -221,13 +280,7 @@ export class GameSession {
     const assignedIds = new Set(
       this.state.labor.facilities.flatMap((facility) => [...facility.generalAssignedIds]),
     );
-    const firstFacility = this.state.labor.facilities[0];
-    const unassigned =
-      firstFacility === undefined
-        ? this.state.residents.filter(
-            (resident) => canWork(this.state, resident.id) && !assignedIds.has(resident.id),
-          ).length
-        : (queryFacilityLabor(this.state, firstFacility.facilityId)?.availableGeneralCount ?? 0);
+    const unassigned = availableGeneralIds(this.state).length;
     const hungry = this.queryFoodResidents().filter(
       (resident) => resident.status !== 'satiated',
     ).length;

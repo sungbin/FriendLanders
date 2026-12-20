@@ -8,47 +8,52 @@ JSON을 고친 뒤에는 다시 로드한 새 플레이부터 반영된다. 이�
 
 독립 개발 시드와 10번 마을의 `baseTownStage` 경로는 이 JSON을 적용하지 않는다.
 
+`population`은 출산·연령 경계다. 기본 출산 확률은 0이고, `island-1|2|3`만 캠페인 값을 덮어쓴다. `happiness`는 행복도 가중치, 인구 구성 하한, 출산 배율, 건강 변화량이다.
+
 ## 키와 단위
 
-| 키 | 단위 | 유효 범위 | 기본값 |
-| --- | --- | --- | --- |
-| `realSecondsPerDay` | 현실 초/게임 하루 | `unitsPerTick`이 나누어떨어지는 양의 정수 | 60 |
-| `ticksPerDay` | 게임 분/하루 | 1440 고정 | 1440 |
-| `defaultSpeed` | 배속 | `speeds`에 포함된 양의 정수 | 1 |
-| `speeds` | 배속 목록 | 1을 포함한 서로 다른 양의 정수 | 1, 2, 4 |
-| `sleepPlaybackRate` | 배속 | 양의 정수. 수동 배속과 곱하지 않음 | 4 |
-| `workStart` `workEnd` | HH:mm | 시작 포함, 끝 제외 | 08:00–17:00 |
-| `sleepStart` `sleepEnd` | HH:mm | 자정 통과 가능. 근무와 겹치면 거부 | 23:00–08:00 |
-| `daylightStart` `daylightEnd` | HH:mm | 환경 낮 구간 | 06:00–19:00 |
-| `gameMinutesPerCell` | 게임 분/칸 | 양의 정수 | 15 |
-| `roadSpeedMultiplier` | 배율 | 도로 한 칸 시간이 정수 단위가 되는 양수 | 2 |
-| `storage.sharedCapacityVolume` | 부피 | 양의 정수. 마을 창고에 한 번만 적용 | 240 |
-| `storage.slotCount` | 칸 수 | 양의 정수 | 6 |
-| `food.mealQuantity` | 개 | 0 이상. 0은 식사 비활성 | 1 |
-| `food.satietyGameMinutes.*` | 게임 분 | 양의 정수 | 240 |
-| `fieldTillGameMinutes` `fieldSowGameMinutes` | 게임 분 | 0 이상 | 60 |
-| `crops.*.growthGameMinutes` | 게임 분 | 양의 정수 | 2880 |
-| `trees.*.growthGameMinutes` | 게임 분 | 양의 정수 | 60 |
-| `trees.fruit.fruitRegenGameMinutes` | 게임 분 | 열매가 있으면 양의 정수 | 1440 |
-| `life.earlyReturnPermille` | ‰ | 0–1000 | 400 |
-| `life.wanderRadius` | 칸 | 0 이상 | 4 |
-| `life.wanderWaitMinutes` | 게임 분 | 0 이상 | 12 |
-| `life.foodResearchMinutes` | 게임 분 | 0 이상 | 30 |
-| `facilities.test-mill.outputCapacity` | 개 | 1회 산출량 이상 | 4 |
-| `facilities.*.displayReferenceQuantity` | 개 | 표시 전용. 실제 입고 한도가 아님 | 4 |
+| 키                                           | 단위              | 유효 범위                                 | 기본값      |
+| -------------------------------------------- | ----------------- | ----------------------------------------- | ----------- |
+| `realSecondsPerDay`                          | 현실 초/게임 하루 | `unitsPerTick`이 나누어떨어지는 양의 정수 | 60          |
+| `ticksPerDay`                                | 게임 분/하루      | 1440 고정                                 | 1440        |
+| `defaultSpeed`                               | 배속              | `speeds`에 포함된 양의 정수               | 1           |
+| `speeds`                                     | 배속 목록         | 1을 포함한 서로 다른 양의 정수            | 1, 2, 4     |
+| `sleepPlaybackRate`                          | 배속              | 양의 정수. 수동 배속과 곱하지 않음        | 4           |
+| `workStart` `workEnd`                        | HH:mm             | 시작 포함, 끝 제외                        | 08:00–17:00 |
+| `sleepStart` `sleepEnd`                      | HH:mm             | 자정 통과 가능. 근무와 겹치면 거부        | 23:00–08:00 |
+| `daylightStart` `daylightEnd`                | HH:mm             | 환경 낮 구간                              | 06:00–19:00 |
+| `gameMinutesPerCell`                         | 게임 분/칸        | 양의 정수                                 | 15          |
+| `roadSpeedMultiplier`                        | 배율              | 도로 한 칸 시간이 정수 단위가 되는 양수   | 2           |
+| `storage.sharedCapacityVolume`               | 부피              | 양의 정수. 마을 창고에 한 번만 적용       | 240         |
+| `storage.slotCount`                          | 칸 수             | 양의 정수                                 | 6           |
+| `food.mealQuantity`                          | 개                | 0 이상. 0은 식사 비활성                   | 1           |
+| `food.satietyGameMinutes.*`                  | 게임 분           | 양의 정수                                 | 240         |
+| `fieldTillGameMinutes` `fieldSowGameMinutes` | 게임 분           | 0 이상                                    | 60          |
+| `crops.*.growthGameMinutes`                  | 게임 분           | 양의 정수                                 | 2880        |
+| `trees.*.growthGameMinutes`                  | 게임 분           | 양의 정수                                 | 60          |
+| `trees.fruit.fruitRegenGameMinutes`          | 게임 분           | 열매가 있으면 양의 정수                   | 1440        |
+| `life.earlyReturnPermille`                   | ‰                 | 0–1000                                    | 400         |
+| `life.wanderRadius`                          | 칸                | 0 이상                                    | 4           |
+| `life.wanderWaitMinutes`                     | 게임 분           | 0 이상                                    | 12          |
+| `life.foodResearchMinutes`                   | 게임 분           | 0 이상                                    | 30          |
+| `facilities.test-mill.outputCapacity`        | 개                | 1회 산출량 이상                           | 4           |
+| `facilities.*.displayReferenceQuantity`      | 개                | 표시 전용. 실제 입고 한도가 아님          | 4           |
 
 자율시간은 근무·수면이 아닌 구간으로 계산하며 따로 적지 않는다. 허용된 0은 누락이 아니다.
 
 ## 스테이지 예시
 
-기본 마을 `mvp-single-city`는 `stages["mvp-single-city"]`가 비어 있어 `defaults`를 그대로 쓴다.
+기본 마을 `mvp-single-city`는 `stages["mvp-single-city"]`가 비어 있어 `defaults`를 그대로 쓴다. 캠페인 섬은 `island-1`, `island-2`, `island-3`으로 조회한다.
 
 ```json
 "stages": {
   "mvp-single-city": {},
   "village-nine": {
     "food": { "mealQuantity": 1 }
-  }
+  },
+  "island-1": {},
+  "island-2": {},
+  "island-3": {}
 }
 ```
 

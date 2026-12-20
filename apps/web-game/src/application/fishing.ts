@@ -9,11 +9,10 @@ export function withFishing(s: StageDefinition, demo: boolean): StageDefinition 
   const { width, height } = s.world;
   const pond = demo && width === 20 && height === 12 ? ['..##', '.###', '.##.', '.##.'] : [];
   const lake = ['..###..', '.#####.', '#######', '#####..', '.###...'];
+  const paintMvpLake = !demo && s.stageId === 'mvp-single-city';
   const terrain = s.world.terrain.map((c, i) =>
     pond[Math.floor(i / width) - 1]?.[i % width] === '#' ||
-    (!demo &&
-      s.stageId === 'mvp-single-city' &&
-      lake[Math.floor(i / width) - 9]?.[(i % width) - 5] === '#')
+    (paintMvpLake && lake[Math.floor(i / width) - 9]?.[(i % width) - 5] === '#')
       ? { kind: 'water', walkable: false, buildable: false }
       : c,
   );

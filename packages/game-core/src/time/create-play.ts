@@ -26,10 +26,13 @@ import type { LaborDefinition, LaborEligibilityRecord } from '../labor/types';
 import { assignHomes, validateHousingCatalog } from '../housing/assign';
 import { initialLife } from '../life/advance';
 import { validatePopulationSettings } from '../population/life';
+import { createHealthState } from '../wellbeing/health';
+import { copyHappinessSettings } from '../wellbeing/settings';
 import { createResidents } from '../resident/create-residents';
 import { assertExactStepDurations } from '../resident/duration';
 import { createInitialWorld } from '../world/create-world';
 import type { WorldDefinition } from '../world/types';
+import { copyCampaignDefinition, emptyCampaignAttempt, settleCampaign } from '../campaign/progress';
 import { unitsPerTick } from './scale';
 import type { GameState, StageDefinition } from './types';
 
@@ -236,6 +239,12 @@ function copyStage(definition: StageDefinition, speeds: readonly number[]): Stag
     ...(definition.lifeFoodResearchMinutes === undefined
       ? {}
       : { lifeFoodResearchMinutes: definition.lifeFoodResearchMinutes }),
+    ...(definition.campaign === undefined
+      ? {}
+      : { campaign: copyCampaignDefinition(definition.campaign) }),
+    ...(definition.happiness === undefined
+      ? {}
+      : { happiness: copyHappinessSettings(definition.happiness) }),
     residents: Object.freeze(
       definition.residents.map((resident) =>
         Object.freeze({
@@ -331,5 +340,9 @@ export function createPlay(definition: StageDefinition, options: { playId: strin
   }
 
   state = assignHomes(state);
-  return { ...state, life: initialLife(state.residents) };
+  state = { ...state, life: initialLife(state.residents), health: createHealthState(state) };
+  if (stage.campaign !== undefined) {
+    state = settleCampaign({ ...state, campaign: emptyCampaignAttempt() });
+  }
+  return state;
 }

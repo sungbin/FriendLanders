@@ -11,7 +11,6 @@ import {
   ShadowGenerator,
   Vector3,
 } from '@babylonjs/core';
-import { MVP_STAGE } from 'game-core';
 import type { StageDefinition } from 'game-core';
 
 import { GameSession } from './application/game-session';
@@ -99,13 +98,55 @@ import { sunDirection, sunLightPosition } from './presentation/sun-light';
 import { clampCameraTarget } from './presentation/world-layout';
 import { WorldRenderer } from './presentation/world-view';
 
-void boot();
-
 import { tenStage, prepareTen, TEN, advanceTen } from './dev/showcase-ten';
 import { mountTen } from './dev/ten-panel';
 import { mountTown } from './presentation/town';
 import { townStage } from './application/town';
+import {
+  campaignMapByIslandId,
+  campaignMapByStageId,
+  isTownStageId,
+  openingTownStage,
+  townCameraTarget,
+} from './application/campaign';
+import {
+  browserCampaignStorage,
+  campaignIslandAccess,
+  campaignStorageKey,
+  loadCampaignRecord,
+  markStageCleared,
+  saveCampaignRecord,
+  villageUnsavedWarning,
+} from './application/campaign-progress';
+import { mountWorldMap } from './presentation/world-map';
+import type { TownCampaignHost } from './presentation/town';
+
+const stageParam = new URLSearchParams(location.search).get('stage');
+const island = campaignMapByIslandId(stageParam);
+void boot();
+
 async function boot(): Promise<void> {
+  const storeKey = campaignStorageKey(location.search);
+  const loaded = loadCampaignRecord(browserCampaignStorage(), storeKey);
+  if (island) {
+    const access = campaignIslandAccess(loaded.record, island.islandId);
+    if (access && !access.unlocked) {
+      const next = new URL(location.href);
+      next.searchParams.delete('stage');
+      history.replaceState(null, '', next.pathname + next.search);
+      mountWorldMap({ lockReason: access.reason, warning: loaded.warning });
+      return;
+    }
+  }
+  const bootParams = new URLSearchParams(location.search);
+  const scenarioSearch = [...bootParams.keys()].some(
+    (key) => key !== 'campaignStore' && key !== 'stage',
+  );
+  if (!island && (!import.meta.env.DEV || !scenarioSearch || stageParam !== null)) {
+    mountWorldMap({ warning: loaded.warning });
+    return;
+  }
+  if (island) document.title = 'FriendLanders · ' + island.title;
   if (!import.meta.env.DEV) {
     await startGame(null);
     return;
@@ -171,6 +212,80 @@ async function startGame(seed: ScenarioSeed | null): Promise<void> {
   scene.clearColor = Color4.FromHexString(`${PALETTE.sky}ff`);
   const opening = seed?.createStage() ?? openingStage();
   let session = GameSession.newPlay(crypto.randomUUID(), opening);
+  const campaignPlay = seed === null && campaignMapByStageId(opening.stageId) !== undefined;
+  const campaignStoreKey = campaignStorageKey(location.search);
+  let campaignRecord = loadCampaignRecord(browserCampaignStorage(), campaignStoreKey).record;
+  let continueSnapshot: { paused: boolean; speed: number } | null = null;
+  let pendingClearId: string | null = null;
+  const persistClear = (stageId: string) => {
+    campaignRecord = markStageCleared(campaignRecord, stageId);
+    return saveCampaignRecord(browserCampaignStorage(), campaignRecord, campaignStoreKey);
+  };
+  let leaving = false;
+  const confirmLeave = () => {
+    leaving = window.confirm(villageUnsavedWarning() + ' 이동할까요?');
+    return leaving;
+  };
+  function pauseCampaign() {
+    const { paused, speed } = session.query();
+    continueSnapshot = { paused, speed };
+    session.pause(performance.now());
+  }
+  const campaignHost: TownCampaignHost | undefined = campaignPlay
+    ? {
+        onReopen: pauseCampaign,
+        onCleared() {
+          pauseCampaign();
+          pendingClearId = opening.stageId;
+          const saved = persistClear(opening.stageId);
+          return saved.ok ? { ok: true } : { ok: false, reason: saved.reason };
+        },
+        onFailed: pauseCampaign,
+        retrySave() {
+          if (pendingClearId === null) return { ok: true };
+          const saved = persistClear(pendingClearId);
+          return saved.ok ? { ok: true } : { ok: false, reason: saved.reason };
+        },
+        continuePlay() {
+          if (continueSnapshot === null) {
+            session.resume(performance.now());
+            return;
+          }
+          session.setSpeed(performance.now(), continueSnapshot.speed);
+          if (continueSnapshot.paused) session.pause(performance.now());
+          else session.resume(performance.now());
+        },
+        nextStage() {
+          if (!confirmLeave()) return;
+          const nextId = campaignMapByStageId(opening.stageId)?.nextStageId;
+          const next = nextId ? campaignMapByStageId(nextId) : undefined;
+          if (next === undefined) return;
+          const params = new URLSearchParams(location.search);
+          params.set('stage', next.islandId);
+          location.href = '?' + params.toString();
+        },
+        worldMap() {
+          if (!confirmLeave()) return;
+          const params = new URLSearchParams(location.search);
+          params.delete('stage');
+          location.href = params.toString() ? '?' + params.toString() : location.pathname;
+        },
+        retryAttempt() {
+          session = GameSession.newPlay(crypto.randomUUID(), opening);
+          session.setWorkerTarget('workshop-1', 1);
+        },
+      }
+    : undefined;
+  if (campaignPlay) {
+    window.addEventListener('pageshow', () => {
+      leaving = false;
+    });
+    window.addEventListener('beforeunload', (event) => {
+      if (leaving) return;
+      event.preventDefault();
+      event.returnValue = villageUnsavedWarning();
+    });
+  }
   if (seed !== null) {
     session.pause(performance.now());
     session.replaceState(seed.setup?.(session.readState()) ?? session.readState());
@@ -224,13 +339,14 @@ async function startGame(seed: ScenarioSeed | null): Promise<void> {
     }
     session.pause(performance.now());
   }
-  if ((nine && !shiftTest) || opening.stageId === MVP_STAGE.stageId)
-    session.setWorkerTarget('workshop-1', 1);
+  const isTown = isTownStageId(opening.stageId);
+  if ((nine && !shiftTest) || isTown) session.setWorkerTarget('workshop-1', 1);
   const world = session.queryWorld();
   const galleryView = opening.stageId === SHOWCASE_GALLERY_ID;
   const resourceView = opening.stageId === SHOWCASE_RESOURCE_ID;
   const workView = opening.stageId === SHOWCASE_WORK_ID;
   const morningView = opening.stageId === SHOWCASE_MORNING_ID;
+  const campaignTarget = campaignMapByStageId(opening.stageId) ? townCameraTarget(opening) : null;
   const rig = createMapCamera(
     scene,
     canvas,
@@ -256,9 +372,12 @@ async function startGame(seed: ScenarioSeed | null): Promise<void> {
                   ...villagePose(MORNING_VIEW_TARGET.x, MORNING_VIEW_TARGET.z),
                   viewHeight: nine || ten ? 13 : 11,
                 }
-              : undefined,
+              : campaignTarget
+                ? villagePose(campaignTarget.x, campaignTarget.z)
+                : undefined,
   );
   const camera = rig.camera;
+  if (import.meta.env.DEV) (window as unknown as { __scene: Scene }).__scene = scene;
   const fill = new HemisphericLight('fill', new Vector3(0, 1, 0), scene);
   fill.intensity = 0.55;
   fill.diffuse = Color3.FromHexString(PALETTE.skyLight);
@@ -498,7 +617,7 @@ async function startGame(seed: ScenarioSeed | null): Promise<void> {
   }
 
   const town =
-    seed === null && (ten || nine || opening.stageId === MVP_STAGE.stageId)
+    seed === null && (ten || nine || isTown)
       ? mountTown(
           scene,
           canvas,
@@ -510,6 +629,7 @@ async function startGame(seed: ScenarioSeed | null): Promise<void> {
           (orderId) => {
             renderer.setPlannedOrder(orderId);
           },
+          campaignHost,
         )
       : null;
   if (town) placement.managed = true;
@@ -798,7 +918,7 @@ async function startGame(seed: ScenarioSeed | null): Promise<void> {
         initialFood: stage.initialFood.map((x) => ({ ...x, hungryAt: 1920 })),
       };
     }
-    return townStage(MVP_STAGE, false);
+    return openingTownStage(island ? island.islandId : null);
   }
 }
 

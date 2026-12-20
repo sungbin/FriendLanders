@@ -8,15 +8,15 @@
 
 루트 `package.json`과 `vitest.config.ts`.
 
-| 명령 | 하는 일 |
-|---|---|
-| `pnpm test` | `vitest run`. `apps/**/*.test.ts`, `packages/**/*.test.ts`, `tests/**/*.test.ts` |
-| `pnpm test:watch` | 같은 파일을 감시하며 다시 실행 |
-| `pnpm test:coverage` | 같은 실행에 v8 커버리지. 대상은 `packages/*/src`와 `apps/web-game/src/logic` |
-| `pnpm verify` | `lint` → `format:check` → `typecheck` → `test` → `web-game` 빌드 |
-| `pnpm dev` | Vite 개발 서버. 아래 주소 시나리오는 여기서만 열린다 |
-| `pnpm art:check` | Blender 실행 파일 확인 |
-| `pnpm art:smoke` | 임시 큐브와 구를 GLB로 내보내 축 변환을 확인. 주민 테스트가 아니다 |
+| 명령                 | 하는 일                                                                          |
+| -------------------- | -------------------------------------------------------------------------------- |
+| `pnpm test`          | `vitest run`. `apps/**/*.test.ts`, `packages/**/*.test.ts`, `tests/**/*.test.ts` |
+| `pnpm test:watch`    | 같은 파일을 감시하며 다시 실행                                                   |
+| `pnpm test:coverage` | 같은 실행에 v8 커버리지. 대상은 `packages/*/src`와 `apps/web-game/src/logic`     |
+| `pnpm verify`        | `lint` → `format:check` → `typecheck` → `test` → `web-game` 빌드                 |
+| `pnpm dev`           | Vite 개발 서버. 아래 주소 시나리오는 여기서만 열린다                             |
+| `pnpm art:check`     | Blender 실행 파일 확인                                                           |
+| `pnpm art:smoke`     | 임시 큐브와 구를 GLB로 내보내 축 변환을 확인. 주민 테스트가 아니다               |
 
 한 파일만 돌릴 때는 저장소 루트에서 `pnpm exec vitest run packages/game-core/src/time/time.test.ts`처럼 경로를 준다.
 
@@ -26,31 +26,35 @@
 
 `pnpm dev` 뒤 주소에 인자를 붙인다. 프로덕션 빌드에서는 이 분기가 없고 마을 스테이지로 연다. 구현은 `apps/web-game/src/main.ts`의 `openingStage`다. 각 스테이지는 `apps/web-game/src/dev/*-scenario.ts` 또는 `showcase-*.ts`가 `StageDefinition`을 만든다.
 
-| 주소 인자 | stageId | 확인하는 것 |
-|---|---|---|
-| `?forestryScenario=1` | `dev-forestry-scenario` | 나무 심기, 성장, 벌목, 열매 |
-| `?logisticsLifecycleScenario=1` | `dev-logistics-lifecycle` | 운반이 생기고 입고된 뒤 사라지는 과정 |
-| `?forestryRoomyScenario=1` | `dev-forestry-roomy` | 창고 여유가 있는 임업 |
-| `?agricultureScenario=1` | `dev-agriculture-scenario` | 밭, 파종, 성장, 수확 |
-| `?foodScenario=1` | `dev-food-scenario` | 식사와 배고픔 |
-| `?productionScenario=1` | `dev-production-scenario` | 제재 레시피 |
-| `?constructionScenario=1` | `dev-construction-scenario` | 건설 주문 |
-| `?storageReservationScenario=1` | `dev-storage-reservation` | 슬롯이 하나일 때의 입고 예약 |
-| `?gatherScenario=1` | `dev-gather-scenario` | 채집 시설과 채집원 |
-| `?laborScenario=1` | `dev-labor-scenario` | 일터 인원 배정 |
-| `?workScheduleScenario=1` | `dev-work-schedule` | 출퇴근 시간 |
-| `?housingScenario=1` | `dev-housing-scenario` | 집과 귀가 |
-| `?populationScenario=1` | `dev-population-scenario` | 출생, 성장, 노화 |
-| `?showcaseVillage=1` | 쇼케이스 마을 | 낮에 사람이 배정된 마을. 새 규칙 없음 |
-| `?showcaseVillage=2` | 갤러리 | 현재 모델을 세워 둔다. 작업 배정 없음 |
-| `?showcaseVillage=3` | 자원 | 자원 외형. 작업 배정 없음 |
-| `?showcaseVillage=5` | 작업 방문 | 남쪽 문으로 나가 일터에서 옷을 갈아입고 건설과 벌목 |
-| `?showcaseVillage=6` | 독립 타임라인 | 초 단위로 자세와 통나무를 계산. `startGame`을 타지 않음 |
-| `?showcaseVillage=7` | 아침 마을 | 08:00에 10명. 어른은 일터 복장, 아이는 미배정 |
-| `?showcaseVillage=8` | 독립 타임라인 | 묘상, 채석, 창고를 초 단위로 점프. `startGame`을 타지 않음 |
-| `?showcaseVillage=9` | `village-nine` | 마을에 농장, 채석장, 임업소를 얹음. `shift=male` 또는 `female`이면 그 성별만 노동 가능 |
-| `?showcaseVillage=10` | 여섯 일터 | 개장부터 자정. 프레임 크기와 배속이 달라도 하루 결과가 같은지 테스트가 비교 |
-| 인자 없음 | `townStage(MVP_STAGE)` | 플레이하는 마을 |
+| 주소 인자                       | stageId                     | 확인하는 것                                                                            |
+| ------------------------------- | --------------------------- | -------------------------------------------------------------------------------------- |
+| `?forestryScenario=1`           | `dev-forestry-scenario`     | 나무 심기, 성장, 벌목, 열매                                                            |
+| `?logisticsLifecycleScenario=1` | `dev-logistics-lifecycle`   | 운반이 생기고 입고된 뒤 사라지는 과정                                                  |
+| `?forestryRoomyScenario=1`      | `dev-forestry-roomy`        | 창고 여유가 있는 임업                                                                  |
+| `?agricultureScenario=1`        | `dev-agriculture-scenario`  | 밭, 파종, 성장, 수확                                                                   |
+| `?foodScenario=1`               | `dev-food-scenario`         | 식사와 배고픔                                                                          |
+| `?productionScenario=1`         | `dev-production-scenario`   | 제재 레시피                                                                            |
+| `?constructionScenario=1`       | `dev-construction-scenario` | 건설 주문                                                                              |
+| `?storageReservationScenario=1` | `dev-storage-reservation`   | 슬롯이 하나일 때의 입고 예약                                                           |
+| `?gatherScenario=1`             | `dev-gather-scenario`       | 채집 시설과 채집원                                                                     |
+| `?laborScenario=1`              | `dev-labor-scenario`        | 일터 인원 배정                                                                         |
+| `?workScheduleScenario=1`       | `dev-work-schedule`         | 출퇴근 시간                                                                            |
+| `?housingScenario=1`            | `dev-housing-scenario`      | 집과 귀가                                                                              |
+| `?populationScenario=1`         | `dev-population-scenario`   | 출생, 성장, 노화                                                                       |
+| `?showcaseVillage=1`            | 쇼케이스 마을               | 낮에 사람이 배정된 마을. 새 규칙 없음                                                  |
+| `?showcaseVillage=2`            | 갤러리                      | 현재 모델을 세워 둔다. 작업 배정 없음                                                  |
+| `?showcaseVillage=3`            | 자원                        | 자원 외형. 작업 배정 없음                                                              |
+| `?showcaseVillage=5`            | 작업 방문                   | 남쪽 문으로 나가 일터에서 옷을 갈아입고 건설과 벌목                                    |
+| `?showcaseVillage=6`            | 독립 타임라인               | 초 단위로 자세와 통나무를 계산. `startGame`을 타지 않음                                |
+| `?showcaseVillage=7`            | 아침 마을                   | 08:00에 10명. 어른은 일터 복장, 아이는 미배정                                          |
+| `?showcaseVillage=8`            | 독립 타임라인               | 묘상, 채석, 창고를 초 단위로 점프. `startGame`을 타지 않음                             |
+| `?showcaseVillage=9`            | `village-nine`              | 마을에 농장, 채석장, 임업소를 얹음. `shift=male` 또는 `female`이면 그 성별만 노동 가능 |
+| `?showcaseVillage=10`           | 여섯 일터                   | 개장부터 자정. 프레임 크기와 배속이 달라도 하루 결과가 같은지 테스트가 비교            |
+| `?stage=1`                      | `island-1`                  | 작은 어촌. 첫 실행에서 열리는 캠페인                                                   |
+| `?stage=2`                      | `island-2`                  | 1 클리어 뒤에만 열림. 잠기면 월드맵                                                    |
+| `?stage=3`                      | `island-3`                  | 2 클리어 뒤에만 열림. 잠기면 월드맵                                                    |
+| `?campaignStore=test`           | 시험용 기록 키              | 실제 `friendlanders.campaign.v1`을 건드리지 않음                                       |
+| 인자 없음                       | 월드맵                      | 해금된 스테이지만 입장                                                                 |
 
 6번과 8번은 `main.ts` 앞부분에서 게임을 시작하기 전에 전용 화면으로 빠진다.
 
@@ -64,28 +68,28 @@
 
 시드가 파일로 있는 항목은 아래와 같다. 자동 판정을 돌리려면 없는 registry가 필요하다.
 
-| id | 이름 | 판정이 보는 것 |
-|---|---|---|
-| `SEED-LOG-001` | Resource gathering and deposit | 채집 순서, 운반 하나, 예약, 채집, 운반, 입고, 물류 불변식 |
-| `SEED-LOG-002` | Storage capacity and FIFO | 가득 찬 창고, 대기 둘, 한 칸을 비우면 먼저 기다린 운반이 입고 |
-| `SEED-HOU-001` | Housing and sleep | 한 명만 입주, 집 앞에서 수면, 다음 근무, 배정 유지, 정원 |
-| `SEED-POP-001` | Population lifecycle | 시작 나이, 노화 사망, 출생, 성장, 아이는 미배정, 어른이 된 뒤 배정 |
-| `SEED-LIFE-001` | Evening through the next morning | 17:00의 입주 주민 12명이 밤을 지나 아침까지 |
-| `SEED-AUTO-001` | Child wander | 낮에 아이는 배정 없이 배회 |
-| `SEED-AUTO-002` | Unassigned adult wander | 미배정 어른의 근무 시간 배회 |
-| `SEED-AUTO-003` | Idle assigned worker | 일이 없어도 배정은 유지 |
-| `SEED-AUTO-004` | Work interrupts wander | 일이 생기면 배회가 작업으로 바뀜 |
-| `SEED-AUTO-005` | Hunger during wander | 배고프면 음식까지 걸어감 |
-| `SEED-AUTO-006` | Food search fails | 음식이 없으면 배고픈 채로 남음 |
-| `SEED-SLEEP-001` | Early return | 17:00 이후 집에 갈 수 있고, 도착해야 실내 수면 |
-| `SEED-SLEEP-002` | Night switch | 23:00에 입주자는 귀가, 무주택은 야외 수면 |
-| `SEED-SLEEP-003` | Midnight village | 짧은 귀가면 자정 전에 실내 |
-| `SEED-SLEEP-004` | Homeless outdoor sleep | 집 없는 주민은 23:00부터 그 칸에서 잠 |
-| `SEED-SLEEP-005` | Late return | 맨땅 28칸을 넘는 귀가는 자정 전에 끝나지 않음 |
-| `SEED-SLEEP-006` | Morning wake | 실내 수면은 08:00까지, 이후 집 접근 칸 |
-| `SEED-SLEEP-007` | State preserved across sleep | 수면이 주민을 지우거나 배정을 풀지 않음 |
-| `SEED-SLEEP-008` | Time scale consistency | 1x, 2x, 4x, 일시정지, 다른 간격이 같은 결과 |
-| `SEED-SLEEP-009` | Sleep presentation | 걷기, 대기, 야외 수면, 실내 숨김 |
+| id               | 이름                             | 판정이 보는 것                                                     |
+| ---------------- | -------------------------------- | ------------------------------------------------------------------ |
+| `SEED-LOG-001`   | Resource gathering and deposit   | 채집 순서, 운반 하나, 예약, 채집, 운반, 입고, 물류 불변식          |
+| `SEED-LOG-002`   | Storage capacity and FIFO        | 가득 찬 창고, 대기 둘, 한 칸을 비우면 먼저 기다린 운반이 입고      |
+| `SEED-HOU-001`   | Housing and sleep                | 한 명만 입주, 집 앞에서 수면, 다음 근무, 배정 유지, 정원           |
+| `SEED-POP-001`   | Population lifecycle             | 시작 나이, 노화 사망, 출생, 성장, 아이는 미배정, 어른이 된 뒤 배정 |
+| `SEED-LIFE-001`  | Evening through the next morning | 17:00의 입주 주민 12명이 밤을 지나 아침까지                        |
+| `SEED-AUTO-001`  | Child wander                     | 낮에 아이는 배정 없이 배회                                         |
+| `SEED-AUTO-002`  | Unassigned adult wander          | 미배정 어른의 근무 시간 배회                                       |
+| `SEED-AUTO-003`  | Idle assigned worker             | 일이 없어도 배정은 유지                                            |
+| `SEED-AUTO-004`  | Work interrupts wander           | 일이 생기면 배회가 작업으로 바뀜                                   |
+| `SEED-AUTO-005`  | Hunger during wander             | 배고프면 음식까지 걸어감                                           |
+| `SEED-AUTO-006`  | Food search fails                | 음식이 없으면 배고픈 채로 남음                                     |
+| `SEED-SLEEP-001` | Early return                     | 17:00 이후 집에 갈 수 있고, 도착해야 실내 수면                     |
+| `SEED-SLEEP-002` | Night switch                     | 23:00에 입주자는 귀가, 무주택은 야외 수면                          |
+| `SEED-SLEEP-003` | Midnight village                 | 짧은 귀가면 자정 전에 실내                                         |
+| `SEED-SLEEP-004` | Homeless outdoor sleep           | 집 없는 주민은 23:00부터 그 칸에서 잠                              |
+| `SEED-SLEEP-005` | Late return                      | 맨땅 28칸을 넘는 귀가는 자정 전에 끝나지 않음                      |
+| `SEED-SLEEP-006` | Morning wake                     | 실내 수면은 08:00까지, 이후 집 접근 칸                             |
+| `SEED-SLEEP-007` | State preserved across sleep     | 수면이 주민을 지우거나 배정을 풀지 않음                            |
+| `SEED-SLEEP-008` | Time scale consistency           | 1x, 2x, 4x, 일시정지, 다른 간격이 같은 결과                        |
+| `SEED-SLEEP-009` | Sleep presentation               | 걷기, 대기, 야외 수면, 실내 숨김                                   |
 
 `resident-life.test.ts`는 위 16개 시드를 Core 활동과 비교하고, `SEED-SLEEP-008`만 배속과 일시정지, 불균등한 간격으로 다시 돌린다. registry가 없으면 이 파일은 실행되지 않는다.
 
@@ -177,6 +181,16 @@
 
 `application/game-session.test.ts`. 화면이 보일 때만 흐르고, 숨은 시간은 따라잡지 않는다. 4배 프레임은 08:00에서 멈출 수 있다. 밤에는 고른 배속이 유지되고 08:00에 돌아온다. 밤에는 배속 변경이 거절된다. 배치, 도로, 목적지 명령은 시계를 밀지 않는다. 수확 짐은 입고 전까지 운반 조회에 있다.
 
+`application/campaign.test.ts`. 섬마다 맵 크기와 stageId가 갈리고, 1스테이지 필수 목표 네 개가 붙는다.
+
+`application/campaign-goals.test.ts`. 예약·취소는 목표에 안 넣고, 완공 후 해체해도 최초 기록이 남는다. 모닥불 조리가 성공한 뒤에만 굽기 수가 오르고 하루 한 번을 지킨다. 임시 농장·채석장 완공으로 2·3이 클리어된다. 재도전은 이번 누계만 되돌린다.
+
+`application/campaign-progress.test.ts`. 첫 기록은 1만 열고, 클리어하면 다음 섬이 열린다. 손상 데이터와 저장 실패를 처리한다.
+
+`packages/game-core/src/campaign/progress.test.ts`. 빈 목표는 자동 클리어하지 않는다. 9에서 10, 같은 틱 아사 우선, 노화 제외, 선택 목표 미완료, 클리어 뒤 결과 유지를 본다.
+
+`presentation/campaign-panel.test.ts`. 진행도 패널 문구, `?` → 진행도 → 취소 순서, 마지막 섬의 다음 버튼 생략.
+
 `application/town.test.ts`. 기본 스테이지로 플레이가 된다. 철거는 한 번만 적용되고, 재고가 있거나 이미 없는 선택은 통째로 거절한다. 밭 위 건설은 거절한다. 식재 예약을 지우면 걷기도 멈춘다. 순서 올리기는 id를 유지한다. 도로는 망치 작업 뒤에 칸마다 깔린다. 실내 수면은 숨고 야외 수면은 보인다.
 
 `presentation/town-menu.test.ts`. 건설 메뉴 묶음, 벼와 당근은 카탈로그에 있을 때만 선택, 집 정원과 무주택, 마지막 건축소는 남김.
@@ -191,22 +205,22 @@
 
 이 파일들은 메시를 렌더하지 않는다. 좌표, 라벨, 파트 목록, 더미 단계를 계산한다.
 
-| 파일 | 확인 |
-|---|---|
-| `grid-coordinates.test.ts` | 동쪽은 +x, 북쪽은 +z, 마우스는 그 반대 |
-| `map-camera.test.ts` | 시작 각도, 90도 회전, 화면 비율, 우클릭 회전과 기울기, WASD, 한 바퀴를 더 돌지 않음 |
-| `world-layout.test.ts` | 회전한 건물이 점유 칸 안, 선택 상태가 월드에 저장되지 않음, 주민은 칸 중심 사이, 도로는 이웃 도로만 연결 |
-| `build-hud.test.ts` | 문 방향 이름이 남쪽에서 시계 방향 |
-| `crop-visual.test.ts` | 빈 밭의 고랑, 파종 예약은 모래, 진행도에 따른 키, 수확 단위마다 토큰 하나 |
-| `tree-visual.test.ts` | 진행도 0은 짧은 묘목, 성숙은 고정 높이, 열매는 딸 수 있을 때만 |
-| `resource-hud.test.ts` | MVP 자원 라벨과 수량, 새 자원은 0으로 한 줄 |
-| `stored-piles.test.ts` | 자원마다 아이콘과 모델, 수량만큼 단위, 0이면 더미 제거, 시설마다 다른 더미 |
-| `stock/stock-stage.test.ts` | 0은 숨김, 양수면 최소 한 단, 25·50·75% 경계, 최대 4단 |
-| `stock/slot-map.test.ts` | `food`는 밀 더미, 다른 상자는 비움. 제재소 입력과 출력은 다른 더미 |
-| `stock/building-stock.test.ts` | 예약은 더미에 보이면서 따로 보고, 다른 건물로 복사하지 않음 |
-| `stock/transit-clock.test.ts` | 24fps 문 시계. 35프레임에 102도, 64까지 유지, 80에 닫힘. 들어간 주민은 숨고 나오는 주민은 보임 |
-| `resident-figure.test.ts` | 어른 전에는 아이 모델, 이후에는 성별 모델 |
-| `resident-work.test.ts` | 출근 게이트가 있고, 도구는 작업 중에만 선택 |
+| 파일                           | 확인                                                                                                     |
+| ------------------------------ | -------------------------------------------------------------------------------------------------------- |
+| `grid-coordinates.test.ts`     | 동쪽은 +x, 북쪽은 +z, 마우스는 그 반대                                                                   |
+| `map-camera.test.ts`           | 시작 각도, 90도 회전, 화면 비율, 우클릭 회전과 기울기, WASD, 한 바퀴를 더 돌지 않음                      |
+| `world-layout.test.ts`         | 회전한 건물이 점유 칸 안, 선택 상태가 월드에 저장되지 않음, 주민은 칸 중심 사이, 도로는 이웃 도로만 연결 |
+| `build-hud.test.ts`            | 문 방향 이름이 남쪽에서 시계 방향                                                                        |
+| `crop-visual.test.ts`          | 빈 밭의 고랑, 파종 예약은 모래, 진행도에 따른 키, 수확 단위마다 토큰 하나                                |
+| `tree-visual.test.ts`          | 진행도 0은 짧은 묘목, 성숙은 고정 높이, 열매는 딸 수 있을 때만                                           |
+| `resource-hud.test.ts`         | MVP 자원 라벨과 수량, 새 자원은 0으로 한 줄                                                              |
+| `stored-piles.test.ts`         | 자원마다 아이콘과 모델, 수량만큼 단위, 0이면 더미 제거, 시설마다 다른 더미                               |
+| `stock/stock-stage.test.ts`    | 0은 숨김, 양수면 최소 한 단, 25·50·75% 경계, 최대 4단                                                    |
+| `stock/slot-map.test.ts`       | `food`는 밀 더미, 다른 상자는 비움. 제재소 입력과 출력은 다른 더미                                       |
+| `stock/building-stock.test.ts` | 예약은 더미에 보이면서 따로 보고, 다른 건물로 복사하지 않음                                              |
+| `stock/transit-clock.test.ts`  | 24fps 문 시계. 35프레임에 102도, 64까지 유지, 80에 닫힘. 들어간 주민은 숨고 나오는 주민은 보임           |
+| `resident-figure.test.ts`      | 어른 전에는 아이 모델, 이후에는 성별 모델                                                                |
+| `resident-work.test.ts`        | 출근 게이트가 있고, 도구는 작업 중에만 선택                                                              |
 
 `logic/production.test.ts`는 `calculateProduction(일꾼, 속도)`가 곱인지, 0인지, 음수면 `RangeError`인지만 본다. 제재소 시뮬레이션이 아니다.
 
@@ -214,25 +228,25 @@
 
 각 파일은 해당 `*ScenarioStage()`로 `createPlay`한 뒤 MVP와 재고나 카탈로그가 섞이지 않는지 본다. 일부는 명령 한 번을 더 호출한다.
 
-| 파일 | 추가 확인 |
-|---|---|
-| `agriculture-scenario.test.ts` | 작물 정의가 MVP에 없음 |
-| `food-scenario.test.ts` | 음식 정의가 MVP에 없음 |
-| `production-scenario.test.ts` | 레시피가 시나리오에만 있음 |
-| `construction-scenario.test.ts` | 완공 전에 주문을 등록할 수 있음 |
-| `gather-scenario.test.ts` | MVP가 아니고 채집 목표를 올릴 수 있음 |
-| `labor-scenario.test.ts` | MVP가 아니고 배정한 뒤 이동할 수 있음 |
-| `storage-reservation-scenario.test.ts` | 한 주민이 유일한 슬롯을 예약 |
-| `forestry-scenario.test.ts` | 시작 수량과 수종, 여러 날 열매, 다음 열매가 자라는 동안 벌목 |
-| `showcase-village.test.ts` | 낮의 배정 마을이 새 규칙 없이 열림 |
-| `showcase-gallery.test.ts` | 모델을 세우되 일을 배정하지 않음 |
-| `showcase-resources.test.ts` | 자원 외형을 세우되 일을 배정하지 않음 |
-| `showcase-work.test.ts` | 남쪽 문으로 나가 일터에서 환복한 뒤 건설과 벌목 |
-| `showcase-morning.test.ts` | 08:00의 10명, 밭을 심은 뒤에도 진행 |
-| `six-plan.test.ts` | 어른 작업복이 소품을 남기지 않음. 통나무 8개가 되감아도 유지 |
-| `eight-plan.test.ts` | 1배는 프레임과 무관한 실제 초. 묘상마다 식물 하나. 채석 수량이 용량 안. 창고 전에는 채석이 멈춤 |
-| `showcase-ten.test.ts` | 여섯 일터가 자정까지. AC-25는 프레임과 배속이 달라도 하루 결과가 같음. AC-07, AC-18, AC-27, AC-35는 세 대체 장면에서 실패가 관찰됨 |
-| `long-run.test.ts` | 10번 스테이지를 1일, 7일, 30일로 보내고 배속과 나눈 진행의 통계가 같은지 |
+| 파일                                   | 추가 확인                                                                                                                          |
+| -------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| `agriculture-scenario.test.ts`         | 작물 정의가 MVP에 없음                                                                                                             |
+| `food-scenario.test.ts`                | 음식 정의가 MVP에 없음                                                                                                             |
+| `production-scenario.test.ts`          | 레시피가 시나리오에만 있음                                                                                                         |
+| `construction-scenario.test.ts`        | 완공 전에 주문을 등록할 수 있음                                                                                                    |
+| `gather-scenario.test.ts`              | MVP가 아니고 채집 목표를 올릴 수 있음                                                                                              |
+| `labor-scenario.test.ts`               | MVP가 아니고 배정한 뒤 이동할 수 있음                                                                                              |
+| `storage-reservation-scenario.test.ts` | 한 주민이 유일한 슬롯을 예약                                                                                                       |
+| `forestry-scenario.test.ts`            | 시작 수량과 수종, 여러 날 열매, 다음 열매가 자라는 동안 벌목                                                                       |
+| `showcase-village.test.ts`             | 낮의 배정 마을이 새 규칙 없이 열림                                                                                                 |
+| `showcase-gallery.test.ts`             | 모델을 세우되 일을 배정하지 않음                                                                                                   |
+| `showcase-resources.test.ts`           | 자원 외형을 세우되 일을 배정하지 않음                                                                                              |
+| `showcase-work.test.ts`                | 남쪽 문으로 나가 일터에서 환복한 뒤 건설과 벌목                                                                                    |
+| `showcase-morning.test.ts`             | 08:00의 10명, 밭을 심은 뒤에도 진행                                                                                                |
+| `six-plan.test.ts`                     | 어른 작업복이 소품을 남기지 않음. 통나무 8개가 되감아도 유지                                                                       |
+| `eight-plan.test.ts`                   | 1배는 프레임과 무관한 실제 초. 묘상마다 식물 하나. 채석 수량이 용량 안. 창고 전에는 채석이 멈춤                                    |
+| `showcase-ten.test.ts`                 | 여섯 일터가 자정까지. AC-25는 프레임과 배속이 달라도 하루 결과가 같음. AC-07, AC-18, AC-27, AC-35는 세 대체 장면에서 실패가 관찰됨 |
+| `long-run.test.ts`                     | 10번 스테이지를 1일, 7일, 30일로 보내고 배속과 나눈 진행의 통계가 같은지                                                           |
 
 `harness/harness.test.ts`가 불러야 하는 판정은 아래다. registry와 gate가 없어 현재는 파일이 로드되지 않는다.
 

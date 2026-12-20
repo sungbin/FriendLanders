@@ -27,3 +27,25 @@ export const titles: Record<string, string> = {
 
 export const FOOD_ITEM_IDS = ['wheat', 'carrot', 'apple', 'fish', 'food'] as const;
 export const TOWN_GOODS = ['wood', 'stone', 'plank', 'wheat', 'carrot', 'apple'] as const;
+
+/** Stock tabs. Add a new resource here when it should appear in village stock. */
+export type ResourceCategory = 'food' | 'raw' | 'processed';
+
+export const RESOURCE_CATEGORIES: Readonly<Record<string, ResourceCategory>> = {
+  wheat: 'food',
+  carrot: 'food',
+  apple: 'food',
+  fish: 'food',
+  food: 'food',
+  wood: 'raw',
+  stone: 'raw',
+  plank: 'processed',
+};
+
+export function resourceCategory(resourceId: string): ResourceCategory {
+  return RESOURCE_CATEGORIES[resourceId] ?? 'raw';
+}
+
+export function resourceTitle(resourceId: string): string {
+  return titles[resourceId] ?? resourceId;
+}

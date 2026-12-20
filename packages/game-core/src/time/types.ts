@@ -36,10 +36,40 @@ import type {
 } from '../food/types';
 import type { ProductionDefinition, ProductionProgress } from '../production/types';
 import type { HousingDefinition } from '../housing/types';
+import type { HappinessSettings, HealthState } from '../wellbeing/types';
 import type { BehaviorState } from '../behavior/state';
 import type { LifeState } from '../life/types';
 import type { MovementRejection, Resident, ResidentDefinition } from '../resident/types';
 import type { GridCoord, WorldDefinition, WorldState } from '../world/types';
+
+export type CampaignGoalKind = 'facility-complete' | 'grill-fish' | 'no-starvation';
+
+export type CampaignGoalDefinition = {
+  id: string;
+  kind: CampaignGoalKind;
+  title: string;
+  facilityKind?: string;
+  count?: number;
+};
+
+/** Copied onto the stage so core can judge without reading game-content. */
+export type CampaignDefinition = {
+  title: string;
+  summary: string;
+  nextStageId: string | null;
+  required: readonly CampaignGoalDefinition[];
+  optional: readonly CampaignGoalDefinition[];
+};
+
+export type CampaignAttemptStatus = 'playing' | 'cleared' | 'failed';
+
+export type CampaignAttempt = {
+  completedKinds: Readonly<Record<string, number>>;
+  grilledFish: number;
+  starvationDeaths: number;
+  status: CampaignAttemptStatus;
+  failReason: string | null;
+};
 
 export type TimeBoundaryKind = 'work-start' | 'work-end' | '08:00' | '17:00' | '23:00' | '00:00';
 
@@ -133,6 +163,10 @@ export type StageDefinition = {
   lifeWanderWaitMinutes?: number;
   /** Game minutes before another food search after a miss. The food supply mark still applies. */
   lifeFoodResearchMinutes?: number;
+  /** Present only for campaign plays. Empty required goals never auto-clear. */
+  campaign?: CampaignDefinition;
+  /** Happiness, health, and birth-multiplier tuning. Omitted values use core defaults. */
+  happiness?: HappinessSettings;
 };
 
 export type TimeState = {
@@ -178,6 +212,9 @@ export type GameState = {
   /** Next serial for a resident born during play. */
   nextResidentSerial: number;
   life: LifeState;
+  campaign?: CampaignAttempt;
+  /** Per-resident health. Older saves omit this and queries treat missing values as 100. */
+  health?: HealthState;
 };
 
 export type CommandFailure =
@@ -207,4 +244,31 @@ export type TimeView = {
   paused: boolean;
   speed: number;
   speeds: readonly number[];
+};
+
+export type CampaignGoalState = 'pending' | 'done' | 'holding' | 'failed';
+
+export type CampaignGoalView = {
+  id: string;
+  title: string;
+  kind: CampaignGoalKind;
+  current: number;
+  target: number;
+  done: boolean;
+  state: CampaignGoalState;
+  progress: number;
+};
+
+export type CampaignView = {
+  active: boolean;
+  stageId: string;
+  title: string;
+  summary: string;
+  status: CampaignAttemptStatus;
+  failReason: string | null;
+  required: readonly CampaignGoalView[];
+  optional: readonly CampaignGoalView[];
+  requiredDone: number;
+  requiredTotal: number;
+  nextStageId: string | null;
 };

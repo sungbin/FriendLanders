@@ -15,6 +15,8 @@ import type { GameState } from '../time/types';
 import type { GridCoord } from '../world/types';
 import { canSearchFood, absoluteGameMinute, edibleSupply, mealsEnabled } from './sources';
 import type { FoodSourceKind, MealTask, ResidentFoodState } from './types';
+import { recordStarvation } from '../campaign/progress';
+import { removeResidentHealth } from '../wellbeing/health';
 
 type Moment = { units: bigint; fraction: number };
 
@@ -439,7 +441,7 @@ export function endResident(
 
   const recovered = recoverResidentLoads(state, residentId);
 
-  return assignHomes(
+  const ended = assignHomes(
     removeDeceasedWorker(
       {
         ...recovered,
@@ -460,6 +462,9 @@ export function endResident(
       residentId,
     ),
   );
+
+  const cleared = removeResidentHealth(ended, residentId);
+  return cause === 'starvation' ? recordStarvation(cleared) : cleared;
 }
 
 function continueOpenMeals(state: GameState): GameState {

@@ -1,5 +1,5 @@
-import { unitsPerTick } from 'game-core';
-import type { GameState, StageDefinition } from 'game-core';
+import { ensureHealth, unitsPerTick } from 'game-core';
+import type { GameState, HappinessBand, HappinessSettings, StageDefinition } from 'game-core';
 
 import productDocument from '../../../../packages/game-content/src/town-balance.json';
 
@@ -69,6 +69,14 @@ export type ResolvedTownBalance = {
     foodResearchMinutes: number;
   };
   facilities: Readonly<Record<string, FacilityBalance>>;
+  population: {
+    birthChancePerDay: number;
+    agingDeathChancePerDay: number;
+    adultAtMinute: number;
+    elderlyAtMinute: number;
+    maxBirthsPerJudgment: number;
+  };
+  happiness: HappinessSettings;
 };
 
 const DEFAULT_KEYS = [
@@ -93,6 +101,8 @@ const DEFAULT_KEYS = [
   'trees',
   'life',
   'facilities',
+  'population',
+  'happiness',
 ] as const;
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -167,6 +177,61 @@ function readNonNegativeInteger(
     return null;
   }
   return value;
+}
+
+function readFiniteNumber(value: unknown, path: string, issues: TownBalanceIssue[]): number | null {
+  if (typeof value !== 'number' || !Number.isFinite(value)) {
+    issues.push(issue(path, 'expected finite number'));
+    return null;
+  }
+  return value;
+}
+
+function readChance(value: unknown, path: string, issues: TownBalanceIssue[]): number | null {
+  const parsed = readFiniteNumber(value, path, issues);
+  if (parsed === null) return null;
+  if (parsed < 0 || parsed > 1) {
+    issues.push(issue(path, 'expected number from 0 through 1'));
+    return null;
+  }
+  return parsed;
+}
+
+function readScore(value: unknown, path: string, issues: TownBalanceIssue[]): number | null {
+  const parsed = readFiniteNumber(value, path, issues);
+  if (parsed === null) return null;
+  if (parsed < 0 || parsed > 100) {
+    issues.push(issue(path, 'expected number from 0 through 100'));
+    return null;
+  }
+  return parsed;
+}
+
+function readBands(
+  value: unknown,
+  path: string,
+  issues: TownBalanceIssue[],
+): HappinessBand[] | null {
+  if (!Array.isArray(value) || value.length === 0) {
+    issues.push(issue(path, 'expected non-empty band array'));
+    return null;
+  }
+  const bands: HappinessBand[] = [];
+  for (const [index, raw] of value.entries()) {
+    const band = requireRecord(raw, `${path}[${index}]`, issues);
+    if (!band) return null;
+    rejectUnknown(band, ['min', 'max', 'value'], `${path}[${index}]`, issues);
+    const min = readFiniteNumber(band.min, `${path}[${index}].min`, issues);
+    const max = readFiniteNumber(band.max, `${path}[${index}].max`, issues);
+    const bandValue = readFiniteNumber(band.value, `${path}[${index}].value`, issues);
+    if (min === null || max === null || bandValue === null) return null;
+    if (min > max) {
+      issues.push(issue(`${path}[${index}]`, 'min must be at most max'));
+      return null;
+    }
+    bands.push({ min, max, value: bandValue });
+  }
+  return bands;
 }
 
 function readClock(value: unknown, path: string, issues: TownBalanceIssue[]): number | null {
@@ -487,6 +552,215 @@ function resolveMerged(
     ? readNonNegativeInteger(life.foodResearchMinutes, `${path}.life.foodResearchMinutes`, issues)
     : null;
 
+  const population = requireRecord(merged.population, `${path}.population`, issues);
+  if (population) {
+    rejectUnknown(
+      population,
+      [
+        'birthChancePerDay',
+        'agingDeathChancePerDay',
+        'adultAtMinute',
+        'elderlyAtMinute',
+        'maxBirthsPerJudgment',
+      ],
+      `${path}.population`,
+      issues,
+    );
+  }
+  const birthChancePerDay = population
+    ? readChance(population.birthChancePerDay, `${path}.population.birthChancePerDay`, issues)
+    : null;
+  const agingDeathChancePerDay = population
+    ? readChance(
+        population.agingDeathChancePerDay,
+        `${path}.population.agingDeathChancePerDay`,
+        issues,
+      )
+    : null;
+  const adultAtMinute = population
+    ? readNonNegativeInteger(population.adultAtMinute, `${path}.population.adultAtMinute`, issues)
+    : null;
+  const elderlyAtMinute = population
+    ? readNonNegativeInteger(
+        population.elderlyAtMinute,
+        `${path}.population.elderlyAtMinute`,
+        issues,
+      )
+    : null;
+  const maxBirthsPerJudgment = population
+    ? readPositiveInteger(
+        population.maxBirthsPerJudgment,
+        `${path}.population.maxBirthsPerJudgment`,
+        issues,
+      )
+    : null;
+  if (adultAtMinute !== null && elderlyAtMinute !== null && elderlyAtMinute < adultAtMinute) {
+    issues.push(issue(`${path}.population.elderlyAtMinute`, 'must be at or after adulthood'));
+  }
+
+  const happinessRecord = requireRecord(merged.happiness, `${path}.happiness`, issues);
+  let happiness: HappinessSettings | null = null;
+  if (happinessRecord) {
+    rejectUnknown(
+      happinessRecord,
+      [
+        'weights',
+        'population',
+        'emptyVillageScore',
+        'starvingAfterDays',
+        'birthMultipliers',
+        'healthDeltas',
+        'mealHealth',
+        'defaultHealth',
+      ],
+      `${path}.happiness`,
+      issues,
+    );
+    const weights = requireRecord(happinessRecord.weights, `${path}.happiness.weights`, issues);
+    if (weights) {
+      rejectUnknown(
+        weights,
+        ['housing', 'population', 'satiety'],
+        `${path}.happiness.weights`,
+        issues,
+      );
+    }
+    const mix = requireRecord(happinessRecord.population, `${path}.happiness.population`, issues);
+    if (mix) {
+      rejectUnknown(
+        mix,
+        ['targetProductiveShare', 'smallVillageMax', 'smallVillageFloor'],
+        `${path}.happiness.population`,
+        issues,
+      );
+    }
+    const mealHealth = requireRecord(
+      happinessRecord.mealHealth,
+      `${path}.happiness.mealHealth`,
+      issues,
+    );
+    if (mealHealth) {
+      rejectUnknown(
+        mealHealth,
+        ['satiated', 'hungry', 'starving'],
+        `${path}.happiness.mealHealth`,
+        issues,
+      );
+    }
+    const housingWeight = weights
+      ? readChance(weights.housing, `${path}.happiness.weights.housing`, issues)
+      : null;
+    const populationWeight = weights
+      ? readChance(weights.population, `${path}.happiness.weights.population`, issues)
+      : null;
+    const satietyWeight = weights
+      ? readChance(weights.satiety, `${path}.happiness.weights.satiety`, issues)
+      : null;
+    if (
+      housingWeight !== null &&
+      populationWeight !== null &&
+      satietyWeight !== null &&
+      Math.abs(housingWeight + populationWeight + satietyWeight - 1) > 1e-9
+    ) {
+      issues.push(issue(`${path}.happiness.weights`, 'weights must sum to 1'));
+    }
+    const targetProductiveShare = mix
+      ? readChance(
+          mix.targetProductiveShare,
+          `${path}.happiness.population.targetProductiveShare`,
+          issues,
+        )
+      : null;
+    const smallVillageMax = mix
+      ? readNonNegativeInteger(
+          mix.smallVillageMax,
+          `${path}.happiness.population.smallVillageMax`,
+          issues,
+        )
+      : null;
+    const smallVillageFloor = mix
+      ? readScore(mix.smallVillageFloor, `${path}.happiness.population.smallVillageFloor`, issues)
+      : null;
+    const emptyVillageScore = readScore(
+      happinessRecord.emptyVillageScore,
+      `${path}.happiness.emptyVillageScore`,
+      issues,
+    );
+    const starvingAfterDays = readFiniteNumber(
+      happinessRecord.starvingAfterDays,
+      `${path}.happiness.starvingAfterDays`,
+      issues,
+    );
+    if (starvingAfterDays !== null && starvingAfterDays <= 0) {
+      issues.push(issue(`${path}.happiness.starvingAfterDays`, 'expected number > 0'));
+    }
+    const birthMultipliers = readBands(
+      happinessRecord.birthMultipliers,
+      `${path}.happiness.birthMultipliers`,
+      issues,
+    );
+    const healthDeltas = readBands(
+      happinessRecord.healthDeltas,
+      `${path}.happiness.healthDeltas`,
+      issues,
+    );
+    const mealSatiated = mealHealth
+      ? readFiniteNumber(mealHealth.satiated, `${path}.happiness.mealHealth.satiated`, issues)
+      : null;
+    const mealHungry = mealHealth
+      ? readFiniteNumber(mealHealth.hungry, `${path}.happiness.mealHealth.hungry`, issues)
+      : null;
+    const mealStarving = mealHealth
+      ? readFiniteNumber(mealHealth.starving, `${path}.happiness.mealHealth.starving`, issues)
+      : null;
+    const defaultHealth = readScore(
+      happinessRecord.defaultHealth,
+      `${path}.happiness.defaultHealth`,
+      issues,
+    );
+    if (
+      housingWeight !== null &&
+      populationWeight !== null &&
+      satietyWeight !== null &&
+      targetProductiveShare !== null &&
+      targetProductiveShare > 0 &&
+      smallVillageMax !== null &&
+      smallVillageFloor !== null &&
+      emptyVillageScore !== null &&
+      starvingAfterDays !== null &&
+      starvingAfterDays > 0 &&
+      birthMultipliers !== null &&
+      healthDeltas !== null &&
+      mealSatiated !== null &&
+      mealHungry !== null &&
+      mealStarving !== null &&
+      defaultHealth !== null
+    ) {
+      happiness = {
+        weights: {
+          housing: housingWeight,
+          population: populationWeight,
+          satiety: satietyWeight,
+        },
+        population: {
+          targetProductiveShare,
+          smallVillageMax,
+          smallVillageFloor,
+        },
+        emptyVillageScore,
+        starvingAfterDays,
+        birthMultipliers,
+        healthDeltas,
+        mealHealth: {
+          satiated: mealSatiated,
+          hungry: mealHungry,
+          starving: mealStarving,
+        },
+        defaultHealth,
+      };
+    }
+  }
+
   const facilitiesRecord = requireRecord(merged.facilities, `${path}.facilities`, issues);
   const facilities: Record<string, FacilityBalance> = {};
   if (facilitiesRecord) {
@@ -576,7 +850,13 @@ function resolveMerged(
     earlyReturnPermille !== null &&
     wanderRadius !== null &&
     wanderWaitMinutes !== null &&
-    foodResearchMinutes !== null
+    foodResearchMinutes !== null &&
+    birthChancePerDay !== null &&
+    agingDeathChancePerDay !== null &&
+    adultAtMinute !== null &&
+    elderlyAtMinute !== null &&
+    maxBirthsPerJudgment !== null &&
+    happiness !== null
   ) {
     try {
       unitsPerTick(realSecondsPerDay, ticksPerDay);
@@ -626,6 +906,14 @@ function resolveMerged(
         foodResearchMinutes,
       },
       facilities,
+      population: {
+        birthChancePerDay,
+        agingDeathChancePerDay,
+        adultAtMinute,
+        elderlyAtMinute,
+        maxBirthsPerJudgment,
+      },
+      happiness,
     };
   }
 
@@ -737,6 +1025,12 @@ export function applyTownBalance(
     lifeWanderRadius: balance.life.wanderRadius,
     lifeWanderWaitMinutes: balance.life.wanderWaitMinutes,
     lifeFoodResearchMinutes: balance.life.foodResearchMinutes,
+    birthChancePerDay: balance.population.birthChancePerDay,
+    agingDeathChancePerDay: balance.population.agingDeathChancePerDay,
+    adultAtMinute: balance.population.adultAtMinute,
+    elderlyAtMinute: balance.population.elderlyAtMinute,
+    maxBirthsPerJudgment: balance.population.maxBirthsPerJudgment,
+    happiness: balance.happiness,
     productionCatalog: stage.productionCatalog.map((recipe) => {
       const facility = balance.facilities[recipe.facilityKind];
       if (facility?.outputCapacity === undefined) {
@@ -818,7 +1112,7 @@ export function restoreTownPlay(saved: GameState, fallback: ResolvedTownBalance)
     }
     return { ...facility, capacityVolume: definition.sharedCapacityVolume };
   });
-  return {
+  return ensureHealth({
     ...saved,
     stage: {
       ...saved.stage,
@@ -829,7 +1123,7 @@ export function restoreTownPlay(saved: GameState, fallback: ResolvedTownBalance)
       ...saved.economy,
       storage,
     },
-  };
+  });
 }
 
 export function facilityDisplayCapacity(
